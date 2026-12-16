@@ -17,3 +17,16 @@
 
 .empty-search{text-align:center!important;color:var(--muted)!important;padding:24px!important}
 button:disabled{cursor:not-allowed;opacity:.55;box-shadow:none}
+
+/* Shared module page and data-table controls */
+.module-heading{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:26px}
+.module-heading h1{font-size:23px;margin:9px 0 5px}
+.module-heading p{font-size:11px;color:var(--muted);margin:0;line-height:2}
+.module-empty{min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:35px}
+.module-empty-icon{width:58px;height:58px;display:grid;place-items:center;border-radius:17px;background:var(--purple-soft);color:var(--purple);margin-bottom:16px}
+.module-empty h2{font-size:15px;margin:0 0 8px}
+.module-empty p{max-width:480px;color:var(--muted);font-size:11px;line-height:2;margin:0}
+.module-state-note{margin-top:17px;border-radius:7px;background:#f7f6fb;padding:6px 10px;color:#9292a7;font-size:9px}
+.table-search{width:175px;height:32px;border:1px solid var(--line);border-radius:8px;padding:0 10px;outline:none;font-size:10px;background:#fff;color:var(--text)}
+.table-search:focus{border-color:var(--purple);box-shadow:0 0 0 3px var(--purple-soft)}
+@media(max-width:560px){.module-heading h1{font-size:20px}.module-empty{min-height:260px;padding:24px}.table-search{width:135px}}

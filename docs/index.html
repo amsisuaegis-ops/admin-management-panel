@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>نُوا پنل | پیش‌نمایش مدیریتی</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#111c2e;--panel2:#152238;--line:#25354d;--muted:#91a2ba;--text:#edf3fb;--accent:#8b9cff;--green:#42c99a;--amber:#f3bd62;--red:#f07883}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#24385b 0,transparent 36%),var(--bg);color:var(--text);font-family:Tahoma,"Segoe UI",sans-serif;font-size:14px}
+    button{font:inherit;color:inherit}.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}.sidebar{background:#0d1728;border-left:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:24px}.brand{display:flex;align-items:center;gap:12px;padding:4px 8px}.logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(145deg,#9aa8ff,#5868cf);display:grid;place-items:center;color:#10172b;font-weight:900;font-size:19px}.brand strong{display:block;font-size:16px}.brand small,.muted{color:var(--muted)}.nav-label{font-size:11px;color:#71839e;padding:0 12px;margin:8px 0}.nav{display:grid;gap:5px}.nav button{border:1px solid transparent;background:transparent;text-align:right;padding:11px 12px;border-radius:10px;color:#afbdd0;cursor:pointer;display:flex;justify-content:space-between}.nav button:hover,.nav button.active{background:#1b2a43;color:#fff;border-color:#2b3e5e}.nav button.active{box-shadow:inset -3px 0 var(--accent)}.nav em{font-style:normal;color:#8294af;font-size:11px}.side-foot{margin-top:auto;border:1px solid var(--line);border-radius:12px;padding:13px;color:var(--muted);font-size:12px;line-height:1.9}
+    main{min-width:0;padding:26px clamp(16px,3vw,38px) 40px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:24px}.crumb{color:var(--muted);font-size:12px}.user{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);padding:8px 12px;border-radius:12px}.avatar{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#35476a}.notice{border:1px solid #66502d;background:#302718;color:#f5d9a8;border-radius:12px;padding:12px 15px;line-height:1.8;margin-bottom:24px}.heading{display:flex;justify-content:space-between;align-items:end;gap:14px;margin-bottom:20px}.heading h1{font-size:24px;margin:0 0 8px}.heading p{margin:0;color:var(--muted)}.date{font-size:12px;color:var(--muted);white-space:nowrap}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.card{background:linear-gradient(155deg,#142139,#101a2b);border:1px solid var(--line);border-radius:15px;padding:17px;min-width:0}.metric-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.metric-icon{width:34px;height:34px;border-radius:10px;background:#253657;display:grid;place-items:center;color:#b9c4ff}.metric{font-size:27px;font-weight:700;margin:17px 0 8px;direction:ltr;text-align:right}.delta{font-size:11px;color:var(--green)}.section-title{display:flex;justify-content:space-between;align-items:center;margin:26px 0 13px}.section-title h2{font-size:16px;margin:0}.section-title span{font-size:11px;color:var(--muted)}.lower{display:grid;grid-template-columns:1.45fr 1fr;gap:14px}.bars{height:190px;display:flex;align-items:end;justify-content:space-around;gap:12px;padding:18px 4px 0;border-bottom:1px solid var(--line)}.bar-col{height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:9px;flex:1;color:var(--muted);font-size:11px}.bar{width:min(34px,75%);border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#9aa8ff,#5666c9);min-height:12px}.activity{display:grid;gap:0}.activity-row{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid #223149}.activity-row:last-child{border:0}.dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none}.activity-row div{min-width:0;flex:1}.activity-row b{font-size:12px;font-weight:500}.activity-row small{display:block;color:var(--muted);margin-top:5px;font-size:10px}.activity-row time{color:var(--muted);font-size:10px;white-space:nowrap}.table-wrap{overflow:auto}.table{width:100%;border-collapse:collapse;white-space:nowrap}.table th,.table td{text-align:right;padding:13px 10px;border-bottom:1px solid var(--line);font-size:12px}.table th{color:var(--muted);font-weight:500}.status{border-radius:20px;padding:5px 9px;font-size:10px}.ok{background:#153b35;color:#73dfba}.pending{background:#43351f;color:#f1c779}.hold{background:#452a34;color:#f49aa5}.empty{display:none}.footer{margin-top:28px;text-align:center;color:#71839e;font-size:11px}
+    @media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lower{grid-template-columns:1fr}}@media(max-width:680px){.app{grid-template-columns:1fr}.sidebar{padding:13px;gap:12px;border-left:0;border-bottom:1px solid var(--line)}.brand{padding:2px}.nav-label,.side-foot{display:none}.nav{display:flex;overflow:auto;padding-bottom:3px}.nav button{white-space:nowrap;padding:9px 11px}.nav button em{display:none}main{padding:18px 13px 28px}.heading h1{font-size:20px}.date{display:none}.grid{gap:9px}.card{padding:13px}.metric{font-size:23px}.topbar{margin-bottom:17px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="logo">ن</div><div><strong>نُوا پنل</strong><small>مدیریت یکپارچه</small></div></div>
+    <div><div class="nav-label">فضای کاری</div><nav class="nav" id="nav">
+      <button class="active" data-page="dashboard">نمای کلی <em>⌂</em></button>
+      <button data-page="users">کاربران <em>◉</em></button>
+      <button data-page="roles">نقش‌ها و دسترسی‌ها <em>◇</em></button>
+      <button data-page="projects">پروژه‌ها <em>▦</em></button>
+      <button data-page="orders">سفارش‌ها <em>▤</em></button>
+      <button data-page="finance">مالی <em>◈</em></button>
+      <button data-page="reports">گزارش‌ها <em>▥</em></button>
+      <button data-page="activity">گزارش فعالیت <em>◷</em></button>
+      <button data-page="settings">تنظیمات <em>⚙</em></button>
+    </nav></div>
+    <div class="side-foot">محیط پیش‌نمایش رابط کاربری<br>اطلاعات این صفحه نمونه و غیرعملیاتی است.</div>
+  </aside>
+  <main>
+    <div class="topbar"><div class="crumb">نُوا پنل <span class="muted">/</span> <span id="breadcrumb">نمای کلی</span></div><div class="user"><div class="avatar">م</div><div><b style="font-size:12px">مدیر نمونه</b><div class="muted" style="font-size:10px">حساب نمایشی</div></div></div></div>
+    <div class="notice">⚠️ این یک پیش‌نمایش عمومی و استاتیک است. تمام اعداد و رکوردها ساختگی‌اند؛ ورود، مجوزها، ذخیره‌سازی و عملیات بک‌اند در این محیط غیرفعال هستند.</div>
+    <section id="dashboard">
+      <div class="heading"><div><h1>نمای کلی داشبورد</h1><p>خلاصه‌ای از وضعیت سامانه در یک نگاه</p></div><div class="date">پیش‌نمایش رابط کاربری · داده نمونه</div></div>
+      <div class="grid">
+        <article class="card"><div class="metric-top"><span>کل کاربران</span><span class="metric-icon">♙</span></div><div class="metric">۲٬۴۸۰</div><div class="delta">↑ ۸٫۲٪ <span class="muted">نسبت به ماه قبل</span></div></article>
+        <article class="card"><div class="metric-top"><span>پروژه‌های فعال</span><span class="metric-icon">▦</span></div><div class="metric">۱۲۸</div><div class="delta">↑ ۴٫۶٪ <span class="muted">نسبت به ماه قبل</span></div></article>
+        <article class="card"><div class="metric-top"><span>سفارش‌های امروز</span><span class="metric-icon">▤</span></div><div class="metric">۳۶۴</div><div class="delta">↑ ۱۲٫۱٪ <span class="muted">نسبت به دیروز</span></div></article>
+        <article class="card"><div class="metric-top"><span>درآمد نمونه</span><span class="metric-icon">◈</span></div><div class="metric">۸۴٫۶ م</div><div class="delta">↑ ۶٫۳٪ <span class="muted">نسبت به ماه قبل</span></div></article>
+      </div>
+      <div class="lower">
+        <div><div class="section-title"><h2>روند فعالیت</h2><span>۷ بازه نمونه</span></div><div class="card"><div class="bars"><div class="bar-col"><div class="bar" style="height:42%"></div>شنبه</div><div class="bar-col"><div class="bar" style="height:66%"></div>یکشنبه</div><div class="bar-col"><div class="bar" style="height:54%"></div>دوشنبه</div><div class="bar-col"><div class="bar" style="height:82%"></div>سه‌شنبه</div><div class="bar-col"><div class="bar" style="height:61%"></div>چهارشنبه</div><div class="bar-col"><div class="bar" style="height:94%"></div>پنجشنبه</div><div class="bar-col"><div class="bar" style="height:72%"></div>جمعه</div></div></div></div>
+        <div><div class="section-title"><h2>رویدادهای اخیر</h2><span>نمایشی</span></div><div class="card activity">
+          <div class="activity-row"><i class="dot"></i><div><b>ثبت کاربر جدید</b><small>کاربر نمونه به سامانه اضافه شد</small></div><time>۱۰:۴۲</time></div>
+          <div class="activity-row"><i class="dot" style="background:var(--amber)"></i><div><b>به‌روزرسانی پروژه</b><small>وضعیت پروژه نمونه تغییر کرد</small></div><time>۱۰:۱۸</time></div>
+          <div class="activity-row"><i class="dot" style="background:var(--accent)"></i><div><b>گزارش جدید</b><small>گزارش دوره‌ای ایجاد شد</small></div><time>۰۹:۵۵</time></div>
+          <div class="activity-row"><i class="dot" style="background:var(--red)"></i><div><b>درخواست بررسی</b><small>یک مورد نیازمند بررسی است</small></div><time>۰۹:۲۱</time></div>
+        </div></div>
+      </div>
+      <div class="section-title"><h2>آخرین کاربران</h2><span>اطلاعات کاملاً آزمایشی</span></div>
+      <div class="card table-wrap"><table class="table"><thead><tr><th>نام کاربر</th><th>ایمیل نمونه</th><th>نقش</th><th>وضعیت</th><th>تاریخ عضویت</th></tr></thead><tbody>
+        <tr><td>آرمان رضایی</td><td>arman@example.test</td><td>مدیر</td><td><span class="status ok">فعال</span></td><td>۱۴۰۵/۰۹/۲۴</td></tr>
+        <tr><td>نگار محمدی</td><td>negar@example.test</td><td>تحلیل‌گر</td><td><span class="status ok">فعال</span></td><td>۱۴۰۵/۰۹/۲۳</td></tr>
+        <tr><td>پارسا احمدی</td><td>parsa@example.test</td><td>پشتیبانی</td><td><span class="status pending">در انتظار</span></td><td>۱۴۰۵/۰۹/۲۲</td></tr>
+      </tbody></table></div>
+    </section>
+    <section id="placeholder" hidden><div class="heading"><div><h1 id="page-title">بخش</h1><p id="page-desc">پیش‌نمایش بخش مدیریتی</p></div></div><div class="card"><div class="metric-icon" style="margin-bottom:15px">◈</div><h2 style="font-size:16px">نمای نمایشی این بخش</h2><p class="muted" style="line-height:2">ساختار این بخش در نسخه اصلی پروژه قرار دارد. داده‌های عملیاتی، فرم‌های ثبت و ویرایش، APIها و کنترل دسترسی پس از تکمیل بک‌اند در نسخه سروری فعال خواهند شد.</p><span class="status pending">دموی استاتیک</span></div></section>
+    <div class="footer">نُوا پنل · نسخه نمایشی · هیچ داده واقعی در این صفحه پردازش یا ذخیره نمی‌شود.</div>
+  </main>
+</div>
+<script>
+  const labels={dashboard:["نمای کلی","خلاصه‌ای از وضعیت سامانه در یک نگاه"],users:["کاربران","مدیریت کاربران و وضعیت حساب‌ها"],roles:["نقش‌ها و دسترسی‌ها","ساختار نقش‌ها و مجوزهای دسترسی"],projects:["پروژه‌ها","پیگیری و مدیریت پروژه‌ها"],orders:["سفارش‌ها","نمای کلی سفارش‌ها و گردش کار"],finance:["مالی","گزارش‌های مالی و تراکنش‌ها"],reports:["گزارش‌ها","گزارش‌های مدیریتی و تحلیلی"],activity:["گزارش فعالیت","رویدادها و سوابق فعالیت سامانه"],settings:["تنظیمات","پیکربندی بخش‌های سامانه"]};
+  const nav=document.getElementById("nav");
+  nav.addEventListener("click",e=>{const btn=e.target.closest("button[data-page]");if(!btn)return;const key=btn.dataset.page;nav.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===btn));document.getElementById("dashboard").hidden=key!=="dashboard";document.getElementById("placeholder").hidden=key==="dashboard";document.getElementById("breadcrumb").textContent=labels[key][0];document.getElementById("page-title").textContent=labels[key][0];document.getElementById("page-desc").textContent=labels[key][1];});
+</script>
+</body>
+</html>

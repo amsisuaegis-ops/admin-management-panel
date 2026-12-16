@@ -17,8 +17,8 @@
 
 ## فناوری‌ها
 
-- Next.js 15 App Router
-- React 19
+- Next.js 16 App Router
+- React 19.2
 - TypeScript
 - ESLint 9
 - Lucide React

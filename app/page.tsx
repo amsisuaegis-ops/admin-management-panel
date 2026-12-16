@@ -1,5 +1,6 @@
-import DashboardClient from "@/components/dashboard/dashboard-client";
+import AdminShell from "@/components/layout/admin-shell";
+import DashboardOverview from "@/components/dashboard/dashboard-overview";
 
 export default function HomePage() {
-  return <DashboardClient />;
+  return <AdminShell activeSection="داشبورد"><DashboardOverview /></AdminShell>;
 }

@@ -30,3 +30,24 @@ button:disabled{cursor:not-allowed;opacity:.55;box-shadow:none}
 .table-search{width:175px;height:32px;border:1px solid var(--line);border-radius:8px;padding:0 10px;outline:none;font-size:10px;background:#fff;color:var(--text)}
 .table-search:focus{border-color:var(--purple);box-shadow:0 0 0 3px var(--purple-soft)}
 @media(max-width:560px){.module-heading h1{font-size:20px}.module-empty{min-height:260px;padding:24px}.table-search{width:135px}}
+
+/* User management module */
+.user-stats{margin-bottom:18px}
+.users-panel{padding:0;overflow:hidden}
+.users-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px;border-bottom:1px solid var(--line)}
+.users-toolbar h3{font-size:13px;margin:0 0 5px}
+.users-toolbar p{font-size:10px;color:var(--muted);margin:0}
+.users-filters{display:flex;align-items:center;gap:9px}
+.users-search{height:36px;width:245px;display:flex;align-items:center;gap:8px;padding:0 11px;border:1px solid var(--line);border-radius:8px;color:#9695a8}
+.users-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font-size:10px}
+.users-search:focus-within{border-color:var(--purple);box-shadow:0 0 0 3px var(--purple-soft)}
+.users-status-filter{height:36px;min-width:112px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#6e6d83;font:10px inherit;outline:none}
+.users-status-filter:focus{border-color:var(--purple)}
+.users-table th,.users-table td{padding:13px 15px}
+.user-identity{display:flex;flex-direction:column;gap:3px}
+.user-identity small{font-size:9px;color:var(--muted);direction:ltr;text-align:right}
+.user-id{font-size:9px;color:#9998aa;direction:ltr;text-align:right}
+.status-blocked{background:#fff0f0;color:#d36d75}
+.users-table-footer{display:flex;justify-content:space-between;padding:13px 18px;border-top:1px solid var(--line);font-size:9px;color:var(--muted)}
+@media(max-width:720px){.users-toolbar{align-items:stretch;flex-direction:column}.users-filters{width:100%}.users-search{flex:1;width:auto}.users-table th,.users-table td{padding:11px 10px}}
+@media(max-width:460px){.users-filters{align-items:stretch;flex-direction:column}.users-status-filter{width:100%}.user-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}

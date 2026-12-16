@@ -29,7 +29,11 @@ export default function LoginPage() {
         return;
       }
 
-      router.replace("/");
+      const requestedPath = new URLSearchParams(window.location.search).get("next");
+      const safePath = requestedPath?.startsWith("/") && !requestedPath.startsWith("//")
+        ? requestedPath
+        : "/";
+      router.replace(safePath);
       router.refresh();
     } catch {
       setErrorMessage("اتصال احراز هویت آماده نیست. تنظیمات محیطی را بررسی کنید.");
@@ -51,7 +55,7 @@ export default function LoginPage() {
           {errorMessage && <p className="auth-error" role="alert">{errorMessage}</p>}
           <button type="submit" className="button button-primary auth-submit" disabled={isSubmitting}>{isSubmitting ? "در حال بررسی..." : "ورود امن"}</button>
         </form>
-        <p className="auth-footnote">ایجاد حساب عمومی غیرفعال است. دسترسی فقط از طریق حسابی که مدیر سامانه ایجاد کرده باشد امکان‌پذیر است.</p>
+        <p className="auth-footnote">ثبت‌نام از داخل این پنل ارائه نمی‌شود. حساب باید توسط مدیر ایجاد شود و پس از تخصیص نقش مجاز، امکان ورود فراهم خواهد بود.</p>
       </section>
     </main>
   );

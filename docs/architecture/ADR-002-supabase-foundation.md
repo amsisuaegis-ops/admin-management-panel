@@ -23,7 +23,7 @@ RLS is enabled on all six tables. Users cannot insert or change role assignments
 
 ## Initial access
 
-No user is seeded or automatically promoted. The first owner is created through the Supabase Dashboard and assigned super_admin using the documented SQL bootstrap procedure. Public self-registration stays disabled.
+No user is seeded or automatically promoted. The first owner is created through the Supabase Dashboard and assigned super_admin using the documented SQL bootstrap procedure. The application has no public sign-up screen. Before public deployment, provider-side sign-up restrictions must also be reviewed and disabled in Supabase Auth settings.
 
 ## Boundaries
 

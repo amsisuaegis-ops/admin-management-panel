@@ -10,6 +10,7 @@ export default function DashboardOverview() {
     `${item.name} ${item.action}`.toLocaleLowerCase("fa").includes(search.trim().toLocaleLowerCase("fa"))
   );
   return (
+    <>
 <div className="welcome-row">
             <div><div className="eyebrow"><span className="live-dot"/> پیش‌نمایش آزمایشی · داده‌های نمونه</div><h1>سلام، خوش آمدید 👋</h1><p>در اینجا می‌توانید نمای کلی عملکرد کسب‌وکار خود را بررسی کنید.</p></div>
             <div className="welcome-actions"><button className="button button-light" disabled title="خروجی گزارش در مرحله بعدی فعال می‌شود"><Download size={16}/> خروجی گزارش</button><button className="button button-primary" disabled title="عملیات مدیریتی در مرحله بعدی فعال می‌شود"><Zap size={16}/> عملیات جدید</button></div>
@@ -55,5 +56,6 @@ export default function DashboardOverview() {
             </article>
           </div>
           <footer className="page-footer"><span>© ۱۴۰۵ نُوا پنل · تمامی حقوق محفوظ است.</span><span>نسخه ۰.۱.۰ <i/> ساخته‌شده برای مدیریت هوشمند</span></footer>
+    </>
   );
 }

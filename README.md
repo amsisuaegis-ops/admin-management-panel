@@ -1,60 +1,85 @@
 # Admin Management Panel
 
-A Persian-first, RTL administration dashboard built with Next.js, React, TypeScript, and a modular UI foundation.
+پنل مدیریتی فارسی و راست‌چین با معماری مبتنی بر Next.js App Router، React و TypeScript.
 
-## Current foundation
+## وضعیت فعلی
 
-- Responsive RTL dashboard shell
-- Persian typography and purple design tokens
-- Overview metric cards
-- Revenue trend visualization
-- User distribution visualization
-- Recent activity table
-- System health summary
-- Sidebar navigation and mobile navigation
-- TypeScript strict mode
+این مخزن در مرحله پایه‌گذاری رابط کاربری و معماری اولیه قرار دارد.
 
-> The current dashboard uses representative demo data. Authentication, persistence, authorization, and live metrics are not implemented yet.
+- ساختار مسیرهای App Router
+- پوسته داشبورد واکنش‌گرا و RTL
+- جداسازی داده‌های نمونه از اجزای رابط کاربری
+- وضعیت‌های بارگذاری، خطا و صفحه پیدا نشد
+- TypeScript با حالت strict
+- ESLint و بررسی خودکار در GitHub Actions
 
-## Requirements
+**توجه:** داده‌های داشبورد فعلاً نمایشی هستند. احراز هویت، پایگاه داده، مجوزهای واقعی و API هنوز پیاده‌سازی نشده‌اند. نشانگرهای سلامت و آمار نمونه نباید به‌عنوان وضعیت سرویس واقعی تفسیر شوند.
 
-- Node.js 20.9+
-- npm 10+
+## فناوری‌ها
 
-## Development
+- Next.js 15 App Router
+- React 19
+- TypeScript
+- ESLint 9
+- Lucide React
+
+## ساختار پروژه
+
+```text
+app/
+  error.tsx
+  globals.css
+  layout.tsx
+  loading.tsx
+  not-found.tsx
+  page.tsx
+components/
+  dashboard/
+    dashboard-client.tsx
+lib/
+  dashboard-data.ts
+```
+
+## راه‌اندازی محلی
+
+نیازمند Node.js نسخه 20.9 یا بالاتر:
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000.
+سپس نشانی `http://localhost:3000` را باز کنید.
 
-## Validation
+## بررسی کیفیت
 
 ```bash
+npm run lint
 npm run typecheck
 npm run build
 ```
 
-## Planned architecture
+هر Pull Request به شاخه اصلی باید از بررسی lint، typecheck و build عبور کند.
 
-1. Application shell and design system
-2. Authentication and session management
-3. RBAC (role-based access control)
-4. User and organization management
-5. Operational modules and audit trail
-6. Reporting and analytics
-7. Settings, integrations, and observability
+## اصول معماری و امنیت
 
-## Security baseline
+1. رابط کاربری از منطق دامنه و دسترسی به داده جدا نگه داشته شود.
+2. هیچ راز یا متغیر محیطی حساس در Git ثبت نشود.
+3. کنترل دسترسی فقط در رابط کاربری انجام نشود؛ تمام عملیات محافظت‌شده باید سمت سرور مجوزسنجی شوند.
+4. ورودی‌های کاربر در مرز API اعتبارسنجی شوند.
+5. عملیات حساس در لاگ ممیزی ثبت شوند.
+6. ماژول‌ها باید مرز مسئولیت روشن و قرارداد داده مشخص داشته باشند.
 
-- Never commit secrets or environment files.
-- Enforce authorization on the server for every protected operation.
-- Validate and normalize all untrusted input.
-- Record security-sensitive actions in an append-only audit log.
-- Use least-privilege access for service credentials.
+## نقشه راه
 
-## License
+1. تثبیت Design System و ساختار ماژول‌ها
+2. تصمیم‌گیری و طراحی مدل داده
+3. احراز هویت و مدیریت نشست
+4. RBAC و مدیریت کاربران
+5. API و لایه دسترسی داده
+6. گزارش‌ها، تنظیمات و Audit Log
+7. آزمون‌های واحد، یکپارچه و سرتاسری
 
-Private project. All rights reserved.
+## مجوز
+
+مخزن خصوصی است؛ حقوق استفاده و انتشار محفوظ است.

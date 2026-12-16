@@ -10,8 +10,10 @@ import { activities, bars, metrics, months, navGroups } from "@/lib/dashboard-da
 export default function DashboardPage() {
   const [active, setActive] = useState("داشبورد");
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [period, setPeriod] = useState("۱۲ ماه اخیر");
   const [search, setSearch] = useState("");
+  const filteredActivities = activities.filter((item) =>
+    `${item.name} ${item.action}`.toLocaleLowerCase("fa").includes(search.trim().toLocaleLowerCase("fa"))
+  );
 
   return (
     <main className="app-shell">
@@ -60,11 +62,11 @@ export default function DashboardPage() {
 
         <div className="content">
           <div className="welcome-row">
-            <div><div className="eyebrow"><span className="live-dot"/> سیستم در وضعیت عادی</div><h1>سلام، خوش آمدید 👋</h1><p>در اینجا می‌توانید نمای کلی عملکرد کسب‌وکار خود را بررسی کنید.</p></div>
-            <div className="welcome-actions"><button className="button button-light"><Download size={16}/> خروجی گزارش</button><button className="button button-primary"><Zap size={16}/> عملیات جدید</button></div>
+            <div><div className="eyebrow"><span className="live-dot"/> پیش‌نمایش آزمایشی · داده‌های نمونه</div><h1>سلام، خوش آمدید 👋</h1><p>در اینجا می‌توانید نمای کلی عملکرد کسب‌وکار خود را بررسی کنید.</p></div>
+            <div className="welcome-actions"><button className="button button-light" disabled title="خروجی گزارش در مرحله بعدی فعال می‌شود"><Download size={16}/> خروجی گزارش</button><button className="button button-primary" disabled title="عملیات مدیریتی در مرحله بعدی فعال می‌شود"><Zap size={16}/> عملیات جدید</button></div>
           </div>
 
-          <div className="section-title-row"><div><h2>نمای کلی عملکرد</h2><p>خلاصه‌ای از وضعیت سیستم در یک نگاه</p></div><button className="period-select" onClick={() => setPeriod(period === "۱۲ ماه اخیر" ? "۳۰ روز اخیر" : "۱۲ ماه اخیر")}>{period}<ChevronDown size={15}/></button></div>
+          <div className="section-title-row"><div><h2>نمای کلی عملکرد</h2><p>خلاصه‌ای از وضعیت سیستم در یک نگاه</p></div><span className="period-select" aria-label="بازه داده‌های نمونه">۱۲ ماه اخیر <ChevronDown size={15}/></span></div>
 
           <div className="metrics-grid">
             {metrics.map((metric) => { const Icon = metric.icon; return <article className="metric-card" key={metric.label}>
@@ -92,10 +94,10 @@ export default function DashboardPage() {
           <div className="lower-grid">
             <article className="panel activity-panel">
               <div className="panel-heading"><div><h3>فعالیت‌های اخیر</h3><p>آخرین رویدادهای ثبت‌شده در سیستم</p></div><button className="text-button">مشاهده همه <ArrowDownLeft size={14}/></button></div>
-              <div className="table-wrap"><table><thead><tr><th>کاربر</th><th>شرح فعالیت</th><th>زمان</th><th>وضعیت</th></tr></thead><tbody>{activities.map(item => <tr key={item.name}><td><div className="person-cell"><div className={`person-avatar ${item.color}`}>{item.initials}</div><strong>{item.name}</strong></div></td><td>{item.action}</td><td className="time-cell">{item.time}</td><td><span className={`status-pill ${item.status === "تکمیل شد" ? "status-done" : item.status === "در انتظار" ? "status-wait" : "status-progress"}`}>{item.status}</span></td></tr>)}</tbody></table></div>
+              <div className="table-wrap"><table><thead><tr><th>کاربر</th><th>شرح فعالیت</th><th>زمان</th><th>وضعیت</th></tr></thead><tbody>{filteredActivities.length > 0 ? filteredActivities.map(item => <tr key={item.name}><td><div className="person-cell"><div className={`person-avatar ${item.color}`}>{item.initials}</div><strong>{item.name}</strong></div></td><td>{item.action}</td><td className="time-cell">{item.time}</td><td><span className={`status-pill ${item.status === "تکمیل شد" ? "status-done" : item.status === "در انتظار" ? "status-wait" : "status-progress"}`}>{item.status}</span></td></tr>) : <tr><td colSpan={4} className="empty-search">موردی مطابق جستجو پیدا نشد.</td></tr>}</tbody></table></div>
             </article>
             <article className="panel system-panel">
-              <div className="panel-heading"><div><h3>سلامت سیستم</h3><p>وضعیت سرویس‌های اصلی</p></div><span className="healthy-label"><i/> پایدار</span></div>
+              <div className="panel-heading"><div><h3>سلامت سیستم</h3><p>نمایش نمونه وضعیت سرویس‌ها</p></div><span className="healthy-label"><i/> داده نمونه</span></div>
               <div className="health-item"><div><span className="health-indicator"/> API Gateway</div><strong>۹۹٫۹٪</strong></div>
               <div className="health-item"><div><span className="health-indicator"/> پایگاه داده</div><strong>۹۹٫۸٪</strong></div>
               <div className="health-item"><div><span className="health-indicator"/> سرویس احراز هویت</div><strong>۱۰۰٪</strong></div>

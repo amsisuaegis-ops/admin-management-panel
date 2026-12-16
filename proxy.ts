@@ -1,10 +1,50 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+const routePermissions = [
+  { path: "/users", permission: "users.read" },
+  { path: "/roles", permission: "roles.read" },
+  { path: "/projects", permission: "projects.read" },
+  { path: "/orders", permission: "orders.read" },
+  { path: "/finance", permission: "finance.read" },
+  { path: "/reports", permission: "reports.read" },
+  { path: "/activity", permission: "activity.read" },
+  { path: "/modules", permission: "modules.read" },
+  { path: "/settings", permission: "settings.read" }
+] as const;
+
+function getRequiredPermission(pathname: string) {
+  const match = routePermissions.find(
+    (route) => pathname === route.path || pathname.startsWith(`${route.path}/`)
+  );
+
+  return match?.permission ?? "dashboard.read";
+}
+
+function redirectWithCookies(
+  request: NextRequest,
+  destination: string,
+  response: NextResponse
+) {
+  const redirectResponse = NextResponse.redirect(new URL(destination, request.url));
+
+  response.cookies.getAll().forEach((cookie) => {
+    redirectResponse.cookies.set(cookie);
+  });
+
+  for (const header of ["cache-control", "expires", "pragma"]) {
+    const value = response.headers.get(header);
+    if (value) redirectResponse.headers.set(header, value);
+  }
+
+  return redirectResponse;
+}
+
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const isLoginPage = pathname === "/login";
   const isAuthCallback = pathname.startsWith("/auth/callback");
+  const isAccessDenied = pathname === "/access-denied";
 
   let supabaseResponse = NextResponse.next({ request });
 
@@ -12,7 +52,7 @@ export async function proxy(request: NextRequest) {
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
   if (!url || !publishableKey) {
-    if (isLoginPage || isAuthCallback) return supabaseResponse;
+    if (isLoginPage || isAuthCallback || isAccessDenied) return supabaseResponse;
 
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/login";
@@ -39,18 +79,34 @@ export async function proxy(request: NextRequest) {
     }
   });
 
+  if (isAuthCallback) return supabaseResponse;
+
   const { data, error } = await supabase.auth.getClaims();
   const isAuthenticated = !error && Boolean(data?.claims?.sub);
 
-  if (!isAuthenticated && !isLoginPage && !isAuthCallback) {
+  if (!isAuthenticated) {
+    if (isLoginPage || isAccessDenied) return supabaseResponse;
+
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/login";
     redirectUrl.searchParams.set("next", `${pathname}${request.nextUrl.search}`);
-    return NextResponse.redirect(redirectUrl);
+    return redirectWithCookies(request, redirectUrl.toString(), supabaseResponse);
   }
 
-  if (isAuthenticated && isLoginPage) {
-    return NextResponse.redirect(new URL("/", request.url));
+  if (isAccessDenied) return supabaseResponse;
+
+  const requiredPermission = getRequiredPermission(pathname);
+  const { data: authorized, error: authorizationError } = await supabase.rpc(
+    "has_permission",
+    { required_permission: requiredPermission }
+  );
+
+  if (authorizationError || authorized !== true) {
+    return redirectWithCookies(request, "/access-denied", supabaseResponse);
+  }
+
+  if (isLoginPage) {
+    return redirectWithCookies(request, "/", supabaseResponse);
   }
 
   return supabaseResponse;

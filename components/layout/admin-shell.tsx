@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowDownLeft, Bell, ChevronDown, CircleHelp, Command, Menu, MoreHorizontal, X } from "lucide-react";
+import { ArrowDownLeft, Bell, ChevronDown, CircleHelp, Command, Menu, X } from "lucide-react";
+import SignOutButton from "@/components/auth/sign-out-button";
 import { navGroups } from "@/lib/dashboard-data";
 
 const routeByLabel: Record<string, string> = {
@@ -37,7 +38,7 @@ export default function AdminShell({ children, activeSection }: { children: Reac
         </nav>
         <div className="sidebar-bottom">
           <div className="help-card"><div className="help-icon"><CircleHelp size={18}/></div><strong>به راهنمایی نیاز دارید؟</strong><p>از مرکز راهنما پاسخ سؤالاتتان را پیدا کنید.</p><button type="button" disabled>مشاهده راهنما <ArrowDownLeft size={14}/></button></div>
-          <div className="profile-row"><div className="profile-avatar">A</div><div className="profile-copy"><strong>مدیر سیستم</strong><small>حساب نمایشی</small></div><MoreHorizontal size={19}/></div>
+          <div className="profile-row"><div className="profile-avatar">N</div><div className="profile-copy"><strong>حساب واردشده</strong><small>دسترسی کنترل‌شده</small></div><SignOutButton/></div>
         </div>
       </aside>
       <section className="main-area">

@@ -58,7 +58,7 @@
     <div class="topbar"><div class="topbar-start"><button class="menu-toggle" id="menu-toggle" type="button" aria-label="باز کردن منوی ناوبری" aria-controls="sidebar" aria-expanded="false">☰</button><div class="crumb">نُوا پنل <span class="muted">/</span> <span id="breadcrumb">نمای کلی</span></div></div><div class="topbar-actions"><button class="icon-button" id="theme-toggle" type="button" aria-label="تغییر پوسته" title="تغییر پوسته">☼</button><div class="user"><div class="avatar">م</div><div><b style="font-size:12px">مدیر نمونه</b><div class="muted" style="font-size:10px">حساب نمایشی</div></div><span class="user-chevron">⌄</span></div></div></div>
     <div class="notice">پیش‌نمایش استاتیک · داده‌ها نمونه‌اند و عملیات بک‌اند فعال نیست.</div>
     <section id="dashboard">
-      <div class="heading"><div><span class="eyebrow">نمای کلی فضای کاری</span><h1>خوش آمدی، مدیر 👋</h1><p>وضعیت کلی سامانه را در یک نگاه بررسی کن.</p></div><div class="heading-actions"><span class="date"><span class="live-dot"></span> آخرین به‌روزرسانی: همین حالا</span><button class="refresh-button" id="refresh-view" type="button">↻ <span>به‌روزرسانی نما</span></button></div></div>
+      <div class="heading"><div><span class="eyebrow">نمای کلی فضای کاری</span><h1>خوش آمدی، مدیر 👋</h1><p>وضعیت کلی سامانه را در یک نگاه بررسی کن.</p></div><div class="heading-actions"><span class="date"><span class="live-dot"></span> گزارش نمونه · ۷ روز اخیر</span></div></div>
       <div class="grid">
         <article class="card metric-card"><div class="metric-top"><span>کل کاربران</span><span class="metric-icon">♙</span></div><div class="metric-row"><div class="metric">۲٬۴۸۰</div><span class="metric-change">↑ ۸٫۲٪</span></div><div class="metric-foot"><span>نسبت به ماه قبل</span><svg class="sparkline" viewBox="0 0 92 28" aria-hidden="true"><path d="M2 22 C12 20 13 12 23 16 S39 22 48 12 S63 14 72 7 S83 9 90 3"/></svg></div></article>
         <article class="card metric-card"><div class="metric-top"><span>پروژه‌های فعال</span><span class="metric-icon">▦</span></div><div class="metric-row"><div class="metric">۱۲۸</div><span class="metric-change">↑ ۴٫۶٪</span></div><div class="metric-foot"><span>نسبت به ماه قبل</span><svg class="sparkline" viewBox="0 0 92 28" aria-hidden="true"><path d="M2 19 C13 23 17 12 26 15 S41 18 50 10 S64 14 73 8 S84 7 90 4"/></svg></div></article>
@@ -71,7 +71,7 @@
           <div class="activity-row"><i class="dot" style="background:var(--amber)"></i><div><b>به‌روزرسانی پروژه</b><small>وضعیت پروژه نمونه تغییر کرد</small></div><time>۱۰:۱۸</time></div>
           <div class="activity-row"><i class="dot" style="background:var(--accent)"></i><div><b>گزارش جدید</b><small>گزارش دوره‌ای ایجاد شد</small></div><time>۰۹:۵۵</time></div>
           <div class="activity-row"><i class="dot" style="background:var(--red)"></i><div><b>درخواست بررسی</b><small>یک مورد نیازمند بررسی است</small></div><time>۰۹:۲۱</time></div>
-        </div><div class="system-status"><span class="system-status-icon">✓</span><div><b>وضعیت رابط کاربری</b><small>همه بخش‌های نمایشی در دسترس‌اند</small></div><span class="system-status-label">عادی</span></div></div>
+        </div><div class="system-status"><span class="system-status-icon">✓</span><div><b>وضعیت پیش‌نمایش</b><small>نسخه نمایشی استاتیک فعال است</small></div><span class="system-status-label">آماده</span></div></div>
       </div>
       
     </section>
@@ -92,7 +92,6 @@
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&app.classList.contains("menu-open")){setMenuOpen(false);menuToggle.focus();}});
   nav.addEventListener("click",e=>{const btn=e.target.closest("button[data-page]");if(!btn)return;const key=btn.dataset.page;nav.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===btn));document.getElementById("dashboard").hidden=key!=="dashboard";document.getElementById("placeholder").hidden=key==="dashboard";document.getElementById("breadcrumb").textContent=labels[key][0];document.getElementById("page-title").textContent=labels[key][0];document.getElementById("page-desc").textContent=labels[key][1];setMenuOpen(false);});
   document.getElementById("theme-toggle").addEventListener("click",()=>{const light=document.body.dataset.theme!=="light";document.body.dataset.theme=light?"light":"dark";document.getElementById("theme-toggle").textContent=light?"☾":"☼";document.getElementById("theme-toggle").setAttribute("aria-label",light?"فعال‌سازی پوسته تیره":"فعال‌سازی پوسته روشن");});
-  document.getElementById("refresh-view").addEventListener("click",e=>{const button=e.currentTarget;button.classList.add("is-refreshing");button.querySelector("span").textContent="نما به‌روز است";window.setTimeout(()=>{button.classList.remove("is-refreshing");button.querySelector("span").textContent="به‌روزرسانی نما";},1200);});
 
 
 </script>

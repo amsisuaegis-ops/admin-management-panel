@@ -15,6 +15,7 @@ type AnchoredPopoverProps = {
   alignOffset?: number;
   collisionPadding?: number;
   labelledBy?: string;
+  onOpenAutoFocus?: (event: Event) => void;
 };
 
 export default function AnchoredPopover({
@@ -28,7 +29,8 @@ export default function AnchoredPopover({
   sideOffset = 7,
   alignOffset = 0,
   collisionPadding = 10,
-  labelledBy
+  labelledBy,
+  onOpenAutoFocus
 }: AnchoredPopoverProps) {
   return (
     <Popover.Root open={open} onOpenChange={onOpenChange} modal={false} dir="rtl">
@@ -45,6 +47,7 @@ export default function AnchoredPopover({
           sticky="partial"
           hideWhenDetached
           aria-labelledby={labelledBy}
+          onOpenAutoFocus={onOpenAutoFocus}
           dir="rtl"
         >
           {children}

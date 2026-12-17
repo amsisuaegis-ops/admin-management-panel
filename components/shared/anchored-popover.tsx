@@ -12,14 +12,12 @@ type AnchoredPopoverProps = {
   side?: "top" | "right" | "bottom" | "left";
   align?: "start" | "center" | "end";
   sideOffset?: number;
+  alignOffset?: number;
+  collisionPadding?: number;
   labelledBy?: string;
+  onOpenAutoFocus?: (event: Event) => void;
 };
 
-/**
- * A non-modal, trigger-anchored panel.
- * The visible arrow makes the relationship between each field and its menu explicit.
- * It deliberately renders no backdrop, so the page remains visible and usable.
- */
 export default function AnchoredPopover({
   open,
   onOpenChange,
@@ -27,9 +25,12 @@ export default function AnchoredPopover({
   children,
   className,
   side = "bottom",
-  align = "start",
-  sideOffset = 8,
-  labelledBy
+  align = "end",
+  sideOffset = 7,
+  alignOffset = 0,
+  collisionPadding = 10,
+  labelledBy,
+  onOpenAutoFocus
 }: AnchoredPopoverProps) {
   return (
     <Popover.Root open={open} onOpenChange={onOpenChange} modal={false}>
@@ -40,12 +41,17 @@ export default function AnchoredPopover({
           side={side}
           align={align}
           sideOffset={sideOffset}
-          collisionPadding={12}
+          alignOffset={alignOffset}
+          collisionPadding={collisionPadding}
           avoidCollisions
+          sticky="partial"
+          hideWhenDetached
           aria-labelledby={labelledBy}
+          onOpenAutoFocus={onOpenAutoFocus}
+          dir="rtl"
         >
           {children}
-          <Popover.Arrow className="anchored-popover-arrow" width={12} height={6}/>
+          <Popover.Arrow className="anchored-popover-arrow" width={12} height={7} />
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>

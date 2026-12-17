@@ -8,7 +8,7 @@ import { createTrainingProgram } from "@/app/exercises/actions";
 type Student = { id: string; student_code: string; first_name: string; last_name: string; email: string | null; auth_user_id: string | null };
 type Style = { id: string; name: string };
 type Exercise = { name: string; instructions: string; sets: string; reps: string; duration: string; rest: string };
-type Program = { id: string; title: string; status: string; created_at: string; students: { first_name: string; last_name: string; student_code: string } | null; sports_styles: { name: string } | null; training_exercises: { id: string; name: string; sets_count: number; reps_count: number | null; duration_seconds: number | null; rest_seconds: number }[] };
+type Program = { id: string; title: string; status: string; created_at: string; students: { first_name: string; last_name: string; student_code: string } | null; sports_styles: { name: string } | null; training_exercises: { id: string; name: string; instructions: string | null; sets_count: number; reps_count: number | null; duration_seconds: number | null; rest_seconds: number }[] };
 
 const emptyExercise = (): Exercise => ({ name: "", instructions: "", sets: "3", reps: "", duration: "", rest: "60" });
 
@@ -94,7 +94,7 @@ export default function TrainingManager({ students, styles, programs, loadError 
     <div className="section-title-row training-list-heading"><div><h2>برنامه‌های ثبت‌شده</h2><p>وضعیت انتشار و جزئیات هر برنامه</p></div><span className="panel-kicker">{programs.length.toLocaleString("fa-IR")} برنامه</span></div>
     <div className="training-program-list">{programs.map(program => <article className="panel training-program-card" key={program.id}>
       <div className="training-program-top"><div><span className={program.status === "published" ? "status-pill status-done" : "status-pill status-wait"}>{program.status === "published" ? "منتشرشده" : program.status === "archived" ? "بایگانی" : "پیش‌نویس"}</span><h3>{program.title}</h3><p>{program.students ? `${program.students.first_name} ${program.students.last_name} · ${program.students.student_code}` : "هنرجو"} — {program.sports_styles?.name ?? "سبک ورزشی"}</p></div><ClipboardList size={20}/></div>
-      <div className="training-program-exercises">{(program.training_exercises ?? []).map((item, i) => <div key={item.id}><strong>{i + 1}. {item.name}</strong><span>{item.sets_count} ست{item.reps_count ? ` × ${item.reps_count} تکرار` : ""}{item.duration_seconds ? ` · ${item.duration_seconds} ثانیه` : ""}{item.rest_seconds ? ` · استراحت ${item.rest_seconds} ثانیه` : ""}</span></div>)}</div>
+      <div className="training-program-exercises">{(program.training_exercises ?? []).map((item, i) => <div key={item.id}><strong>{i + 1}. {item.name}</strong>{item.instructions && <small style={{display:"block",whiteSpace:"pre-line",marginTop:"4px",color:"var(--muted-foreground, #777)"}}>{item.instructions}</small>}<span>{item.sets_count} ست{item.reps_count ? ` × ${item.reps_count} تکرار` : ""}{item.duration_seconds ? ` · ${item.duration_seconds} ثانیه` : ""}{item.rest_seconds ? ` · استراحت ${item.rest_seconds} ثانیه` : ""}</span></div>)}</div>
     </article>)}{!programs.length && <div className="panel training-empty">هنوز برنامه تمرینی ثبت نشده است.</div>}</div>
   </div>;
 }

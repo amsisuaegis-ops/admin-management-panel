@@ -57,6 +57,7 @@ function redirectWithCookies(
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const isLoginPage = pathname === "/login";
+  const isSetupPage = pathname === "/setup";
   const isAuthCallback = pathname.startsWith("/auth/callback");
   const isAccessDenied = pathname === "/access-denied";
 
@@ -66,7 +67,7 @@ export async function proxy(request: NextRequest) {
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
   if (!url || !publishableKey) {
-    if (isLoginPage || isAuthCallback || isAccessDenied) return supabaseResponse;
+    if (isLoginPage || isSetupPage || isAuthCallback || isAccessDenied) return supabaseResponse;
 
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/login";
@@ -93,7 +94,7 @@ export async function proxy(request: NextRequest) {
     }
   });
 
-  if (isAuthCallback) return supabaseResponse;
+  if (isAuthCallback || isSetupPage) return supabaseResponse;
 
   const { data, error } = await supabase.auth.getClaims();
   const isAuthenticated = !error && Boolean(data?.claims?.sub);

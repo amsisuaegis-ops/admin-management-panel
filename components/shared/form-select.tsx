@@ -89,13 +89,13 @@ export default function FormSelect({
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
       moveActive(-1);
-    } else if (event.key === "Home") {
+    } else if (event.key === "Home" && event.target !== searchRef.current) {
       event.preventDefault();
       if (enabled[0]) setActiveValue(enabled[0].value);
-    } else if (event.key === "End") {
+    } else if (event.key === "End" && event.target !== searchRef.current) {
       event.preventDefault();
       if (enabled.length) setActiveValue(enabled[enabled.length - 1].value);
-    } else if (event.key === "Enter" || event.key === " ") {
+    } else if (event.key === "Enter" || (event.key === " " && event.target === listRef.current)) {
       if (activeOption) {
         event.preventDefault();
         choose(activeOption.value);
@@ -118,6 +118,13 @@ export default function FormSelect({
         align="start"
         sideOffset={7}
         collisionPadding={10}
+        onOpenAutoFocus={event => {
+          event.preventDefault();
+          requestAnimationFrame(() => {
+            if (showSearch) searchRef.current?.focus();
+            else listRef.current?.focus();
+          });
+        }}
         trigger={
           <button
             ref={triggerRef}

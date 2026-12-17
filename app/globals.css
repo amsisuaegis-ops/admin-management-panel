@@ -785,3 +785,40 @@ body[data-theme="dark"] .sports-presets-dialog-scroll .sports-preset-card.is-add
  .sports-presets-dialog-scroll .sports-preset-card small{font-size:7px}
  .sports-presets-dialog-footer{padding:5px 11px}
 }
+
+
+/* Mobile-first compact sports preset dialog: keep the page visible */
+@media(max-width:680px){
+  .sports-presets-backdrop{padding:10px!important}
+  .sports-presets-dialog{
+    width:min(520px,calc(100vw - 44px))!important;
+    max-height:56dvh!important;
+    border-radius:12px!important;
+  }
+  .sports-presets-dialog-heading{padding:9px 12px 7px!important;gap:8px!important}
+  .sports-presets-dialog-heading .eyebrow{font-size:8px!important}
+  .sports-presets-dialog-heading h2{font-size:12px!important;margin:2px 0!important}
+  .sports-presets-dialog-heading p{font-size:7px!important;line-height:1.5}
+  .sports-presets-dialog-heading .icon-button{width:25px;height:25px}
+  .sports-presets-dialog-scroll{padding:5px 10px 6px!important}
+  .sports-presets-dialog-scroll .sports-preset-group+.sports-preset-group{margin-top:6px!important;padding-top:6px!important}
+  .sports-presets-dialog-scroll .sports-preset-group>h3{font-size:8px!important;margin:0 0 4px!important;line-height:1.4}
+  .sports-presets-dialog-scroll .sports-preset-group>h3 svg{width:11px;height:11px}
+  .sports-presets-dialog-scroll .sports-preset-group>h3 span{font-size:7px!important;padding:1px 5px!important}
+  .sports-presets-dialog-scroll .sports-preset-grid{grid-template-columns:1fr!important;gap:2px!important}
+  .sports-presets-dialog-scroll .sports-preset-card{
+    min-height:29px!important;height:29px;padding:3px 6px!important;
+    gap:6px!important;border-radius:5px!important;
+  }
+  .sports-presets-dialog-scroll .sports-preset-mark{width:15px!important;height:15px!important;font-size:9px!important}
+  .sports-presets-dialog-scroll .sports-preset-card strong{min-width:66px!important;font-size:8px!important}
+  .sports-presets-dialog-scroll .sports-preset-card small{font-size:7px!important;line-height:1.2!important}
+  .sports-presets-dialog-footer{min-height:32px!important;padding:4px 10px!important;gap:7px}
+  .sports-presets-dialog-footer>span{font-size:7px!important}
+  .sports-presets-dialog-footer .button{height:24px!important;min-height:24px!important;padding:2px 9px!important;font-size:8px!important}
+  .sports-presets-inline-error{margin:3px 10px!important;padding:4px 6px!important;font-size:7px!important}
+}
+@media(max-width:380px){
+  .sports-presets-dialog{width:calc(100vw - 28px)!important;max-height:58dvh!important}
+  .sports-presets-dialog-scroll .sports-preset-card strong{min-width:60px!important}
+}

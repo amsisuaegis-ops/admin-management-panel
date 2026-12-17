@@ -1,4 +1,4 @@
-"import Link from "next/link";
+import Link from "next/link";
 import { ArrowLeft, ExternalLink, KeyRound, ShieldCheck, UserPlus } from "lucide-react";
 
 const bootstrapSql = `insert into public.app_user_roles (user_id, role_id)

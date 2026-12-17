@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Search, UserPlus, Users, UserCheck, UserPause, GraduationCap, Pencil, X, Save, AlertCircle } from "lucide-react";
+import { Search, UserPlus, Users, UserCheck, PauseCircle, GraduationCap, Pencil, X, Save, AlertCircle } from "lucide-react";
 import type { Tables } from "@/lib/supabase/database.types";
 import { saveStudent } from "@/app/students/actions";
 
@@ -94,7 +94,7 @@ export default function StudentsManager({ initialStudents, loadError }: { initia
       <section className="metrics-grid student-stats" aria-label="آمار هنرجویان">
         <article className="metric-card"><div className="metric-top"><div className="metric-icon violet"><Users size={19}/></div></div><p className="metric-label">کل پرونده‌ها</p><div className="metric-value">{initialStudents.length.toLocaleString("fa-IR")}</div><div className="metric-foot">اطلاعات ثبت‌شده در سامانه</div></article>
         <article className="metric-card"><div className="metric-top"><div className="metric-icon green"><UserCheck size={19}/></div></div><p className="metric-label">هنرجویان فعال</p><div className="metric-value">{activeCount.toLocaleString("fa-IR")}</div><div className="metric-foot">عضویت فعال</div></article>
-        <article className="metric-card"><div className="metric-top"><div className="metric-icon orange"><UserPause size={19}/></div></div><p className="metric-label">عضویت متوقف</p><div className="metric-value">{pausedCount.toLocaleString("fa-IR")}</div><div className="metric-foot">نیازمند پیگیری</div></article>
+        <article className="metric-card"><div className="metric-top"><div className="metric-icon orange"><PauseCircle size={19}/></div></div><p className="metric-label">عضویت متوقف</p><div className="metric-value">{pausedCount.toLocaleString("fa-IR")}</div><div className="metric-foot">نیازمند پیگیری</div></article>
         <article className="metric-card"><div className="metric-top"><div className="metric-icon blue"><GraduationCap size={19}/></div></div><p className="metric-label">فارغ‌التحصیل</p><div className="metric-value">{graduatedCount.toLocaleString("fa-IR")}</div><div className="metric-foot">پرونده‌های تکمیل‌شده</div></article>
       </section>
 

@@ -22,7 +22,7 @@ export default function NumericStepper({
   label, value, min, max, step = 1, required = false, placeholder = "انتخاب عدد", onChange
 }: NumericStepperProps) {
   const [open, setOpen] = useState(false);
-  const drag = useRef({ startY: 0, startTime: 0, lastY: 0, lastTime: 0, pendingDelta: 0, distance: 0, velocity: 0, remainder: 0, moved: false, tapValue: null as number | null });
+  const drag = useRef({ startTime: 0, lastY: 0, lastTime: 0, pendingDelta: 0, distance: 0, velocity: 0, remainder: 0, moved: false, tapValue: null as number | null });
   const valueRef = useRef(min);
   const frameRef = useRef<number | null>(null);
   const id = useId().replace(/:/g, "");
@@ -109,7 +109,6 @@ export default function NumericStepper({
       ? event.target.closest<HTMLElement>("[data-wheel-value]")
       : null;
     drag.current = {
-      startY: event.clientY,
       startTime: performance.now(),
       lastY: event.clientY,
       lastTime: performance.now(),

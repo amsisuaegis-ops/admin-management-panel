@@ -20,7 +20,16 @@ import {
 import Link from "next/link";
 import { navGroups } from "@/lib/dashboard-data";
 
-const categoryIcons: Record<string, typeof GraduationCap> = {\n  "مدیریت آموزشی": GraduationCap,\n  "ثبت‌نام و مالی": Wallet,\n  "ارتباطات و محتوا": MessagesSquare,\n  "کاربران و دسترسی‌ها": ShieldCheck,\n  "ابزارها و گردش‌کار": Workflow,\n  "مدیریت سامانه": Settings\n};\n\nconst routeByLabel: Record<string, string> = {
+const categoryIcons: Record<string, typeof GraduationCap> = {
+  "مدیریت آموزشی": GraduationCap,
+  "ثبت‌نام و مالی": Wallet,
+  "ارتباطات و محتوا": MessagesSquare,
+  "کاربران و دسترسی‌ها": ShieldCheck,
+  "ابزارها و گردش‌کار": Workflow,
+  "مدیریت سامانه": Settings
+};
+
+const routeByLabel: Record<string, string> = {
   "داشبورد": "/",
   "هنرجویان": "/students",
   "ترم‌ها": "/terms",

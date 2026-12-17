@@ -149,7 +149,7 @@ export default function FormSelect({
       >
         <div className="form-select-panel">
           {showSearch && (
-            <label className="form-select-search">
+            <div className="form-select-search">
               <Search size={15} aria-hidden="true" />
               <input
                 ref={searchRef}
@@ -170,7 +170,7 @@ export default function FormSelect({
                 aria-activedescendant={activeOption ? `form-select-option-${id}-${activeIndex}` : undefined}
                 autoComplete="off"
               />
-            </label>
+            </div>
           )}
           <div
             ref={listRef}

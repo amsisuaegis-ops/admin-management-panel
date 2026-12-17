@@ -62,7 +62,13 @@ export default function DashboardOverview({ metrics }: { metrics: DashboardMetri
     "تبلیغات و بنرها": "/banners",
     "تلگرام": "/telegram",
     "گزارش‌ها": "/reports",
-    "تنظیمات سایت": "/settings"
+    "تنظیمات سایت": "/settings",
+    "کاربران": "/users",
+    "نقش‌ها و دسترسی‌ها": "/roles",
+    "پروژه‌ها": "/projects",
+    "سفارش‌ها": "/orders",
+    "ماژول‌ها": "/modules",
+    "فعالیت‌ها": "/activity"
   };
 
   return (

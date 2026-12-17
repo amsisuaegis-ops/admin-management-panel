@@ -231,6 +231,15 @@ begin
   where lower(p.email) = lower(btrim(p_email))
     and p.is_active = true;
 
+  if exists (
+    select 1
+    from public.app_user_roles ur
+    join public.app_roles r on r.id = ur.role_id
+    where ur.user_id = target_user_id and r.code <> 'student'
+  ) then
+    raise exception 'account_has_other_role';
+  end if;
+
   update public.students
   set auth_user_id = target_user_id
   where id = p_student_id;

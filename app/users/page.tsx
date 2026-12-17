@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 export default async function UsersPage() {
   const supabase = await createClient();
   const [usersResult, activeCountResult, inactiveCountResult, rolePermissionResult] = await Promise.all([
-    supabase.from("profiles").select("id,email,display_name,is_active,created_at").order("created_at", { ascending: false }).limit(100),
+    supabase.from("profiles").select("id,email,display_name,is_active,created_at", { count: "exact" }).order("created_at", { ascending: false }).limit(100),
     supabase.from("profiles").select("id", { count: "exact", head: true }).eq("is_active", true),
     supabase.from("profiles").select("id", { count: "exact", head: true }).eq("is_active", false),
     supabase.rpc("has_permission", { required_permission: "users.roles.read" })
@@ -49,7 +49,7 @@ export default async function UsersPage() {
     <UsersManager
       users={users}
       stats={{
-        total: usersResult.data?.length === 100 ? Math.max(usersResult.count ?? 0, 100) : usersResult.count ?? 0,
+        total: usersResult.count ?? 0,
         active: activeCountResult.count ?? 0,
         inactive: inactiveCountResult.count ?? 0
       }}

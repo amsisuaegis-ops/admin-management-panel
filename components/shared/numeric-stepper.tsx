@@ -164,6 +164,10 @@ export default function NumericStepper({
     const state = drag.current;
     if (!state.moved && state.tapValue !== null) choose(state.tapValue);
     else if (state.moved) startInertia();
+    else {
+      setVisualOffset(0);
+      setWheelMoving(false);
+    }
     state.tapValue = null;
   }
 

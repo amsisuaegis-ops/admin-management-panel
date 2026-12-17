@@ -209,7 +209,7 @@ export default function NumericStepper({
         onOpenChange={setOpen}
         className="numeric-wheel-popover"
         side="bottom"
-        align="start"
+        align="end"
         sideOffset={7}
         trigger={
           <button

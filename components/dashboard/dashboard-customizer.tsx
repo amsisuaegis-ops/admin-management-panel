@@ -205,12 +205,6 @@ export default function DashboardCustomizer({ metrics }: { metrics: DashboardMet
             <section
               className={`dashboard-widget-shell ${dragged === id ? "is-dragging" : ""}`}
               key={id}
-              draggable
-              onDragStart={(event) => {
-                setDragged(id);
-                event.dataTransfer.effectAllowed = "move";
-                event.dataTransfer.setData("text/plain", id);
-              }}
               onDragOver={(event) => event.preventDefault()}
               onDrop={(event) => {
                 event.preventDefault();
@@ -218,9 +212,8 @@ export default function DashboardCustomizer({ metrics }: { metrics: DashboardMet
                 if (source && source !== id) moveWidget(source, id);
                 setDragged(null);
               }}
-              onDragEnd={() => setDragged(null)}
             >
-              <div className="dashboard-widget-toolbar">
+              <div className="dashboard-widget-toolbar" draggable onDragStart={(event) => { setDragged(id); event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/plain", id); }} onDragEnd={() => setDragged(null)}>
                 <div className="dashboard-widget-name"><GripVertical size={17} /><strong>{definition.title}</strong></div>
                 <div className="dashboard-widget-actions">
                   <button type="button" onClick={() => shiftWidget(id, -1)} disabled={index === 0} aria-label={`انتقال ${definition.title} به بالا`}><ChevronUp size={15} /></button>

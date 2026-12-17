@@ -1051,3 +1051,90 @@ body[data-theme="dark"] .sports-presets-dialog-scroll .sports-preset-card.is-add
  .sports-quick-program-modal .student-form-full{grid-column:1/-1}
 }
 body[data-theme="dark"] .sports-quick-program-modal .sports-number-stepper button{background:#202b40}
+
+
+/* Anchored popover: compact, non-modal and scrollable without dimming the page */
+.sports-presets-popover{
+  z-index:90;
+  width:min(380px,calc(100vw - 28px));
+  max-height:min(60dvh,480px);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  padding:0;
+  border:1px solid color-mix(in srgb,var(--line) 78%,#b39b69);
+  border-radius:15px;
+  background:var(--surface);
+  color:var(--text);
+  box-shadow:0 18px 52px rgba(18,20,29,.24);
+  transform-origin:var(--radix-popover-content-transform-origin);
+  animation:sports-popover-enter .16s ease-out both;
+  outline:none;
+}
+.sports-presets-popover-heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex:0 0 auto;
+  padding:12px 14px;
+  border-bottom:1px solid var(--line);
+}
+.sports-presets-popover-heading>div{display:grid;gap:3px;min-width:0}
+.sports-presets-popover-heading strong{font-size:12px;font-weight:700}
+.sports-presets-popover-heading small{font-size:9px;color:var(--muted);line-height:1.7}
+.sports-presets-popover-heading .icon-button{width:30px;height:30px;border:1px solid var(--line);border-radius:9px;flex:0 0 auto}
+.sports-presets-popover-scroll{
+  min-height:0;
+  max-height:min(52dvh,420px);
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#b49b68 rgba(127,127,127,.08);
+  padding:5px 10px 10px;
+}
+.sports-presets-popover-group{padding:5px 2px 8px}
+.sports-presets-popover-group+.sports-presets-popover-group{margin-top:5px;border-top:1px solid var(--line);padding-top:11px}
+.sports-presets-popover-group h4{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 7px;font-size:10px;font-weight:700;color:var(--muted)}
+.sports-presets-popover-group h4 span{min-width:21px;padding:2px 6px;border:1px solid var(--line);border-radius:20px;text-align:center;font-size:9px}
+.sports-presets-popover-list{display:grid;gap:5px}
+.sports-presets-popover-option{
+  width:100%;
+  min-height:40px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:8px 10px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:var(--surface);
+  color:var(--text);
+  text-align:right;
+  font:inherit;
+  font-size:11px;
+  transition:background .15s,border-color .15s,transform .15s;
+}
+.sports-presets-popover-option:hover:not(:disabled){border-color:#b49b68;background:color-mix(in srgb,var(--surface) 91%,#c3aa70);transform:translateY(-1px)}
+.sports-presets-popover-option:focus-visible{outline:2px solid #b49b68;outline-offset:2px}
+.sports-presets-popover-option:disabled{opacity:.58;cursor:wait}
+.sports-presets-popover-option>span{flex:0 0 auto;color:#9a8353;font-size:9px}
+.sports-presets-popover-option.is-added{background:color-mix(in srgb,var(--surface) 92%,#61ad8a);border-color:color-mix(in srgb,var(--line) 65%,#61ad8a)}
+.sports-presets-inline-error{flex:0 0 auto;margin:8px 10px 10px}
+@keyframes sports-popover-enter{from{opacity:0;transform:translateY(-5px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+body[data-theme="dark"] .sports-presets-popover{background:#20212a;border-color:#615b4b;color:#eee9dc;box-shadow:0 20px 58px rgba(0,0,0,.44)}
+body[data-theme="dark"] .sports-presets-popover-heading{border-color:#454550}
+body[data-theme="dark"] .sports-presets-popover-heading .icon-button{border-color:#565349;color:#c8b47f}
+body[data-theme="dark"] .sports-presets-popover-group+.sports-presets-popover-group{border-color:#454550}
+body[data-theme="dark"] .sports-presets-popover-group h4 span{border-color:#555349;color:#cfbc8a}
+body[data-theme="dark"] .sports-presets-popover-option{background:#292a33;border-color:#4d4d52;color:#eee9dc}
+body[data-theme="dark"] .sports-presets-popover-option:hover:not(:disabled){background:#33343c;border-color:#b39b69}
+body[data-theme="dark"] .sports-presets-popover-option>span{color:#d0b979}
+body[data-theme="dark"] .sports-presets-popover-option.is-added{background:#202f2c;border-color:#47685b}
+@media(max-width:560px){
+  .sports-presets-popover{width:min(380px,calc(100vw - 24px));max-height:min(64dvh,520px);border-radius:14px}
+  .sports-presets-popover-scroll{max-height:min(56dvh,450px);padding-inline:8px}
+  .sports-presets-popover-heading{padding:10px 11px}
+}
+@media(prefers-reduced-motion:reduce){.sports-presets-popover{animation:none}}

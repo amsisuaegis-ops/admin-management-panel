@@ -10,7 +10,7 @@ export default async function SportsPage() {
   const db = supabase as unknown as SupabaseClient;
   const [{ data, error }, { data: students, error: studentsError }] = await Promise.all([
     db.from("sports_styles").select("id,name,description,is_active,created_at").order("name"),
-    db.from("students").select("id,student_code,first_name,last_name").eq("status", "active").order("last_name").limit(500)
+    db.from("students").select("id,student_code,first_name,last_name,auth_user_id").eq("status", "active").order("last_name").limit(500)
   ]);
   return <AdminShell activeSection="سبک‌های ورزشی"><SportsManager styles={(data ?? []) as never[]} students={(students ?? []) as never[]} loadError={error || studentsError ? "دریافت اطلاعات سبک‌ها یا هنرجویان انجام نشد." : null}/></AdminShell>;
 }

@@ -885,3 +885,28 @@ body[data-theme="dark"] .sports-presets-dialog-scroll .sports-preset-card.is-add
     border-radius:14px!important;
   }
 }
+
+
+/* Enforce sports modal overrides over the shared student modal backdrop */
+.student-modal-backdrop.sports-presets-backdrop{
+  background:rgba(23,21,43,.18)!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  filter:none!important;
+}
+.student-modal-backdrop.sports-presets-backdrop .sports-presets-dialog{
+  width:82vw!important;
+  max-width:620px!important;
+  margin:0 auto!important;
+}
+@media(max-width:680px){
+  .student-modal-backdrop.sports-presets-backdrop{
+    padding:12px 0!important;
+    background:rgba(23,21,43,.18)!important;
+  }
+  .student-modal-backdrop.sports-presets-backdrop .sports-presets-dialog{
+    width:82vw!important;
+    max-width:620px!important;
+    max-height:42dvh!important;
+  }
+}

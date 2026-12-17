@@ -22,6 +22,7 @@ export async function saveStudent(formData: FormData): Promise<ActionResult> {
   const status = readText(formData, "status");
   const notes = readText(formData, "notes");
 
+  if (id && !/^[0-9a-f-]{36}$/i.test(id)) return { error: "شناسه هنرجو معتبر نیست." };
   if (!firstName || firstName.length > 80) return { error: "نام باید بین ۱ تا ۸۰ نویسه باشد." };
   if (!lastName || lastName.length > 100) return { error: "نام خانوادگی باید بین ۱ تا ۱۰۰ نویسه باشد." };
   if (!/^[0-9+() -]{7,24}$/.test(phone)) return { error: "شماره تماس معتبر نیست." };
@@ -54,8 +55,9 @@ export async function saveStudent(formData: FormData): Promise<ActionResult> {
   };
 
   if (id) {
-    const { error } = await supabase.from("students").update(values).eq("id", id);
+    const { data, error } = await supabase.from("students").update(values).eq("id", id).select("id").maybeSingle();
     if (error) return { error: "ذخیره تغییرات انجام نشد. اطلاعات را بررسی و دوباره تلاش کنید." };
+    if (!data) return { error: "هنرجو پیدا نشد یا دسترسی ویرایش آن را ندارید." };
   } else {
     const { error } = await supabase.from("students").insert({
       ...values,

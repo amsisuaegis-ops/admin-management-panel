@@ -150,10 +150,10 @@ export default function TermsManager({ initialTerms, loadError }: { initialTerms
               <label>تاریخ شروع<input name="start_date" type="date" required defaultValue={editing?.start_date ?? ""}/></label>
               <label>تاریخ پایان<input name="end_date" type="date" required defaultValue={editing?.end_date ?? ""}/></label>
               <label>وضعیت<select name="status" defaultValue={editing?.status ?? "draft"}><option value="draft">پیش‌نویس</option><option value="active">فعال</option><option value="completed">پایان‌یافته</option><option value="archived">بایگانی‌شده</option></select></label>
-              <label className="student-form-wide">توضیحات<textarea name="description" rows={3} maxLength={1000} defaultValue={editing?.description ?? ""} placeholder="توضیحات یا نکات اجرایی ترم..."/></label>
+              <label className="student-form-full">توضیحات<textarea name="description" rows={3} maxLength={1000} defaultValue={editing?.description ?? ""} placeholder="توضیحات یا نکات اجرایی ترم..."/></label>
             </div>
             {errorMessage && <div className="student-alert student-alert-error" role="alert">{errorMessage}</div>}
-            <div className="student-form-actions"><button className="button button-secondary" type="button" onClick={() => setModalOpen(false)} disabled={isPending}>انصراف</button><button className="button button-primary" type="submit" disabled={isPending}>{isPending ? "در حال ذخیره..." : editing ? "ذخیره تغییرات" : "ثبت ترم"}</button></div>
+            <div className="student-modal-actions"><button className="button button-secondary" type="button" onClick={() => setModalOpen(false)} disabled={isPending}>انصراف</button><button className="button button-primary" type="submit" disabled={isPending}>{isPending ? "در حال ذخیره..." : editing ? "ذخیره تغییرات" : "ثبت ترم"}</button></div>
           </form>
         </section>
       </div>}

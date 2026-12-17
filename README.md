@@ -64,6 +64,7 @@ npm audit --audit-level=high
 - `CLOUDFLARE_ACCOUNT_ID`: شناسه حساب Cloudflare
 - `NEXT_PUBLIC_SUPABASE_URL`: آدرس پروژه Supabase
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: کلید عمومی Publishable پروژه Supabase
+- `SUPABASE_SECRET_KEY`: کلید محرمانه Supabase برای API دعوت هنرجو؛ این مقدار را فقط در Cloudflare Worker → Settings → Variables and Secrets به‌صورت Secret ثبت کنید. هرگز آن را در GitHub، کد مرورگر یا متغیر `NEXT_PUBLIC_*` قرار ندهید.
 
 سپس از **Actions → Deploy to Cloudflare Workers → Run workflow** استقرار را به‌صورت دستی اجرا کنید. Workflow فقط با درخواست دستی اجرا می‌شود و هیچ استقرار یا هزینه‌ای را بدون اقدام شما آغاز نمی‌کند. نام Worker برابر `nova-admin-management-panel` است.
 

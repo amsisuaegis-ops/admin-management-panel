@@ -57,6 +57,7 @@ export type Database = {
         Row: {
           id: string
           student_code: string
+          auth_user_id: string | null
           first_name: string
           last_name: string
           phone: string
@@ -73,6 +74,7 @@ export type Database = {
         Insert: {
           id?: string
           student_code?: string
+          auth_user_id?: string | null
           first_name: string
           last_name: string
           phone: string
@@ -89,6 +91,7 @@ export type Database = {
         Update: {
           id?: string
           student_code?: string
+          auth_user_id?: string | null
           first_name?: string
           last_name?: string
           phone?: string

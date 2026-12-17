@@ -7,8 +7,8 @@ import * as Popover from "@radix-ui/react-popover";
 import { motion } from "motion/react";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
-import { ArrowDownLeft, Bell, ChevronDown, CircleHelp, Command, Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun, X, Monitor, Check } from "lucide-react";
-import { IconSparkles, IconBellRinging, IconLayoutDashboard } from "@tabler/icons-react";
+import { ArrowDownLeft, Bell, ChevronDown, CircleHelp, Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun, X, Monitor, Check } from "lucide-react";
+import { IconSparkles, IconBellRinging } from "@tabler/icons-react";
 import SignOutButton from "@/components/auth/sign-out-button";
 import { navGroups } from "@/lib/dashboard-data";
 

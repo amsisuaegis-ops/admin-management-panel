@@ -64,7 +64,7 @@ export default function FormSelect({
     if (value === undefined) setInternalValue(next);
     onValueChange?.(next);
     close();
-    requestAnimationFrame(() => triggerRef.current?.focus());
+    triggerRef.current?.focus();
   }
 
   function moveActive(direction: number) {
@@ -116,14 +116,12 @@ export default function FormSelect({
         className="form-select-popover"
         side="bottom"
         align="end"
-        sideOffset={7}
-        collisionPadding={10}
+        sideOffset={4}
+        collisionPadding={12}
         onOpenAutoFocus={event => {
           event.preventDefault();
-          requestAnimationFrame(() => {
-            if (showSearch) searchRef.current?.focus();
-            else listRef.current?.focus();
-          });
+          if (showSearch) searchRef.current?.focus();
+          else listRef.current?.focus();
         }}
         trigger={
           <button
@@ -135,7 +133,7 @@ export default function FormSelect({
             aria-haspopup="listbox"
             aria-expanded={open}
             aria-controls={listId}
-              onKeyDown={event => {
+            onKeyDown={event => {
               if (event.key === "ArrowDown" || event.key === "Enter" || event.key === " ") {
                 event.preventDefault();
                 handleOpenChange(true);
@@ -219,7 +217,7 @@ export default function FormSelect({
         onInvalid={event => {
           event.preventDefault();
           handleOpenChange(true);
-          requestAnimationFrame(() => triggerRef.current?.focus());
+          triggerRef.current?.focus();
         }}
       >
         <option value="">{placeholder}</option>

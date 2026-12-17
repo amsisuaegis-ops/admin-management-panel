@@ -295,21 +295,21 @@ export default function NumericStepper({
             onKeyDown={handleKeyDown}
           >
             <div className="numeric-wheel-track" style={{ transform: `translate3d(0, ${visualOffset}px, 0)` }}>
-            {visibleValues.map(({ value: number, index, slot }) => number === null || index === null ? (
-              <div key={`empty-${slot}`} className="numeric-wheel-option is-empty" aria-hidden="true" />
-            ) : (
-              <div
-                id={`numeric-wheel-option-${id}-${index}`}
-                key={index}
-                data-wheel-value={number}
-                role="option"
-                aria-selected={number === current}
-                className={`numeric-wheel-option ${number === current ? "is-current" : ""} ${index === 0 || index === stepCount ? "is-edge" : ""}`}
-              >
-                <span>{number.toLocaleString("fa-IR", { maximumFractionDigits: 3 })}</span>
-                {number === current && <Check size={14} aria-hidden="true" />}
-              </div>
-            ))}
+              {visibleValues.map(({ value: number, index, slot }) => number === null || index === null ? (
+                <div key={`empty-${slot}`} className="numeric-wheel-option is-empty" aria-hidden="true" />
+              ) : (
+                <div
+                  id={`numeric-wheel-option-${id}-${index}`}
+                  key={index}
+                  data-wheel-value={number}
+                  role="option"
+                  aria-selected={number === current}
+                  className={`numeric-wheel-option ${number === current ? "is-current" : ""} ${index === 0 || index === stepCount ? "is-edge" : ""}`}
+                >
+                  <span>{number.toLocaleString("fa-IR", { maximumFractionDigits: 3 })}</span>
+                  {number === current && <Check size={14} aria-hidden="true" />}
+                </div>
+              ))}
             </div>
           </div>
           <div className="numeric-wheel-hint">برای تغییر سریع، فهرست را بالا یا پایین بکشید؛ رها کنید تا حرکت نرم متوقف شود.</div>

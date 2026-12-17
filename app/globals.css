@@ -343,6 +343,7 @@ body[data-theme="dark"] .desktop-sidebar-toggle:hover{background:#202c49;color:#
 .student-alert-success{background:#eaf8f1;color:#16845f;border:1px solid #d5f0e3}
 .student-alert-error{background:#fff0ef;color:#b94e49;border:1px solid #f7d9d6}
 .student-modal-backdrop{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:18px;background:#17152b66;backdrop-filter:blur(3px)}
+.student-modal-backdrop.sports-quick-program-backdrop{background:rgba(23,21,43,.12);-webkit-backdrop-filter:none;backdrop-filter:none;filter:none}
 .student-modal{width:min(680px,100%);max-height:min(90vh,820px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 80px #17152b30;padding:22px}
 .student-modal-heading{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px}
 .student-modal-heading h2{font-size:18px;margin:7px 0 0}

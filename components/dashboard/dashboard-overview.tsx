@@ -1,4 +1,5 @@
 import { Activity, CalendarDays, Users, UserRoundCheck, CircleAlert, Database } from "lucide-react";
+import DashboardAnalytics from "@/components/dashboard/dashboard-analytics";
 
 type DashboardMetrics = {
   students: number | null;
@@ -76,6 +77,8 @@ export default function DashboardOverview({ metrics }: { metrics: DashboardMetri
           );
         })}
       </section>
+
+      <DashboardAnalytics students={metrics.students} activeStudents={metrics.activeStudents} terms={metrics.terms} activeTerms={metrics.activeTerms} />
 
       {hasDataError ? (
         <section className="panel system-panel" role="alert">

@@ -1269,6 +1269,7 @@ body[data-theme="dark"] .sports-presets-popover-option.is-added{background:#202f
   box-shadow:inset 3px 0 0 #b49b68,inset -3px 0 0 #b49b68
 }
 .numeric-wheel-option.is-edge:not(.is-current){opacity:.28}
+.numeric-wheel-option.is-empty{opacity:0;pointer-events:none}
 .numeric-wheel-hint{text-align:center;color:var(--muted);font-size:9px;line-height:1.65}
 .numeric-wheel-actions{display:flex;justify-content:center}
 .numeric-wheel-actions button{

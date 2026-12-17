@@ -844,3 +844,17 @@ body[data-theme="dark"] .sports-presets-dialog-scroll .sports-preset-card.is-add
 @media(max-width:380px){
   .sports-presets-dialog{width:calc(100vw - 48px)!important;max-height:42dvh!important}
 }
+
+
+/* Refined narrow, centered sports preset panel */
+.sports-presets-dialog{width:min(560px,calc(100% - 48px))!important;margin-inline:auto;border-radius:14px!important}
+@media(max-width:680px){
+  .sports-presets-backdrop{padding:12px 0!important}
+  .sports-presets-dialog{width:min(340px,calc(100vw - 72px))!important;max-width:calc(100vw - 72px)!important;border-radius:12px!important}
+  .sports-presets-dialog-heading{padding:9px 10px 7px!important}
+  .sports-presets-dialog-scroll{padding-inline:9px!important}
+  .sports-presets-dialog-footer{padding-inline:10px!important}
+}
+@media(max-width:380px){
+  .sports-presets-dialog{width:calc(100vw - 64px)!important;max-width:calc(100vw - 64px)!important}
+}

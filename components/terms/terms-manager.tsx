@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Archive, CalendarDays, CheckCircle2, Clock3, FilePlus2, Pencil, Search, X, AlertCircle } from "lucide-react";
 import type { Tables } from "@/lib/supabase/database.types";
 import { archiveTerm, saveTerm } from "@/app/terms/actions";
+import FormSelect from "@/components/shared/form-select";
 
 type Term = Tables<"terms">;
 type TermStatus = Term["status"];
@@ -116,9 +117,7 @@ export default function TermsManager({ initialTerms, loadError }: { initialTerms
           <div><h3>فهرست ترم‌ها</h3><p>{initialTerms.length.toLocaleString("fa-IR")} ترم ثبت‌شده</p></div>
           <div className="students-filters">
             <label className="students-search"><Search size={16}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="عنوان، کد یا توضیحات..." aria-label="جستجوی ترم‌ها"/></label>
-            <select className="students-status-filter" value={status} onChange={(event) => setStatus(event.target.value as "all" | TermStatus)} aria-label="فیلتر وضعیت">
-              <option value="all">همه وضعیت‌ها</option><option value="draft">پیش‌نویس</option><option value="active">فعال</option><option value="completed">پایان‌یافته</option><option value="archived">بایگانی‌شده</option>
-            </select>
+            <FormSelect className="students-status-filter" value={status} onValueChange={value => setStatus(value as "all" | TermStatus)} ariaLabel="فیلتر وضعیت" options={[{ value: "all", label: "همه وضعیت‌ها" }, { value: "draft", label: "پیش‌نویس" }, { value: "active", label: "فعال" }, { value: "completed", label: "پایان‌یافته" }, { value: "archived", label: "بایگانی‌شده" }]}/>
           </div>
         </div>
         <div className="table-wrap">
@@ -149,7 +148,7 @@ export default function TermsManager({ initialTerms, loadError }: { initialTerms
               <label>کد ترم<input name="code" required minLength={2} maxLength={32} dir="ltr" defaultValue={editing?.code ?? ""} placeholder="SPRING-1406"/></label>
               <label>تاریخ شروع<input name="start_date" type="date" required defaultValue={editing?.start_date ?? ""}/></label>
               <label>تاریخ پایان<input name="end_date" type="date" required defaultValue={editing?.end_date ?? ""}/></label>
-              <label>وضعیت<select name="status" defaultValue={editing?.status ?? "draft"}><option value="draft">پیش‌نویس</option><option value="active">فعال</option><option value="completed">پایان‌یافته</option><option value="archived">بایگانی‌شده</option></select></label>
+              <label>وضعیت<FormSelect name="status" defaultValue={editing?.status ?? "draft"} options={[{ value: "draft", label: "پیش‌نویس" }, { value: "active", label: "فعال" }, { value: "completed", label: "پایان‌یافته" }, { value: "archived", label: "بایگانی‌شده" }]}/></label>
               <label className="student-form-full">توضیحات<textarea name="description" rows={3} maxLength={1000} defaultValue={editing?.description ?? ""} placeholder="توضیحات یا نکات اجرایی ترم..."/></label>
             </div>
             {errorMessage && <div className="student-alert student-alert-error" role="alert">{errorMessage}</div>}

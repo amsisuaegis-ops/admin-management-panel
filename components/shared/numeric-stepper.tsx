@@ -119,6 +119,19 @@ export default function NumericStepper({
     frameRef.current = requestAnimationFrame(tick);
   }
 
+  function handleOpenChange(next: boolean) {
+    setOpen(next);
+    if (!next) {
+      pointerActiveRef.current = false;
+      cancelInertia();
+      drag.current.remainder = 0;
+      drag.current.pendingDelta = 0;
+      drag.current.velocity = 0;
+      setVisualOffset(0);
+      setWheelMoving(false);
+    }
+  }
+
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
     if (event.button !== 0) return;
     cancelInertia();
@@ -226,18 +239,9 @@ export default function NumericStepper({
       choose(max);
     } else if (event.key === "Enter") {
       event.preventDefault();
-      setOpen(false);
+      handleOpenChange(false);
     }
   }
-
-  useEffect(() => {
-    if (!open) {
-      cancelInertia();
-      drag.current.remainder = 0;
-      setVisualOffset(0);
-      setWheelMoving(false);
-    }
-  }, [open, cancelInertia]);
 
   useEffect(() => () => cancelInertia(), [cancelInertia]);
 
@@ -246,7 +250,7 @@ export default function NumericStepper({
       <span className="numeric-stepper-label" id={`numeric-label-${id}`}>{label}{required ? " *" : ""}</span>
       <AnchoredPopover
         open={open}
-        onOpenChange={setOpen}
+        onOpenChange={handleOpenChange}
         className="numeric-wheel-popover"
         side="bottom"
         align="end"
@@ -314,7 +318,7 @@ export default function NumericStepper({
           </div>
           <div className="numeric-wheel-hint">برای تغییر سریع، فهرست را بالا یا پایین بکشید؛ رها کنید تا حرکت نرم متوقف شود.</div>
           <div className="numeric-wheel-actions">
-            <button type="button" onClick={() => setOpen(false)}>تأیید</button>
+            <button type="button" onClick={() => handleOpenChange(false)}>تأیید</button>
           </div>
         </div>
       </AnchoredPopover>

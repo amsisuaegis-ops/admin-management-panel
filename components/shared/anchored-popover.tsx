@@ -12,7 +12,7 @@ type AnchoredPopoverProps = {
   side?: "top" | "right" | "bottom" | "left";
   align?: "start" | "center" | "end";
   sideOffset?: number;
-  contentLabel?: string;
+  labelledBy?: string;
 };
 
 /**
@@ -28,7 +28,7 @@ export default function AnchoredPopover({
   side = "bottom",
   align = "start",
   sideOffset = 8,
-  contentLabel
+  labelledBy
 }: AnchoredPopoverProps) {
   return (
     <Popover.Root open={open} onOpenChange={onOpenChange} modal={false}>
@@ -41,8 +41,7 @@ export default function AnchoredPopover({
           sideOffset={sideOffset}
           collisionPadding={12}
           avoidCollisions
-          sticky="partial"
-          aria-label={contentLabel}
+          aria-labelledby={labelledBy}
         >
           {children}
         </Popover.Content>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Search } from "lucide-react";
 import AnchoredPopover from "@/components/shared/anchored-popover";
 
@@ -26,6 +26,7 @@ export default function FormSelect({
   const [internalValue, setInternalValue] = useState(defaultValue);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const selectedValue = value === undefined ? internalValue : value;
   const selected = options.find(option => option.value === selectedValue);
   const showSearch = searchable ?? options.length > 7;
@@ -43,19 +44,6 @@ export default function FormSelect({
 
   return (
     <div className="form-select-control">
-      {name && (
-        <>
-          <input type="hidden" name={name} value={selectedValue}/>
-          <select
-            className="form-select-validation" tabIndex={-1} aria-hidden="true"
-            required={required} value={selectedValue}
-            onChange={() => undefined}
-          >
-            <option value="">{placeholder}</option>
-            {options.map(option => <option key={option.value} value={option.value} disabled={option.disabled}>{option.label}</option>)}
-          </select>
-        </>
-      )}
       <AnchoredPopover
         open={open}
         onOpenChange={next => { setOpen(next); if (!next) setQuery(""); }}
@@ -65,6 +53,7 @@ export default function FormSelect({
         sideOffset={6}
         trigger={
           <button
+            ref={triggerRef}
             type="button"
             className={`form-select-trigger ${className}`}
             disabled={disabled}
@@ -97,6 +86,15 @@ export default function FormSelect({
           </div>
         </div>
       </AnchoredPopover>
+      <select
+        className="form-select-validation" tabIndex={-1} aria-hidden="true"
+        name={name} required={required} disabled={disabled} value={selectedValue}
+        onChange={event => choose(event.target.value)}
+        onInvalid={event => { event.preventDefault(); setOpen(true); triggerRef.current?.focus(); }}
+      >
+        <option value="">{placeholder}</option>
+        {options.map(option => <option key={option.value} value={option.value} disabled={option.disabled}>{option.label}</option>)}
+      </select>
     </div>
   );
 }

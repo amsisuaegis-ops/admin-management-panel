@@ -147,7 +147,7 @@ export default function SportsManager({ styles, students, loadError }: { styles:
         className="sports-presets-popover"
         labelledBy="sports-presets-title"
         side="bottom"
-        align="start"
+        align="end"
         trigger={
           <button type="button" className="sports-open-presets" aria-haspopup="dialog" aria-expanded={presetsOpen}>
             <span className="sports-open-presets-icon"><Plus size={18}/></span>

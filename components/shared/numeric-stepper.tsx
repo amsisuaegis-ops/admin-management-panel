@@ -163,11 +163,17 @@ export default function NumericStepper({
 
   function handleWheel(event: WheelEvent<HTMLDivElement>) {
     event.preventDefault();
+    cancelInertia();
+    drag.current.remainder = 0;
     const multiplier = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 120 : 1;
     applyDelta(event.deltaY * multiplier);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", "Enter"].includes(event.key)) {
+      cancelInertia();
+      drag.current.remainder = 0;
+    }
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       choose(current + (event.key === "ArrowDown" ? 1 : -1) * step);

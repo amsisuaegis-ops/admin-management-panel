@@ -149,7 +149,7 @@ export default function SportsManager({ styles, students, loadError }: { styles:
         open={presetsOpen}
         onOpenChange={setPresetsOpen}
         className="sports-presets-popover"
-        contentLabel="انتخاب سبک ورزشی"
+        labelledBy="sports-presets-title"
         side="bottom"
         align="start"
         trigger={

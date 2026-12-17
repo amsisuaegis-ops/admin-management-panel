@@ -28,7 +28,6 @@ export default function NumericStepper({
   const id = useId().replace(/:/g, "");
   const parsed = value === "" ? min : Number(value);
   const current = Math.min(max, Math.max(min, Number.isFinite(parsed) ? parsed : min));
-  valueRef.current = current;
 
   const stepCount = Math.max(0, Math.ceil((max - min) / step - 1e-8));
   const currentIndex = Math.min(stepCount, Math.max(0, Math.round((current - min) / step)));
@@ -40,6 +39,10 @@ export default function NumericStepper({
       index: start + index
     }));
   }, [currentIndex, max, min, step, stepCount]);
+
+  useEffect(() => {
+    valueRef.current = current;
+  }, [current]);
 
   function normalize(next: number) {
     if (next <= min) return min;
@@ -210,7 +213,6 @@ export default function NumericStepper({
             aria-labelledby={`numeric-label-${id}`}
             aria-haspopup="listbox"
             aria-expanded={open}
-            aria-required={required}
           >
             <strong>{value === "" ? placeholder : current.toLocaleString("fa-IR", { maximumFractionDigits: 3 })}</strong>
             <ChevronDown size={15} aria-hidden="true" />

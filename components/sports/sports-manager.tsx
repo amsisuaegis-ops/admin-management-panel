@@ -2,10 +2,16 @@
 
 import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Dumbbell, Plus, Pencil, Power, Save, X, AlertCircle } from "lucide-react";
+import { Dumbbell, Plus, Pencil, Power, Save, X, AlertCircle, Swords, Activity, Sparkles } from "lucide-react";
 import { saveSportStyle, setSportStyleActive } from "@/app/sports/actions";
 
 type Style = { id: string; name: string; description: string | null; is_active: boolean; created_at: string };
+
+const stylePresets = [
+  { group: "قدرتی و مهارتی", icon: Activity, items: [["کلیستنیکس", "تمرینات وزن بدن، قدرت نسبی، تعادل و مهارت‌های پیشرفته"], ["بدنسازی", "تمرینات قدرتی و مقاومتی"], ["فیتنس", "آمادگی جسمانی و استقامت"], ["ژیمناستیک", "قدرت، انعطاف‌پذیری و تعادل"]] },
+  { group: "ورزش‌های رزمی", icon: Swords, items: [["کاراته", "آموزش تکنیک‌ها و فرم‌های کاراته"], ["تکواندو", "تکنیک‌های پا، فرم و مبارزه"], ["بوکس", "مهارت‌های پایه و آمادگی بوکس"], ["کیک‌بوکسینگ", "ترکیب تکنیک‌های مشت و لگد"], ["جودو", "فنّون پرتاب و کنترل"], ["کشتی", "تکنیک‌های پایه کشتی"], ["MMA", "تمرینات ترکیبی هنرهای رزمی"]] },
+  { group: "سایر رشته‌ها", icon: Sparkles, items: [["بدمینتون", "مهارت‌های تکنیکی و آمادگی ویژه"], ["یوگا", "تنفس، انعطاف و تعادل"], ["پیلاتس", "کنترل مرکزی بدن"], ["پارکور", "مهارت‌های جابه‌جایی و کنترل بدن"]] },
+];
 
 export default function SportsManager({ styles, loadError }: { styles: Style[]; loadError: string | null }) {
   const router = useRouter();
@@ -37,7 +43,7 @@ export default function SportsManager({ styles, loadError }: { styles: Style[]; 
     <div className="module-heading"><div><div className="eyebrow"><span className="live-dot"/> مدیریت رشته‌ها و سبک‌ها</div><h1>سبک‌های ورزشی</h1><p>سبک‌های مجموعه را تعریف کنید تا در برنامه‌های تمرینی قابل انتخاب باشند.</p></div><button className="button button-primary" onClick={() => { setEditing(null); setError(""); setOpen(true); }}><Plus size={16}/> افزودن سبک</button></div>
     {message && <div className="student-alert student-alert-success" role="status">{message}</div>}
     {(error || loadError) && <div className="student-alert student-alert-error" role="alert"><AlertCircle size={16}/>{error || loadError}</div>}
-    <div className="training-style-grid">
+    <section className="sports-presets"><div className="sports-presets-heading"><div><span className="eyebrow"><Sparkles size={13}/> شروع سریع</span><h2>انتخاب از سبک‌های پیشنهادی</h2><p>با یک انتخاب، سبک را به فهرست مجموعه اضافه کنید.</p></div><span className="sports-presets-count">{styles.length.toLocaleString("fa-IR")} سبک ثبت‌شده</span></div>{stylePresets.map(group => <div className="sports-preset-group" key={group.group}><h3><group.icon size={16}/>{group.group}</h3><div className="sports-preset-grid">{group.items.map(([name, description]) => { const exists = styles.some(style => style.name.trim().toLocaleLowerCase() === name.toLocaleLowerCase()); return <button type="button" className={"sports-preset-card" + (exists ? " is-added" : "")} key={name} disabled={exists || pending} onClick={() => { const data = new FormData(); data.set("name", name); data.set("description", description); startTransition(async () => { const result = await saveSportStyle(data); if (result.error) setError(result.error); else { setMessage(result.success ?? "سبک اضافه شد."); setError(""); router.refresh(); } }); }}><span className="sports-preset-mark">{exists ? "✓" : "+"}</span><strong>{name}</strong><small>{exists ? "به مجموعه اضافه شده" : description}</small></button>; })}</div></div>)}</section><div className="sports-custom-divider"><span>سبک‌های ثبت‌شده مجموعه</span></div><div className="training-style-grid">
       {styles.map(style => <article className="panel training-style-card" key={style.id}>
         <div className="training-style-icon"><Dumbbell size={20}/></div>
         <div className="training-style-copy"><h3>{style.name}</h3><p>{style.description || "بدون توضیحات"}</p><span className={style.is_active ? "status-pill status-done" : "status-pill status-blocked"}>{style.is_active ? "فعال" : "غیرفعال"}</span></div>

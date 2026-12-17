@@ -15,7 +15,7 @@ type NumericStepperProps = {
   onChange: (value: string) => void;
 };
 
-const ROW_HEIGHT = 26;
+const ROW_HEIGHT = 24;
 const VISIBLE_ROWS = 9;
 
 export default function NumericStepper({

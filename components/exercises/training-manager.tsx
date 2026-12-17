@@ -1,0 +1,80 @@
+"use client";
+
+import { useState, useTransition, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { Activity, Plus, Save, Trash2, AlertCircle, ClipboardList } from "lucide-react";
+import { createTrainingProgram } from "@/app/exercises/actions";
+
+type Student = { id: string; student_code: string; first_name: string; last_name: string; email: string | null; auth_user_id: string | null };
+type Style = { id: string; name: string };
+type Exercise = { name: string; instructions: string; sets: string; reps: string; duration: string; rest: string };
+type Program = { id: string; title: string; status: string; created_at: string; students: { first_name: string; last_name: string; student_code: string } | null; sports_styles: { name: string } | null; training_exercises: { id: string; name: string; sets_count: number; reps_count: number | null; duration_seconds: number | null; rest_seconds: number }[] };
+
+const emptyExercise = (): Exercise => ({ name: "", instructions: "", sets: "3", reps: "10", duration: "", rest: "60" });
+
+export default function TrainingManager({ students, styles, programs, loadError }: { students: Student[]; styles: Style[]; programs: Program[]; loadError: string | null }) {
+  const router = useRouter();
+  const [exercises, setExercises] = useState<Exercise[]>([emptyExercise()]);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [pending, startTransition] = useTransition();
+
+  function updateExercise(index: number, key: keyof Exercise, value: string) {
+    setExercises(current => current.map((item, i) => i === index ? { ...item, [key]: value } : item));
+  }
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    form.set("exercise_count", String(exercises.length));
+    exercises.forEach((exercise, index) => {
+      form.set(`exercise_${index}_name`, exercise.name);
+      form.set(`exercise_${index}_instructions`, exercise.instructions);
+      form.set(`exercise_${index}_sets`, exercise.sets);
+      form.set(`exercise_${index}_reps`, exercise.reps);
+      form.set(`exercise_${index}_duration`, exercise.duration);
+      form.set(`exercise_${index}_rest`, exercise.rest);
+    });
+    startTransition(async () => {
+      const result = await createTrainingProgram(form);
+      if (result.error) { setError(result.error); setMessage(""); return; }
+      setMessage(result.success ?? "برنامه ثبت شد."); setError(""); setExercises([emptyExercise()]); event.currentTarget.reset(); router.refresh();
+    });
+  }
+
+  return <div className="content students-content training-content">
+    <div className="module-heading"><div><div className="eyebrow"><span className="live-dot"/> برنامه‌ریزی و اختصاص تمرین</div><h1>برنامه‌های تمرینی</h1><p>برای هر هنرجو برنامه بسازید، ست و تکرار یا زمان حرکت را تعیین و منتشر کنید.</p></div></div>
+    {message && <div className="student-alert student-alert-success" role="status">{message}</div>}
+    {(error || loadError) && <div className="student-alert student-alert-error" role="alert"><AlertCircle size={16}/>{error || loadError}</div>}
+    <section className="panel training-builder">
+      <div className="panel-heading"><div><h3><Activity size={17}/> ساخت برنامه جدید</h3><p>برنامه منتشرشده در پنل هنرجوی انتخاب‌شده نمایش داده می‌شود.</p></div></div>
+      {!students.length || !styles.length ? <div className="training-empty">برای ساخت برنامه، ابتدا باید حداقل یک هنرجوی فعال و یک سبک ورزشی فعال ثبت شده باشد.</div> : <form onSubmit={submit}>
+        <div className="student-form-grid">
+          <label>هنرجو *<select name="student_id" required defaultValue=""><option value="" disabled>انتخاب هنرجو</option>{students.map(s => <option key={s.id} value={s.id}>{s.first_name} {s.last_name} · {s.student_code}{s.auth_user_id ? " · حساب متصل" : " · بدون حساب"}</option>)}</select></label>
+          <label>سبک ورزشی *<select name="style_id" required defaultValue=""><option value="" disabled>انتخاب سبک</option>{styles.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
+          <label>عنوان برنامه *<input name="title" required minLength={2} maxLength={160} placeholder="مثلاً برنامه قدرت و تعادل"/></label>
+          <label>وضعیت انتشار<select name="status" defaultValue="draft"><option value="draft">پیش‌نویس</option><option value="published">انتشار برای هنرجو</option></select></label>
+          <label>تاریخ شروع<input name="starts_on" type="date"/></label><label>تاریخ پایان<input name="ends_on" type="date"/></label>
+          <label className="student-form-full">توضیحات<textarea name="description" rows={2} maxLength={1500} placeholder="هدف و نکات کلی برنامه..."/></label>
+        </div>
+        <div className="training-exercises-heading"><h3>حرکت‌های برنامه</h3><button type="button" className="student-edit-button" onClick={() => setExercises(items => items.length < 40 ? [...items, emptyExercise()] : items.length)} disabled={exercises.length >= 40}><Plus size={14}/> افزودن حرکت</button></div>
+        <div className="training-exercise-list">{exercises.map((exercise, index) => <article className="training-exercise-editor" key={index}>
+          <div className="training-exercise-title"><strong>حرکت {index + 1}</strong>{exercises.length > 1 && <button type="button" className="training-remove-button" onClick={() => setExercises(items => items.filter((_, i) => i !== index))} aria-label="حذف حرکت"><Trash2 size={15}/></button>}</div>
+          <div className="student-form-grid">
+            <label>نام حرکت *<input required minLength={2} maxLength={160} value={exercise.name} onChange={e => updateExercise(index,"name",e.target.value)} placeholder="مثلاً شنا سوئدی"/></label>
+            <label>تعداد ست *<input required type="number" min="1" max="30" value={exercise.sets} onChange={e => updateExercise(index,"sets",e.target.value)}/></label>
+            <label>تکرار در هر ست<input type="number" min="1" max="500" value={exercise.reps} onChange={e => updateExercise(index,"reps",e.target.value)} placeholder="مثلاً ۱۲"/></label>
+            <label>زمان هر ست (ثانیه)<input type="number" min="1" max="86400" value={exercise.duration} onChange={e => updateExercise(index,"duration",e.target.value)} placeholder="مثلاً ۴۵"/></label>
+            <label>استراحت بین ست‌ها (ثانیه)<input type="number" min="0" max="3600" value={exercise.rest} onChange={e => updateExercise(index,"rest",e.target.value)}/></label>
+            <label className="student-form-full">نکات اجرای حرکت<textarea rows={2} maxLength={1500} value={exercise.instructions} onChange={e => updateExercise(index,"instructions",e.target.value)} placeholder="نکات فنی و توضیحات لازم برای هنرجو..."/></label>
+          </div>
+        </article>)}</div>
+        <div className="student-modal-actions"><button className="button button-primary" disabled={pending}><Save size={15}/>{pending ? "در حال ذخیره..." : "ذخیره برنامه تمرینی"}</button></div>
+      </form>}
+    </section>
+    <div className="section-title-row training-list-heading"><div><h2>برنامه‌های ثبت‌شده</h2><p>وضعیت انتشار و جزئیات هر برنامه</p></div><span className="panel-kicker">{programs.length.toLocaleString("fa-IR")} برنامه</span></div>
+    <div className="training-program-list">{programs.map(program => <article className="panel training-program-card" key={program.id}>
+      <div className="training-program-top"><div><span className={program.status === "published" ? "status-pill status-done" : "status-pill status-wait"}>{program.status === "published" ? "منتشرشده" : program.status === "archived" ? "بایگانی" : "پیش‌نویس"}</span><h3>{program.title}</h3><p>{program.students ? `${program.students.first_name} ${program.students.last_name} · ${program.students.student_code}` : "هنرجو"} — {program.sports_styles?.name ?? "سبک ورزشی"}</p></div><ClipboardList size={20}/></div>
+      <div className="training-program-exercises">{(program.training_exercises ?? []).map((item, i) => <div key={item.id}><strong>{i + 1}. {item.name}</strong><span>{item.sets_count} ست{item.reps_count ? ` × ${item.reps_count} تکرار` : ""}{item.duration_seconds ? ` · ${item.duration_seconds} ثانیه` : ""}{item.rest_seconds ? ` · استراحت ${item.rest_seconds} ثانیه` : ""}</span></div>)}</div>
+    </article>)}{!programs.length && <div className="panel training-empty">هنوز برنامه تمرینی ثبت نشده است.</div>}</div>
+  </div>;
+}

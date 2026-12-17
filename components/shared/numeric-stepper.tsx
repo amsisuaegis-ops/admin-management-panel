@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type PointerEvent, type WheelEvent, type KeyboardEvent } from "react";
-import { Check, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import AnchoredPopover from "@/components/shared/anchored-popover";
 
 type NumericStepperProps = {
@@ -28,6 +28,9 @@ export default function NumericStepper({
   const frameRef = useRef<number | null>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const pointerActiveRef = useRef(false);
+  const pendingValueRef = useRef<string | null>(null);
+  const notifyFrameRef = useRef<number | null>(null);
+  const onChangeRef = useRef(onChange);
   const id = useId().replace(/:/g, "");
   const parsed = value === "" ? min : Number(value);
   const current = Math.min(max, Math.max(min, Number.isFinite(parsed) ? parsed : min));
@@ -51,6 +54,31 @@ export default function NumericStepper({
     valueRef.current = current;
   }, [current]);
 
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
+
+  function flushChange(value?: string) {
+    if (notifyFrameRef.current !== null) {
+      cancelAnimationFrame(notifyFrameRef.current);
+      notifyFrameRef.current = null;
+    }
+    const next = value ?? pendingValueRef.current;
+    pendingValueRef.current = null;
+    if (next !== null && next !== undefined) onChangeRef.current(next);
+  }
+
+  function emitChange(next: number) {
+    pendingValueRef.current = String(Number(next.toFixed(4)));
+    if (notifyFrameRef.current !== null) return;
+    notifyFrameRef.current = requestAnimationFrame(() => {
+      notifyFrameRef.current = null;
+      const pending = pendingValueRef.current;
+      pendingValueRef.current = null;
+      if (pending !== null) onChangeRef.current(pending);
+    });
+  }
+
   function setTrackOffset(offset: number) {
     if (trackRef.current) trackRef.current.style.transform = `translate3d(0, ${offset}px, 0)`;
   }
@@ -68,7 +96,7 @@ export default function NumericStepper({
     drag.current.remainder = 0;
     setTrackOffset(0);
     setWheelMoving(false);
-    onChange(String(Number(safe.toFixed(4))));
+    flushChange(String(Number(safe.toFixed(4))));
   }
 
   const cancelInertia = useCallback(() => {
@@ -88,7 +116,7 @@ export default function NumericStepper({
       state.remainder -= steps * ROW_HEIGHT;
       if (after !== before) {
         valueRef.current = after;
-        onChange(String(Number(after.toFixed(4))));
+        emitChange(after);
       } else {
         state.remainder = 0;
       }
@@ -127,6 +155,7 @@ export default function NumericStepper({
     setOpen(next);
     if (!next) {
       pointerActiveRef.current = false;
+      flushChange();
       cancelInertia();
       drag.current.remainder = 0;
       drag.current.pendingDelta = 0;
@@ -247,7 +276,10 @@ export default function NumericStepper({
     }
   }
 
-  useEffect(() => () => cancelInertia(), [cancelInertia]);
+  useEffect(() => () => {
+    cancelInertia();
+    if (notifyFrameRef.current !== null) cancelAnimationFrame(notifyFrameRef.current);
+  }, [cancelInertia]);
 
   return (
     <div className="numeric-stepper-field">
@@ -315,7 +347,6 @@ export default function NumericStepper({
                   className={`numeric-wheel-option ${number === current ? "is-current" : ""} ${index === 0 || index === stepCount ? "is-edge" : ""}`}
                 >
                   <span>{number.toLocaleString("fa-IR", { maximumFractionDigits: 3 })}</span>
-                  {number === current && <Check size={14} aria-hidden="true" />}
                 </div>
               ))}
             </div>

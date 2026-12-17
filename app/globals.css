@@ -591,3 +591,9 @@ body[data-theme="dark"] .activity-card:hover .activity-card-action{background:#3
   .activity-card{gap:6px}
   .activity-card-copy{min-width:0}
 }
+
+/* Switch markup places its visible label between input and track */
+.activity-compact-toggle input:checked~.activity-switch-track{background:var(--purple)}
+.activity-compact-toggle input:checked~.activity-switch-track>span{transform:translateX(-11px)}
+.activity-compact-toggle input:focus-visible~.activity-switch-track{outline:3px solid #7357d933;outline-offset:2px}
+body[data-theme="dark"] .activity-compact-toggle input:checked~.activity-switch-track{background:#8068df}

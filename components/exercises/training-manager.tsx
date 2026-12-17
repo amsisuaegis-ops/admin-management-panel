@@ -24,7 +24,7 @@ export default function TrainingManager({ students, styles, programs, loadError 
   }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;\n    const form = new FormData(formElement);
     form.set("exercise_count", String(exercises.length));
     exercises.forEach((exercise, index) => {
       form.set(`exercise_${index}_name`, exercise.name);
@@ -37,7 +37,7 @@ export default function TrainingManager({ students, styles, programs, loadError 
     startTransition(async () => {
       const result = await createTrainingProgram(form);
       if (result.error) { setError(result.error); setMessage(""); return; }
-      setMessage(result.success ?? "برنامه ثبت شد."); setError(""); setExercises([emptyExercise()]); event.currentTarget.reset(); router.refresh();
+      setMessage(result.success ?? "برنامه ثبت شد."); setError(""); setExercises([emptyExercise()]); formElement.reset(); router.refresh();
     });
   }
 
@@ -56,7 +56,7 @@ export default function TrainingManager({ students, styles, programs, loadError 
           <label>تاریخ شروع<input name="starts_on" type="date"/></label><label>تاریخ پایان<input name="ends_on" type="date"/></label>
           <label className="student-form-full">توضیحات<textarea name="description" rows={2} maxLength={1500} placeholder="هدف و نکات کلی برنامه..."/></label>
         </div>
-        <div className="training-exercises-heading"><h3>حرکت‌های برنامه</h3><button type="button" className="student-edit-button" onClick={() => setExercises(items => items.length < 40 ? [...items, emptyExercise()] : items.length)} disabled={exercises.length >= 40}><Plus size={14}/> افزودن حرکت</button></div>
+        <div className="training-exercises-heading"><h3>حرکت‌های برنامه</h3><button type="button" className="student-edit-button" onClick={() => setExercises(items => items.length < 40 ? [...items, emptyExercise()] : items)} disabled={exercises.length >= 40}><Plus size={14}/> افزودن حرکت</button></div>
         <div className="training-exercise-list">{exercises.map((exercise, index) => <article className="training-exercise-editor" key={index}>
           <div className="training-exercise-title"><strong>حرکت {index + 1}</strong>{exercises.length > 1 && <button type="button" className="training-remove-button" onClick={() => setExercises(items => items.filter((_, i) => i !== index))} aria-label="حذف حرکت"><Trash2 size={15}/></button>}</div>
           <div className="student-form-grid">

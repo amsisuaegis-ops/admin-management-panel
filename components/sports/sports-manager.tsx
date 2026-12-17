@@ -2,7 +2,7 @@
 
 import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Dumbbell, Plus, Pencil, Power, Save, X, AlertCircle, Swords, Activity, Sparkles } from "lucide-react";
+import { Dumbbell, Plus, Pencil, Power, Save, X, Trash2, AlertCircle, Swords, Activity, Sparkles } from "lucide-react";
 import { saveSportStyle, setSportStyleActive } from "@/app/sports/actions";
 import { createTrainingProgram } from "@/app/exercises/actions";
 

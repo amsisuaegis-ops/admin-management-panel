@@ -24,7 +24,8 @@ export default function TrainingManager({ students, styles, programs, loadError 
   }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const formElement = event.currentTarget;\n    const form = new FormData(formElement);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     form.set("exercise_count", String(exercises.length));
     exercises.forEach((exercise, index) => {
       form.set(`exercise_${index}_name`, exercise.name);

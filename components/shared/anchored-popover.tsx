@@ -33,7 +33,7 @@ export default function AnchoredPopover({
   onOpenAutoFocus
 }: AnchoredPopoverProps) {
   return (
-    <Popover.Root open={open} onOpenChange={onOpenChange} modal={false} dir="rtl">
+    <Popover.Root open={open} onOpenChange={onOpenChange} modal={false}>
       <Popover.Trigger asChild>{trigger}</Popover.Trigger>
       <Popover.Portal>
         <Popover.Content

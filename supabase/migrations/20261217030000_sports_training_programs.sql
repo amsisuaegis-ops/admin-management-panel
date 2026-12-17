@@ -190,12 +190,25 @@ with check ((select private.has_permission('exercises.update')));
 revoke all on public.sports_styles, public.training_programs, public.training_exercises from anon, authenticated;
 grant select, insert, update on public.sports_styles, public.training_programs, public.training_exercises to authenticated;
 
+-- Allow an authorized manager to grant only the dedicated student role.
+create policy "student_role_assignment_authorized"
+on public.app_user_roles for insert to authenticated
+with check (
+  (select private.has_permission('students.update'))
+  and exists (
+    select 1 from public.app_roles r
+    where r.id = app_user_roles.role_id and r.code = 'student'
+  )
+);
+
+grant insert on public.app_user_roles to authenticated;
+
 -- An administrator links an existing login by exact email; the linked account receives
 -- only the student-portal role in addition to any roles it already has.
 create or replace function public.link_student_account(p_student_id uuid, p_email text)
 returns boolean
 language plpgsql
-security definer
+security invoker
 set search_path = ''
 as $$
 declare
@@ -256,7 +269,7 @@ create or replace function public.create_training_program(
 )
 returns uuid
 language plpgsql
-security definer
+security invoker
 set search_path = ''
 as $$
 declare

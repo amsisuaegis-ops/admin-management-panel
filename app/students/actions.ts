@@ -96,7 +96,7 @@ export async function linkStudentLogin(studentId: string): Promise<ActionResult>
     p_student_id: studentId,
     p_email: student.email
   } as never);
-  if (error) return { error: error.message.includes("account_not_found") ? "حساب کاربری فعالی با این ایمیل پیدا نشد؛ ابتدا حساب ورود هنرجو را ایجاد کنید." : "اتصال حساب انجام نشد. ممکن است این حساب به هنرجوی دیگری متصل باشد." };
+  if (error) return { error: error.message.includes("account_not_found") ? "حساب کاربری فعالی با این ایمیل پیدا نشد؛ ابتدا حساب ورود هنرجو را ایجاد کنید." : error.message.includes("account_has_other_role") ? "این حساب نقش مدیریتی یا کارمندی دارد و برای اتصال به هنرجو مناسب نیست." : "اتصال حساب انجام نشد. ممکن است این حساب به هنرجوی دیگری متصل باشد." };
 
   revalidatePath("/students");
   revalidatePath("/my-training");

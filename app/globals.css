@@ -990,6 +990,7 @@ body[data-theme="dark"] .sports-presets-dialog-scroll .sports-preset-card.is-add
   scrollbar-width:thin;scrollbar-color:#b7acd9 transparent;
 }
 .sports-quick-program-modal .student-modal-heading{margin-bottom:14px}
+.sports-quick-program-modal .student-modal-heading h2{font-size:16px;margin:3px 0}
 .sports-quick-program-modal .student-form-grid{gap:12px 14px}
 .sports-quick-program-modal .student-form-grid label,
 .sports-quick-program-modal .sports-number-field{display:flex;flex-direction:column;gap:7px;min-width:0;font-size:12px;font-weight:600;line-height:1.7;color:var(--foreground)}

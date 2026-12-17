@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Activity, CalendarDays, Users, UserRoundCheck, CircleAlert, Database,
   GripVertical, Plus, X, RotateCcw, ChevronUp, ChevronDown, LayoutGrid,
@@ -33,38 +33,40 @@ function formatCount(value: number | null) {
 
 export default function DashboardCustomizer({ metrics }: { metrics: DashboardMetrics }) {
   const [widgets, setWidgets] = useState<WidgetId[]>(DEFAULT_WIDGETS);
-  const [ready, setReady] = useState(false);
+  const preferencesLoaded = useRef(false);
   const [editorOpen, setEditorOpen] = useState(false);
   const [dragged, setDragged] = useState<WidgetId | null>(null);
   const hasDataError = Object.values(metrics).some((value) => value === null);
 
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed: unknown = JSON.parse(saved);
-        if (Array.isArray(parsed)) {
-          const valid = parsed.filter((id): id is WidgetId =>
-            WIDGETS.some((widget) => widget.id === id)
-          );
-          setWidgets([...new Set(valid)]);
+    const frame = window.requestAnimationFrame(() => {
+      try {
+        const saved = window.localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed: unknown = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            const valid = parsed.filter((id): id is WidgetId =>
+              WIDGETS.some((widget) => widget.id === id)
+            );
+            setWidgets([...new Set(valid)]);
+          }
         }
+      } catch {
+        // Keep the default dashboard when saved preferences are unavailable.
       }
-    } catch {
-      // Keep the default dashboard when saved preferences are unavailable.
-    }
-    setReady(true);
+      preferencesLoaded.current = true;
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, []);
 
   useEffect(() => {
-    if (ready) {
-      try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(widgets));
-      } catch {
-        // The dashboard remains usable when browser storage is disabled.
-      }
+    if (!preferencesLoaded.current) return;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(widgets));
+    } catch {
+      // The dashboard remains usable when browser storage is disabled.
     }
-  }, [ready, widgets]);
+  }, [widgets]);
 
   function moveWidget(id: WidgetId, target: WidgetId) {
     setWidgets((current) => {

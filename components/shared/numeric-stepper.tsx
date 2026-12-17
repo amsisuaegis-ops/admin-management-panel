@@ -25,6 +25,8 @@ export default function NumericStepper({
   const parsed = value === "" ? min : Number(value);
   const current = Math.min(max, Math.max(min, Number.isFinite(parsed) ? parsed : min));
 
+  const labelId = label.replace(/\s+/g, "-");
+
   // Keep a stable nine-row wheel around the selected value instead of rendering
   // thousands of options for long-duration fields.
   const visibleValues = useMemo(() => {
@@ -108,7 +110,7 @@ export default function NumericStepper({
             className="numeric-wheel-list"
             role="listbox"
             aria-label={label}
-            aria-activedescendant={`numeric-wheel-${label.replace(/\\s+/g, "-")}-${current}`}
+            aria-activedescendant={`numeric-wheel-${labelId}-${current}`}
             onWheel={handleWheel}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
@@ -126,7 +128,7 @@ export default function NumericStepper({
               <button
                 type="button"
                 role="option"
-                id={`numeric-wheel-${label.replace(/\\s+/g, "-")}-${number}`}
+                id={`numeric-wheel-${labelId}-${number}`}
                 aria-selected={number === current}
                 key={number}
                 className={`numeric-wheel-option ${number === current ? "is-current" : ""} ${index === 0 || index === visibleValues.length - 1 ? "is-edge" : ""}`}

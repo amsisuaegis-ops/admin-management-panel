@@ -2,7 +2,7 @@
 
 import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Activity, Plus, Save, Trash2, AlertCircle, ClipboardList } from "lucide-react";
+import { Activity, Plus, Save, Trash2, AlertCircle, ClipboardList, Sparkles } from "lucide-react";
 import { createTrainingProgram } from "@/app/exercises/actions";
 
 type Student = { id: string; student_code: string; first_name: string; last_name: string; email: string | null; auth_user_id: string | null };

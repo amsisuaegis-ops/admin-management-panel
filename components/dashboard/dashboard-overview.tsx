@@ -1,4 +1,6 @@
-import { Activity, CalendarDays, Users, UserRoundCheck, CircleAlert, Database } from "lucide-react";
+import { Activity, CalendarDays, Users, UserRoundCheck, CircleAlert, Database, ArrowUpLeft } from "lucide-react";
+import Link from "next/link";
+import { navGroups } from "@/lib/dashboard-data";
 
 type DashboardMetrics = {
   students: number | null;
@@ -45,6 +47,24 @@ export default function DashboardOverview({ metrics }: { metrics: DashboardMetri
     }
   ];
 
+  const routeByLabel: Record<string, string> = {
+    "داشبورد": "/",
+    "هنرجویان": "/students",
+    "ترم‌ها": "/terms",
+    "کلاس‌ها و جلسات": "/classes",
+    "سبک‌های ورزشی": "/sports",
+    "تمرین‌ها": "/exercises",
+    "درخواست‌های ثبت‌نام": "/enrollment-requests",
+    "تعرفه‌ها و شهریه": "/pricing",
+    "امور مالی": "/finance",
+    "اعلان‌ها": "/announcements",
+    "یادآوری‌ها": "/reminders",
+    "تبلیغات و بنرها": "/banners",
+    "تلگرام": "/telegram",
+    "گزارش‌ها": "/reports",
+    "تنظیمات سایت": "/settings"
+  };
+
   return (
     <div className="content dashboard-content">
       <section className="welcome-row">
@@ -75,6 +95,40 @@ export default function DashboardOverview({ metrics }: { metrics: DashboardMetri
             </article>
           );
         })}
+      </section>
+
+      <section className="activity-directory" aria-label="دسترسی سریع به بخش‌های پنل">
+        <div className="section-title-row activity-directory-heading">
+          <div><h2>دسترسی سریع به بخش‌ها</h2><p>همه ابزارهای مدیریتی، مرتب و دسته‌بندی‌شده</p></div>
+          <span className="dashboard-caption">{navGroups.reduce((total, group) => total + group.items.length, 0).toLocaleString("fa-IR")} بخش</span>
+        </div>
+        <div className="activity-category-grid">
+          {navGroups.filter((group) => group.title !== "نمای کلی").map((group) => {
+            const GroupIcon = group.items[0]?.icon ?? Activity;
+            return (
+              <section className="activity-category" key={group.title}>
+                <div className="activity-category-heading">
+                  <span className="activity-category-icon"><GroupIcon size={16} /></span>
+                  <h3>{group.title}</h3>
+                  <span className="activity-category-count">{group.items.length.toLocaleString("fa-IR")}</span>
+                </div>
+                <div className="activity-card-grid">
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    const href = routeByLabel[item.label] ?? "/";
+                    return (
+                      <Link className="activity-card" href={href} key={item.label}>
+                        <span className="activity-card-icon"><Icon size={16} /></span>
+                        <span className="activity-card-copy"><strong>{item.label}</strong><small>ورود به بخش</small></span>
+                        <ArrowUpLeft className="activity-card-arrow" size={14} />
+                      </Link>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
+        </div>
       </section>
 
       {hasDataError ? (

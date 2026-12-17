@@ -219,6 +219,7 @@ export default function NumericStepper({
             aria-labelledby={`numeric-label-${id}`}
             aria-haspopup="listbox"
             aria-expanded={open}
+            aria-controls={`numeric-wheel-list-${id}`}
           >
             <strong>{value === "" ? placeholder : current.toLocaleString("fa-IR", { maximumFractionDigits: 3 })}</strong>
             <ChevronDown size={15} aria-hidden="true" />
@@ -228,6 +229,7 @@ export default function NumericStepper({
         <div className="numeric-wheel-panel">
           <div className="numeric-wheel-caption">{label}</div>
           <div
+            id={`numeric-wheel-list-${id}`}
             className="numeric-wheel-list"
             role="listbox"
             aria-label={label}

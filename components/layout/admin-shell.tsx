@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowDownLeft, Bell, ChevronDown, CircleHelp, Command, Menu, X } from "lucide-react";
+import { ArrowDownLeft, Bell, ChevronDown, CircleHelp, Command, Menu, Moon, Sun, X } from "lucide-react";
 import SignOutButton from "@/components/auth/sign-out-button";
 import { navGroups } from "@/lib/dashboard-data";
 
@@ -14,6 +14,12 @@ const routeByLabel: Record<string, string> = {
 
 export default function AdminShell({ children, activeSection }: { children: React.ReactNode; activeSection: string }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [darkMode, setDarkMode] = useState(false);
+
+  useEffect(() => {
+    document.body.dataset.theme = darkMode ? "dark" : "light";
+  }, [darkMode]);
+
   return (
     <main className="app-shell">
       {sidebarOpen && <button className="mobile-backdrop" aria-label="بستن منو" onClick={() => setSidebarOpen(false)} />}
@@ -48,6 +54,16 @@ export default function AdminShell({ children, activeSection }: { children: Reac
             <div className="breadcrumb"><span>مرکز مدیریت</span><span className="crumb-slash">/</span><strong>{activeSection}</strong></div>
           </div>
           <div className="topbar-left">
+            <button
+              className="icon-button theme-toggle"
+              type="button"
+              onClick={() => setDarkMode((current) => !current)}
+              aria-label={darkMode ? "فعال‌کردن پوسته روشن" : "فعال‌کردن پوسته تیره"}
+              aria-pressed={darkMode}
+              title={darkMode ? "پوسته روشن" : "پوسته تیره"}
+            >
+              {darkMode ? <Sun size={18}/> : <Moon size={18}/>}
+            </button>
             <div className="search-box" aria-label="جستجوی سراسری در نسخه بعدی"><span>جستجوی سراسری به‌زودی</span></div>
             <button className="icon-button notification-button" aria-label="اعلان‌ها" disabled><Bell size={19}/></button>
             <div className="top-divider"/><div className="top-user"><div className="profile-avatar small">A</div><ChevronDown size={15}/></div>

@@ -39,7 +39,7 @@ export default function NumericStepper({
       value: Number((start + index >= stepCount ? max : min + (start + index) * step).toFixed(4)),
       index: start + index
     }));
-  }, [currentIndex, min, step, stepCount]);
+  }, [currentIndex, max, min, step, stepCount]);
 
   function normalize(next: number) {
     if (next <= min) return min;

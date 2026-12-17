@@ -22,7 +22,7 @@ export default function NumericStepper({
   label, value, min, max, step = 1, required = false, placeholder = "انتخاب عدد", onChange
 }: NumericStepperProps) {
   const [open, setOpen] = useState(false);
-  const drag = useRef({ startY: 0, startTime: 0, lastY: 0, lastTime: 0, pendingDelta: 0, velocity: 0, remainder: 0, moved: false, tapValue: null as number | null });
+  const drag = useRef({ startY: 0, startTime: 0, lastY: 0, lastTime: 0, pendingDelta: 0, distance: 0, velocity: 0, remainder: 0, moved: false, tapValue: null as number | null });
   const valueRef = useRef(min);
   const frameRef = useRef<number | null>(null);
   const id = useId().replace(/:/g, "");
@@ -114,6 +114,7 @@ export default function NumericStepper({
       lastY: event.clientY,
       lastTime: performance.now(),
       pendingDelta: 0,
+      distance: 0,
       velocity: 0,
       remainder: 0,
       moved: false,
@@ -132,7 +133,8 @@ export default function NumericStepper({
     state.lastTime = now;
     if (!state.moved) {
       state.pendingDelta += delta;
-      if (Math.abs(state.startY - event.clientY) < 5) return;
+      state.distance += Math.abs(delta);
+      if (state.distance < 5) return;
       state.moved = true;
       state.velocity = state.pendingDelta / Math.max(1, now - state.startTime);
       applyDelta(state.pendingDelta);
@@ -157,6 +159,7 @@ export default function NumericStepper({
     drag.current.moved = false;
     drag.current.remainder = 0;
     drag.current.pendingDelta = 0;
+    drag.current.distance = 0;
     drag.current.velocity = 0;
     cancelInertia();
   }
@@ -244,6 +247,7 @@ export default function NumericStepper({
               drag.current.moved = false;
               drag.current.remainder = 0;
               drag.current.pendingDelta = 0;
+              drag.current.distance = 0;
             }}
             onKeyDown={handleKeyDown}
           >

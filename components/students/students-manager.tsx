@@ -7,6 +7,7 @@ import type { Tables } from "@/lib/supabase/database.types";
 import { saveStudent } from "@/app/students/actions";
 import StudentLinkButton from "@/components/students/student-link-button";
 import StudentInviteButton from "@/components/students/student-invite-button";
+import FormSelect from "@/components/shared/form-select";
 
 type Student = Tables<"students">;
 type StudentStatus = Student["status"];
@@ -105,9 +106,7 @@ export default function StudentsManager({ initialStudents, loadError }: { initia
           <div><h3>فهرست هنرجویان</h3><p>{initialStudents.length.toLocaleString("fa-IR")} پرونده ثبت‌شده</p></div>
           <div className="students-filters">
             <label className="students-search"><Search size={16}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="نام، کد یا شماره تماس..." aria-label="جستجوی هنرجویان"/></label>
-            <select className="students-status-filter" value={status} onChange={(event) => setStatus(event.target.value as "all" | StudentStatus)} aria-label="فیلتر وضعیت">
-              <option value="all">همه وضعیت‌ها</option><option value="active">فعال</option><option value="paused">متوقف</option><option value="graduated">فارغ‌التحصیل</option>
-            </select>
+            <FormSelect className="students-status-filter" value={status} onValueChange={value => setStatus(value as "all" | StudentStatus)} ariaLabel="فیلتر وضعیت" options={[{ value: "all", label: "همه وضعیت‌ها" }, { value: "active", label: "فعال" }, { value: "paused", label: "متوقف" }, { value: "graduated", label: "فارغ‌التحصیل" }]}/>
           </div>
         </div>
 
@@ -140,7 +139,7 @@ export default function StudentsManager({ initialStudents, loadError }: { initia
               <label>شماره تماس *<input name="phone" required maxLength={24} inputMode="tel" dir="ltr" defaultValue={editing?.phone ?? ""} placeholder="+98..."/></label>
               <label>ایمیل<input name="email" type="email" maxLength={254} dir="ltr" defaultValue={editing?.email ?? ""} placeholder="name@example.com"/></label>
               <label>تاریخ تولد<input name="birth_date" type="date" defaultValue={editing?.birth_date ?? ""}/></label>
-              <label>وضعیت عضویت<select name="status" defaultValue={editing?.status ?? "active"}><option value="active">فعال</option><option value="paused">متوقف</option><option value="graduated">فارغ‌التحصیل</option></select></label>
+              <label>وضعیت عضویت<FormSelect name="status" defaultValue={editing?.status ?? "active"} options={[{ value: "active", label: "فعال" }, { value: "paused", label: "متوقف" }, { value: "graduated", label: "فارغ‌التحصیل" }]}/></label>
               <label>نام تماس اضطراری<input name="emergency_contact_name" maxLength={120} defaultValue={editing?.emergency_contact_name ?? ""} placeholder="نام و نسبت"/></label>
               <label>شماره تماس اضطراری<input name="emergency_contact_phone" maxLength={24} inputMode="tel" dir="ltr" defaultValue={editing?.emergency_contact_phone ?? ""} placeholder="شماره تماس"/></label>
               <label className="student-form-full">یادداشت پرونده<textarea name="notes" maxLength={2000} rows={3} defaultValue={editing?.notes ?? ""} placeholder="یادداشت‌های داخلی و ضروری درباره پرونده..."/></label>

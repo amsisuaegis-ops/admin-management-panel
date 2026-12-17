@@ -4,6 +4,8 @@ import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Activity, Plus, Save, Trash2, AlertCircle, ClipboardList, Sparkles } from "lucide-react";
 import { createTrainingProgram } from "@/app/exercises/actions";
+import NumericStepper from "@/components/shared/numeric-stepper";
+import FormSelect from "@/components/shared/form-select";
 
 type Student = { id: string; student_code: string; first_name: string; last_name: string; email: string | null; auth_user_id: string | null };
 type Style = { id: string; name: string };
@@ -69,10 +71,10 @@ export default function TrainingManager({ students, styles, programs, loadError 
       <div className="panel-heading"><div><h3><Activity size={17}/> ساخت برنامه جدید</h3><p>برنامه منتشرشده در پنل هنرجوی انتخاب‌شده نمایش داده می‌شود.</p></div></div>
       {!students.length || !styles.length ? <div className="training-empty">برای ساخت برنامه، ابتدا باید حداقل یک هنرجوی فعال و یک سبک ورزشی فعال ثبت شده باشد.</div> : <form onSubmit={submit}>
         <div className="student-form-grid">
-          <label>هنرجو *<select name="student_id" required defaultValue=""><option value="" disabled>انتخاب هنرجو</option>{students.map(s => <option key={s.id} value={s.id}>{s.first_name} {s.last_name} · {s.student_code}{s.auth_user_id ? " · حساب متصل" : " · بدون حساب"}</option>)}</select></label>
-          <label>سبک ورزشی *<select name="style_id" required value={selectedStyleId} onChange={e => setSelectedStyleId(e.target.value)}><option value="" disabled>انتخاب سبک</option>{styles.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
+          <label>هنرجو *<FormSelect name="student_id" required defaultValue="" placeholder="انتخاب هنرجو" options={students.map(s => ({ value: s.id, label: `${s.first_name} ${s.last_name} · ${s.student_code}${s.auth_user_id ? " · حساب متصل" : " · بدون حساب"}` }))}/></label>
+          <label>سبک ورزشی *<FormSelect name="style_id" required value={selectedStyleId} onValueChange={setSelectedStyleId} placeholder="انتخاب سبک" options={styles.map(s => ({ value: s.id, label: s.name }))}/></label>
           <label>عنوان برنامه *<input name="title" required minLength={2} maxLength={160} placeholder="مثلاً برنامه قدرت و تعادل"/></label>
-          <label>وضعیت انتشار<select name="status" defaultValue="draft"><option value="draft">پیش‌نویس</option><option value="published">انتشار برای هنرجو</option></select></label>
+          <label>وضعیت انتشار<FormSelect name="status" defaultValue="draft" options={[{ value: "draft", label: "پیش‌نویس" }, { value: "published", label: "انتشار برای هنرجو" }]}/></label>
           <label>تاریخ شروع<input name="starts_on" type="date"/></label><label>تاریخ پایان<input name="ends_on" type="date"/></label>
           <label className="student-form-full">توضیحات<textarea name="description" rows={2} maxLength={1500} placeholder="هدف و نکات کلی برنامه..."/></label>
         </div>
@@ -81,10 +83,10 @@ export default function TrainingManager({ students, styles, programs, loadError 
           <div className="training-exercise-title"><strong>حرکت {index + 1}</strong>{exercises.length > 1 && <button type="button" className="training-remove-button" onClick={() => setExercises(items => items.filter((_, i) => i !== index))} aria-label="حذف حرکت"><Trash2 size={15}/></button>}</div>
           <div className="student-form-grid">
             <label>نام حرکت *<input required minLength={2} maxLength={160} value={exercise.name} onChange={e => updateExercise(index,"name",e.target.value)} placeholder="مثلاً شنا سوئدی"/></label>
-            <label>تعداد ست *<input required type="number" min="1" max="30" value={exercise.sets} onChange={e => updateExercise(index,"sets",e.target.value)}/></label>
-            <label>تکرار در هر ست<input type="number" min="1" max="500" value={exercise.reps} onChange={e => updateExercise(index,"reps",e.target.value)} placeholder="مثلاً ۱۲"/></label>
-            <label>زمان هر ست (ثانیه)<input type="number" min="1" max="86400" value={exercise.duration} onChange={e => updateExercise(index,"duration",e.target.value)} placeholder="مثلاً ۴۵"/></label>
-            <label>استراحت بین ست‌ها (ثانیه)<input type="number" min="0" max="3600" value={exercise.rest} onChange={e => updateExercise(index,"rest",e.target.value)}/></label>
+            <NumericStepper label="تعداد ست *" required min={1} max={30} value={exercise.sets} onChange={value => updateExercise(index,"sets",value)}/>
+            <NumericStepper label="تکرار در هر ست" min={1} max={500} value={exercise.reps} onChange={value => updateExercise(index,"reps",value)} placeholder="مثلاً ۱۲"/>
+            <NumericStepper label="زمان هر ست (ثانیه)" min={1} max={86400} step={5} value={exercise.duration} onChange={value => updateExercise(index,"duration",value)} placeholder="مثلاً ۴۵"/>
+            <NumericStepper label="استراحت بین ست‌ها (ثانیه)" min={0} max={3600} step={5} value={exercise.rest} onChange={value => updateExercise(index,"rest",value)}/>
             <label className="student-form-full">نکات اجرای حرکت<textarea rows={2} maxLength={1500} value={exercise.instructions} onChange={e => updateExercise(index,"instructions",e.target.value)} placeholder="نکات فنی و توضیحات لازم برای هنرجو..."/></label>
           </div>
         </article>)}</div>

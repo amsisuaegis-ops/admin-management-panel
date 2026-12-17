@@ -24,12 +24,14 @@ const routePermissions = [
   { path: "/settings", permission: "settings.read" }
 ] as const;
 
-function getRequiredPermission(pathname: string) {
+function getRequiredPermission(pathname: string): string | null {
+  if (pathname === "/" || pathname === "/login") return "dashboard.read";
+
   const match = routePermissions.find(
     (route) => pathname === route.path || pathname.startsWith(`${route.path}/`)
   );
 
-  return match?.permission ?? "dashboard.read";
+  return match?.permission ?? null;
 }
 
 function redirectWithCookies(
@@ -107,6 +109,10 @@ export async function proxy(request: NextRequest) {
   if (isAccessDenied) return supabaseResponse;
 
   const requiredPermission = getRequiredPermission(pathname);
+  if (!requiredPermission) {
+    return redirectWithCookies(request, "/access-denied", supabaseResponse);
+  }
+
   const { data: authorized, error: authorizationError } = await supabase.rpc(
     "has_permission",
     { required_permission: requiredPermission }

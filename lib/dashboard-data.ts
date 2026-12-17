@@ -1,16 +1,36 @@
-import { Activity, Blocks, FileBarChart, FolderKanban, LayoutDashboard, LifeBuoy, Settings, ShieldCheck, ShoppingBag, Users, Wallet } from "lucide-react";
+import { Bell, BookOpen, Calendar, ClipboardList, Clock, Dumbbell, FileBarChart, Image, LayoutDashboard, Megaphone, Send, Settings, Tag, Users, Wallet } from "lucide-react";
 
 export const navGroups = [
-  { title: "نمای کلی", items: [{ label: "داشبورد", icon: LayoutDashboard }, { label: "تحلیل و گزارش‌ها", icon: FileBarChart }] },
-  { title: "مدیریت", items: [{ label: "کاربران", icon: Users }, { label: "نقش‌ها و دسترسی‌ها", icon: ShieldCheck }, { label: "پروژه‌ها", icon: FolderKanban }, { label: "سفارش‌ها", icon: ShoppingBag }, { label: "مالی و پرداخت‌ها", icon: Wallet }] },
-  { title: "سیستم", items: [{ label: "ماژول‌ها", icon: Blocks }, { label: "فعالیت‌ها", icon: Activity }, { label: "تنظیمات", icon: Settings }] }
+  { title: "نمای کلی", items: [{ label: "داشبورد", icon: LayoutDashboard }] },
+  { title: "مدیریت آموزشی", items: [
+    { label: "هنرجویان", icon: Users },
+    { label: "ترم‌ها", icon: Calendar },
+    { label: "کلاس‌ها و جلسات", icon: ClipboardList },
+    { label: "سبک‌های ورزشی", icon: Dumbbell },
+    { label: "تمرین‌ها", icon: BookOpen }
+  ] },
+  { title: "ثبت‌نام و مالی", items: [
+    { label: "درخواست‌های ثبت‌نام", icon: FileBarChart },
+    { label: "تعرفه‌ها و شهریه", icon: Tag },
+    { label: "امور مالی", icon: Wallet }
+  ] },
+  { title: "ارتباطات و محتوا", items: [
+    { label: "اعلان‌ها", icon: Bell },
+    { label: "یادآوری‌ها", icon: Clock },
+    { label: "تبلیغات و بنرها", icon: Image },
+    { label: "تلگرام", icon: Send }
+  ] },
+  { title: "مدیریت سامانه", items: [
+    { label: "گزارش‌ها", icon: FileBarChart },
+    { label: "تنظیمات سایت", icon: Settings }
+  ] }
 ];
 
 export const metrics = [
   { label: "کاربران کل", value: "۲۴٬۸۹۲", change: "+۱۲٫۸٪", positive: true, icon: Users, tone: "violet", detail: "نسبت به ماه گذشته" },
   { label: "درآمد ماه", value: "۸۴۶٫۲", unit: "میلیون تومان", change: "+۸٫۲٪", positive: true, icon: Wallet, tone: "green", detail: "نسبت به ماه گذشته" },
-  { label: "سفارش‌های فعال", value: "۱٬۴۲۹", change: "+۴٫۶٪", positive: true, icon: ShoppingBag, tone: "blue", detail: "نسبت به ماه گذشته" },
-  { label: "درخواست‌های باز", value: "۳۸", change: "−۲٫۴٪", positive: false, icon: LifeBuoy, tone: "orange", detail: "نسبت به ماه گذشته" }
+  { label: "سفارش‌های فعال", value: "۱٬۴۲۹", change: "+۴٫۶٪", positive: true, icon: ClipboardList, tone: "blue", detail: "نسبت به ماه گذشته" },
+  { label: "درخواست‌های باز", value: "۳۸", change: "−۲٫۴٪", positive: false, icon: Megaphone, tone: "orange", detail: "نسبت به ماه گذشته" }
 ];
 
 export const bars = [38, 55, 44, 68, 51, 76, 62, 48, 82, 59, 72, 91];

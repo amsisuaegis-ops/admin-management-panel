@@ -112,7 +112,6 @@ export default function NumericStepper({
           </div>
         </div>
       </AnchoredPopover>
-      <input className="numeric-wheel-value" type="hidden" value={value} required={required}/>
     </div>
   );
 }

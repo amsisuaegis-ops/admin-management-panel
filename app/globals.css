@@ -1176,7 +1176,7 @@ body[data-theme="dark"] .sports-presets-popover-option.is-added{background:#202f
   padding:0;border:1px solid var(--line);border-radius:13px;background:var(--surface);
   color:var(--text);box-shadow:0 18px 48px rgba(10,15,30,.20);outline:0;
   transform-origin:var(--radix-popover-content-transform-origin);
-  animation:shared-popover-in .15s cubic-bezier(.2,.75,.25,1) both
+  animation:shared-popover-fade .13s ease-out both
 }
 .form-select-panel{
   display:flex;flex-direction:column;max-height:min(60dvh,440px);overflow:hidden;
@@ -1276,7 +1276,8 @@ body[data-theme="dark"] .sports-presets-popover-option.is-added{background:#202f
 .numeric-wheel-popover .anchored-popover-arrow{fill:var(--surface);stroke:var(--line)}
 .sports-presets-popover{
   z-index:90;width:min(340px,calc(100vw - 24px));max-height:min(58dvh,440px);
-  border-radius:13px;transform-origin:var(--radix-popover-content-transform-origin)
+  border-radius:13px;transform-origin:var(--radix-popover-content-transform-origin);
+  animation:shared-popover-fade .13s ease-out both
 }
 .sports-presets-popover .anchored-popover-arrow{
   fill:var(--surface);stroke:color-mix(in srgb,var(--line) 78%,#b39b69)
@@ -1295,9 +1296,9 @@ body[data-theme="dark"] .numeric-wheel-option.is-current{background:#30303a;bord
 body[data-theme="dark"] .numeric-wheel-actions button{background:#202b40;border-color:#30415d;color:var(--text)}
 body[data-theme="dark"] .anchored-popover-arrow{fill:#111e33;stroke:#30415d}
 body[data-theme="dark"] .sports-presets-popover .anchored-popover-arrow{fill:#20212a;stroke:#615b4b}
-@keyframes shared-popover-in{
-  from{opacity:0;transform:translateY(-4px) scale(.99)}
-  to{opacity:1;transform:translateY(0) scale(1)}
+@keyframes shared-popover-fade{
+  from{opacity:0}
+  to{opacity:1}
 }
 @media(max-width:760px){
   .form-select-popover{width:max(var(--radix-popover-trigger-width),min(230px,calc(100vw - 24px)))}
@@ -1318,5 +1319,5 @@ body[data-theme="dark"] .sports-presets-popover .anchored-popover-arrow{fill:#20
 }
 @media(prefers-reduced-motion:reduce){
   .form-select-trigger,.form-select-trigger>svg,.form-select-option,.numeric-wheel-trigger,.numeric-wheel-trigger svg,.numeric-wheel-option,.numeric-wheel-actions button{transition:none}
-  .form-select-popover,.numeric-wheel-popover{animation:none}
+  .form-select-popover,.numeric-wheel-popover,.sports-presets-popover{animation:none}
 }

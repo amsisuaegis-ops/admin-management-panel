@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Search, UserPlus, Download, MoreHorizontal, Users, UserCheck, UserX, Clock3 } from "lucide-react";
 import AdminShell from "@/components/layout/admin-shell";
+import FormSelect from "@/components/shared/form-select";
 
 type UserStatus = "فعال" | "در انتظار" | "مسدود";
 type UserRecord = { id: string; name: string; email: string; role: string; joined: string; status: UserStatus; initials: string; tone: string };
@@ -44,7 +45,7 @@ export default function UsersPage() {
             <div><h3>فهرست کاربران</h3><p>نمایش داده‌های نمونه؛ هنوز به پایگاه داده متصل نیست.</p></div>
             <div className="users-filters">
               <label className="users-search"><Search size={16}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="جستجو نام، ایمیل یا شناسه..." aria-label="جستجوی کاربران"/></label>
-              <select className="users-status-filter" value={status} onChange={(event) => setStatus(event.target.value as "همه" | UserStatus)} aria-label="فیلتر وضعیت"><option>همه</option><option>فعال</option><option>در انتظار</option><option>مسدود</option></select>
+              <FormSelect className="users-status-filter" value={status} onValueChange={(value) => setStatus(value as "همه" | UserStatus)} ariaLabel="فیلتر وضعیت" options={[{ value: "همه", label: "همه" }, { value: "فعال", label: "فعال" }, { value: "در انتظار", label: "در انتظار" }, { value: "مسدود", label: "مسدود" }]} />
             </div>
           </div>
           <div className="table-wrap"><table className="users-table"><thead><tr><th>کاربر</th><th>شناسه</th><th>نقش</th><th>تاریخ عضویت</th><th>وضعیت</th><th>گزینه‌ها</th></tr></thead><tbody>

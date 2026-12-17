@@ -1254,7 +1254,6 @@ body[data-theme="dark"] .sports-presets-popover-option.is-added{background:#202f
   background:transparent;color:var(--muted);font:inherit;font-size:12px;
   font-variant-numeric:tabular-nums;opacity:.48;transform:scale(.96);
   transition:opacity .12s ease,transform .12s ease,background .12s ease,border-color .12s ease;
-  pointer-events:none
 }
 .numeric-wheel-option.is-current{
   flex-basis:34px;height:34px;min-height:34px;opacity:1;transform:scale(1);

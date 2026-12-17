@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type PointerEvent, type WheelEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type PointerEvent, type WheelEvent, type KeyboardEvent } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import AnchoredPopover from "@/components/shared/anchored-popover";
 
@@ -15,132 +15,238 @@ type NumericStepperProps = {
   onChange: (value: string) => void;
 };
 
+const ROW_HEIGHT = 26;
+const VISIBLE_ROWS = 9;
+
 export default function NumericStepper({
   label, value, min, max, step = 1, required = false, placeholder = "انتخاب عدد", onChange
 }: NumericStepperProps) {
   const [open, setOpen] = useState(false);
-  const dragY = useRef<number | null>(null);
-  const dragRemainder = useRef(0);
+  const drag = useRef({ lastY: 0, lastTime: 0, velocity: 0, remainder: 0, moved: false, tapValue: null as number | null });
+  const valueRef = useRef(min);
+  const frameRef = useRef<number | null>(null);
   const wheelRemainder = useRef(0);
+  const id = useId().replace(/:/g, "");
   const parsed = value === "" ? min : Number(value);
   const current = Math.min(max, Math.max(min, Number.isFinite(parsed) ? parsed : min));
+  valueRef.current = current;
 
-  const labelId = label.replace(/\s+/g, "-");
-
-  // Keep a stable nine-row wheel around the selected value instead of rendering
-  // thousands of options for long-duration fields.
+  const stepCount = Math.max(0, Math.floor((max - min) / step + 1e-8));
+  const currentIndex = Math.min(stepCount, Math.max(0, Math.round((current - min) / step)));
   const visibleValues = useMemo(() => {
-    const values: number[] = [];
-    for (let offset = -4; offset <= 4; offset += 1) {
-      const next = current + offset * step;
-      if (next >= min && next <= max) values.push(Number(next.toFixed(4)));
-    }
-    return values;
-  }, [current, min, max, step]);
+    const start = Math.max(0, Math.min(stepCount - (VISIBLE_ROWS - 1), currentIndex - Math.floor(VISIBLE_ROWS / 2)));
+    const count = Math.min(VISIBLE_ROWS, stepCount + 1);
+    return Array.from({ length: count }, (_, index) => ({
+      value: Number((min + (start + index) * step).toFixed(4)),
+      index: start + index
+    }));
+  }, [currentIndex, min, step, stepCount]);
 
-  function choose(next: number) {
-    onChange(String(Number(Math.min(max, Math.max(min, next)).toFixed(4))));
+  function normalize(next: number) {
+    if (next <= min) return min;
+    if (next >= max) return max;
+    const stepped = min + Math.round((next - min) / step) * step;
+    return Number(Math.min(max, Math.max(min, stepped)).toFixed(4));
   }
 
-  function move(direction: number, amount = 1) {
-    choose(current + direction * step * amount);
+  function choose(next: number) {
+    const safe = normalize(next);
+    valueRef.current = safe;
+    onChange(String(Number(safe.toFixed(4))));
+  }
+
+  function cancelInertia() {
+    if (frameRef.current !== null) {
+      cancelAnimationFrame(frameRef.current);
+      frameRef.current = null;
+    }
+  }
+
+  function applyDelta(delta: number) {
+    const state = drag.current;
+    state.remainder += delta;
+    const steps = Math.trunc(state.remainder / ROW_HEIGHT);
+    if (!steps) return;
+    const before = valueRef.current;
+    const after = normalize(before + steps * step);
+    state.remainder -= steps * ROW_HEIGHT;
+    if (after !== before) {
+      valueRef.current = after;
+      onChange(String(Number(after.toFixed(4))));
+    } else {
+      state.remainder = 0;
+    }
+  }
+
+  function startInertia() {
+    let velocity = Math.max(-1.65, Math.min(1.65, drag.current.velocity));
+    let previous = performance.now();
+    if (Math.abs(velocity) < 0.075) {
+      drag.current.remainder = 0;
+      return;
+    }
+    const tick = (now: number) => {
+      const elapsed = Math.min(32, now - previous);
+      previous = now;
+      applyDelta(velocity * elapsed);
+      velocity *= Math.pow(0.91, elapsed / 16.67);
+      if (Math.abs(velocity) > 0.035 && valueRef.current > min && valueRef.current < max) {
+        frameRef.current = requestAnimationFrame(tick);
+      } else {
+        frameRef.current = null;
+        drag.current.remainder = 0;
+      }
+    };
+    frameRef.current = requestAnimationFrame(tick);
   }
 
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
     if (event.button !== 0) return;
-    dragY.current = event.clientY;
-    dragRemainder.current = 0;
+    cancelInertia();
+    const target = event.target instanceof HTMLElement
+      ? event.target.closest<HTMLElement>("[data-wheel-value]")
+      : null;
+    drag.current = {
+      lastY: event.clientY,
+      lastTime: performance.now(),
+      velocity: 0,
+      remainder: 0,
+      moved: false,
+      tapValue: target ? Number(target.dataset.wheelValue) : null
+    };
     event.currentTarget.setPointerCapture(event.pointerId);
   }
 
   function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
-    if (dragY.current === null) return;
-    const delta = dragY.current - event.clientY;
-    dragY.current = event.clientY;
-    dragRemainder.current += delta;
-    const steps = Math.trunc(dragRemainder.current / 24);
-    if (steps !== 0) {
-      move(steps > 0 ? 1 : -1, Math.abs(steps));
-      dragRemainder.current -= steps * 24;
+    if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
+    const state = drag.current;
+    const now = performance.now();
+    const delta = state.lastY - event.clientY;
+    const elapsed = Math.max(1, now - state.lastTime);
+    state.lastY = event.clientY;
+    state.lastTime = now;
+    if (Math.abs(delta) > 1) {
+      state.moved = true;
+      const instantVelocity = delta / elapsed;
+      state.velocity = state.velocity * 0.62 + instantVelocity * 0.38;
+      applyDelta(delta);
     }
   }
 
-  function handlePointerUp() {
-    dragY.current = null;
-    dragRemainder.current = 0;
+  function handlePointerUp(event: PointerEvent<HTMLDivElement>) {
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    const state = drag.current;
+    if (!state.moved && state.tapValue !== null) choose(state.tapValue);
+    else if (state.moved) startInertia();
+    state.tapValue = null;
+  }
+
+  function handlePointerCancel(event: PointerEvent<HTMLDivElement>) {
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    drag.current.moved = false;
+    drag.current.remainder = 0;
+    drag.current.velocity = 0;
+    cancelInertia();
   }
 
   function handleWheel(event: WheelEvent<HTMLDivElement>) {
     event.preventDefault();
-    wheelRemainder.current += event.deltaY;
-    const steps = Math.trunc(wheelRemainder.current / 34);
-    if (steps !== 0) {
-      move(steps > 0 ? 1 : -1, Math.abs(steps));
-      wheelRemainder.current -= steps * 34;
+    const multiplier = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 120 : 1;
+    applyDelta(event.deltaY * multiplier);
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      choose(current + (event.key === "ArrowDown" ? 1 : -1) * step);
+    } else if (event.key === "PageDown" || event.key === "PageUp") {
+      event.preventDefault();
+      choose(current + (event.key === "PageDown" ? 1 : -1) * step * 5);
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      choose(min);
+    } else if (event.key === "End") {
+      event.preventDefault();
+      choose(max);
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      setOpen(false);
     }
   }
 
+  useEffect(() => {
+    if (!open) {
+      cancelInertia();
+      drag.current.remainder = 0;
+      wheelRemainder.current = 0;
+    }
+  }, [open]);
+
+  useEffect(() => () => cancelInertia(), []);
+
   return (
     <div className="numeric-stepper-field">
-      <span className="numeric-stepper-label">{label}{required ? " *" : ""}</span>
+      <span className="numeric-stepper-label" id={\`numeric-label-\${id}\`}>{label}{required ? " *" : ""}</span>
       <AnchoredPopover
         open={open}
         onOpenChange={setOpen}
         className="numeric-wheel-popover"
         side="bottom"
         align="start"
-        sideOffset={5}
+        sideOffset={7}
         trigger={
           <button
             type="button"
             className="numeric-wheel-trigger"
             aria-label={label}
+            aria-labelledby={\`numeric-label-\${id}\`}
             aria-haspopup="listbox"
             aria-expanded={open}
             aria-required={required}
           >
-            <strong>{value === "" ? placeholder : current.toLocaleString("fa-IR")}</strong>
-            <ChevronDown size={15} aria-hidden="true"/>
+            <strong>{value === "" ? placeholder : current.toLocaleString("fa-IR", { maximumFractionDigits: 3 })}</strong>
+            <ChevronDown size={15} aria-hidden="true" />
           </button>
         }
       >
-        <div className="numeric-wheel-panel" dir="rtl">
+        <div className="numeric-wheel-panel">
           <div className="numeric-wheel-caption">{label}</div>
           <div
             className="numeric-wheel-list"
             role="listbox"
             aria-label={label}
-            aria-activedescendant={`numeric-wheel-${labelId}-${current}`}
+            aria-activedescendant={\`numeric-wheel-option-\${id}-\${currentIndex}\`}
+            tabIndex={0}
             onWheel={handleWheel}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
-            onPointerCancel={handlePointerUp}
-            onKeyDown={event => {
-              if (event.key === "ArrowDown") { event.preventDefault(); move(1); }
-              if (event.key === "ArrowUp") { event.preventDefault(); move(-1); }
-              if (event.key === "PageDown") { event.preventDefault(); move(1, 5); }
-              if (event.key === "PageUp") { event.preventDefault(); move(-1, 5); }
+            onPointerCancel={handlePointerCancel}
+            onLostPointerCapture={() => {
+              drag.current.moved = false;
+              drag.current.remainder = 0;
             }}
-            tabIndex={0}
+            onKeyDown={handleKeyDown}
           >
-            {visibleValues.map((number, index) => (
-              <button
-                type="button"
+            {visibleValues.map(({ value: number, index }) => (
+              <div
+                id={\`numeric-wheel-option-\${id}-\${index}\`}
+                key={index}
+                data-wheel-value={number}
                 role="option"
-                id={`numeric-wheel-${labelId}-${number}`}
                 aria-selected={number === current}
-                key={number}
-                className={`numeric-wheel-option ${number === current ? "is-current" : ""} ${index === 0 || index === visibleValues.length - 1 ? "is-edge" : ""}`}
-                onClick={() => choose(number)}
-                tabIndex={-1}
+                className={\`numeric-wheel-option \${number === current ? "is-current" : ""} \${index === visibleValues[0]?.index || index === visibleValues[visibleValues.length - 1]?.index ? "is-edge" : ""}\`}
               >
-                {number.toLocaleString("fa-IR")}
-                {number === current && <Check size={14}/>}
-              </button>
+                <span>{number.toLocaleString("fa-IR", { maximumFractionDigits: 3 })}</span>
+                {number === current && <Check size={14} aria-hidden="true" />}
+              </div>
             ))}
           </div>
-          <div className="numeric-wheel-hint">برای چرخاندن، فهرست را آرام بالا یا پایین بکشید.</div>
+          <div className="numeric-wheel-hint">برای تغییر سریع، فهرست را بالا یا پایین بکشید؛ رها کنید تا حرکت نرم متوقف شود.</div>
           <div className="numeric-wheel-actions">
             <button type="button" onClick={() => setOpen(false)}>تأیید</button>
           </div>

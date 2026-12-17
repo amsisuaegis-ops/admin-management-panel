@@ -162,3 +162,102 @@ body[data-theme="dark"] .auth-page{background:radial-gradient(circle at 50% 0,#1
 body[data-theme="dark"] .auth-card{background:#101a2d;border-color:#263650;box-shadow:0 18px 55px rgba(0,0,0,.28)}
 body[data-theme="dark"] .auth-form label{color:#c2cde0}body[data-theme="dark"] .auth-form input{background:#0c1628;border-color:#30415d;color:var(--text)}
 body[data-theme="dark"] .auth-footnote{border-color:#263650}body[data-theme="dark"] .role-notice{background:#302719;border-color:#66502d;color:#f0d29c}
+
+
+/* Full-viewport dashboard composition */
+.dashboard-content{
+  width:100%;max-width:1600px;height:calc(100vh - 70px);min-height:650px;
+  padding:18px clamp(18px,2vw,32px) 10px;margin:0 auto;
+  display:grid;grid-template-rows:auto auto auto minmax(190px,1fr) minmax(150px,.82fr) auto;gap:11px;
+}
+.dashboard-content>.welcome-row,.dashboard-content>.section-title-row,.dashboard-content>.metrics-grid,
+.dashboard-content>.dashboard-grid,.dashboard-content>.lower-grid,.dashboard-content>.page-footer{min-height:0;margin-bottom:0}
+.dashboard-content .welcome-row{align-items:center;gap:18px}
+.dashboard-content .welcome-row h1{font-size:21px;margin:5px 0 2px}
+.dashboard-content .welcome-row p{font-size:10px}
+.dashboard-content .welcome-actions{align-items:center}
+.demo-badge{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid #e7e2fb;border-radius:8px;background:#f7f5ff;color:#7460c7;font-size:9px;font-weight:700}
+.dashboard-content .period-select{height:32px}
+.dashboard-caption{font-size:9px;color:var(--muted)}
+.dashboard-content .section-title-row h2{font-size:13px}
+.dashboard-content .section-title-row p{font-size:9px}
+.dashboard-content .metrics-grid{gap:11px}
+.dashboard-content .metric-card{padding:12px 14px 10px;display:flex;flex-direction:column;justify-content:center}
+.dashboard-content .metric-icon{width:31px;height:31px}
+.dashboard-content .metric-label{font-size:10px;margin:7px 0 2px}
+.dashboard-content .metric-value{font-size:21px}
+.dashboard-content .metric-foot{margin-top:5px;font-size:8px;gap:6px}
+.dashboard-content .dashboard-grid,.dashboard-content .lower-grid{gap:11px;min-height:0}
+.dashboard-content .dashboard-grid{grid-template-columns:minmax(0,1.65fr) minmax(270px,.85fr)}
+.dashboard-content .lower-grid{grid-template-columns:minmax(0,1.65fr) minmax(270px,.85fr)}
+.dashboard-content .panel{padding:13px 15px;min-height:0;overflow:hidden}
+.dashboard-content .panel-heading{align-items:center}
+.dashboard-content .panel-heading h3{font-size:12px}
+.dashboard-content .panel-heading p{font-size:9px}
+.panel-kicker{font-size:8px;color:var(--muted);padding:5px 8px;border-radius:6px;background:var(--bg)}
+.dashboard-content .chart-summary{margin-top:8px}
+.dashboard-content .chart-summary strong{font-size:17px}
+.dashboard-content .chart-area{height:calc(100% - 82px);min-height:112px;max-height:170px;margin-top:7px}
+.dashboard-content .bar-track{height:100%}
+.dashboard-content .chart-guides{padding-bottom:19px}
+.dashboard-content .chart-legend{margin-top:6px;font-size:8px}
+.distribution-body{height:calc(100% - 38px);display:flex;align-items:center;justify-content:space-evenly;gap:12px}
+.dashboard-content .donut-wrap{padding:4px}
+.dashboard-content .donut{width:clamp(104px,10vw,132px);height:clamp(104px,10vw,132px)}
+.dashboard-content .donut:before{inset:11px}
+.dashboard-content .donut-center strong{font-size:18px}
+.dashboard-content .legend-list{min-width:115px;gap:12px}
+.dashboard-content .legend-list>div{font-size:9px}
+.dashboard-content .activity-panel .panel-heading{margin-bottom:6px}
+.dashboard-content .table-wrap{height:calc(100% - 34px);overflow:auto}
+.dashboard-content th{padding:7px 8px;font-size:8px}
+.dashboard-content td{padding:7px 8px;font-size:9px}
+.dashboard-content .person-avatar{width:25px;height:25px}
+.dashboard-content .person-cell strong{font-size:9px}
+.dashboard-content .status-pill{padding:3px 6px;font-size:8px}
+.dashboard-content .health-item{padding:9px 2px;font-size:9px}
+.dashboard-content .health-item strong{font-size:9px}
+.dashboard-content .system-footer{padding-top:8px;font-size:8px}
+.dashboard-content .page-footer{padding:3px 2px 0;font-size:8px}
+body[data-theme="dark"] .demo-badge{background:#202c49;border-color:#344568;color:#c0c9ff}
+body[data-theme="dark"] .panel-kicker{background:#1a2942;color:#a8b6ce}
+@media(max-height:820px) and (min-width:851px){
+ .dashboard-content{min-height:600px;grid-template-rows:auto auto auto minmax(175px,1fr) minmax(135px,.78fr) auto;gap:8px;padding-top:12px}
+ .dashboard-content .metric-card{padding:9px 12px 8px}
+ .dashboard-content .panel{padding:10px 13px}
+ .dashboard-content .chart-area{min-height:98px}
+ .dashboard-content .health-item{padding:7px 2px}
+}
+@media(max-width:850px){
+ .dashboard-content{height:auto;min-height:0;display:flex;flex-direction:column;gap:14px;padding:22px 18px}
+ .dashboard-content .welcome-row,.dashboard-content .section-title-row{margin:0}
+ .dashboard-content .metrics-grid{margin:0}
+ .dashboard-content .dashboard-grid,.dashboard-content .lower-grid{grid-template-columns:1fr;margin:0}
+ .dashboard-content .panel{min-height:220px}
+ .dashboard-content .revenue-panel{min-height:250px}
+ .dashboard-content .distribution-panel{display:block}
+ .dashboard-content .distribution-body{min-height:160px}
+ .dashboard-content .activity-panel{min-height:230px}
+ .dashboard-content .system-panel{min-height:220px}
+ .dashboard-content .page-footer{padding:8px 2px 2px}
+}
+@media(max-width:560px){
+ .dashboard-content{padding:18px 13px;gap:12px}
+ .dashboard-content .welcome-row{align-items:flex-start;flex-direction:row}
+ .dashboard-content .welcome-row h1{font-size:18px}
+ .dashboard-content .welcome-actions{flex-direction:column;align-items:flex-end;gap:6px}
+ .dashboard-content .metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dashboard-content .metric-card{min-height:116px}
+ .dashboard-content .metric-value{font-size:18px}
+ .dashboard-content .panel{padding:13px}
+ .dashboard-content .revenue-panel{min-height:245px}
+ .dashboard-content .chart-area{height:150px}
+ .dashboard-content .distribution-body{flex-direction:column;height:auto;gap:4px}
+ .dashboard-content .distribution-panel{min-height:260px}
+ .dashboard-content .legend-list{width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .dashboard-content .legend-list>div{font-size:8px;gap:3px}
+ .dashboard-content .activity-panel{min-height:250px}
+ .dashboard-content .activity-panel .panel-heading{align-items:flex-start;gap:8px}
+ .dashboard-content .table-search{width:130px}
+ .dashboard-content .page-footer{flex-direction:column;gap:5px}
+}

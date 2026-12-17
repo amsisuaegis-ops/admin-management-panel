@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, Eye, LockKeyhole, Search, Shield, ShieldCheck, UserCog, X } from "lucide-react";
+import { Check, Eye, LockKeyhole, Search, Shield, ShieldCheck, UserCog } from "lucide-react";
 import AdminShell from "@/components/layout/admin-shell";
 
 type Permission = { id: string; key: string; module: string; description: string };

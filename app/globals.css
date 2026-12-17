@@ -858,3 +858,30 @@ body[data-theme="dark"] .sports-presets-dialog-scroll .sports-preset-card.is-add
 @media(max-width:380px){
   .sports-presets-dialog{width:calc(100vw - 64px)!important;max-width:calc(100vw - 64px)!important}
 }
+
+
+/* Sports preset modal: match the supplied mobile reference and keep page sharp */
+.sports-presets-backdrop{
+  background:rgba(23,21,43,.20)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+.sports-presets-dialog{
+  width:min(620px,82vw)!important;
+  max-width:82vw!important;
+  margin-inline:auto!important;
+}
+@media(max-width:680px){
+  .sports-presets-backdrop{
+    padding:12px 0!important;
+    background:rgba(23,21,43,.20)!important;
+    backdrop-filter:none!important;
+    -webkit-backdrop-filter:none!important;
+  }
+  .sports-presets-dialog{
+    width:min(620px,82vw)!important;
+    max-width:82vw!important;
+    max-height:42dvh!important;
+    border-radius:14px!important;
+  }
+}

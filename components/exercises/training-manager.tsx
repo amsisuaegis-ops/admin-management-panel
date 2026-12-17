@@ -10,7 +10,7 @@ type Style = { id: string; name: string };
 type Exercise = { name: string; instructions: string; sets: string; reps: string; duration: string; rest: string };
 type Program = { id: string; title: string; status: string; created_at: string; students: { first_name: string; last_name: string; student_code: string } | null; sports_styles: { name: string } | null; training_exercises: { id: string; name: string; sets_count: number; reps_count: number | null; duration_seconds: number | null; rest_seconds: number }[] };
 
-const emptyExercise = (): Exercise => ({ name: "", instructions: "", sets: "3", reps: "10", duration: "", rest: "60" });
+const emptyExercise = (): Exercise => ({ name: "", instructions: "", sets: "3", reps: "", duration: "", rest: "60" });
 
 export default function TrainingManager({ students, styles, programs, loadError }: { students: Student[]; styles: Style[]; programs: Program[]; loadError: string | null }) {
   const router = useRouter();

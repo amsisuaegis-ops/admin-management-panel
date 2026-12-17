@@ -467,3 +467,28 @@ body[data-theme="dark"] .student-link-cell small{color:#aab8cf}
 body[data-theme="dark"] .sports-presets{background:linear-gradient(135deg,#111e33,#17213b);border-color:#293958}body[data-theme="dark"] .sports-preset-group+.sports-preset-group{border-color:#293958}body[data-theme="dark"] .sports-preset-group>h3{color:#c3cce0}body[data-theme="dark"] .sports-preset-card,body[data-theme="dark"] .movement-pick-card{background:#111e33;border-color:#30415d;color:var(--text)}body[data-theme="dark"] .sports-preset-card:before{background:#1d2945}body[data-theme="dark"] .sports-preset-card.is-added{background:#17352f;border-color:#28594e}body[data-theme="dark"] .movement-library{background:linear-gradient(135deg,#121f36,#1a2340);border-color:#34405e}
 @media(max-width:900px){.sports-preset-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.sports-presets{padding:14px}.sports-presets-heading,.movement-library-heading{align-items:flex-start}.sports-preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sports-preset-card{min-height:100px;padding:10px}.movement-pick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.movement-library{padding:12px}}
+
+
+/* Compact activity cards and grouped module directory */
+.activity-directory{margin:26px 0 22px}
+.activity-directory-heading{margin-bottom:13px}
+.activity-category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.activity-category{min-width:0;padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--surface);box-shadow:var(--shadow)}
+.activity-category-heading{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.activity-category-heading h3{margin:0;font-size:11px;font-weight:700}
+.activity-category-icon{width:27px;height:27px;display:grid;place-items:center;border-radius:8px;background:var(--purple-soft);color:var(--purple)}
+.activity-category-count{margin-right:auto;min-width:21px;padding:2px 6px;border-radius:20px;background:var(--panel2);color:var(--muted);font-size:9px;text-align:center}
+.activity-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.activity-card{min-width:0;min-height:49px;display:flex;align-items:center;gap:8px;padding:7px 8px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);text-decoration:none;transition:background .16s ease,border-color .16s ease,transform .16s ease}
+.activity-card:hover{transform:translateY(-1px);border-color:#d9d0ff;background:var(--purple-soft)}
+.activity-card-icon{width:29px;height:29px;display:grid;place-items:center;flex:none;border-radius:8px;background:var(--surface);color:var(--purple)}
+.activity-card-copy{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.activity-card-copy strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;font-weight:700}
+.activity-card-copy small{font-size:8px;color:var(--muted)}
+.activity-card-arrow{flex:none;color:#aaa2ca;transform:rotate(180deg)}
+body[data-theme="dark"] .activity-category{background:#101a2d;border-color:#263650}
+body[data-theme="dark"] .activity-card{background:#111e33;border-color:#2a3c59}
+body[data-theme="dark"] .activity-card:hover{background:#202c49;border-color:#6857b7}
+body[data-theme="dark"] .activity-card-icon{background:#1d2945}
+@media(max-width:1050px){.activity-category-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.activity-directory{margin:20px 0}.activity-category{padding:10px}.activity-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.activity-card{min-height:47px;padding:6px}.activity-card-icon{width:26px;height:26px}.activity-card-copy strong{font-size:8px}}

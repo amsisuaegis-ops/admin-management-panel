@@ -194,7 +194,7 @@ export default function NumericStepper({
 
   return (
     <div className="numeric-stepper-field">
-      <span className="numeric-stepper-label" id={\`numeric-label-\${id}\`}>{label}{required ? " *" : ""}</span>
+      <span className="numeric-stepper-label" id={`numeric-label-${id}`}>{label}{required ? " *" : ""}</span>
       <AnchoredPopover
         open={open}
         onOpenChange={setOpen}
@@ -207,7 +207,7 @@ export default function NumericStepper({
             type="button"
             className="numeric-wheel-trigger"
             aria-label={label}
-            aria-labelledby={\`numeric-label-\${id}\`}
+            aria-labelledby={`numeric-label-${id}`}
             aria-haspopup="listbox"
             aria-expanded={open}
             aria-required={required}
@@ -223,7 +223,7 @@ export default function NumericStepper({
             className="numeric-wheel-list"
             role="listbox"
             aria-label={label}
-            aria-activedescendant={\`numeric-wheel-option-\${id}-\${currentIndex}\`}
+            aria-activedescendant={`numeric-wheel-option-${id}-${currentIndex}`}
             tabIndex={0}
             onWheel={handleWheel}
             onPointerDown={handlePointerDown}
@@ -239,12 +239,12 @@ export default function NumericStepper({
           >
             {visibleValues.map(({ value: number, index }) => (
               <div
-                id={\`numeric-wheel-option-\${id}-\${index}\`}
+                id={`numeric-wheel-option-${id}-${index}`}
                 key={index}
                 data-wheel-value={number}
                 role="option"
                 aria-selected={number === current}
-                className={\`numeric-wheel-option \${number === current ? "is-current" : ""} \${index === visibleValues[0]?.index || index === visibleValues[visibleValues.length - 1]?.index ? "is-edge" : ""}\`}
+                className={`numeric-wheel-option ${number === current ? "is-current" : ""} ${index === visibleValues[0]?.index || index === visibleValues[visibleValues.length - 1]?.index ? "is-edge" : ""}`}
               >
                 <span>{number.toLocaleString("fa-IR", { maximumFractionDigits: 3 })}</span>
                 {number === current && <Check size={14} aria-hidden="true" />}

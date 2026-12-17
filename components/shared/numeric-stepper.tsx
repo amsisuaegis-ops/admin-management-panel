@@ -233,6 +233,7 @@ export default function NumericStepper({
             onLostPointerCapture={() => {
               drag.current.moved = false;
               drag.current.remainder = 0;
+              drag.current.pendingDelta = 0;
             }}
             onKeyDown={handleKeyDown}
           >

@@ -43,7 +43,7 @@ export default function AnchoredPopover({
           sideOffset={sideOffset}
           alignOffset={alignOffset}
           collisionPadding={collisionPadding}
-          avoidCollisions={false}
+          avoidCollisions={true}
           aria-labelledby={labelledBy}
           onOpenAutoFocus={onOpenAutoFocus}
           dir="rtl"

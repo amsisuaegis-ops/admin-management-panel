@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      terms: {
+        Row: {
+          id: string
+          code: string
+          name: string
+          description: string | null
+          start_date: string
+          end_date: string
+          status: "draft" | "active" | "completed" | "archived"
+          created_by: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          code: string
+          name: string
+          description?: string | null
+          start_date: string
+          end_date: string
+          status?: "draft" | "active" | "completed" | "archived"
+          created_by: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          code?: string
+          name?: string
+          description?: string | null
+          start_date?: string
+          end_date?: string
+          status?: "draft" | "active" | "completed" | "archived"
+          created_by?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       students: {
         Row: {
           id: string

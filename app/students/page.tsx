@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import AdminShell from "@/components/layout/admin-shell";
 import StudentsManager from "@/components/students/students-manager";
 import { createClient } from "@/lib/supabase/server";

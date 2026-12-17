@@ -1062,7 +1062,7 @@ body[data-theme="dark"] .sports-quick-program-modal .sports-number-stepper butto
 .sports-presets-popover{
   z-index:90;
   width:min(380px,82vw,calc(100vw - 28px));
-  max-height:min(60dvh,480px);
+  max-height:min(var(--radix-popover-content-available-height,60dvh),60dvh,480px);
   display:flex;
   flex-direction:column;
   overflow:hidden;
@@ -1073,7 +1073,7 @@ body[data-theme="dark"] .sports-quick-program-modal .sports-number-stepper butto
   color:var(--text);
   box-shadow:0 18px 52px rgba(18,20,29,.24);
   transform-origin:var(--radix-popover-content-transform-origin);
-  animation:sports-popover-enter .16s ease-out both;
+  animation:none;
   outline:none;
 }
 .sports-presets-popover-heading{
@@ -1091,7 +1091,7 @@ body[data-theme="dark"] .sports-quick-program-modal .sports-number-stepper butto
 .sports-presets-popover-heading .icon-button{width:30px;height:30px;border:1px solid var(--line);border-radius:9px;flex:0 0 auto}
 .sports-presets-popover-scroll{
   min-height:0;
-  max-height:min(52dvh,420px);
+  max-height:calc(var(--radix-popover-content-available-height,60dvh) - 58px);
   overflow-y:auto;
   overflow-x:hidden;
   overscroll-behavior:contain;
@@ -1171,14 +1171,14 @@ body[data-theme="dark"] .sports-presets-popover-option.is-added{background:#202f
 }
 .form-select-popover{
   z-index:120;width:max(var(--radix-popover-trigger-width),min(250px,calc(100vw - 24px)));
-  max-width:calc(100vw - 24px);max-height:min(60dvh,440px);overflow:visible;
+  max-width:calc(100vw - 24px);max-height:min(var(--radix-popover-content-available-height,60dvh),60dvh,440px);overflow:visible;
   padding:0;border:1px solid var(--line);border-radius:13px;background:var(--surface);
   color:var(--text);box-shadow:0 18px 48px rgba(10,15,30,.20);outline:0;
   transform-origin:var(--radix-popover-content-transform-origin);
-  animation:shared-popover-fade .13s ease-out both
+  animation:none
 }
 .form-select-panel{
-  display:flex;flex-direction:column;max-height:min(60dvh,440px);overflow:hidden;
+  display:flex;flex-direction:column;max-height:inherit;overflow:hidden;
   padding:7px;border-radius:12px;background:var(--surface)
 }
 .form-select-search{
@@ -1192,7 +1192,7 @@ body[data-theme="dark"] .sports-presets-popover-option.is-added{background:#202f
   color:var(--text);font:inherit;font-size:11px
 }
 .form-select-options{
-  display:grid;gap:3px;min-height:0;overflow-x:hidden;overflow-y:auto;
+  display:grid;gap:3px;min-height:0;max-height:calc(var(--radix-popover-content-available-height,60dvh) - 58px);overflow-x:hidden;overflow-y:auto;
   overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;
   padding:1px 2px
 }
@@ -1363,3 +1363,8 @@ body[data-theme="dark"] .auth-setup-warning{border-color:#665637;background:#302
  .sports-specialty-heading{align-items:flex-start;flex-direction:column;gap:2px}
  .sports-specialty-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 }
+
+/* Sports editor popovers: instant opening, viewport-aware height, and automatic top/bottom flipping */
+.form-select-popover,.sports-presets-popover{animation:none!important;transition:none!important;}
+.form-select-options,.sports-presets-popover-scroll{overscroll-behavior:contain;scrollbar-gutter:stable;}
+@media(prefers-reduced-motion:reduce){.form-select-popover,.sports-presets-popover{animation:none!important;transition:none!important}}

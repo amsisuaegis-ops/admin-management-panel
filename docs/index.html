@@ -34,6 +34,8 @@
     @media(max-width:1000px){.lower{grid-template-columns:1fr 1fr}}
     @media(max-width:680px){.heading{align-items:flex-start}.heading-actions{align-items:flex-end;flex-direction:column;gap:7px}.refresh-button{padding:7px 9px}.lower{grid-template-columns:1fr}.metric-card{padding:12px}.metric{font-size:22px}.chart-card{padding:12px}.line-chart{height:150px}.line-chart svg{height:122px}.topbar-actions{gap:6px}.user{padding:5px 7px}.user-chevron{display:none}}
 
+    .sports-toolbar{display:flex;align-items:center;justify-content:space-between;margin:2px 0 12px}.sports-toolbar strong{display:block;font-size:13px}.sports-toolbar small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.sports-columns{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:14px}.sports-quick{display:grid;gap:7px}.sports-quick button{display:flex;align-items:center;gap:11px;width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--panel);text-align:right;cursor:pointer;color:var(--text)}.sports-quick button:hover{border-color:#7186d6;background:var(--panel2)}.sports-quick button>span{display:grid;gap:4px;flex:1}.sports-quick b{font-size:11px}.sports-quick small{font-size:9px;color:var(--muted)}.sports-quick em{font-style:normal;color:var(--muted)}.attendance-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.attendance-summary div{display:grid;gap:7px;text-align:center}.attendance-summary span{font-size:10px;color:var(--muted)}.attendance-summary b{font-size:20px}.sports-disclaimer{font-size:10px;color:var(--muted);line-height:1.9;margin-top:15px}.sports-metrics{margin-bottom:3px}
+    @media(max-width:900px){.sports-columns{grid-template-columns:1fr}}@media(max-width:680px){.sports-columns{gap:4px}.sports-quick button{padding:11px}.sports-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
   </style>
 </head>
 <body>
@@ -51,6 +53,7 @@
       <button data-page="reports">گزارش‌ها <em>▥</em></button>
       <button data-page="activity">گزارش فعالیت <em>◷</em></button>
       <button data-page="settings">تنظیمات <em>⚙</em></button>
+      <button data-page="sports">پنل سبک ورزشی <em>⚽</em></button>
     </nav></div>
     <div class="side-foot">محیط پیش‌نمایش رابط کاربری<br>اطلاعات این صفحه نمونه و غیرعملیاتی است.</div>
   </aside>
@@ -75,12 +78,54 @@
       </div>
       
     </section>
+    <section id="sports" hidden>
+      <div class="heading"><div><span class="eyebrow">SPORTS MANAGEMENT</span><h1>مدیریت مجموعه ورزشی</h1><p>نمای کلی هنرجویان، مربیان، کلاس‌ها و وضعیت مجموعه</p></div><div class="heading-actions"><span class="date"><span class="live-dot"></span> محیط نمایشی</span></div></div>
+      <div class="sports-toolbar"><div><strong>داشبورد مجموعه</strong><small>خلاصه عملکرد و عملیات روزانه</small></div><span class="status ok">فعال</span></div>
+      <div class="grid sports-metrics">
+        <article class="card metric-card"><div class="metric-top"><span>هنرجویان فعال</span><span class="metric-icon">♙</span></div><div class="metric">۱۸۶</div><div class="metric-foot"><span>در ۶ رشته ورزشی</span><span>+۱۲ این ماه</span></div></article>
+        <article class="card metric-card"><div class="metric-top"><span>مربیان</span><span class="metric-icon">♟</span></div><div class="metric">۱۲</div><div class="metric-foot"><span>۱۰ مربی فعال</span><span>۲ مرخصی</span></div></article>
+        <article class="card metric-card"><div class="metric-top"><span>کلاس‌های امروز</span><span class="metric-icon">◷</span></div><div class="metric">۸</div><div class="metric-foot"><span>۳ کلاس در حال برگزاری</span><span>۵ کلاس بعدی</span></div></article>
+        <article class="card metric-card"><div class="metric-top"><span>شهریه‌های معوق</span><span class="metric-icon">◈</span></div><div class="metric">۱۴</div><div class="metric-foot"><span>نیازمند پیگیری</span><span class="pending status">نمونه</span></div></article>
+      </div>
+      <div class="sports-columns">
+        <div>
+          <div class="section-title"><h2>برنامه کلاس‌های امروز</h2><span>برنامه نمونه</span></div>
+          <div class="card table-wrap"><table class="table"><thead><tr><th>کلاس</th><th>مربی</th><th>ساعت</th><th>ظرفیت</th><th>وضعیت</th></tr></thead><tbody>
+            <tr><td>تکواندو · نوجوانان</td><td>علی رضایی</td><td>۱۶:۰۰</td><td>۱۸ / ۲۰</td><td><span class="status ok">در حال برگزاری</span></td></tr>
+            <tr><td>بدنسازی عمومی</td><td>مریم احمدی</td><td>۱۷:۳۰</td><td>۱۲ / ۱۵</td><td><span class="status pending">در انتظار</span></td></tr>
+            <tr><td>کاراته · مقدماتی</td><td>حسین کریمی</td><td>۱۹:۰۰</td><td>۱۴ / ۱۸</td><td><span class="status pending">در انتظار</span></td></tr>
+            <tr><td>فوتسال</td><td>رضا محمدی</td><td>۲۰:۳۰</td><td>۲۰ / ۲۲</td><td><span class="status pending">در انتظار</span></td></tr>
+          </tbody></table></div>
+          <div class="section-title"><h2>آخرین ثبت‌نام‌ها</h2><span>درخواست‌های اخیر</span></div>
+          <div class="card table-wrap"><table class="table"><thead><tr><th>هنرجو</th><th>رشته</th><th>تاریخ</th><th>وضعیت</th></tr></thead><tbody>
+            <tr><td>آراد موسوی</td><td>تکواندو</td><td>۱۴۰۵/۰۹/۲۶</td><td><span class="status ok">تأییدشده</span></td></tr>
+            <tr><td>نیایش کریمی</td><td>ژیمناستیک</td><td>۱۴۰۵/۰۹/۲۶</td><td><span class="status pending">در بررسی</span></td></tr>
+            <tr><td>پارسا احمدی</td><td>فوتسال</td><td>۱۴۰۵/۰۹/۲۵</td><td><span class="status ok">تأییدشده</span></td></tr>
+          </tbody></table></div>
+        </div>
+        <div>
+          <div class="section-title"><h2>دسترسی سریع</h2><span>ماژول‌های مجموعه</span></div>
+          <div class="sports-quick">
+            <button type="button" data-sport-action="هنرجویان">♙ <span><b>مدیریت هنرجویان</b><small>پرونده، اطلاعات تماس و عضویت</small></span><em>←</em></button>
+            <button type="button" data-sport-action="مربیان">♟ <span><b>مدیریت مربیان</b><small>مشخصات، تخصص و برنامه کاری</small></span><em>←</em></button>
+            <button type="button" data-sport-action="رشته‌های ورزشی">⚽ <span><b>رشته‌های ورزشی</b><small>تعریف رشته و سطح‌بندی</small></span><em>←</em></button>
+            <button type="button" data-sport-action="کلاس‌ها و سانس‌ها">▦ <span><b>کلاس‌ها و سانس‌ها</b><small>زمان‌بندی، ظرفیت و مکان</small></span><em>←</em></button>
+            <button type="button" data-sport-action="حضور و غیاب">✓ <span><b>حضور و غیاب</b><small>ثبت حضور و سوابق جلسات</small></span><em>←</em></button>
+            <button type="button" data-sport-action="شهریه و پرداخت‌ها">◈ <span><b>شهریه و پرداخت‌ها</b><small>دریافت‌ها، بدهی و رسید</small></span><em>←</em></button>
+            <button type="button" data-sport-action="ارزیابی و گزارش‌ها">▥ <span><b>ارزیابی و گزارش‌ها</b><small>پیشرفت هنرجو و عملکرد کلاس</small></span><em>←</em></button>
+          </div>
+          <div class="section-title"><h2>وضعیت حضور امروز</h2><span>داده نمونه</span></div>
+          <div class="card attendance-summary"><div><span>حاضر</span><b>۷۲</b></div><div><span>غایب</span><b>۹</b></div><div><span>ثبت‌نشده</span><b>۱۵</b></div></div>
+        </div>
+      </div>
+      <p class="sports-disclaimer">این بخش در حال حاضر پیش‌نمایش رابط کاربری است؛ اطلاعات، ثبت‌نام‌ها و آمار بالا نمونه‌اند و هنوز به پایگاه داده یا عملیات واقعی متصل نیستند.</p>
+    </section>
     <section id="placeholder" hidden><div class="heading"><div><h1 id="page-title">بخش</h1><p id="page-desc">پیش‌نمایش بخش مدیریتی</p></div></div><div class="card"><div class="metric-icon" style="margin-bottom:15px">◈</div><h2 style="font-size:16px">نمای نمایشی این بخش</h2><p class="muted" style="line-height:2">ساختار این بخش در نسخه اصلی پروژه قرار دارد. داده‌های عملیاتی، فرم‌های ثبت و ویرایش، APIها و کنترل دسترسی پس از تکمیل بک‌اند در نسخه سروری فعال خواهند شد.</p><span class="status pending">دموی استاتیک</span></div></section>
     <div class="footer">نُوا پنل · نسخه نمایشی · هیچ داده واقعی در این صفحه پردازش یا ذخیره نمی‌شود.</div>
   </main>
 </div>
 <script>
-  const labels={dashboard:["نمای کلی","خلاصه‌ای از وضعیت سامانه در یک نگاه"],users:["کاربران","مدیریت کاربران و وضعیت حساب‌ها"],roles:["نقش‌ها و دسترسی‌ها","ساختار نقش‌ها و مجوزهای دسترسی"],projects:["پروژه‌ها","پیگیری و مدیریت پروژه‌ها"],orders:["سفارش‌ها","نمای کلی سفارش‌ها و گردش کار"],finance:["مالی","گزارش‌های مالی و تراکنش‌ها"],reports:["گزارش‌ها","گزارش‌های مدیریتی و تحلیلی"],activity:["گزارش فعالیت","رویدادها و سوابق فعالیت سامانه"],settings:["تنظیمات","پیکربندی بخش‌های سامانه"]};
+  const labels={dashboard:["نمای کلی","خلاصه‌ای از وضعیت سامانه در یک نگاه"],sports:["پنل سبک ورزشی","مدیریت هنرجویان، مربیان، رشته‌ها و کلاس‌های ورزشی"],users:["کاربران","مدیریت کاربران و وضعیت حساب‌ها"],roles:["نقش‌ها و دسترسی‌ها","ساختار نقش‌ها و مجوزهای دسترسی"],projects:["پروژه‌ها","پیگیری و مدیریت پروژه‌ها"],orders:["سفارش‌ها","نمای کلی سفارش‌ها و گردش کار"],finance:["مالی","گزارش‌های مالی و تراکنش‌ها"],reports:["گزارش‌ها","گزارش‌های مدیریتی و تحلیلی"],activity:["گزارش فعالیت","رویدادها و سوابق فعالیت سامانه"],settings:["تنظیمات","پیکربندی بخش‌های سامانه"]};
 
   const app=document.getElementById("app");
   const menuToggle=document.getElementById("menu-toggle");
@@ -90,8 +135,9 @@
   menuToggle.addEventListener("click",()=>setMenuOpen(!app.classList.contains("menu-open")));
   navOverlay.addEventListener("click",()=>setMenuOpen(false));
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&app.classList.contains("menu-open")){setMenuOpen(false);menuToggle.focus();}});
-  nav.addEventListener("click",e=>{const btn=e.target.closest("button[data-page]");if(!btn)return;const key=btn.dataset.page;nav.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===btn));document.getElementById("dashboard").hidden=key!=="dashboard";document.getElementById("placeholder").hidden=key==="dashboard";document.getElementById("breadcrumb").textContent=labels[key][0];document.getElementById("page-title").textContent=labels[key][0];document.getElementById("page-desc").textContent=labels[key][1];setMenuOpen(false);});
+  nav.addEventListener("click",e=>{const btn=e.target.closest("button[data-page]");if(!btn)return;const key=btn.dataset.page;nav.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===btn));document.getElementById("dashboard").hidden=key!=="dashboard";document.getElementById("sports").hidden=key!=="sports";document.getElementById("placeholder").hidden=key==="dashboard"||key==="sports";document.getElementById("breadcrumb").textContent=labels[key][0];document.getElementById("page-title").textContent=labels[key][0];document.getElementById("page-desc").textContent=labels[key][1];setMenuOpen(false);});
   document.getElementById("profile-dashboard").addEventListener("click",()=>{const dashboardButton=nav.querySelector('button[data-page="dashboard"]');dashboardButton.click();window.scrollTo({top:0,behavior:"smooth"});});
+  document.getElementById("sports").addEventListener("click",e=>{const action=e.target.closest("[data-sport-action]");if(!action)return;document.getElementById("page-title").textContent=action.dataset.sportAction;document.getElementById("page-desc").textContent="این ماژول در مرحله بعد به فرم‌ها و داده‌های عملیاتی متصل می‌شود.";document.getElementById("sports").hidden=true;document.getElementById("placeholder").hidden=false;document.getElementById("breadcrumb").textContent="پنل سبک ورزشی / "+action.dataset.sportAction;});
   document.getElementById("theme-toggle").addEventListener("click",()=>{const light=document.body.dataset.theme!=="light";document.body.dataset.theme=light?"light":"dark";document.getElementById("theme-toggle").textContent=light?"☾":"☼";document.getElementById("theme-toggle").setAttribute("aria-label",light?"فعال‌سازی پوسته تیره":"فعال‌سازی پوسته روشن");});
 
 

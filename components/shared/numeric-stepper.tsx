@@ -22,6 +22,8 @@ export default function NumericStepper({
   label, value, min, max, step = 1, required = false, placeholder = "انتخاب عدد", onChange
 }: NumericStepperProps) {
   const [open, setOpen] = useState(false);
+  const [visualOffset, setVisualOffset] = useState(0);
+  const [wheelMoving, setWheelMoving] = useState(false);
   const drag = useRef({ startTime: 0, lastY: 0, lastTime: 0, pendingDelta: 0, distance: 0, velocity: 0, remainder: 0, moved: false, tapValue: null as number | null });
   const valueRef = useRef(min);
   const frameRef = useRef<number | null>(null);
@@ -54,6 +56,9 @@ export default function NumericStepper({
   function choose(next: number) {
     const safe = normalize(next);
     valueRef.current = safe;
+    drag.current.remainder = 0;
+    setVisualOffset(0);
+    setWheelMoving(false);
     onChange(String(Number(safe.toFixed(4))));
   }
 
@@ -67,17 +72,19 @@ export default function NumericStepper({
   function applyDelta(delta: number) {
     const state = drag.current;
     state.remainder += delta;
-    const steps = Math.trunc(state.remainder / ROW_HEIGHT);
-    if (!steps) return;
-    const before = valueRef.current;
-    const after = normalize(before + steps * step);
-    state.remainder -= steps * ROW_HEIGHT;
-    if (after !== before) {
-      valueRef.current = after;
-      onChange(String(Number(after.toFixed(4))));
-    } else {
-      state.remainder = 0;
+    const steps = Math.sign(state.remainder) * Math.floor((Math.abs(state.remainder) + ROW_HEIGHT / 2) / ROW_HEIGHT);
+    if (steps) {
+      const before = valueRef.current;
+      const after = normalize(before + steps * step);
+      state.remainder -= steps * ROW_HEIGHT;
+      if (after !== before) {
+        valueRef.current = after;
+        onChange(String(Number(after.toFixed(4))));
+      } else {
+        state.remainder = 0;
+      }
     }
+    setVisualOffset(-state.remainder);
   }
 
   function startInertia() {
@@ -85,8 +92,11 @@ export default function NumericStepper({
     let previous = performance.now();
     if (Math.abs(velocity) < 0.075) {
       drag.current.remainder = 0;
+      setVisualOffset(0);
+      setWheelMoving(false);
       return;
     }
+    setWheelMoving(true);
     const tick = (now: number) => {
       const elapsed = Math.min(32, now - previous);
       previous = now;
@@ -97,6 +107,8 @@ export default function NumericStepper({
       } else {
         frameRef.current = null;
         drag.current.remainder = 0;
+        setVisualOffset(0);
+        setWheelMoving(false);
       }
     };
     frameRef.current = requestAnimationFrame(tick);
@@ -105,6 +117,7 @@ export default function NumericStepper({
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
     if (event.button !== 0) return;
     cancelInertia();
+    setWheelMoving(true);
     const target = event.target instanceof HTMLElement
       ? event.target.closest<HTMLElement>("[data-wheel-value]")
       : null;
@@ -160,21 +173,29 @@ export default function NumericStepper({
     drag.current.pendingDelta = 0;
     drag.current.distance = 0;
     drag.current.velocity = 0;
+    setVisualOffset(0);
+    setWheelMoving(false);
     cancelInertia();
   }
 
   function handleWheel(event: WheelEvent<HTMLDivElement>) {
     event.preventDefault();
     cancelInertia();
+    setWheelMoving(true);
     drag.current.remainder = 0;
     const multiplier = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 120 : 1;
     applyDelta(event.deltaY * multiplier);
+    drag.current.remainder = 0;
+    setVisualOffset(0);
+    setWheelMoving(false);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", "Enter"].includes(event.key)) {
       cancelInertia();
       drag.current.remainder = 0;
+      setVisualOffset(0);
+      setWheelMoving(false);
     }
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
@@ -198,6 +219,8 @@ export default function NumericStepper({
     if (!open) {
       cancelInertia();
       drag.current.remainder = 0;
+      setVisualOffset(0);
+      setWheelMoving(false);
     }
   }, [open, cancelInertia]);
 
@@ -232,7 +255,7 @@ export default function NumericStepper({
           <div className="numeric-wheel-caption">{label}</div>
           <div
             id={`numeric-wheel-list-${id}`}
-            className="numeric-wheel-list"
+            className={`numeric-wheel-list ${wheelMoving ? "is-moving" : ""}`}
             role="listbox"
             aria-label={label}
             aria-activedescendant={`numeric-wheel-option-${id}-${currentIndex}`}
@@ -250,6 +273,7 @@ export default function NumericStepper({
             }}
             onKeyDown={handleKeyDown}
           >
+            <div className="numeric-wheel-track" style={{ transform: `translate3d(0, ${visualOffset}px, 0)` }}>
             {visibleValues.map(({ value: number, index }) => (
               <div
                 id={`numeric-wheel-option-${id}-${index}`}
@@ -263,6 +287,7 @@ export default function NumericStepper({
                 {number === current && <Check size={14} aria-hidden="true" />}
               </div>
             ))}
+            </div>
           </div>
           <div className="numeric-wheel-hint">برای تغییر سریع، فهرست را بالا یا پایین بکشید؛ رها کنید تا حرکت نرم متوقف شود.</div>
           <div className="numeric-wheel-actions">

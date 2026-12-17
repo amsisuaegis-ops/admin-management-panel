@@ -36,7 +36,7 @@ export default function TrainingManager({ students, styles, programs, loadError 
   const [pending, startTransition] = useTransition();
   const [selectedStyleId, setSelectedStyleId] = useState("");
   const selectedStyle = styles.find(style => style.id === selectedStyleId);
-  const movementKey = selectedStyle?.name.includes("کلیستنیکس") ? "کلیستنیکس" : selectedStyle?.name.includes("رزمی") ? "رزمی" : "";
+  const movementKey = selectedStyle?.name.includes("کلیستنیکس") ? "کلیستنیکس" : selectedStyle && /رزمی|کاراته|تکواندو|بوکس|کیک‌بوکسینگ|جودو|کشتی|MMA/i.test(selectedStyle.name) ? "رزمی" : "";
 
   function updateExercise(index: number, key: keyof Exercise, value: string) {
     setExercises(current => current.map((item, i) => i === index ? { ...item, [key]: value } : item));

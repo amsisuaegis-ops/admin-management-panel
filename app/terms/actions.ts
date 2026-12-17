@@ -59,10 +59,11 @@ export async function saveTerm(formData: FormData): Promise<ActionResult> {
   };
 
   if (id) {
-    const { error } = await auth.supabase.from("terms").update(values).eq("id", id);
+    const { data, error } = await auth.supabase.from("terms").update(values).eq("id", id).select("id").maybeSingle();
     if (error) {
       return { error: error.code === "23505" ? "این کد ترم قبلاً ثبت شده است." : "ویرایش ترم انجام نشد؛ اطلاعات و دسترسی را بررسی کنید." };
     }
+    if (!data) return { error: "ترم پیدا نشد یا دسترسی ویرایش آن را ندارید." };
   } else {
     const { error } = await auth.supabase.from("terms").insert({
       ...values,

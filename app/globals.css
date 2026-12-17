@@ -1276,7 +1276,7 @@ body[data-theme="dark"] .sports-presets-popover-option.is-added{background:#202f
 .numeric-wheel-popover .anchored-popover-arrow{fill:var(--surface);stroke:var(--line)}
 .sports-presets-popover{
   z-index:90;width:min(340px,calc(100vw - 24px));max-height:min(58dvh,440px);
-  border-radius:13px;transform-origin:var(--radix-popover-content-transform-origin);
+  overflow:visible;border-radius:13px;transform-origin:var(--radix-popover-content-transform-origin);
   animation:shared-popover-fade .13s ease-out both
 }
 .sports-presets-popover .anchored-popover-arrow{

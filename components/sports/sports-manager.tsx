@@ -3,6 +3,7 @@
 import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Dumbbell, Plus, Pencil, Power, Save, X, Trash2, AlertCircle, Swords, Activity, Sparkles } from "lucide-react";
+import AnchoredPopover from "@/components/shared/anchored-popover";
 import { saveSportStyle, setSportStyleActive } from "@/app/sports/actions";
 import { createTrainingProgram } from "@/app/exercises/actions";
 
@@ -139,7 +140,80 @@ export default function SportsManager({ styles, students, loadError }: { styles:
     <div className="module-heading"><div><div className="eyebrow"><span className="live-dot"/> مدیریت رشته‌ها و سبک‌ها</div><h1>سبک‌های ورزشی</h1><p>سبک‌های مجموعه را تعریف کنید تا در برنامه‌های تمرینی قابل انتخاب باشند.</p></div><button className="button button-primary" onClick={() => { setEditing(null); setError(""); setOpen(true); }}><Plus size={16}/> افزودن سبک</button></div>
     {message && <div className="student-alert student-alert-success" role="status">{message}</div>}
     {(error || loadError) && <div className="student-alert student-alert-error" role="alert"><AlertCircle size={16}/>{error || loadError}</div>}
-    <section className="sports-presets sports-presets-compact"><div className="sports-presets-heading"><div><span className="eyebrow"><Sparkles size={13}/> شروع سریع</span><h2>انتخاب از سبک‌های پیشنهادی</h2><p>هر رشته را انتخاب کنید؛ اگر ثبت نشده باشد اضافه می‌شود و فرم برنامه‌نویسی تخصصی همان رشته باز خواهد شد.</p></div><span className="sports-presets-count">{styles.length.toLocaleString("fa-IR")} سبک ثبت‌شده</span></div><button type="button" className="sports-open-presets" onClick={() => setPresetsOpen(true)}><span className="sports-open-presets-icon"><Plus size={18}/></span><span><strong>مشاهده و انتخاب سبک‌ها</strong><small>۳ دسته‌بندی · {stylePresets.reduce((total, group) => total + group.items.length, 0).toLocaleString("fa-IR")} سبک پیشنهادی</small></span><span className="sports-open-presets-arrow">←</span></button></section><div className="sports-custom-divider"><span>سبک‌های ثبت‌شده مجموعه</span></div><div className="training-style-grid">
+<AnchoredPopover
+        open={presetsOpen}
+        onOpenChange={setPresetsOpen}
+        className="sports-presets-popover"
+        contentLabel="انتخاب سبک ورزشی"
+        side="bottom"
+        align="start"
+        trigger={
+          <button type="button" className="sports-open-presets" aria-haspopup="dialog" aria-expanded={presetsOpen}>
+            <span className="sports-open-presets-icon"><Plus size={18}/></span>
+            <span><strong>مشاهده و انتخاب سبک‌ها</strong><small>۳ دسته‌بندی · {stylePresets.reduce((total, group) => total + group.items.length, 0).toLocaleString("fa-IR")} سبک پیشنهادی</small></span>
+            <span className="sports-open-presets-arrow">←</span>
+          </button>
+        }
+      >
+        <>
+          <header className="sports-presets-popover-heading">
+            <div><strong id="sports-presets-title">انتخاب سبک ورزشی</strong><small>یک سبک را انتخاب کنید؛ فهرست داخل همین پنل حرکت می‌کند.</small></div>
+            <button type="button" className="icon-button" onClick={() => setPresetsOpen(false)} aria-label="بستن فهرست"><X size={17}/></button>
+          </header>
+          <div className="sports-presets-popover-scroll">
+            {stylePresets.map(group => (
+              <section className="sports-presets-popover-group" key={group.group}>
+                <h4>{group.group}<span>{group.items.length.toLocaleString("fa-IR")}</span></h4>
+                <div className="sports-presets-popover-list">
+                  {group.items.map(([name]) => {
+                    const existingStyle = styles.find(style => style.name.trim().toLocaleLowerCase() === name.toLocaleLowerCase());
+                    return (
+                      <button
+                        type="button"
+                        className={"sports-presets-popover-option" + (existingStyle ? " is-added" : "")}
+                        key={name}
+                        disabled={pending}
+                        onClick={() => {
+                          const openProgram = (styleId: string) => {
+                            setError("");
+                            setPresetsOpen(false);
+                            setQuickStyleId(styleId);
+                            setQuickStyleName(name);
+                            setQuickTitle(`برنامه ${name}`);
+                            setQuickStudentId("");
+                            setQuickStatus("draft");
+                            setQuickExercises([newQuickExercise()]);
+                          };
+                          if (existingStyle) {
+                            openProgram(existingStyle.id);
+                            return;
+                          }
+                          const data = new FormData();
+                          data.set("name", name);
+                          data.set("description", "");
+                          startTransition(async () => {
+                            const result = await saveSportStyle(data);
+                            if (result.error || !result.styleId) setError(result.error ?? "ثبت سبک انجام نشد.");
+                            else {
+                              setMessage(result.success ?? "سبک اضافه شد.");
+                              openProgram(result.styleId);
+                              router.refresh();
+                            }
+                          });
+                        }}
+                      >
+                        <strong>{name}</strong>
+                        <span>{existingStyle ? "✓ ثبت‌شده" : "+ افزودن"}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            ))}
+          </div>
+          {error && <div className="student-alert student-alert-error sports-presets-inline-error" role="alert">{error}</div>}
+        </>
+      </AnchoredPopover>
       {styles.map(style => <article className="panel training-style-card" key={style.id}>
         <div className="training-style-icon"><Dumbbell size={20}/></div>
         <div className="training-style-copy"><h3>{style.name}</h3><p>{style.description || "بدون توضیحات"}</p><span className={style.is_active ? "status-pill status-done" : "status-pill status-blocked"}>{style.is_active ? "فعال" : "غیرفعال"}</span></div>
@@ -147,7 +221,6 @@ export default function SportsManager({ styles, students, loadError }: { styles:
       </article>)}
       {!styles.length && <div className="panel training-empty">هنوز سبکی ثبت نشده است. برای شروع، اولین سبک ورزشی را اضافه کنید.</div>}
     </div>
-    {presetsOpen && <div className="student-modal-backdrop sports-presets-backdrop" style={{ background: "rgba(23,21,43,.10)", backdropFilter: "none", WebkitBackdropFilter: "none", padding: "10px 0" }} onMouseDown={(event) => { if (event.target === event.currentTarget) setPresetsOpen(false); }}><section className="sports-presets-dialog" style={{ width: "min(300px, 84vw)", maxWidth: "calc(100vw - 40px)", maxHeight: "54dvh", minHeight: 0, marginInline: "auto", display: "flex", flexDirection: "column", overflow: "hidden", borderRadius: "12px" }} role="dialog" aria-modal="true" aria-labelledby="sports-presets-title"><header className="sports-presets-dialog-heading" style={{ padding: "10px 12px", minHeight: 0 }}><h2 id="sports-presets-title" style={{ margin: 0, fontSize: "14px" }}>انتخاب سبک ورزشی</h2><button type="button" className="icon-button" onClick={() => setPresetsOpen(false)} aria-label="بستن پنجره"><X size={17}/></button></header><div className="sports-presets-dialog-scroll" style={{ flex: "1 1 auto", minHeight: 0, maxHeight: "none", overflowY: "auto", overflowX: "hidden", padding: "4px 10px 10px", scrollbarWidth: "thin", scrollbarColor: "#a99bd8 rgba(115,87,217,.08)", overscrollBehavior: "contain" }}>{stylePresets.map(group => <section className="sports-preset-group" key={group.group} style={{ margin: "4px 0 8px" }}><h3 style={{ margin: "0 0 6px", fontSize: "12px" }}>{group.group}</h3><div className="sports-preset-grid" style={{ display: "grid", gridTemplateColumns: "1fr", gap: "5px" }}>{group.items.map(([name]) => { const existingStyle = styles.find(style => style.name.trim().toLocaleLowerCase() === name.toLocaleLowerCase()); return <button type="button" className={"sports-preset-card" + (existingStyle ? " is-added" : "")} key={name} disabled={pending} onClick={() => { const openProgram = (styleId: string) => { setError(""); setPresetsOpen(false); setQuickStyleId(styleId); setQuickStyleName(name); setQuickTitle(`برنامه ${name}`); setQuickStudentId(""); setQuickStatus("draft"); setQuickExercises([newQuickExercise()]); }; if (existingStyle) { openProgram(existingStyle.id); return; } const data = new FormData(); data.set("name", name); data.set("description", ""); startTransition(async () => { const result = await saveSportStyle(data); if (result.error || !result.styleId) setError(result.error ?? "ثبت سبک انجام نشد."); else { setMessage(result.success ?? "سبک اضافه شد."); openProgram(result.styleId); router.refresh(); } }); }} style={{ minHeight: "34px", padding: "7px 9px", display: "flex", alignItems: "center", justifyContent: "space-between", textAlign: "right" }}><strong style={{ fontSize: "12px", fontWeight: 600 }}>{name}</strong><span className="sports-preset-mark" style={{ margin: 0, fontSize: "12px" }}>{existingStyle ? "✓ برنامه" : "+ افزودن"}</span></button>; })}</div></section>)}</div>{error && <div className="student-alert student-alert-error sports-presets-inline-error" role="alert">{error}</div>}</section></div>}
 
     {quickStyleId && <div className="student-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget && !pending) setQuickStyleId(""); }}><section className="student-modal sports-quick-program-modal" role="dialog" aria-modal="true" aria-labelledby="quick-training-title"><div className="student-modal-heading"><div><span className="eyebrow">برنامه تمرینی اختصاصی</span><h2 id="quick-training-title">{quickStyleName || styles.find(item => item.id === quickStyleId)?.name || "سبک ورزشی"}</h2></div><button type="button" className="icon-button" disabled={pending} onClick={() => setQuickStyleId("")} aria-label="بستن"><X size={18}/></button></div><form onSubmit={submitQuickProgram}><div className="student-form-grid sports-program-meta"><label>هنرجو *<select required value={quickStudentId} onChange={event => setQuickStudentId(event.target.value)}><option value="">انتخاب هنرجو</option>{students.map(student => <option key={student.id} value={student.id}>{student.first_name} {student.last_name} · {student.student_code}</option>)}</select></label><label>عنوان برنامه *<input required minLength={2} maxLength={160} value={quickTitle} onChange={event => setQuickTitle(event.target.value)}/></label><label>وضعیت انتشار<select value={quickStatus} onChange={event => setQuickStatus(event.target.value)}><option value="draft">پیش‌نویس</option><option value="published" disabled={!selectedQuickStudent?.auth_user_id}>انتشار برای هنرجو</option></select></label></div>{quickStudentId && !selectedQuickStudent?.auth_user_id && <p className="student-form-hint" role="note">این هنرجو هنوز حساب کاربری متصل ندارد؛ برنامه را می‌توانید به‌صورت پیش‌نویس ذخیره کنید. برای انتشار، حساب هنرجو را از بخش «هنرجویان» متصل کنید.</p>}<div className="training-exercises-heading"><div><h3>حرکت‌ها</h3><p style={{margin:"4px 0 0",fontSize:"12px",color:"var(--muted-foreground, #777)"}}>فیلدهای تخصصی بر اساس رشته ورزشی «{quickStyleName}» تنظیم شده‌اند.</p></div><button type="button" className="student-edit-button" disabled={quickExercises.length >= 40} onClick={() => setQuickExercises(items => [...items, newQuickExercise()])}><Plus size={14}/> افزودن حرکت</button></div><div className="training-exercise-list">{quickExercises.map((item, index) => <article className="training-exercise-editor" key={index}><div className="training-exercise-title"><strong>حرکت {index + 1}</strong>{quickExercises.length > 1 && <button type="button" className="training-remove-button" onClick={() => setQuickExercises(items => items.filter((_, i) => i !== index))} aria-label="حذف حرکت"><Trash2 size={15}/></button>}</div><div className="student-form-grid sports-exercise-fields"><label>نام حرکت / تکنیک *<input required minLength={2} maxLength={160} value={item.name} onChange={event => updateQuickExercise(index, "name", event.target.value)} placeholder="نام حرکت یا تکنیک"/></label><NumberStepper label={getSportProfile(quickStyleName).setsLabel + " *"} value={item.sets} min={1} max={30} onChange={value => updateQuickExercise(index, "sets", value)}/><NumberStepper label={getSportProfile(quickStyleName).repsLabel} value={item.reps} min={1} max={500} onChange={value => updateQuickExercise(index, "reps", value)}/><NumberStepper label={getSportProfile(quickStyleName).durationLabel} value={item.duration} min={1} max={86400} step={5} onChange={value => updateQuickExercise(index, "duration", value)}/><NumberStepper label={getSportProfile(quickStyleName).restLabel} value={item.rest} min={0} max={3600} step={5} onChange={value => updateQuickExercise(index, "rest", value)}/>{getSportProfile(quickStyleName).fields.map(field => field.type === "number" ? <NumberStepper key={field.key} label={field.label} value={item.details[field.key] ?? ""} min={0} max={500} step={0.5} onChange={value => updateQuickDetail(index, field.key, value)}/> : <label className="sports-compact-select" key={field.key}>{field.label}<select value={item.details[field.key] ?? ""} onChange={event => updateQuickDetail(index, field.key, event.target.value)}><option value="">انتخاب کنید</option>{getSportFieldOptions(field.key).map(option => <option key={option} value={option}>{option}</option>)}</select></label>)}<label className="student-form-full sports-coach-notes">نکات مربی <textarea rows={1} maxLength={900} value={item.instructions} onChange={event => updateQuickExercise(index, "instructions", event.target.value)} placeholder="توضیح کوتاه و نکته فنی (اختیاری)"/></label></div></article>)}</div>{error && <div className="student-alert student-alert-error" role="alert">{error}</div>}<div className="student-modal-actions"><button type="button" className="button button-secondary" disabled={pending} onClick={() => setQuickStyleId("")}>انصراف</button><button className="button button-primary" disabled={pending || !students.length}><Save size={15}/>{pending ? "در حال ذخیره..." : "ذخیره برنامه تمرینی"}</button></div></form></section></div>}
     {open && <div className="student-modal-backdrop"><section className="student-modal" role="dialog" aria-modal="true" aria-labelledby="style-title">

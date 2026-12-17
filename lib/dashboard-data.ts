@@ -26,7 +26,9 @@ export const navGroups = [
   ] }
 ];
 
-export const metrics = [
+export type DashboardMetric = { label: string; value: string; unit?: string; change: string; positive: boolean; icon: typeof Users; tone: string; detail: string };
+
+export const metrics: DashboardMetric[] = [
   { label: "هنرجویان ثبت‌شده", value: "۱٬۲۸۴", change: "+۱۲٫۸٪", positive: true, icon: Users, tone: "violet", detail: "آمار نمونه · نسبت به ماه قبل" },
   { label: "ترم‌های فعال", value: "۳", change: "+۱", positive: true, icon: Calendar, tone: "green", detail: "آمار نمونه" },
   { label: "کلاس‌های برنامه‌ریزی‌شده", value: "۲۴", change: "+۴٫۶٪", positive: true, icon: ClipboardList, tone: "blue", detail: "آمار نمونه" },

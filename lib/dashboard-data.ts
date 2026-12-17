@@ -1,4 +1,4 @@
-import { Bell, BookOpen, Calendar, ClipboardList, Clock, Dumbbell, FileBarChart, Image, LayoutDashboard, Megaphone, Send, Settings, Tag, Users, Wallet } from "lucide-react";
+import { Activity, Bell, Blocks, BookOpen, Calendar, ClipboardList, Clock, Dumbbell, FileBarChart, FolderKanban, Image, LayoutDashboard, Megaphone, Send, Settings, ShieldCheck, ShoppingBag, Tag, Users, UserCog, Wallet } from "lucide-react";
 
 export const navGroups = [
   { title: "نمای کلی", items: [{ label: "داشبورد", icon: LayoutDashboard }] },
@@ -19,6 +19,16 @@ export const navGroups = [
     { label: "یادآوری‌ها", icon: Clock },
     { label: "تبلیغات و بنرها", icon: Image },
     { label: "تلگرام", icon: Send }
+  ] },
+  { title: "کاربران و دسترسی‌ها", items: [
+    { label: "کاربران", icon: UserCog },
+    { label: "نقش‌ها و دسترسی‌ها", icon: ShieldCheck }
+  ] },
+  { title: "ابزارها و گردش‌کار", items: [
+    { label: "پروژه‌ها", icon: FolderKanban },
+    { label: "سفارش‌ها", icon: ShoppingBag },
+    { label: "ماژول‌ها", icon: Blocks },
+    { label: "فعالیت‌ها", icon: Activity }
   ] },
   { title: "مدیریت سامانه", items: [
     { label: "گزارش‌ها", icon: FileBarChart },

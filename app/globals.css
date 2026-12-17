@@ -438,3 +438,32 @@ body[data-theme="dark"] .training-remove-button{background:#38272c;border-color:
 body[data-theme="dark"] .student-link-cell small{color:#aab8cf}
 @media(max-width:760px){.training-style-grid,.training-program-list{grid-template-columns:1fr}.training-style-card{flex-wrap:wrap}.training-style-actions{width:100%;flex-direction:row}.training-program-exercises>div{align-items:flex-start;flex-direction:column;gap:5px}.training-portal-header{align-items:flex-start}}
 @media(max-width:560px){.training-builder{padding:13px}.training-exercise-editor{padding:11px}.training-exercises-heading{align-items:flex-start;gap:9px}.student-portal{padding:20px 12px 70px}.student-portal-header h1{font-size:20px}.student-portal-program{padding:14px}.student-portal-exercise{padding:11px}.student-portal-signout{left:12px;bottom:12px}}
+
+/* Expressive sports presets and movement library */
+.sports-presets{padding:20px;margin:0 0 20px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(135deg,#fff 0%,#faf9ff 58%,#f3f0ff 100%);box-shadow:var(--shadow)}
+.sports-presets-heading,.movement-library-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+.sports-presets-heading h2,.movement-library-heading h3{margin:7px 0 4px;font-size:15px}
+.sports-presets-heading p,.movement-library-heading p{margin:0;color:var(--muted);font-size:10px}
+.sports-presets-count,.movement-library-heading>span{padding:7px 10px;border-radius:20px;background:#eeeaff;color:var(--purple);font-size:9px;white-space:nowrap}
+.sports-preset-group+.sports-preset-group{margin-top:19px;padding-top:17px;border-top:1px solid #eae7f4}
+.sports-preset-group>h3{display:flex;align-items:center;gap:8px;margin:0 0 11px;font-size:11px;color:#68647d}
+.sports-preset-group>h3 svg{color:var(--purple)}
+.sports-preset-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sports-preset-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:106px;padding:13px;border:1px solid #e9e5f6;border-radius:12px;background:#fff;text-align:right;color:var(--text);transition:transform .2s,border-color .2s,box-shadow .2s;overflow:hidden}
+.sports-preset-card:before{content:"";position:absolute;inset:auto -25px -42px auto;width:90px;height:90px;border-radius:50%;background:#f3f0ff;transition:transform .25s}
+.sports-preset-card:hover:not(:disabled){transform:translateY(-3px);border-color:#bdb0f2;box-shadow:0 9px 22px #5940aa14}
+.sports-preset-card:hover:before{transform:scale(1.35)}
+.sports-preset-card strong,.sports-preset-card small,.sports-preset-mark{position:relative;z-index:1}
+.sports-preset-card strong{font-size:11px}.sports-preset-card small{font-size:9px;line-height:1.8;color:var(--muted)}
+.sports-preset-mark{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:var(--purple-soft);color:var(--purple);font-size:14px;font-weight:700}
+.sports-preset-card.is-added{background:#f6fbf8;border-color:#d8eee3;cursor:default}.sports-preset-card.is-added .sports-preset-mark{background:#e2f5eb;color:#19966c}
+.sports-custom-divider{display:flex;align-items:center;gap:12px;margin:20px 0 13px;color:var(--muted);font-size:10px}.sports-custom-divider:after{content:"";height:1px;flex:1;background:var(--line)}
+.movement-library{margin:20px 0;padding:17px;border:1px solid #e9e3ff;border-radius:14px;background:linear-gradient(135deg,#fbfaff,#f4f1ff)}
+.movement-library-heading{margin-bottom:13px}.movement-pick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.movement-pick-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:116px;padding:12px;border:1px solid #e7e2f5;border-radius:11px;background:#fff;text-align:right;color:var(--text);transition:.2s}
+.movement-pick-card:hover{transform:translateY(-2px);border-color:#b8a9ee;box-shadow:0 8px 18px #5940aa12}
+.movement-pick-index{font:700 9px ui-monospace,monospace;color:#9b8bd9;letter-spacing:1px}.movement-pick-card strong{font-size:12px;direction:ltr}.movement-pick-card small{font-size:9px;color:var(--muted)}
+.movement-pick-add{display:flex;align-items:center;gap:4px;margin-top:auto;color:var(--purple);font-size:9px;font-weight:700}
+body[data-theme="dark"] .sports-presets{background:linear-gradient(135deg,#111e33,#17213b);border-color:#293958}body[data-theme="dark"] .sports-preset-group+.sports-preset-group{border-color:#293958}body[data-theme="dark"] .sports-preset-group>h3{color:#c3cce0}body[data-theme="dark"] .sports-preset-card,body[data-theme="dark"] .movement-pick-card{background:#111e33;border-color:#30415d;color:var(--text)}body[data-theme="dark"] .sports-preset-card:before{background:#1d2945}body[data-theme="dark"] .sports-preset-card.is-added{background:#17352f;border-color:#28594e}body[data-theme="dark"] .movement-library{background:linear-gradient(135deg,#121f36,#1a2340);border-color:#34405e}
+@media(max-width:900px){.sports-preset-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.sports-presets{padding:14px}.sports-presets-heading,.movement-library-heading{align-items:flex-start}.sports-preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sports-preset-card{min-height:100px;padding:10px}.movement-pick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.movement-library{padding:12px}}

@@ -12,12 +12,31 @@ type Program = { id: string; title: string; status: string; created_at: string; 
 
 const emptyExercise = (): Exercise => ({ name: "", instructions: "", sets: "3", reps: "", duration: "", rest: "60" });
 
+const movementLibraries: Record<string, { name: string; hint: string; instructions: string; mode: "reps" | "time" }[]> = {
+  "کلیستنیکس": [
+    { name: "Planche", hint: "قدرت و تعادل دست", instructions: "مهارت پیشرفته؛ نوع پیشرفت و زمان تمرین را متناسب با سطح هنرجو تعیین کنید.", mode: "time" },
+    { name: "Handstand", hint: "تعادل روی دست", instructions: "تمرین کنترل‌شده تعادل و هم‌راستایی بدن با سطح مناسب هنرجو.", mode: "time" },
+    { name: "Manna", hint: "قدرت و انعطاف", instructions: "مهارت پیشرفته؛ با آمادگی و دامنه حرکتی مناسب هنرجو.", mode: "time" },
+    { name: "One-Arm Handstand", hint: "تعادل تک‌دست", instructions: "مهارت پیشرفته تعادلی؛ تمرین مرحله‌ای و تحت نظارت مربی.", mode: "time" },
+    { name: "Muscle-Up", hint: "قدرت کشش و انتقال", instructions: "حرکت ترکیبی؛ کیفیت اجرا و کنترل فرود در اولویت باشد.", mode: "reps" },
+    { name: "Front Lever", hint: "قدرت ایزومتریک", instructions: "تمرین ایزومتریک؛ نسخه و زمان نگه‌داری متناسب با سطح هنرجو.", mode: "time" },
+  ],
+  "رزمی": [
+    { name: "سایه‌زنی", hint: "هماهنگی و تکنیک", instructions: "تمرین تکنیک و جابه‌جایی بدون برخورد.", mode: "time" },
+    { name: "تمرین گارد و جابه‌جایی", hint: "وضعیت پایه", instructions: "تمرین کنترل‌شده گارد و حرکت پا با نظارت مربی.", mode: "time" },
+    { name: "تمرین فرم", hint: "توالی تکنیک‌ها", instructions: "اجرای فرم متناسب با رشته و سطح هنرجو.", mode: "reps" },
+  ],
+};
+
 export default function TrainingManager({ students, styles, programs, loadError }: { students: Student[]; styles: Style[]; programs: Program[]; loadError: string | null }) {
   const router = useRouter();
   const [exercises, setExercises] = useState<Exercise[]>([emptyExercise()]);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
+  const [selectedStyleId, setSelectedStyleId] = useState("");
+  const selectedStyle = styles.find(style => style.id === selectedStyleId);
+  const movementKey = selectedStyle?.name.includes("کلیستنیکس") ? "کلیستنیکس" : selectedStyle && /رزمی|کاراته|تکواندو|بوکس|کیک‌بوکسینگ|جودو|کشتی|MMA/i.test(selectedStyle.name) ? "رزمی" : "";
 
   function updateExercise(index: number, key: keyof Exercise, value: string) {
     setExercises(current => current.map((item, i) => i === index ? { ...item, [key]: value } : item));
@@ -51,13 +70,13 @@ export default function TrainingManager({ students, styles, programs, loadError 
       {!students.length || !styles.length ? <div className="training-empty">برای ساخت برنامه، ابتدا باید حداقل یک هنرجوی فعال و یک سبک ورزشی فعال ثبت شده باشد.</div> : <form onSubmit={submit}>
         <div className="student-form-grid">
           <label>هنرجو *<select name="student_id" required defaultValue=""><option value="" disabled>انتخاب هنرجو</option>{students.map(s => <option key={s.id} value={s.id}>{s.first_name} {s.last_name} · {s.student_code}{s.auth_user_id ? " · حساب متصل" : " · بدون حساب"}</option>)}</select></label>
-          <label>سبک ورزشی *<select name="style_id" required defaultValue=""><option value="" disabled>انتخاب سبک</option>{styles.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
+          <label>سبک ورزشی *<select name="style_id" required value={selectedStyleId} onChange={e => setSelectedStyleId(e.target.value)}><option value="" disabled>انتخاب سبک</option>{styles.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
           <label>عنوان برنامه *<input name="title" required minLength={2} maxLength={160} placeholder="مثلاً برنامه قدرت و تعادل"/></label>
           <label>وضعیت انتشار<select name="status" defaultValue="draft"><option value="draft">پیش‌نویس</option><option value="published">انتشار برای هنرجو</option></select></label>
           <label>تاریخ شروع<input name="starts_on" type="date"/></label><label>تاریخ پایان<input name="ends_on" type="date"/></label>
           <label className="student-form-full">توضیحات<textarea name="description" rows={2} maxLength={1500} placeholder="هدف و نکات کلی برنامه..."/></label>
         </div>
-        <div className="training-exercises-heading"><h3>حرکت‌های برنامه</h3><button type="button" className="student-edit-button" onClick={() => setExercises(items => items.length < 40 ? [...items, emptyExercise()] : items)} disabled={exercises.length >= 40}><Plus size={14}/> افزودن حرکت</button></div>
+        {movementKey && <section className="movement-library"><div className="movement-library-heading"><div><span className="eyebrow"><Sparkles size={13}/> کتابخانه حرکات</span><h3>{movementKey === "کلیستنیکس" ? "مهارت‌های کلیستنیکس" : "تمرین‌های پایه رزمی"}</h3><p>روی هر کارت بزنید تا حرکت به برنامه اضافه شود.</p></div><span>{movementLibraries[movementKey].length.toLocaleString("fa-IR")} حرکت</span></div><div className="movement-pick-grid">{movementLibraries[movementKey].map((movement, i) => <button type="button" className="movement-pick-card" key={movement.name} onClick={() => setExercises(items => items.length < 40 ? [...items, { ...emptyExercise(), name: movement.name, instructions: movement.instructions, duration: movement.mode === "time" ? "20" : "", reps: movement.mode === "reps" ? "5" : "" }] : items)} disabled={exercises.length >= 40}><span className="movement-pick-index">{String(i + 1).padStart(2, "0")}</span><strong>{movement.name}</strong><small>{movement.hint}</small><span className="movement-pick-add"><Plus size={13}/> افزودن به برنامه</span></button>)}</div></section>}<div className="training-exercises-heading"><h3>حرکت‌های برنامه</h3><button type="button" className="student-edit-button" onClick={() => setExercises(items => items.length < 40 ? [...items, emptyExercise()] : items)} disabled={exercises.length >= 40}><Plus size={14}/> افزودن حرکت</button></div>
         <div className="training-exercise-list">{exercises.map((exercise, index) => <article className="training-exercise-editor" key={index}>
           <div className="training-exercise-title"><strong>حرکت {index + 1}</strong>{exercises.length > 1 && <button type="button" className="training-remove-button" onClick={() => setExercises(items => items.filter((_, i) => i !== index))} aria-label="حذف حرکت"><Trash2 size={15}/></button>}</div>
           <div className="student-form-grid">

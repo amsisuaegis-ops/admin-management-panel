@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const routePermissions = [
   { path: "/students", permission: "students.read" },
+  { path: "/my-training", permission: "student_portal.read" },
   { path: "/terms", permission: "terms.read" },
   { path: "/classes", permission: "classes.read" },
   { path: "/sports", permission: "sports.read" },
@@ -108,6 +109,19 @@ export async function proxy(request: NextRequest) {
 
   if (isAccessDenied) return supabaseResponse;
 
+  if (isLoginPage) {
+    const { data: dashboardAccess } = await supabase.rpc("has_permission", {
+      required_permission: "dashboard.read"
+    });
+    if (dashboardAccess === true) return redirectWithCookies(request, "/", supabaseResponse);
+
+    const { data: studentAccess } = await supabase.rpc("has_permission", {
+      required_permission: "student_portal.read"
+    });
+    if (studentAccess === true) return redirectWithCookies(request, "/my-training", supabaseResponse);
+    return supabaseResponse;
+  }
+
   const requiredPermission = getRequiredPermission(pathname);
   if (!requiredPermission) {
     return redirectWithCookies(request, "/access-denied", supabaseResponse);
@@ -119,11 +133,13 @@ export async function proxy(request: NextRequest) {
   );
 
   if (authorizationError || authorized !== true) {
+    if (pathname === "/") {
+      const { data: studentAccess } = await supabase.rpc("has_permission", {
+        required_permission: "student_portal.read"
+      });
+      if (studentAccess === true) return redirectWithCookies(request, "/my-training", supabaseResponse);
+    }
     return redirectWithCookies(request, "/access-denied", supabaseResponse);
-  }
-
-  if (isLoginPage) {
-    return redirectWithCookies(request, "/", supabaseResponse);
   }
 
   return supabaseResponse;

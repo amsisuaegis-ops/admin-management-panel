@@ -822,3 +822,25 @@ body[data-theme="dark"] .sports-presets-dialog-scroll .sports-preset-card.is-add
   .sports-presets-dialog{width:calc(100vw - 28px)!important;max-height:58dvh!important}
   .sports-presets-dialog-scroll .sports-preset-card strong{min-width:60px!important}
 }
+
+
+/* Final mobile dialog footprint reduction */
+@media(max-width:680px){
+  .sports-presets-backdrop{padding:8px!important}
+  .sports-presets-dialog{
+    width:min(420px,calc(100vw - 48px))!important;
+    max-height:42dvh!important;
+    border-radius:10px!important;
+  }
+  .sports-presets-dialog-heading{padding:7px 9px 5px!important;gap:6px!important}
+  .sports-presets-dialog-heading h2{font-size:11px!important}
+  .sports-presets-dialog-heading p{font-size:7px!important}
+  .sports-presets-dialog-scroll{padding:4px 8px!important}
+  .sports-presets-dialog-scroll .sports-preset-group+.sports-preset-group{margin-top:5px!important;padding-top:5px!important}
+  .sports-presets-dialog-scroll .sports-preset-card{height:27px!important;min-height:27px!important;padding:2px 5px!important}
+  .sports-presets-dialog-footer{min-height:28px!important;padding:3px 8px!important}
+  .sports-presets-dialog-footer .button{height:22px!important;min-height:22px!important;padding:1px 7px!important}
+}
+@media(max-width:380px){
+  .sports-presets-dialog{width:calc(100vw - 48px)!important;max-height:42dvh!important}
+}

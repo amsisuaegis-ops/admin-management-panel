@@ -83,13 +83,16 @@ export async function archiveTerm(termId: string): Promise<ActionResult> {
   const auth = await getAuthorizedClient("terms.update");
   if ("error" in auth) return { error: auth.error };
 
-  const { error } = await auth.supabase
+  const { data, error } = await auth.supabase
     .from("terms")
     .update({ status: "archived" })
     .eq("id", termId)
-    .neq("status", "archived");
+    .neq("status", "archived")
+    .select("id")
+    .maybeSingle();
 
   if (error) return { error: "بایگانی ترم انجام نشد؛ دوباره تلاش کنید." };
+  if (!data) return { error: "ترم پیدا نشد یا قبلاً بایگانی شده است." };
   revalidatePath("/terms");
   revalidatePath("/");
   return { success: "ترم بایگانی شد؛ سوابق آن حذف نشده‌اند." };

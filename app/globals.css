@@ -358,3 +358,19 @@ body[data-theme="dark"] .desktop-sidebar-toggle:hover{background:#202c49;color:#
 .student-modal-actions .button{min-width:105px;justify-content:center}
 @media(max-width:760px){.students-toolbar{align-items:stretch;flex-direction:column}.students-filters{width:100%}.students-search{flex:1;width:auto}.students-status-filter{max-width:145px}}
 @media(max-width:560px){.students-content .module-heading{align-items:flex-start;gap:12px;flex-direction:column}.students-content .module-heading>.button{width:100%;justify-content:center}.student-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.students-toolbar{padding:15px}.students-filters{align-items:stretch;flex-direction:column}.students-status-filter{width:100%;max-width:none}.student-modal{padding:17px}.student-form-grid{grid-template-columns:1fr}.student-form-full{grid-column:auto}.students-table-footer{padding:12px;flex-direction:column}}
+
+
+/* Term management */
+.term-actions{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.term-archive-button{display:inline-flex;align-items:center;gap:5px;border:1px solid #f0dfd9;border-radius:7px;background:#fff9f7;color:#b66b55;padding:6px 8px;font-size:9px}
+.term-archive-button:hover{background:#fff0eb;border-color:#edc9bd}
+.term-archive-button:disabled{opacity:.55;cursor:wait}
+.student-form-full{grid-column:1/-1}
+.student-modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.student-modal-actions .button{min-width:105px;justify-content:center}
+body[data-theme="dark"] .student-modal{background:#101a2d;border-color:#263650}
+body[data-theme="dark"] .student-form-grid label{color:#c2cde0}
+body[data-theme="dark"] .student-form-grid input,body[data-theme="dark"] .student-form-grid textarea,body[data-theme="dark"] .student-form-grid select{background:#0c1628;border-color:#30415d;color:var(--text)}
+body[data-theme="dark"] .term-archive-button{background:#30231f;border-color:#624238;color:#e4a28d}
+body[data-theme="dark"] .student-alert-success{background:#173c35;color:#75dfb8;border-color:#28594e}
+body[data-theme="dark"] .student-alert-error{background:#432b2b;color:#ffaaa3;border-color:#69403d}

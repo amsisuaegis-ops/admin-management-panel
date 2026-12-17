@@ -146,7 +146,10 @@ export default function NumericStepper({
     if (!state.moved) {
       state.pendingDelta += delta;
       state.distance += Math.abs(delta);
-      if (state.distance < 5) return;
+      if (state.distance < 5) {
+        setVisualOffset(-state.pendingDelta);
+        return;
+      }
       state.moved = true;
       state.velocity = state.pendingDelta / Math.max(1, now - state.startTime);
       applyDelta(state.pendingDelta);

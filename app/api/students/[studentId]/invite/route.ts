@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import { getSupabasePublicEnv } from "@/lib/supabase/env";
 
 export const dynamic = "force-dynamic";
 
@@ -60,8 +61,9 @@ export async function POST(request: Request, context: { params: Promise<{ studen
 
   if (!secretKey) return json("کلید محرمانه دعوت در تنظیمات Worker ثبت نشده است.", 503);
 
+  const { url } = getSupabasePublicEnv();
   const admin = createSupabaseClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    url,
     secretKey,
     { auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false } }
   );

@@ -272,12 +272,6 @@ export default function NumericStepper({
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerCancel}
-            onLostPointerCapture={() => {
-              drag.current.moved = false;
-              drag.current.remainder = 0;
-              drag.current.pendingDelta = 0;
-              drag.current.distance = 0;
-            }}
             onKeyDown={handleKeyDown}
           >
             <div className="numeric-wheel-track" style={{ transform: `translate3d(0, ${visualOffset}px, 0)` }}>

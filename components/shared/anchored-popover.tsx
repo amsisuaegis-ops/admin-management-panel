@@ -25,7 +25,7 @@ export default function AnchoredPopover({
   children,
   className,
   side = "bottom",
-  align = "start",
+  align = "end",
   sideOffset = 7,
   alignOffset = 0,
   collisionPadding = 10,

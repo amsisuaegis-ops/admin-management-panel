@@ -31,7 +31,7 @@ export default function FormSelect({
   const searchRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const id = useId().replace(/:/g, "");
-  const listId = \`form-select-list-\${id}\`;
+  const listId = `form-select-list-${id}`;
   const selectedValue = value === undefined ? internalValue : value;
   const selected = options.find(option => option.value === selectedValue);
   const showSearch = searchable ?? options.length > 7;
@@ -55,7 +55,7 @@ export default function FormSelect({
 
   useEffect(() => {
     if (!open || !activeValue) return;
-    listRef.current?.querySelector<HTMLElement>(\`[data-option-value="\${CSS.escape(activeValue)}"]\`)
+    listRef.current?.querySelector<HTMLElement>(`[data-option-value="${CSS.escape(activeValue)}"]`)
       ?.scrollIntoView({ block: "nearest" });
   }, [open, activeValue, filtered]);
 
@@ -129,7 +129,7 @@ export default function FormSelect({
           <button
             ref={triggerRef}
             type="button"
-            className={\`form-select-trigger \${className}\`}
+            className={`form-select-trigger ${className}`}
             disabled={disabled}
             aria-label={ariaLabel}
             aria-haspopup="listbox"
@@ -173,7 +173,7 @@ export default function FormSelect({
             className="form-select-options"
             role="listbox"
             aria-label={ariaLabel ?? placeholder}
-            aria-activedescendant={activeOption ? \`form-select-option-\${id}-\${activeIndex}\` : undefined}
+            aria-activedescendant={activeOption ? `form-select-option-${id}-${activeIndex}` : undefined}
             tabIndex={showSearch ? -1 : 0}
             onKeyDown={handleListKeyDown}
           >
@@ -184,12 +184,12 @@ export default function FormSelect({
               return (
                 <div
                   key={option.value}
-                  id={optionIndex >= 0 ? \`form-select-option-\${id}-\${optionIndex}\` : undefined}
+                  id={optionIndex >= 0 ? `form-select-option-${id}-${optionIndex}` : undefined}
                   data-option-value={option.value}
                   role="option"
                   aria-selected={isSelected}
                   aria-disabled={option.disabled || undefined}
-                  className={\`form-select-option \${isSelected ? "is-selected" : ""} \${isActive ? "is-active" : ""}\`}
+                  className={`form-select-option ${isSelected ? "is-selected" : ""} ${isActive ? "is-active" : ""}`}
                   onMouseEnter={() => !option.disabled && setActiveValue(option.value)}
                   onClick={() => choose(option.value)}
                 >

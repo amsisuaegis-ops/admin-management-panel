@@ -2,7 +2,13 @@
 
 import { useMemo, useState } from "react";
 import {
-  ArrowUpLeft,
+  ChevronLeft,
+  GraduationCap,
+  Wallet,
+  MessagesSquare,
+  ShieldCheck,
+  Workflow,
+  Settings,
   Check,
   Grid2X2,
   List,
@@ -14,7 +20,7 @@ import {
 import Link from "next/link";
 import { navGroups } from "@/lib/dashboard-data";
 
-const routeByLabel: Record<string, string> = {
+const categoryIcons: Record<string, typeof GraduationCap> = {\n  "مدیریت آموزشی": GraduationCap,\n  "ثبت‌نام و مالی": Wallet,\n  "ارتباطات و محتوا": MessagesSquare,\n  "کاربران و دسترسی‌ها": ShieldCheck,\n  "ابزارها و گردش‌کار": Workflow,\n  "مدیریت سامانه": Settings\n};\n\nconst routeByLabel: Record<string, string> = {
   "داشبورد": "/",
   "هنرجویان": "/students",
   "ترم‌ها": "/terms",
@@ -73,7 +79,7 @@ export default function ActivityHub() {
             <h2>مرکز فرمان پنل</h2>
             <p>همه ابزارها، یک‌جا و آماده دسترسی</p>
           </div>
-          <span className="activity-hub-total">{totalItems.toLocaleString("fa-IR")} بخش</span>
+          <span className="activity-hub-total"><span className="activity-total-dot" />{totalItems.toLocaleString("fa-IR")} بخش</span>
         </div>
         <div className="activity-hub-controls">
           <label className="activity-search">
@@ -107,7 +113,7 @@ export default function ActivityHub() {
       </div>
 
       <div className="activity-filter-row" aria-label="فیلتر دسته‌بندی">
-        <span className="activity-filter-caption"><SlidersHorizontal size={13} /> دسته‌بندی</span>
+        <span className="activity-filter-caption"><SlidersHorizontal size={13} /><span>دسته‌بندی</span></span>
         <button type="button" className={activeCategory === "همه" ? "activity-filter-chip is-active" : "activity-filter-chip"} onClick={() => setActiveCategory("همه")}>
           همه بخش‌ها <span>{categories.reduce((sum, group) => sum + group.items.length, 0).toLocaleString("fa-IR")}</span>
         </button>
@@ -126,13 +132,13 @@ export default function ActivityHub() {
       {filteredGroups.length ? (
         <div className={`activity-category-grid ${view === "list" ? "is-list-view" : ""} ${compact ? "is-compact-view" : ""}`}>
           {filteredGroups.map((group) => {
-            const GroupIcon = group.items[0]?.icon;
+            const GroupIcon = categoryIcons[group.title] ?? group.items[0]?.icon;
             return (
               <section className="activity-category" key={group.title}>
                 <div className="activity-category-heading">
                   <span className="activity-category-icon">{GroupIcon ? <GroupIcon size={16} /> : null}</span>
                   <h3>{group.title}</h3>
-                  <span className="activity-category-count">{group.items.length.toLocaleString("fa-IR")}</span>
+                  <span className="activity-category-count"><span className="activity-count-dot" />{group.items.length.toLocaleString("fa-IR")} مورد</span>
                 </div>
                 <div className="activity-card-grid">
                   {group.items.map((item) => {
@@ -141,7 +147,7 @@ export default function ActivityHub() {
                       <Link className="activity-card" href={routeByLabel[item.label] ?? "/"} key={item.label}>
                         <span className="activity-card-icon"><Icon size={16} /></span>
                         <span className="activity-card-copy"><strong>{item.label}</strong><small>ورود به بخش</small></span>
-                        <ArrowUpLeft className="activity-card-arrow" size={14} />
+                        <span className="activity-card-action">ورود<ChevronLeft className="activity-card-arrow" size={13} /></span>
                       </Link>
                     );
                   })}

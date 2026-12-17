@@ -205,14 +205,18 @@ begin
     raise exception 'not_authorized';
   end if;
 
+  if (
+    select count(*) from public.profiles p
+    where lower(p.email) = lower(btrim(p_email))
+      and p.is_active = true
+  ) <> 1 then
+    raise exception 'account_not_found_or_ambiguous';
+  end if;
+
   select p.id into target_user_id
   from public.profiles p
   where lower(p.email) = lower(btrim(p_email))
     and p.is_active = true;
-
-  if target_user_id is null then
-    raise exception 'account_not_found';
-  end if;
 
   update public.students
   set auth_user_id = target_user_id
@@ -268,6 +272,20 @@ begin
   end if;
   if p_status not in ('draft', 'published') then
     raise exception 'invalid_status';
+  end if;
+
+  if not exists (
+    select 1 from public.students s
+    where s.id = p_student_id and s.status = 'active'
+      and (p_status <> 'published' or s.auth_user_id is not null)
+  ) then
+    raise exception 'student_not_ready';
+  end if;
+  if not exists (
+    select 1 from public.sports_styles st
+    where st.id = p_style_id and st.is_active = true
+  ) then
+    raise exception 'style_not_active';
   end if;
 
   insert into public.training_programs (

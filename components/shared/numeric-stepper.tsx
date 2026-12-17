@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, type PointerEvent, type WheelEvent, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type PointerEvent, type WheelEvent, type KeyboardEvent } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import AnchoredPopover from "@/components/shared/anchored-popover";
 
@@ -55,12 +55,12 @@ export default function NumericStepper({
     onChange(String(Number(safe.toFixed(4))));
   }
 
-  function cancelInertia() {
+  const cancelInertia = useCallback(() => {
     if (frameRef.current !== null) {
       cancelAnimationFrame(frameRef.current);
       frameRef.current = null;
     }
-  }
+  }, []);
 
   function applyDelta(delta: number) {
     const state = drag.current;

@@ -297,7 +297,6 @@ body[data-theme="dark"] .desktop-sidebar-toggle:hover{background:#202c49;color:#
 @media(max-width:850px){
  .sidebar{width:min(244px,82vw);max-width:82vw;padding:22px 14px 14px}
  .app-shell.sidebar-collapsed .sidebar{width:min(244px,82vw);max-width:82vw;padding:22px 14px 14px}
- .app-shell.sidebar-collapsed .sidebar{width:270px;padding:25px 17px 16px}
  .app-shell.sidebar-collapsed .brand{justify-content:flex-start;padding:0 7px 25px}
  .app-shell.sidebar-collapsed .brand>div:not(.brand-mark),
  .app-shell.sidebar-collapsed .workspace-copy,

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowDownLeft, Bell, ChevronDown, CircleHelp, Command, Menu, Moon, Sun, X } from "lucide-react";
+import { ArrowDownLeft, Bell, ChevronDown, CircleHelp, Command, Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun, X } from "lucide-react";
 import SignOutButton from "@/components/auth/sign-out-button";
 import { navGroups } from "@/lib/dashboard-data";
 
@@ -14,6 +14,7 @@ const routeByLabel: Record<string, string> = {
 
 export default function AdminShell({ children, activeSection }: { children: React.ReactNode; activeSection: string }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
 
   useEffect(() => {
@@ -21,7 +22,7 @@ export default function AdminShell({ children, activeSection }: { children: Reac
   }, [darkMode]);
 
   return (
-    <main className="app-shell">
+    <main className={`app-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}>
       {sidebarOpen && <button className="mobile-backdrop" aria-label="بستن منو" onClick={() => setSidebarOpen(false)} />}
       <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
         <div className="brand">
@@ -36,7 +37,7 @@ export default function AdminShell({ children, activeSection }: { children: Reac
             {group.items.map(item => {
               const Icon = item.icon;
               const href = routeByLabel[item.label] ?? "/";
-              return <Link key={item.label} href={href} onClick={() => setSidebarOpen(false)} className={`nav-link ${activeSection === item.label ? "active" : ""}`} aria-current={activeSection === item.label ? "page" : undefined}>
+              return <Link key={item.label} href={href} onClick={() => setSidebarOpen(false)} className={`nav-link ${activeSection === item.label ? "active" : ""}`} title={item.label} aria-current={activeSection === item.label ? "page" : undefined}>
                 <Icon size={18}/><span>{item.label}</span>{item.label === "کاربران" && <em>۱۲</em>}
               </Link>;
             })}
@@ -50,6 +51,7 @@ export default function AdminShell({ children, activeSection }: { children: Reac
       <section className="main-area">
         <header className="topbar">
           <div className="topbar-right">
+            <button className="icon-button desktop-sidebar-toggle" type="button" onClick={() => setSidebarCollapsed((current) => !current)} aria-label={sidebarCollapsed ? "بازکردن نوار کناری" : "جمع‌کردن نوار کناری"} aria-pressed={sidebarCollapsed} title={sidebarCollapsed ? "بازکردن نوار کناری" : "جمع‌کردن نوار کناری"}>{sidebarCollapsed ? <PanelLeftOpen size={18}/> : <PanelLeftClose size={18}/>}</button>
             <button className="icon-button mobile-menu" onClick={() => setSidebarOpen(true)} aria-label="بازکردن منو"><Menu size={20}/></button>
             <div className="breadcrumb"><span>مرکز مدیریت</span><span className="crumb-slash">/</span><strong>{activeSection}</strong></div>
           </div>

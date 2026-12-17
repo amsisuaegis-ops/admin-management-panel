@@ -22,11 +22,11 @@ export default function NumericStepper({
   label, value, min, max, step = 1, required = false, placeholder = "انتخاب عدد", onChange
 }: NumericStepperProps) {
   const [open, setOpen] = useState(false);
-  const [visualOffset, setVisualOffset] = useState(0);
   const [wheelMoving, setWheelMoving] = useState(false);
   const drag = useRef({ startTime: 0, lastY: 0, lastTime: 0, pendingDelta: 0, distance: 0, velocity: 0, remainder: 0, moved: false, tapValue: null as number | null });
   const valueRef = useRef(min);
   const frameRef = useRef<number | null>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
   const pointerActiveRef = useRef(false);
   const id = useId().replace(/:/g, "");
   const parsed = value === "" ? min : Number(value);
@@ -51,6 +51,10 @@ export default function NumericStepper({
     valueRef.current = current;
   }, [current]);
 
+  function setTrackOffset(offset: number) {
+    if (trackRef.current) trackRef.current.style.transform = `translate3d(0, ${offset}px, 0)`;
+  }
+
   function normalize(next: number) {
     if (next <= min) return min;
     if (next >= max) return max;
@@ -62,7 +66,7 @@ export default function NumericStepper({
     const safe = normalize(next);
     valueRef.current = safe;
     drag.current.remainder = 0;
-    setVisualOffset(0);
+    setTrackOffset(0);
     setWheelMoving(false);
     onChange(String(Number(safe.toFixed(4))));
   }
@@ -89,7 +93,7 @@ export default function NumericStepper({
         state.remainder = 0;
       }
     }
-    setVisualOffset(-state.remainder);
+    setTrackOffset(-state.remainder);
   }
 
   function startInertia() {
@@ -97,7 +101,7 @@ export default function NumericStepper({
     let previous = performance.now();
     if (Math.abs(velocity) < 0.075) {
       drag.current.remainder = 0;
-      setVisualOffset(0);
+      setTrackOffset(0);
       setWheelMoving(false);
       return;
     }
@@ -112,7 +116,7 @@ export default function NumericStepper({
       } else {
         frameRef.current = null;
         drag.current.remainder = 0;
-        setVisualOffset(0);
+        setTrackOffset(0);
         setWheelMoving(false);
       }
     };
@@ -127,7 +131,7 @@ export default function NumericStepper({
       drag.current.remainder = 0;
       drag.current.pendingDelta = 0;
       drag.current.velocity = 0;
-      setVisualOffset(0);
+      setTrackOffset(0);
       setWheelMoving(false);
     }
   }
@@ -166,7 +170,7 @@ export default function NumericStepper({
       state.pendingDelta += delta;
       state.distance += Math.abs(delta);
       if (state.distance < 5) {
-        setVisualOffset(-state.pendingDelta);
+        setTrackOffset(-state.pendingDelta);
         return;
       }
       state.moved = true;
@@ -188,7 +192,7 @@ export default function NumericStepper({
     if (!state.moved && state.tapValue !== null) choose(state.tapValue);
     else if (state.moved) startInertia();
     else {
-      setVisualOffset(0);
+      setTrackOffset(0);
       setWheelMoving(false);
     }
     state.tapValue = null;
@@ -201,7 +205,7 @@ export default function NumericStepper({
     drag.current.pendingDelta = 0;
     drag.current.distance = 0;
     drag.current.velocity = 0;
-    setVisualOffset(0);
+    setTrackOffset(0);
     setWheelMoving(false);
     cancelInertia();
   }
@@ -214,7 +218,7 @@ export default function NumericStepper({
     const multiplier = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 120 : 1;
     applyDelta(event.deltaY * multiplier);
     drag.current.remainder = 0;
-    setVisualOffset(0);
+    setTrackOffset(0);
     setWheelMoving(false);
   }
 
@@ -222,7 +226,7 @@ export default function NumericStepper({
     if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", "Enter"].includes(event.key)) {
       cancelInertia();
       drag.current.remainder = 0;
-      setVisualOffset(0);
+      setTrackOffset(0);
       setWheelMoving(false);
     }
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -292,13 +296,13 @@ export default function NumericStepper({
               drag.current.pendingDelta = 0;
               drag.current.distance = 0;
               drag.current.velocity = 0;
-              setVisualOffset(0);
+              setTrackOffset(0);
               setWheelMoving(false);
               cancelInertia();
             }}
             onKeyDown={handleKeyDown}
           >
-            <div className="numeric-wheel-track" style={{ transform: `translate3d(0, ${visualOffset}px, 0)` }}>
+            <div ref={trackRef} className="numeric-wheel-track">
               {visibleValues.map(({ value: number, index, slot }) => number === null || index === null ? (
                 <div key={`empty-${slot}`} className="numeric-wheel-option is-empty" aria-hidden="true" />
               ) : (

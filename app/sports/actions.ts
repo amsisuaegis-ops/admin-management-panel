@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-type Result = { success?: string; error?: string };
+type Result = { success?: string; error?: string; styleId?: string };
 const uuidPattern = /^[0-9a-f-]{36}$/i;
 
 export async function saveSportStyle(formData: FormData): Promise<Result> {
@@ -32,7 +32,7 @@ export async function saveSportStyle(formData: FormData): Promise<Result> {
   revalidatePath("/sports");
   revalidatePath("/exercises");
   revalidatePath("/my-training");
-  return { success: id ? "سبک ورزشی به‌روزرسانی شد." : "سبک ورزشی ثبت شد." };
+  return { success: id ? "سبک ورزشی به‌روزرسانی شد." : "سبک ورزشی ثبت شد.", styleId: result.data.id };
 }
 
 export async function setSportStyleActive(id: string, isActive: boolean): Promise<Result> {

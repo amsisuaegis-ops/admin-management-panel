@@ -1235,7 +1235,7 @@ body[data-theme="dark"] .sports-presets-popover-option.is-added{background:#202f
   background:var(--surface);color:var(--text);
   box-shadow:0 18px 46px rgba(10,15,30,.22);outline:0;
   transform-origin:var(--radix-popover-content-transform-origin);
-  animation:shared-popover-in .15s cubic-bezier(.2,.75,.25,1) both
+  animation:shared-popover-fade .13s ease-out both
 }
 .numeric-wheel-panel{display:flex;flex-direction:column;gap:7px;padding:9px}
 .numeric-wheel-caption{font-size:11px;font-weight:750;color:var(--text);text-align:center}

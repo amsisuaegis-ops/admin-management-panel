@@ -731,3 +731,25 @@ body[data-theme="dark"] .sports-presets-dialog-scroll .sports-preset-card.is-add
   .sports-presets-dialog-scroll .sports-preset-card strong{min-width:72px;font-size:9px}
   .sports-presets-dialog-scroll .sports-preset-card small{font-size:7px}
 }
+
+
+/* Registered sport styles: compact list rows */
+.training-style-grid{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.training-style-grid .training-style-card{display:flex;align-items:center;gap:11px;padding:10px 13px;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;background:transparent}
+.training-style-grid .training-style-card:last-of-type{border-bottom:0}
+.training-style-grid .training-style-icon{width:32px;height:32px;border-radius:9px}
+.training-style-grid .training-style-copy{display:flex;align-items:center;gap:10px;min-width:0}
+.training-style-grid .training-style-copy h3{flex:none;margin:0;font-size:11px;white-space:nowrap}
+.training-style-grid .training-style-copy p{flex:1;min-width:0;margin:0;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.training-style-grid .training-style-copy .status-pill{flex:none;margin:0;font-size:8px}
+.training-style-grid .training-style-actions{flex-direction:row;gap:6px;flex:none}
+.training-style-grid .training-style-actions .student-edit-button{min-height:29px;padding:5px 8px;font-size:9px}
+.training-style-grid .training-empty{border:0;border-radius:0;box-shadow:none}
+@media(max-width:620px){
+ .training-style-grid .training-style-card{gap:8px;padding:9px}
+ .training-style-grid .training-style-copy{flex-wrap:wrap;gap:3px 8px}
+ .training-style-grid .training-style-copy h3{font-size:10px}
+ .training-style-grid .training-style-copy p{flex-basis:100%;order:3;font-size:8px}
+ .training-style-grid .training-style-actions{gap:4px}
+ .training-style-grid .training-style-actions .student-edit-button{padding:5px 6px;font-size:8px}
+}

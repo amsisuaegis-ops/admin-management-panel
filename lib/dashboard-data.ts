@@ -27,10 +27,10 @@ export const navGroups = [
 ];
 
 export const metrics = [
-  { label: "کاربران کل", value: "۲۴٬۸۹۲", change: "+۱۲٫۸٪", positive: true, icon: Users, tone: "violet", detail: "نسبت به ماه گذشته" },
-  { label: "درآمد ماه", value: "۸۴۶٫۲", unit: "میلیون تومان", change: "+۸٫۲٪", positive: true, icon: Wallet, tone: "green", detail: "نسبت به ماه گذشته" },
-  { label: "سفارش‌های فعال", value: "۱٬۴۲۹", change: "+۴٫۶٪", positive: true, icon: ClipboardList, tone: "blue", detail: "نسبت به ماه گذشته" },
-  { label: "درخواست‌های باز", value: "۳۸", change: "−۲٫۴٪", positive: false, icon: Megaphone, tone: "orange", detail: "نسبت به ماه گذشته" }
+  { label: "هنرجویان ثبت‌شده", value: "۱٬۲۸۴", change: "+۱۲٫۸٪", positive: true, icon: Users, tone: "violet", detail: "آمار نمونه · نسبت به ماه قبل" },
+  { label: "ترم‌های فعال", value: "۳", change: "+۱", positive: true, icon: Calendar, tone: "green", detail: "آمار نمونه" },
+  { label: "کلاس‌های برنامه‌ریزی‌شده", value: "۲۴", change: "+۴٫۶٪", positive: true, icon: ClipboardList, tone: "blue", detail: "آمار نمونه" },
+  { label: "درخواست‌های ثبت‌نام", value: "۳۸", change: "−۲٫۴٪", positive: false, icon: Megaphone, tone: "orange", detail: "آمار نمونه · نیازمند بررسی" }
 ];
 
 export const bars = [38, 55, 44, 68, 51, 76, 62, 48, 82, 59, 72, 91];

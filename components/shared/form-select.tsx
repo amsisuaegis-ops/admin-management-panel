@@ -48,12 +48,6 @@ export default function FormSelect({
   const activeOption = enabled[activeIndex];
 
   useEffect(() => {
-    if (!open) return;
-    const initial = enabled.find(option => option.value === selectedValue) ?? enabled[0];
-    setActiveValue(initial?.value ?? "");
-  }, [open, selectedValue, query]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
     if (!open || !activeValue) return;
     listRef.current?.querySelector<HTMLElement>(`[data-option-value="${CSS.escape(activeValue)}"]`)
       ?.scrollIntoView({ block: "nearest" });
@@ -104,8 +98,14 @@ export default function FormSelect({
   }
 
   function handleOpenChange(next: boolean) {
+    if (next) {
+      const available = options.filter(option => !option.disabled);
+      const initial = available.find(option => option.value === selectedValue) ?? available[0];
+      setActiveValue(initial?.value ?? "");
+    } else {
+      setQuery("");
+    }
     setOpen(next);
-    if (!next) setQuery("");
   }
 
   return (
@@ -135,11 +135,10 @@ export default function FormSelect({
             aria-haspopup="listbox"
             aria-expanded={open}
             aria-controls={listId}
-            aria-required={required}
-            onKeyDown={event => {
+              onKeyDown={event => {
               if (event.key === "ArrowDown" || event.key === "Enter" || event.key === " ") {
                 event.preventDefault();
-                setOpen(true);
+                handleOpenChange(true);
               }
             }}
           >
@@ -213,7 +212,7 @@ export default function FormSelect({
         onChange={event => choose(event.target.value)}
         onInvalid={event => {
           event.preventDefault();
-          setOpen(true);
+          handleOpenChange(true);
           requestAnimationFrame(() => triggerRef.current?.focus());
         }}
       >

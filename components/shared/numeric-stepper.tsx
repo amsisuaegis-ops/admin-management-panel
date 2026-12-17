@@ -27,6 +27,7 @@ export default function NumericStepper({
   const drag = useRef({ startTime: 0, lastY: 0, lastTime: 0, pendingDelta: 0, distance: 0, velocity: 0, remainder: 0, moved: false, tapValue: null as number | null });
   const valueRef = useRef(min);
   const frameRef = useRef<number | null>(null);
+  const pointerActiveRef = useRef(false);
   const id = useId().replace(/:/g, "");
   const parsed = value === "" ? min : Number(value);
   const current = Math.min(max, Math.max(min, Number.isFinite(parsed) ? parsed : min));
@@ -117,6 +118,7 @@ export default function NumericStepper({
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
     if (event.button !== 0) return;
     cancelInertia();
+    pointerActiveRef.current = true;
     setWheelMoving(true);
     const target = event.target instanceof HTMLElement
       ? event.target.closest<HTMLElement>("[data-wheel-value]")
@@ -164,6 +166,7 @@ export default function NumericStepper({
   }
 
   function handlePointerUp() {
+    pointerActiveRef.current = false;
     const state = drag.current;
     if (!state.moved && state.tapValue !== null) choose(state.tapValue);
     else if (state.moved) startInertia();
@@ -175,6 +178,7 @@ export default function NumericStepper({
   }
 
   function handlePointerCancel() {
+    pointerActiveRef.current = false;
     drag.current.moved = false;
     drag.current.remainder = 0;
     drag.current.pendingDelta = 0;
@@ -272,6 +276,18 @@ export default function NumericStepper({
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerCancel}
+            onLostPointerCapture={() => {
+              if (!pointerActiveRef.current) return;
+              pointerActiveRef.current = false;
+              drag.current.moved = false;
+              drag.current.remainder = 0;
+              drag.current.pendingDelta = 0;
+              drag.current.distance = 0;
+              drag.current.velocity = 0;
+              setVisualOffset(0);
+              setWheelMoving(false);
+              cancelInertia();
+            }}
             onKeyDown={handleKeyDown}
           >
             <div className="numeric-wheel-track" style={{ transform: `translate3d(0, ${visualOffset}px, 0)` }}>

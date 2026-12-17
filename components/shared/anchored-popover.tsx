@@ -17,6 +17,7 @@ type AnchoredPopoverProps = {
 
 /**
  * A non-modal, trigger-anchored panel.
+ * The visible arrow makes the relationship between each field and its menu explicit.
  * It deliberately renders no backdrop, so the page remains visible and usable.
  */
 export default function AnchoredPopover({
@@ -44,6 +45,7 @@ export default function AnchoredPopover({
           aria-labelledby={labelledBy}
         >
           {children}
+          <Popover.Arrow className="anchored-popover-arrow" width={12} height={6}/>
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>

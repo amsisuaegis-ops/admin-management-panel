@@ -115,7 +115,7 @@ export default function FormSelect({
         onOpenChange={handleOpenChange}
         className="form-select-popover"
         side="bottom"
-        align="start"
+        align="end"
         sideOffset={7}
         collisionPadding={10}
         onOpenAutoFocus={event => {

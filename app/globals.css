@@ -1056,7 +1056,7 @@ body[data-theme="dark"] .sports-quick-program-modal .sports-number-stepper butto
 /* Anchored popover: compact, non-modal and scrollable without dimming the page */
 .sports-presets-popover{
   z-index:90;
-  width:min(380px,calc(100vw - 28px));
+  width:min(380px,82vw,calc(100vw - 28px));
   max-height:min(60dvh,480px);
   display:flex;
   flex-direction:column;
@@ -1133,7 +1133,7 @@ body[data-theme="dark"] .sports-presets-popover-option:hover:not(:disabled){back
 body[data-theme="dark"] .sports-presets-popover-option>span{color:#d0b979}
 body[data-theme="dark"] .sports-presets-popover-option.is-added{background:#202f2c;border-color:#47685b}
 @media(max-width:560px){
-  .sports-presets-popover{width:min(380px,calc(100vw - 24px));max-height:min(64dvh,520px);border-radius:14px}
+  .sports-presets-popover{width:min(380px,82vw,calc(100vw - 24px));max-height:min(64dvh,520px);border-radius:14px}
   .sports-presets-popover-scroll{max-height:min(56dvh,450px);padding-inline:8px}
   .sports-presets-popover-heading{padding:10px 11px}
 }

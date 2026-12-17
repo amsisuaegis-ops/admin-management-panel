@@ -25,19 +25,18 @@ export default function NumericStepper({
   const drag = useRef({ lastY: 0, lastTime: 0, velocity: 0, remainder: 0, moved: false, tapValue: null as number | null });
   const valueRef = useRef(min);
   const frameRef = useRef<number | null>(null);
-  const wheelRemainder = useRef(0);
   const id = useId().replace(/:/g, "");
   const parsed = value === "" ? min : Number(value);
   const current = Math.min(max, Math.max(min, Number.isFinite(parsed) ? parsed : min));
   valueRef.current = current;
 
-  const stepCount = Math.max(0, Math.floor((max - min) / step + 1e-8));
+  const stepCount = Math.max(0, Math.ceil((max - min) / step - 1e-8));
   const currentIndex = Math.min(stepCount, Math.max(0, Math.round((current - min) / step)));
   const visibleValues = useMemo(() => {
     const start = Math.max(0, Math.min(stepCount - (VISIBLE_ROWS - 1), currentIndex - Math.floor(VISIBLE_ROWS / 2)));
     const count = Math.min(VISIBLE_ROWS, stepCount + 1);
     return Array.from({ length: count }, (_, index) => ({
-      value: Number((min + (start + index) * step).toFixed(4)),
+      value: Number((start + index >= stepCount ? max : min + (start + index) * step).toFixed(4)),
       index: start + index
     }));
   }, [currentIndex, min, step, stepCount]);
@@ -133,20 +132,14 @@ export default function NumericStepper({
     }
   }
 
-  function handlePointerUp(event: PointerEvent<HTMLDivElement>) {
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
+  function handlePointerUp(_event: PointerEvent<HTMLDivElement>) {
     const state = drag.current;
     if (!state.moved && state.tapValue !== null) choose(state.tapValue);
     else if (state.moved) startInertia();
     state.tapValue = null;
   }
 
-  function handlePointerCancel(event: PointerEvent<HTMLDivElement>) {
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
+  function handlePointerCancel(_event: PointerEvent<HTMLDivElement>) {
     drag.current.moved = false;
     drag.current.remainder = 0;
     drag.current.velocity = 0;
@@ -182,7 +175,6 @@ export default function NumericStepper({
     if (!open) {
       cancelInertia();
       drag.current.remainder = 0;
-      wheelRemainder.current = 0;
     }
   }, [open, cancelInertia]);
 

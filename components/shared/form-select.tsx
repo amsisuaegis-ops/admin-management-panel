@@ -162,6 +162,12 @@ export default function FormSelect({
                 onKeyDown={handleListKeyDown}
                 placeholder="جستجو در گزینه‌ها..."
                 aria-label="جستجوی گزینه‌ها"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-haspopup="listbox"
+                aria-expanded={open}
+                aria-controls={listId}
+                aria-activedescendant={activeOption ? `form-select-option-${id}-${activeIndex}` : undefined}
                 autoComplete="off"
               />
             </label>
@@ -172,7 +178,7 @@ export default function FormSelect({
             className="form-select-options"
             role="listbox"
             aria-label={ariaLabel ?? placeholder}
-            aria-activedescendant={activeOption ? `form-select-option-${id}-${activeIndex}` : undefined}
+            aria-activedescendant={!showSearch && activeOption ? `form-select-option-${id}-${activeIndex}` : undefined}
             tabIndex={showSearch ? -1 : 0}
             onKeyDown={handleListKeyDown}
           >

@@ -910,3 +910,74 @@ body[data-theme="dark"] .sports-presets-dialog-scroll .sports-preset-card.is-add
     max-height:42dvh!important;
   }
 }
+
+
+/* Definitive sports preset dialog layout */
+.student-modal-backdrop.sports-presets-backdrop{
+  display:grid!important;
+  place-items:center!important;
+  padding:16px 0!important;
+  background:rgba(23,21,43,.12)!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  filter:none!important;
+}
+.student-modal-backdrop.sports-presets-backdrop .sports-presets-dialog{
+  box-sizing:border-box!important;
+  width:min(360px,72vw)!important;
+  max-width:min(360px,72vw)!important;
+  max-height:48dvh!important;
+  min-height:0!important;
+  margin:0 auto!important;
+  display:flex!important;
+  flex-direction:column!important;
+  overflow:hidden!important;
+  border-radius:14px!important;
+}
+.student-modal-backdrop.sports-presets-backdrop .sports-presets-dialog-heading{
+  flex:0 0 auto!important;
+  padding:10px 12px 8px!important;
+}
+.student-modal-backdrop.sports-presets-backdrop .sports-presets-dialog-scroll{
+  flex:1 1 auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow-y:scroll!important;
+  overflow-x:hidden!important;
+  overscroll-behavior:contain!important;
+  scrollbar-width:thin!important;
+  scrollbar-color:#a99bd8 rgba(115,87,217,.08)!important;
+  padding:7px 11px 9px!important;
+}
+.student-modal-backdrop.sports-presets-backdrop .sports-presets-dialog-scroll::-webkit-scrollbar{
+  width:5px!important;
+}
+.student-modal-backdrop.sports-presets-backdrop .sports-presets-dialog-scroll::-webkit-scrollbar-track{
+  background:rgba(115,87,217,.08)!important;
+  border-radius:8px!important;
+}
+.student-modal-backdrop.sports-presets-backdrop .sports-presets-dialog-scroll::-webkit-scrollbar-thumb{
+  background:#a99bd8!important;
+  border-radius:8px!important;
+}
+.student-modal-backdrop.sports-presets-backdrop .sports-presets-dialog-footer{
+  flex:0 0 auto!important;
+  padding:6px 11px!important;
+}
+@media(max-width:680px){
+  .student-modal-backdrop.sports-presets-backdrop{
+    padding:12px 0!important;
+    background:rgba(23,21,43,.12)!important;
+  }
+  .student-modal-backdrop.sports-presets-backdrop .sports-presets-dialog{
+    width:72vw!important;
+    max-width:320px!important;
+    max-height:48dvh!important;
+  }
+}
+@media(max-width:380px){
+  .student-modal-backdrop.sports-presets-backdrop .sports-presets-dialog{
+    width:74vw!important;
+    max-width:280px!important;
+  }
+}

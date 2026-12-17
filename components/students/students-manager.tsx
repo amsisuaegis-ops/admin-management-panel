@@ -1,0 +1,154 @@
+"use client";
+
+import { useMemo, useState, useTransition, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { Search, UserPlus, Users, UserCheck, UserPause, GraduationCap, Pencil, X, Save, AlertCircle } from "lucide-react";
+import type { Tables } from "@/lib/supabase/database.types";
+import { saveStudent } from "@/app/students/actions";
+
+type Student = Tables<"students">;
+type StudentStatus = Student["status"];
+
+const statusLabels: Record<StudentStatus, string> = {
+  active: "فعال",
+  paused: "متوقف",
+  graduated: "فارغ‌التحصیل"
+};
+
+const statusClasses: Record<StudentStatus, string> = {
+  active: "status-done",
+  paused: "status-wait",
+  graduated: "status-progress"
+};
+
+function initials(student: Student) {
+  return `${student.first_name.slice(0, 1)}${student.last_name.slice(0, 1)}`;
+}
+
+export default function StudentsManager({ initialStudents, loadError }: { initialStudents: Student[]; loadError: string | null }) {
+  const router = useRouter();
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState<"all" | StudentStatus>("all");
+  const [editing, setEditing] = useState<Student | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [message, setMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [isPending, startTransition] = useTransition();
+
+  const filtered = useMemo(() => initialStudents.filter((student) => {
+    const haystack = `${student.student_code} ${student.first_name} ${student.last_name} ${student.phone} ${student.email ?? ""}`;
+    return haystack.toLocaleLowerCase("fa").includes(query.trim().toLocaleLowerCase("fa"))
+      && (status === "all" || student.status === status);
+  }), [initialStudents, query, status]);
+
+  const activeCount = initialStudents.filter((student) => student.status === "active").length;
+  const pausedCount = initialStudents.filter((student) => student.status === "paused").length;
+  const graduatedCount = initialStudents.filter((student) => student.status === "graduated").length;
+
+  function openCreate() {
+    setEditing(null);
+    setMessage("");
+    setErrorMessage("");
+    setModalOpen(true);
+  }
+
+  function openEdit(student: Student) {
+    setEditing(student);
+    setMessage("");
+    setErrorMessage("");
+    setModalOpen(true);
+  }
+
+  function submitStudent(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    startTransition(async () => {
+      const result = await saveStudent(formData);
+      if (result.error) {
+        setErrorMessage(result.error);
+        setMessage("");
+        return;
+      }
+      setModalOpen(false);
+      setEditing(null);
+      setErrorMessage("");
+      setMessage(result.success ?? "عملیات انجام شد.");
+      router.refresh();
+    });
+  }
+
+  return (
+    <div className="content students-content">
+      <div className="module-heading">
+        <div>
+          <div className="eyebrow"><span className="live-dot"/> پرونده و وضعیت عضویت</div>
+          <h1>مدیریت هنرجویان</h1>
+          <p>پرونده‌ها، اطلاعات تماس و وضعیت هنرجویان مجموعه را مدیریت کنید.</p>
+        </div>
+        <button className="button button-primary" type="button" onClick={openCreate}><UserPlus size={16}/> افزودن هنرجو</button>
+      </div>
+
+      {message && <div className="student-alert student-alert-success" role="status">{message}</div>}
+      {loadError && <div className="student-alert student-alert-error" role="alert"><AlertCircle size={16}/>{loadError}</div>}
+
+      <section className="metrics-grid student-stats" aria-label="آمار هنرجویان">
+        <article className="metric-card"><div className="metric-top"><div className="metric-icon violet"><Users size={19}/></div></div><p className="metric-label">کل پرونده‌ها</p><div className="metric-value">{initialStudents.length.toLocaleString("fa-IR")}</div><div className="metric-foot">اطلاعات ثبت‌شده در سامانه</div></article>
+        <article className="metric-card"><div className="metric-top"><div className="metric-icon green"><UserCheck size={19}/></div></div><p className="metric-label">هنرجویان فعال</p><div className="metric-value">{activeCount.toLocaleString("fa-IR")}</div><div className="metric-foot">عضویت فعال</div></article>
+        <article className="metric-card"><div className="metric-top"><div className="metric-icon orange"><UserPause size={19}/></div></div><p className="metric-label">عضویت متوقف</p><div className="metric-value">{pausedCount.toLocaleString("fa-IR")}</div><div className="metric-foot">نیازمند پیگیری</div></article>
+        <article className="metric-card"><div className="metric-top"><div className="metric-icon blue"><GraduationCap size={19}/></div></div><p className="metric-label">فارغ‌التحصیل</p><div className="metric-value">{graduatedCount.toLocaleString("fa-IR")}</div><div className="metric-foot">پرونده‌های تکمیل‌شده</div></article>
+      </section>
+
+      <section className="panel students-panel">
+        <div className="students-toolbar">
+          <div><h3>فهرست هنرجویان</h3><p>{initialStudents.length.toLocaleString("fa-IR")} پرونده ثبت‌شده</p></div>
+          <div className="students-filters">
+            <label className="students-search"><Search size={16}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="نام، کد یا شماره تماس..." aria-label="جستجوی هنرجویان"/></label>
+            <select className="students-status-filter" value={status} onChange={(event) => setStatus(event.target.value as "all" | StudentStatus)} aria-label="فیلتر وضعیت">
+              <option value="all">همه وضعیت‌ها</option><option value="active">فعال</option><option value="paused">متوقف</option><option value="graduated">فارغ‌التحصیل</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="table-wrap">
+          <table className="students-table">
+            <thead><tr><th>هنرجو</th><th>کد پرونده</th><th>شماره تماس</th><th>وضعیت</th><th>تاریخ ثبت</th><th>عملیات</th></tr></thead>
+            <tbody>
+              {filtered.length ? filtered.map((student) => <tr key={student.id}>
+                <td><div className="person-cell"><div className="person-avatar lavender">{initials(student)}</div><div className="student-identity"><strong>{student.first_name} {student.last_name}</strong><small>{student.email || "ایمیل ثبت نشده"}</small></div></div></td>
+                <td className="student-code" dir="ltr">{student.student_code}</td>
+                <td dir="ltr" className="student-phone">{student.phone}</td>
+                <td><span className={`status-pill ${statusClasses[student.status]}`}>{statusLabels[student.status]}</span></td>
+                <td className="time-cell">{new Date(student.created_at).toLocaleDateString("fa-IR")}</td>
+                <td><button className="student-edit-button" type="button" onClick={() => openEdit(student)} aria-label={`ویرایش پرونده ${student.first_name} ${student.last_name}`}><Pencil size={15}/> پرونده</button></td>
+              </tr>) : <tr><td colSpan={6} className="empty-search">{loadError ? "داده‌ای برای نمایش در دسترس نیست." : "هنرجویی با این مشخصات پیدا نشد."}</td></tr>}
+            </tbody>
+          </table>
+        </div>
+        <div className="students-table-footer"><span>نمایش {filtered.length.toLocaleString("fa-IR")} از {initialStudents.length.toLocaleString("fa-IR")} پرونده</span><span>حداکثر ۱۰۰ پرونده اخیر</span></div>
+      </section>
+
+      {modalOpen && <div className="student-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setModalOpen(false); }}>
+        <section className="student-modal" role="dialog" aria-modal="true" aria-labelledby="student-form-title">
+          <div className="student-modal-heading"><div><span className="eyebrow"><span className="live-dot"/> اطلاعات پرونده</span><h2 id="student-form-title">{editing ? "ویرایش هنرجو" : "ثبت هنرجوی جدید"}</h2></div><button className="icon-button" type="button" onClick={() => setModalOpen(false)} aria-label="بستن فرم"><X size={19}/></button></div>
+          <form onSubmit={submitStudent}>
+            <input type="hidden" name="id" value={editing?.id ?? ""}/>
+            <div className="student-form-grid">
+              <label>نام *<input name="first_name" required maxLength={80} defaultValue={editing?.first_name ?? ""} placeholder="نام هنرجو"/></label>
+              <label>نام خانوادگی *<input name="last_name" required maxLength={100} defaultValue={editing?.last_name ?? ""} placeholder="نام خانوادگی"/></label>
+              <label>شماره تماس *<input name="phone" required maxLength={24} inputMode="tel" dir="ltr" defaultValue={editing?.phone ?? ""} placeholder="+98..."/></label>
+              <label>ایمیل<input name="email" type="email" maxLength={254} dir="ltr" defaultValue={editing?.email ?? ""} placeholder="name@example.com"/></label>
+              <label>تاریخ تولد<input name="birth_date" type="date" defaultValue={editing?.birth_date ?? ""}/></label>
+              <label>وضعیت عضویت<select name="status" defaultValue={editing?.status ?? "active"}><option value="active">فعال</option><option value="paused">متوقف</option><option value="graduated">فارغ‌التحصیل</option></select></label>
+              <label>نام تماس اضطراری<input name="emergency_contact_name" maxLength={120} defaultValue={editing?.emergency_contact_name ?? ""} placeholder="نام و نسبت"/></label>
+              <label>شماره تماس اضطراری<input name="emergency_contact_phone" maxLength={24} inputMode="tel" dir="ltr" defaultValue={editing?.emergency_contact_phone ?? ""} placeholder="شماره تماس"/></label>
+              <label className="student-form-full">یادداشت پرونده<textarea name="notes" maxLength={2000} rows={3} defaultValue={editing?.notes ?? ""} placeholder="یادداشت‌های داخلی و ضروری درباره پرونده..."/></label>
+            </div>
+            <div className="student-term-note">اتصال هنرجو به ترم پس از تکمیل ماژول مدیریت ترم‌ها فعال می‌شود.</div>
+            {errorMessage && <div className="student-alert student-alert-error" role="alert">{errorMessage}</div>}
+            <div className="student-modal-actions"><button className="button button-light" type="button" onClick={() => setModalOpen(false)}>انصراف</button><button className="button button-primary" type="submit" disabled={isPending}><Save size={15}/>{isPending ? "در حال ذخیره..." : "ذخیره پرونده"}</button></div>
+          </form>
+        </section>
+      </div>}
+    </div>
+  );
+}

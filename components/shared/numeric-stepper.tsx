@@ -184,9 +184,9 @@ export default function NumericStepper({
       drag.current.remainder = 0;
       wheelRemainder.current = 0;
     }
-  }, [open]);
+  }, [open, cancelInertia]);
 
-  useEffect(() => () => cancelInertia(), []);
+  useEffect(() => () => cancelInertia(), [cancelInertia]);
 
   return (
     <div className="numeric-stepper-field">

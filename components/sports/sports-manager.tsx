@@ -140,6 +140,11 @@ export default function SportsManager({ styles, students, loadError }: { styles:
     <div className="module-heading"><div><div className="eyebrow"><span className="live-dot"/> مدیریت رشته‌ها و سبک‌ها</div><h1>سبک‌های ورزشی</h1><p>سبک‌های مجموعه را تعریف کنید تا در برنامه‌های تمرینی قابل انتخاب باشند.</p></div><button className="button button-primary" onClick={() => { setEditing(null); setError(""); setOpen(true); }}><Plus size={16}/> افزودن سبک</button></div>
     {message && <div className="student-alert student-alert-success" role="status">{message}</div>}
     {(error || loadError) && <div className="student-alert student-alert-error" role="alert"><AlertCircle size={16}/>{error || loadError}</div>}
+    <section className="sports-presets sports-presets-compact">
+      <div className="sports-presets-heading">
+        <div><div className="eyebrow"><Sparkles size={13}/> شروع سریع</div><h2>انتخاب از سبک‌های پیشنهادی</h2><p>هر رشته را انتخاب کنید؛ اگر ثبت نشده باشد اضافه می‌شود و فرم برنامه‌نویسی تخصصی همان رشته باز خواهد شد.</p></div>
+        <span className="sports-presets-count">{styles.length.toLocaleString("fa-IR")} سبک ثبت‌شده</span>
+      </div>
 <AnchoredPopover
         open={presetsOpen}
         onOpenChange={setPresetsOpen}
@@ -214,6 +219,9 @@ export default function SportsManager({ styles, students, loadError }: { styles:
           {error && <div className="student-alert student-alert-error sports-presets-inline-error" role="alert">{error}</div>}
         </>
       </AnchoredPopover>
+    </section>
+    <div className="sports-custom-divider"><span>سبک‌های ثبت‌شده مجموعه</span></div>
+    <div className="training-style-grid">
       {styles.map(style => <article className="panel training-style-card" key={style.id}>
         <div className="training-style-icon"><Dumbbell size={20}/></div>
         <div className="training-style-copy"><h3>{style.name}</h3><p>{style.description || "بدون توضیحات"}</p><span className={style.is_active ? "status-pill status-done" : "status-pill status-blocked"}>{style.is_active ? "فعال" : "غیرفعال"}</span></div>

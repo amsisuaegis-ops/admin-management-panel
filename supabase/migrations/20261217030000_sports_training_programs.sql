@@ -96,6 +96,14 @@ alter table public.sports_styles enable row level security;
 alter table public.training_programs enable row level security;
 alter table public.training_exercises enable row level security;
 
+drop policy if exists "students_read_authorized" on public.students;
+create policy "students_read_authorized"
+on public.students for select to authenticated
+using (
+  (select private.has_permission('students.read'))
+  or auth_user_id = (select auth.uid())
+);
+
 create policy "sports_styles_read_authorized_or_assigned"
 on public.sports_styles for select to authenticated
 using (
@@ -230,3 +238,65 @@ grant execute on function public.link_student_account(uuid, text) to authenticat
 comment on table public.sports_styles is 'Sports styles managed by authorized staff.';
 comment on table public.training_programs is 'Individual training plans assigned to one student; only published plans are visible in the student portal.';
 comment on table public.training_exercises is 'Ordered exercise items with sets, repetitions, duration, and rest intervals.';
+
+
+create or replace function public.create_training_program(
+  p_student_id uuid,
+  p_style_id uuid,
+  p_title text,
+  p_description text,
+  p_status text,
+  p_starts_on date,
+  p_ends_on date,
+  p_exercises jsonb
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  new_program_id uuid;
+  exercise_item jsonb;
+  exercise_position integer := 0;
+begin
+  if auth.uid() is null or not private.has_permission('exercises.create') then
+    raise exception 'not_authorized';
+  end if;
+  if jsonb_typeof(p_exercises) <> 'array' or jsonb_array_length(p_exercises) < 1 or jsonb_array_length(p_exercises) > 40 then
+    raise exception 'invalid_exercises';
+  end if;
+  if p_status not in ('draft', 'published') then
+    raise exception 'invalid_status';
+  end if;
+
+  insert into public.training_programs (
+    student_id, style_id, title, description, status, starts_on, ends_on, created_by
+  ) values (
+    p_student_id, p_style_id, btrim(p_title), nullif(btrim(coalesce(p_description, '')), ''),
+    p_status, p_starts_on, p_ends_on, auth.uid()
+  ) returning id into new_program_id;
+
+  for exercise_item in select value from jsonb_array_elements(p_exercises)
+  loop
+    insert into public.training_exercises (
+      program_id, name, instructions, position, sets_count, reps_count, duration_seconds, rest_seconds
+    ) values (
+      new_program_id,
+      btrim(exercise_item->>'name'),
+      nullif(btrim(coalesce(exercise_item->>'instructions', '')), ''),
+      exercise_position,
+      (exercise_item->>'sets_count')::integer,
+      nullif(exercise_item->>'reps_count', '')::integer,
+      nullif(exercise_item->>'duration_seconds', '')::integer,
+      coalesce(nullif(exercise_item->>'rest_seconds', '')::integer, 0)
+    );
+    exercise_position := exercise_position + 1;
+  end loop;
+
+  return new_program_id;
+end;
+$$;
+
+revoke all on function public.create_training_program(uuid, uuid, text, text, text, date, date, jsonb) from public, anon;
+grant execute on function public.create_training_program(uuid, uuid, text, text, text, date, date, jsonb) to authenticated;

@@ -22,7 +22,7 @@ export default function NumericStepper({
   label, value, min, max, step = 1, required = false, placeholder = "انتخاب عدد", onChange
 }: NumericStepperProps) {
   const [open, setOpen] = useState(false);
-  const drag = useRef({ lastY: 0, lastTime: 0, velocity: 0, remainder: 0, moved: false, tapValue: null as number | null });
+  const drag = useRef({ startY: 0, startTime: 0, lastY: 0, lastTime: 0, pendingDelta: 0, velocity: 0, remainder: 0, moved: false, tapValue: null as number | null });
   const valueRef = useRef(min);
   const frameRef = useRef<number | null>(null);
   const id = useId().replace(/:/g, "");
@@ -106,8 +106,11 @@ export default function NumericStepper({
       ? event.target.closest<HTMLElement>("[data-wheel-value]")
       : null;
     drag.current = {
+      startY: event.clientY,
+      startTime: performance.now(),
       lastY: event.clientY,
       lastTime: performance.now(),
+      pendingDelta: 0,
       velocity: 0,
       remainder: 0,
       moved: false,
@@ -124,24 +127,33 @@ export default function NumericStepper({
     const elapsed = Math.max(1, now - state.lastTime);
     state.lastY = event.clientY;
     state.lastTime = now;
-    if (Math.abs(delta) > 1) {
+    if (!state.moved) {
+      state.pendingDelta += delta;
+      if (Math.abs(state.startY - event.clientY) < 5) return;
       state.moved = true;
+      state.velocity = state.pendingDelta / Math.max(1, now - state.startTime);
+      applyDelta(state.pendingDelta);
+      state.pendingDelta = 0;
+      return;
+    }
+    if (Math.abs(delta) > 0.5) {
       const instantVelocity = delta / elapsed;
       state.velocity = state.velocity * 0.62 + instantVelocity * 0.38;
       applyDelta(delta);
     }
   }
 
-  function handlePointerUp(_event: PointerEvent<HTMLDivElement>) {
+  function handlePointerUp() {
     const state = drag.current;
     if (!state.moved && state.tapValue !== null) choose(state.tapValue);
     else if (state.moved) startInertia();
     state.tapValue = null;
   }
 
-  function handlePointerCancel(_event: PointerEvent<HTMLDivElement>) {
+  function handlePointerCancel() {
     drag.current.moved = false;
     drag.current.remainder = 0;
+    drag.current.pendingDelta = 0;
     drag.current.velocity = 0;
     cancelInertia();
   }

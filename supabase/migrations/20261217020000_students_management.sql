@@ -19,7 +19,7 @@ create table public.students (
   first_name text not null check (char_length(btrim(first_name)) between 1 and 80),
   last_name text not null check (char_length(btrim(last_name)) between 1 and 100),
   phone text not null check (phone ~ '^[0-9+() -]{7,24}$'),
-  email text check (email is null or (char_length(email) <= 254 and email ~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$')),
+  email text check (email is null or (char_length(email) <= 254 and email ~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$')),
   birth_date date,
   emergency_contact_name text check (emergency_contact_name is null or char_length(emergency_contact_name) <= 120),
   emergency_contact_phone text check (emergency_contact_phone is null or emergency_contact_phone ~ '^[0-9+() -]{7,24}$'),

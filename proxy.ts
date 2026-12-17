@@ -2,6 +2,17 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 const routePermissions = [
+  { path: "/students", permission: "students.read" },
+  { path: "/terms", permission: "terms.read" },
+  { path: "/classes", permission: "classes.read" },
+  { path: "/sports", permission: "sports.read" },
+  { path: "/pricing", permission: "pricing.read" },
+  { path: "/enrollment-requests", permission: "enrollment_requests.read" },
+  { path: "/exercises", permission: "exercises.read" },
+  { path: "/announcements", permission: "announcements.read" },
+  { path: "/reminders", permission: "reminders.read" },
+  { path: "/banners", permission: "banners.read" },
+  { path: "/telegram", permission: "telegram.read" },
   { path: "/users", permission: "users.read" },
   { path: "/roles", permission: "roles.read" },
   { path: "/projects", permission: "projects.read" },

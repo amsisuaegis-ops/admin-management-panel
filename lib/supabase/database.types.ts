@@ -14,6 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      students: {
+        Row: {
+          id: string
+          student_code: string
+          first_name: string
+          last_name: string
+          phone: string
+          email: string | null
+          birth_date: string | null
+          emergency_contact_name: string | null
+          emergency_contact_phone: string | null
+          status: "active" | "paused" | "graduated"
+          notes: string | null
+          created_by: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          student_code?: string
+          first_name: string
+          last_name: string
+          phone: string
+          email?: string | null
+          birth_date?: string | null
+          emergency_contact_name?: string | null
+          emergency_contact_phone?: string | null
+          status?: "active" | "paused" | "graduated"
+          notes?: string | null
+          created_by: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          student_code?: string
+          first_name?: string
+          last_name?: string
+          phone?: string
+          email?: string | null
+          birth_date?: string | null
+          emergency_contact_name?: string | null
+          emergency_contact_phone?: string | null
+          status?: "active" | "paused" | "graduated"
+          notes?: string | null
+          created_by?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       app_permissions: {
         Row: {
           created_at: string

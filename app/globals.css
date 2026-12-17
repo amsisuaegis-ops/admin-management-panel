@@ -374,3 +374,67 @@ body[data-theme="dark"] .student-form-grid input,body[data-theme="dark"] .studen
 body[data-theme="dark"] .term-archive-button{background:#30231f;border-color:#624238;color:#e4a28d}
 body[data-theme="dark"] .student-alert-success{background:#173c35;color:#75dfb8;border-color:#28594e}
 body[data-theme="dark"] .student-alert-error{background:#432b2b;color:#ffaaa3;border-color:#69403d}
+
+
+/* Sports styles, assigned training programs, and student portal */
+.training-content .module-heading{margin-bottom:18px}
+.training-style-grid,.training-program-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.training-style-card{display:flex;align-items:flex-start;gap:13px;padding:17px}
+.training-style-icon{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:12px;background:var(--purple-soft);color:var(--purple)}
+.training-style-copy{min-width:0;flex:1}
+.training-style-copy h3,.training-program-top h3{margin:0 0 7px;font-size:13px}
+.training-style-copy p,.training-program-top p{margin:0 0 10px;color:var(--muted);font-size:10px;line-height:1.9}
+.training-style-actions{display:flex;flex-direction:column;gap:7px}
+.training-empty{padding:22px;text-align:center;color:var(--muted);font-size:11px;line-height:2}
+.training-builder{padding:18px}
+.training-builder>.panel-heading{margin-bottom:18px}
+.training-builder>.panel-heading h3{display:flex;align-items:center;gap:8px;margin:0 0 5px;font-size:14px}
+.training-builder>.panel-heading p{margin:0;color:var(--muted);font-size:10px}
+.training-exercises-heading{display:flex;align-items:center;justify-content:space-between;margin:22px 0 12px}
+.training-exercises-heading h3,.training-list-heading h2{margin:0;font-size:13px}
+.training-exercise-list{display:grid;gap:11px}
+.training-exercise-editor{padding:14px;border:1px solid var(--line);border-radius:11px;background:var(--panel2)}
+.training-exercise-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:11px}
+.training-remove-button{display:grid;place-items:center;width:30px;height:30px;border:1px solid #f0d7d7;border-radius:8px;background:#fff5f5;color:#c05b5b}
+.training-program-card{padding:16px}
+.training-program-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.training-program-top h3{margin-top:9px}
+.training-program-exercises{display:grid;gap:8px;margin-top:12px}
+.training-program-exercises>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 10px;border-radius:8px;background:var(--panel2)}
+.training-program-exercises strong{font-size:10px}
+.training-program-exercises span{font-size:9px;color:var(--muted);text-align:left}
+.training-list-heading{display:flex;align-items:center;justify-content:space-between;margin:22px 0 11px}
+.training-list-heading p{margin:5px 0 0;color:var(--muted);font-size:10px}
+.student-link-cell{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.student-link-cell small{max-width:180px;color:var(--muted);font-size:9px;line-height:1.7}
+.student-portal{min-height:100vh;padding:28px clamp(15px,4vw,48px);background:var(--bg);color:var(--text)}
+.student-portal-header{max-width:1000px;margin:0 auto 22px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.student-portal-header h1{margin:6px 0;font-size:24px}
+.student-portal-header p{margin:0;color:var(--muted);font-size:11px}
+.student-portal-header>a{color:var(--purple);font-size:11px}
+.student-portal-programs{max-width:1000px;margin:auto;display:grid;gap:16px}
+.student-portal-program{padding:20px}
+.student-portal-program-heading{display:flex;align-items:flex-start;gap:13px}
+.student-portal-program-heading>div:last-child{min-width:0}
+.student-portal-program-heading span{color:var(--purple);font-size:10px}
+.student-portal-program-heading h2{margin:5px 0;font-size:17px}
+.student-portal-program-heading p{margin:0;color:var(--muted);font-size:10px;line-height:1.9}
+.student-portal-dates{margin-top:13px;padding:9px 11px;border-radius:8px;background:var(--panel2);color:var(--muted);font-size:10px}
+.student-portal-exercises{display:grid;gap:10px;margin-top:16px}
+.student-portal-exercise{display:flex;gap:12px;padding:14px;border:1px solid var(--line);border-radius:11px}
+.student-portal-exercise-number{width:30px;height:30px;display:grid;place-items:center;flex:none;border-radius:9px;background:var(--purple-soft);color:var(--purple);font-weight:700}
+.student-portal-exercise-main{min-width:0;flex:1}
+.student-portal-exercise h3{margin:2px 0 7px;font-size:12px}
+.student-portal-exercise p{margin:0 0 10px;color:var(--muted);font-size:10px;line-height:1.9;white-space:pre-wrap}
+.student-portal-exercise-meta{display:flex;flex-wrap:wrap;gap:8px}
+.student-portal-exercise-meta span{display:inline-flex;align-items:center;gap:5px;padding:6px 8px;border-radius:7px;background:var(--panel2);color:var(--muted);font-size:9px}
+.student-portal-empty{max-width:1000px;margin:auto;padding:45px 20px;text-align:center;color:var(--muted)}
+.student-portal-empty h2{color:var(--text);font-size:16px}
+.student-portal-empty p{font-size:11px;line-height:2}
+.student-portal-signout{position:fixed;left:18px;bottom:18px}
+.student-portal-signout .signout-button{display:flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text)}
+body[data-theme="dark"] .training-exercise-editor{background:#111e33}
+body[data-theme="dark"] .training-remove-button{background:#38272c;border-color:#65404a;color:#ff9eaa}
+body[data-theme="dark"] .student-link-cell small{color:#aab8cf}
+@media(max-width:760px){.training-style-grid,.training-program-list{grid-template-columns:1fr}.training-style-card{flex-wrap:wrap}.training-style-actions{width:100%;flex-direction:row}.training-program-exercises>div{align-items:flex-start;flex-direction:column;gap:5px}.training-portal-header{align-items:flex-start}}
+@media(max-width:560px){.training-builder{padding:13px}.training-exercise-editor{padding:11px}.training-exercises-heading{align-items:flex-start;gap:9px}.student-portal{padding:20px 12px 70px}.student-portal-header h1{font-size:20px}.student-portal-program{padding:14px}.student-portal-exercise{padding:11px}.student-portal-signout{left:12px;bottom:12px}}

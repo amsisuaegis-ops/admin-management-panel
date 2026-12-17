@@ -74,3 +74,31 @@ export async function saveStudent(formData: FormData): Promise<ActionResult> {
   revalidatePath("/");
   return { success: id ? "پرونده هنرجو به‌روزرسانی شد." : "هنرجوی جدید ثبت شد." };
 }
+
+
+export async function linkStudentLogin(studentId: string): Promise<ActionResult> {
+  if (!/^[0-9a-f-]{36}$/i.test(studentId)) return { error: "شناسه هنرجو معتبر نیست." };
+  const supabase = await createClient();
+  const { data: allowed, error: permissionError } = await supabase.rpc("has_permission", {
+    required_permission: "students.update"
+  });
+  if (permissionError || allowed !== true) return { error: "برای اتصال حساب هنرجو دسترسی لازم را ندارید." };
+
+  const { data: student, error: studentError } = await supabase
+    .from("students")
+    .select("id,email")
+    .eq("id", studentId)
+    .maybeSingle();
+  if (studentError || !student) return { error: "پرونده هنرجو پیدا نشد." };
+  if (!student.email) return { error: "ابتدا ایمیل هنرجو را در پرونده ثبت کنید." };
+
+  const { error } = await supabase.rpc("link_student_account" as never, {
+    p_student_id: studentId,
+    p_email: student.email
+  } as never);
+  if (error) return { error: error.message.includes("account_not_found") ? "حساب کاربری فعالی با این ایمیل پیدا نشد؛ ابتدا حساب ورود هنرجو را ایجاد کنید." : error.message.includes("account_has_other_role") ? "این حساب نقش مدیریتی یا کارمندی دارد و برای اتصال به هنرجو مناسب نیست." : "اتصال حساب انجام نشد. ممکن است این حساب به هنرجوی دیگری متصل باشد." };
+
+  revalidatePath("/students");
+  revalidatePath("/my-training");
+  return { success: "حساب ورود هنرجو متصل شد؛ اکنون می‌تواند برنامه‌های منتشرشده را ببیند." };
+}

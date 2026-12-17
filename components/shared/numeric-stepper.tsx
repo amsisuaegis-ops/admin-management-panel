@@ -35,12 +35,16 @@ export default function NumericStepper({
   const stepCount = Math.max(0, Math.ceil((max - min) / step - 1e-8));
   const currentIndex = Math.min(stepCount, Math.max(0, Math.round((current - min) / step)));
   const visibleValues = useMemo(() => {
-    const start = Math.max(0, Math.min(stepCount - (VISIBLE_ROWS - 1), currentIndex - Math.floor(VISIBLE_ROWS / 2)));
-    const count = Math.min(VISIBLE_ROWS, stepCount + 1);
-    return Array.from({ length: count }, (_, index) => ({
-      value: Number((start + index >= stepCount ? max : min + (start + index) * step).toFixed(4)),
-      index: start + index
-    }));
+    const start = currentIndex - Math.floor(VISIBLE_ROWS / 2);
+    return Array.from({ length: VISIBLE_ROWS }, (_, slot) => {
+      const index = start + slot;
+      if (index < 0 || index > stepCount) return { value: null, index: null, slot };
+      return {
+        value: Number((index === stepCount ? max : min + index * step).toFixed(4)),
+        index,
+        slot
+      };
+    });
   }, [currentIndex, max, min, step, stepCount]);
 
   useEffect(() => {
@@ -291,14 +295,16 @@ export default function NumericStepper({
             onKeyDown={handleKeyDown}
           >
             <div className="numeric-wheel-track" style={{ transform: `translate3d(0, ${visualOffset}px, 0)` }}>
-            {visibleValues.map(({ value: number, index }) => (
+            {visibleValues.map(({ value: number, index, slot }) => number === null || index === null ? (
+              <div key={`empty-${slot}`} className="numeric-wheel-option is-empty" aria-hidden="true" />
+            ) : (
               <div
                 id={`numeric-wheel-option-${id}-${index}`}
                 key={index}
                 data-wheel-value={number}
                 role="option"
                 aria-selected={number === current}
-                className={`numeric-wheel-option ${number === current ? "is-current" : ""} ${index === visibleValues[0]?.index || index === visibleValues[visibleValues.length - 1]?.index ? "is-edge" : ""}`}
+                className={`numeric-wheel-option ${number === current ? "is-current" : ""} ${index === 0 || index === stepCount ? "is-edge" : ""}`}
               >
                 <span>{number.toLocaleString("fa-IR", { maximumFractionDigits: 3 })}</span>
                 {number === current && <Check size={14} aria-hidden="true" />}

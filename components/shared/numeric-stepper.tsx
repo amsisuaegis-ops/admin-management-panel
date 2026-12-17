@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type TouchEvent } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import AnchoredPopover from "@/components/shared/anchored-popover";
 
@@ -41,7 +41,7 @@ export default function NumericStepper({
     choose(current + direction * step * amount);
   }
 
-  function handleTouchEnd(event: React.TouchEvent<HTMLDivElement>) {
+  function handleTouchEnd(event: TouchEvent<HTMLDivElement>) {
     if (touchStartY.current === null) return;
     const delta = touchStartY.current - event.changedTouches[0].clientY;
     touchStartY.current = null;

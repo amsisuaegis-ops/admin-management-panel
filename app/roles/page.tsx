@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 
+import AdminShell from "@/components/layout/admin-shell";
 import RolesManager from "@/components/roles/roles-manager";
 import { createClient } from "@/lib/supabase/server";
 
@@ -8,9 +9,13 @@ export default async function RolesPage() {
   const access = await supabase.rpc("has_permission", { required_permission: "roles.read" });
 
   if (access.error || access.data !== true) {
-    return <RolesManager roles={[]} loadError={access.error
-      ? "بررسی مجوز مشاهده نقش‌ها انجام نشد."
-      : "شما مجوز مشاهده نقش‌ها و دسترسی‌ها را ندارید."} />;
+    return (
+      <AdminShell activeSection="نقش‌ها و دسترسی‌ها">
+        <RolesManager roles={[]} loadError={access.error
+          ? "بررسی مجوز مشاهده نقش‌ها انجام نشد."
+          : "شما مجوز مشاهده نقش‌ها و دسترسی‌ها را ندارید."} />
+      </AdminShell>
+    );
   }
 
   const [rolesResult, permissionsResult, assignmentsResult] = await Promise.all([
@@ -47,5 +52,9 @@ export default async function RolesPage() {
       .filter((permission): permission is NonNullable<typeof permission> => Boolean(permission))
   }));
 
-  return <RolesManager roles={roles} loadError={loadError} />;
+  return (
+    <AdminShell activeSection="نقش‌ها و دسترسی‌ها">
+      <RolesManager roles={roles} loadError={loadError} />
+    </AdminShell>
+  );
 }

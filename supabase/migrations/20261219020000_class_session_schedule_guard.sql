@@ -9,6 +9,10 @@ declare
   v_class_status text;
   v_conflict boolean;
 begin
+  if tg_op = 'UPDATE' and old.status <> new.status and old.status <> 'scheduled' then
+    raise exception 'وضعیت نهایی جلسه قابل بازگشت یا تغییر نیست.';
+  end if;
+
   if new.status = 'scheduled' then
     select status into v_class_status
     from public.classes

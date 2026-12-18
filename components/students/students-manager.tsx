@@ -114,7 +114,7 @@ export default function StudentsManager({ initialStudents, loadError }: { initia
             <thead><tr><th>هنرجو</th><th>کد پرونده</th><th>شماره تماس</th><th>وضعیت</th><th>تاریخ ثبت</th><th>عملیات</th></tr></thead>
             <tbody>
               {filtered.length ? filtered.map((student) => <tr key={student.id}>
-                <td><div className="person-cell"><div className="person-avatar lavender">{initials(student)}</div><div className="student-identity"><strong>{student.first_name} {student.last_name}</strong><small>ورود با کد هنرجویی · بدون ایمیل</small>{student.auth_user_id ? <small className="student-account-linked">حساب هنرجو فعال است</small> : student.status === "active" ? <StudentInviteButton studentId={student.id}/> : <small>برای عضویت غیرفعال لینک ساخته نمی‌شود</small>}</div></div></td>
+                <td><div className="person-cell"><div className="person-avatar lavender">{initials(student)}</div><div className="student-identity"><strong>{student.first_name} {student.last_name}</strong><small>ورود با کد هنرجویی</small>{student.auth_user_id ? <small className="student-account-linked">حساب هنرجو فعال است</small> : student.status === "active" ? <StudentInviteButton studentId={student.id}/> : <small>برای عضویت غیرفعال لینک ساخته نمی‌شود</small>}</div></div></td>
                 <td className="student-code" dir="ltr">{student.student_code}</td>
                 <td dir="ltr" className="student-phone">{student.phone}</td>
                 <td><span className={`status-pill ${statusClasses[student.status]}`}>{statusLabels[student.status]}</span></td>

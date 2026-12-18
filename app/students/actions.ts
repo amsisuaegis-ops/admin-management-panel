@@ -15,7 +15,6 @@ export async function saveStudent(formData: FormData): Promise<ActionResult> {
   const firstName = readText(formData, "first_name");
   const lastName = readText(formData, "last_name");
   const phone = readText(formData, "phone");
-  const email = readText(formData, "email").toLowerCase();
   const birthDate = readText(formData, "birth_date");
   const emergencyName = readText(formData, "emergency_contact_name");
   const emergencyPhone = readText(formData, "emergency_contact_phone");
@@ -50,7 +49,6 @@ export async function saveStudent(formData: FormData): Promise<ActionResult> {
     first_name: firstName,
     last_name: lastName,
     phone,
-    email: email || null,
     birth_date: birthDate || null,
     emergency_contact_name: emergencyName || null,
     emergency_contact_phone: emergencyPhone || null,
@@ -59,17 +57,6 @@ export async function saveStudent(formData: FormData): Promise<ActionResult> {
   };
 
   if (id) {
-    const { data: existingStudent, error: existingStudentError } = await supabase
-      .from("students")
-      .select("email,auth_user_id")
-      .eq("id", id)
-      .maybeSingle();
-
-    if (existingStudentError || !existingStudent) return { error: "پرونده هنرجو پیدا نشد یا دسترسی ویرایش آن را ندارید." };
-    if (existingStudent.auth_user_id && (existingStudent.email ?? "").trim().toLowerCase() !== (email ?? "").trim().toLowerCase()) {
-      return { error: "ایمیل هنرجویی که حساب اختصاصی دارد قابل تغییر مستقیم نیست؛ برای جلوگیری از قطع دسترسی، ابتدا فرایند تغییر ایمیل حساب را انجام دهید." };
-    }
-
     const { data, error } = await supabase.from("students").update(values).eq("id", id).select("id").maybeSingle();
     if (error) return { error: "ذخیره تغییرات انجام نشد. اطلاعات را بررسی و دوباره تلاش کنید." };
     if (!data) return { error: "هنرجو پیدا نشد یا دسترسی ویرایش آن را ندارید." };

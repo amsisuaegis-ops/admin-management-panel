@@ -12,6 +12,7 @@ type NumericStepperProps = {
   step?: number;
   required?: boolean;
   placeholder?: string;
+  popoverClassName?: string;
   onChange: (value: string) => void;
 };
 
@@ -19,7 +20,7 @@ const ROW_HEIGHT = 24;
 const VISIBLE_ROWS = 7;
 
 export default function NumericStepper({
-  label, value, min, max, step = 1, required = false, placeholder = "انتخاب عدد", onChange
+  label, value, min, max, step = 1, required = false, placeholder = "انتخاب عدد", popoverClassName = "", onChange
 }: NumericStepperProps) {
   const [open, setOpen] = useState(false);
   const [wheelMoving, setWheelMoving] = useState(false);
@@ -287,7 +288,7 @@ export default function NumericStepper({
       <AnchoredPopover
         open={open}
         onOpenChange={handleOpenChange}
-        className="numeric-wheel-popover"
+        className={`numeric-wheel-popover ${popoverClassName}`.trim()}
         side="bottom"
         align="end"
         sideOffset={7}

@@ -78,7 +78,7 @@ export default function ClassesManager({ initialClasses, styles, terms, students
     startTransition(async () => {
       const result = await setClassStudentStatus(rosterClass.id, enrollment.student_id, status);
       if (result.error) { setError(result.error); setMessage(""); return; }
-      setMessage(result.success ?? "وضعیت عضویت تغییر کرد."); setError(""); router.refresh();
+      setMessage(result.success ?? "وضعیت عضویت تغییر کرد."); setError(""); setRosterClass(null); router.refresh();
     });
   }
 
@@ -145,7 +145,7 @@ export default function ClassesManager({ initialClasses, styles, terms, students
           <div className="class-roster" style={{ marginTop: 14, padding: 14, borderRadius: 12, background: "var(--surface-soft, rgba(255,255,255,.03))" }}>
             <div className="students-toolbar"><div><strong>ظرفیت و عضویت</strong><p>{item.enrollments.filter((entry) => entry.status === "active").length.toLocaleString("fa-IR")} نفر از {item.capacity.toLocaleString("fa-IR")} نفر ظرفیت</p></div><div className="metric-foot">{Math.max(0, item.capacity - item.enrollments.filter((entry) => entry.status === "active").length).toLocaleString("fa-IR")} ظرفیت خالی</div></div>
             <div className="term-actions" style={{ marginTop: 8 }}>
-              {item.enrollments.filter((entry) => entry.status === "active").slice(0, 5).map((entry) => <span key={entry.student_id} className="student-chip">{entry.student ? entry.student.first_name + " " + entry.student.last_name : "هنرجوی ثبت‌شده"}</span>)}
+              {item.enrollments.filter((entry) => entry.status === "active").slice(0, 5).map((entry) => <span key={entry.student_id} style={{ padding: "5px 9px", borderRadius: 999, border: "1px solid var(--border, #444)", fontSize: 12 }}>{entry.student ? entry.student.first_name + " " + entry.student.last_name : "هنرجوی ثبت‌شده"}</span>)}
               {item.enrollments.filter((entry) => entry.status === "active").length > 5 && <span className="metric-foot">و { (item.enrollments.filter((entry) => entry.status === "active").length - 5).toLocaleString("fa-IR")} نفر دیگر</span>}
               {item.enrollments.filter((entry) => entry.status === "active").length === 0 && <span className="metric-foot">هنوز هنرجویی عضو این کلاس نیست.</span>}
             </div>

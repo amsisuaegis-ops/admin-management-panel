@@ -16,8 +16,11 @@ type NumericStepperProps = {
   onChange: (value: string) => void;
 };
 
-const ROW_HEIGHT = 24;
+const ROW_HEIGHT = 30;
 const VISIBLE_ROWS = 7;
+const MAX_FLICK_VELOCITY = 2.4;
+const INERTIA_DECAY = 0.88;
+const SETTLE_DURATION = 150;
 
 export default function NumericStepper({
   label, value, min, max, step = 1, required = false, placeholder = "انتخاب عدد", popoverClassName = "", onChange
@@ -27,6 +30,9 @@ export default function NumericStepper({
   const drag = useRef({ startTime: 0, lastY: 0, lastTime: 0, pendingDelta: 0, distance: 0, velocity: 0, remainder: 0, moved: false, tapValue: null as number | null });
   const valueRef = useRef(min);
   const frameRef = useRef<number | null>(null);
+  const inputFrameRef = useRef<number | null>(null);
+  const settleFrameRef = useRef<number | null>(null);
+  const wheelSettleTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const pointerActiveRef = useRef(false);
   const onChangeRef = useRef(onChange);
@@ -74,9 +80,11 @@ export default function NumericStepper({
   }
 
   function choose(next: number) {
+    cancelInertia();
     const safe = normalize(next);
     valueRef.current = safe;
     drag.current.remainder = 0;
+    drag.current.pendingDelta = 0;
     setTrackOffset(0);
     setWheelMoving(false);
     onChangeRef.current(String(Number(safe.toFixed(4))));
@@ -87,7 +95,70 @@ export default function NumericStepper({
       cancelAnimationFrame(frameRef.current);
       frameRef.current = null;
     }
+    if (inputFrameRef.current !== null) {
+      cancelAnimationFrame(inputFrameRef.current);
+      inputFrameRef.current = null;
+    }
+    if (settleFrameRef.current !== null) {
+      cancelAnimationFrame(settleFrameRef.current);
+      settleFrameRef.current = null;
+    }
+    if (wheelSettleTimeoutRef.current !== null) {
+      clearTimeout(wheelSettleTimeoutRef.current);
+      wheelSettleTimeoutRef.current = null;
+    }
   }, []);
+
+  function flushInputDelta() {
+    if (inputFrameRef.current !== null) {
+      cancelAnimationFrame(inputFrameRef.current);
+      inputFrameRef.current = null;
+    }
+    const delta = drag.current.pendingDelta;
+    drag.current.pendingDelta = 0;
+    if (delta) applyDelta(delta);
+  }
+
+  function queueInputDelta(delta: number) {
+    drag.current.pendingDelta += delta;
+    if (inputFrameRef.current !== null) return;
+    inputFrameRef.current = requestAnimationFrame(() => {
+      inputFrameRef.current = null;
+      const pending = drag.current.pendingDelta;
+      drag.current.pendingDelta = 0;
+      if (pending) applyDelta(pending);
+    });
+  }
+
+  function settleWheel() {
+    if (settleFrameRef.current !== null) {
+      cancelAnimationFrame(settleFrameRef.current);
+      settleFrameRef.current = null;
+    }
+    const initialOffset = drag.current.remainder;
+    if (Math.abs(initialOffset) < 0.15) {
+      drag.current.remainder = 0;
+      setTrackOffset(0);
+      setWheelMoving(false);
+      return;
+    }
+    const startedAt = performance.now();
+    setWheelMoving(true);
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - startedAt) / SETTLE_DURATION);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setTrackOffset(-initialOffset * (1 - eased));
+      if (progress < 1) {
+        settleFrameRef.current = requestAnimationFrame(tick);
+      } else {
+        settleFrameRef.current = null;
+        drag.current.remainder = 0;
+        setTrackOffset(0);
+        setWheelMoving(false);
+      }
+    };
+    settleFrameRef.current = requestAnimationFrame(tick);
+  }
 
   function applyDelta(delta: number) {
     const state = drag.current;
@@ -108,12 +179,10 @@ export default function NumericStepper({
   }
 
   function startInertia() {
-    let velocity = Math.max(-5.2, Math.min(5.2, drag.current.velocity));
+    let velocity = Math.max(-MAX_FLICK_VELOCITY, Math.min(MAX_FLICK_VELOCITY, drag.current.velocity));
     let previous = performance.now();
     if (Math.abs(velocity) < 0.075) {
-      drag.current.remainder = 0;
-      setTrackOffset(0);
-      setWheelMoving(false);
+      settleWheel();
       return;
     }
     setWheelMoving(true);
@@ -121,14 +190,12 @@ export default function NumericStepper({
       const elapsed = Math.min(32, now - previous);
       previous = now;
       applyDelta(velocity * elapsed);
-      velocity *= Math.pow(0.88, elapsed / 16.67);
+      velocity *= Math.pow(INERTIA_DECAY, elapsed / 16.67);
       if (Math.abs(velocity) > 0.035 && valueRef.current > min && valueRef.current < max) {
         frameRef.current = requestAnimationFrame(tick);
       } else {
         frameRef.current = null;
-        drag.current.remainder = 0;
-        setTrackOffset(0);
-        setWheelMoving(false);
+        settleWheel();
       }
     };
     frameRef.current = requestAnimationFrame(tick);
@@ -186,31 +253,32 @@ export default function NumericStepper({
       }
       state.moved = true;
       state.velocity = state.pendingDelta / Math.max(1, now - state.startTime);
-      applyDelta(state.pendingDelta);
+      const initialDelta = state.pendingDelta;
       state.pendingDelta = 0;
+      queueInputDelta(initialDelta);
       return;
     }
-    if (Math.abs(delta) > 0.5) {
+    if (Math.abs(delta) > 0.25) {
       const instantVelocity = delta / elapsed;
-      state.velocity = state.velocity * 0.25 + instantVelocity * 0.75;
-      applyDelta(delta);
+      const smoothing = 1 - Math.exp(-elapsed / 45);
+      state.velocity += (instantVelocity - state.velocity) * smoothing;
+      queueInputDelta(delta);
     }
   }
 
   function handlePointerUp() {
     pointerActiveRef.current = false;
     const state = drag.current;
+    flushInputDelta();
     if (!state.moved && state.tapValue !== null) choose(state.tapValue);
     else if (state.moved) startInertia();
-    else {
-      setTrackOffset(0);
-      setWheelMoving(false);
-    }
+    else settleWheel();
     state.tapValue = null;
   }
 
   function handlePointerCancel() {
     pointerActiveRef.current = false;
+    cancelInertia();
     drag.current.moved = false;
     drag.current.remainder = 0;
     drag.current.pendingDelta = 0;
@@ -223,10 +291,24 @@ export default function NumericStepper({
 
   function handleWheel(event: WheelEvent<HTMLDivElement>) {
     event.preventDefault();
-    cancelInertia();
+    if (frameRef.current !== null) {
+      cancelAnimationFrame(frameRef.current);
+      frameRef.current = null;
+    }
+    if (settleFrameRef.current !== null) {
+      cancelAnimationFrame(settleFrameRef.current);
+      settleFrameRef.current = null;
+    }
+    if (wheelSettleTimeoutRef.current !== null) clearTimeout(wheelSettleTimeoutRef.current);
     const multiplier = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 120 : 1;
-    // Keep sub-row deltas between trackpad events so slow scrolling is never discarded.
-    applyDelta(event.deltaY * multiplier);
+    // Batch high-frequency trackpad events to one visual update per display frame.
+    queueInputDelta(event.deltaY * multiplier);
+    setWheelMoving(true);
+    wheelSettleTimeoutRef.current = setTimeout(() => {
+      wheelSettleTimeoutRef.current = null;
+      flushInputDelta();
+      settleWheel();
+    }, 120);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -300,6 +382,7 @@ export default function NumericStepper({
             onLostPointerCapture={() => {
               if (!pointerActiveRef.current) return;
               pointerActiveRef.current = false;
+              cancelInertia();
               drag.current.moved = false;
               drag.current.remainder = 0;
               drag.current.pendingDelta = 0;

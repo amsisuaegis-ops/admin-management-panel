@@ -35,7 +35,7 @@ const routeByLabel: Record<string, string> = {
 export default function AdminShell({ children, activeSection }: { children: React.ReactNode; activeSection: string }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
+  const [darkMode, setDarkMode] = useState(true);
 
   useEffect(() => {
     document.body.dataset.theme = darkMode ? "dark" : "light";

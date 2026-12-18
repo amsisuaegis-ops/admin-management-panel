@@ -57,20 +57,24 @@ export default function ExerciseCompletionToggle({
     setError("");
     startTransition(async () => {
       const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-      const result = await setTrainingExerciseCompletion({
-        exerciseId,
-        completedOn: today,
-        completed: nextCompleted,
-        timezone,
-      });
+      try {
+        const result = await setTrainingExerciseCompletion({
+          exerciseId,
+          completedOn: today,
+          completed: nextCompleted,
+          timezone,
+        });
 
-      if (!result.success) {
-        setError(result.error || "ثبت وضعیت انجام نشد.");
-        return;
+        if (!result.success) {
+          setError(result.error || "ثبت وضعیت انجام نشد.");
+          return;
+        }
+
+        setOptimistic({ date: today, value: nextCompleted, basedOn: completedDatesKey });
+        router.refresh();
+      } catch {
+        setError("ارتباط با سرور برقرار نشد. دوباره تلاش کنید.");
       }
-
-      setOptimistic({ date: today, value: nextCompleted, basedOn: completedDatesKey });
-      router.refresh();
     });
   }
 
@@ -103,7 +107,7 @@ export default function ExerciseCompletionToggle({
       {today && !inProgramWindow ? (
         <span className="exercise-completion-hint">خارج از بازه</span>
       ) : null}
-      {error ? <span className="exercise-completion-error" role="status">{error}</span> : null}
+      {error ? <span className="exercise-completion-error" role="alert">{error}</span> : null}
     </div>
   );
 }

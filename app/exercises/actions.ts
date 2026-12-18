@@ -21,7 +21,9 @@ export async function createTrainingProgram(formData: FormData): Promise<Result>
   const description = String(formData.get("description") ?? "").trim();
   const status = String(formData.get("status") ?? "draft");
   const startsOn = String(formData.get("starts_on") ?? "").trim();
-  const endsOn = String(formData.get("ends_on") ?? "").trim();
+  let endsOn = String(formData.get("ends_on") ?? "").trim();
+  const durationRaw = String(formData.get("duration_days") ?? "").trim();
+  const durationDays = durationRaw ? Number(durationRaw) : null;
   const count = Number(formData.get("exercise_count") ?? 0);
 
   if (!/^[0-9a-f-]{36}$/i.test(studentId) || !/^[0-9a-f-]{36}$/i.test(styleId)) return { error: "هنرجو یا سبک ورزشی انتخاب‌شده معتبر نیست." };
@@ -29,6 +31,14 @@ export async function createTrainingProgram(formData: FormData): Promise<Result>
   if (!["draft", "published"].includes(status)) return { error: "وضعیت برنامه معتبر نیست." };
   const validDate = (value: string) => !value || (/^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(new Date(value + "T00:00:00Z").getTime()));
   if (!validDate(startsOn) || !validDate(endsOn) || (startsOn && endsOn && endsOn < startsOn)) return { error: "بازه زمانی برنامه معتبر نیست." };
+  if (durationDays !== null && (!Number.isInteger(durationDays) || durationDays < 1 || durationDays > 365)) return { error: "مدت برنامه باید بین ۱ تا ۳۶۵ روز باشد." };
+  let effectiveStartsOn = startsOn;
+  if (durationDays !== null) {
+    if (!effectiveStartsOn) effectiveStartsOn = new Date().toISOString().slice(0, 10);
+    const endDate = new Date(`${effectiveStartsOn}T00:00:00.000Z`);
+    endDate.setUTCDate(endDate.getUTCDate() + durationDays - 1);
+    endsOn = endDate.toISOString().slice(0, 10);
+  }
   if (!Number.isInteger(count) || count < 1 || count > 40) return { error: "برنامه باید حداقل یک و حداکثر ۴۰ حرکت داشته باشد." };
 
   const exercises: ExerciseInput[] = [];
@@ -63,7 +73,7 @@ export async function createTrainingProgram(formData: FormData): Promise<Result>
     p_title: title,
     p_description: description || null,
     p_status: status,
-    p_starts_on: startsOn || null,
+    p_starts_on: effectiveStartsOn || null,
     p_ends_on: endsOn || null,
     p_exercises: exercises
   });

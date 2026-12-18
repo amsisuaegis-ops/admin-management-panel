@@ -2344,3 +2344,24 @@ body[data-theme="dark"] .sports-quick-program-modal .student-modal-actions{backg
 .auth-mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;margin:0 0 18px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
 .auth-mode-switch button{min-height:36px;border:0;border-radius:7px;background:transparent;color:var(--muted);font:inherit;font-size:12px;cursor:pointer}
 .auth-mode-switch button.active{background:var(--panel);color:var(--text);box-shadow:0 1px 5px #0002}
+
+
+/* Student program duration countdown */
+.program-day-counter{display:grid;grid-template-columns:minmax(0,1fr) 116px auto;align-items:center;gap:14px;margin:17px 0;padding:13px 16px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(110deg,color-mix(in srgb,var(--purple-soft) 52%,var(--surface)),var(--surface));}
+.program-day-counter-copy{display:grid;gap:4px;min-width:0}
+.program-day-counter-kicker{font-size:10px;color:var(--purple);font-weight:700}
+.program-day-counter-copy>strong{font-size:13px}
+.program-day-counter-copy p{margin:0;color:var(--muted);font-size:10px}
+.program-day-counter-visual{position:relative;width:108px;height:108px;justify-self:center}
+.program-day-counter-visual svg{display:block;width:100%;height:100%;overflow:visible}
+.program-day-dot{fill:color-mix(in srgb,var(--muted) 24%,transparent);transition:fill .2s ease}
+.program-day-dot.is-active{fill:var(--purple)}
+.program-day-counter-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.program-day-counter-center strong{font-size:25px;line-height:1.1;color:var(--text);font-variant-numeric:tabular-nums}
+.program-day-counter-center span,.program-day-counter-total span{font-size:9px;color:var(--muted)}
+.program-day-counter-total{display:flex;flex-direction:column;align-items:center;gap:3px;padding-right:13px;border-right:1px solid var(--line);white-space:nowrap}
+.program-day-counter-total strong{font-size:16px;color:var(--text)}
+body[data-theme="dark"] .program-day-counter{background:linear-gradient(110deg,#151323,#0b0d13);border-color:#342842}
+body[data-theme="dark"] .program-day-dot{fill:#424052}
+body[data-theme="dark"] .program-day-dot.is-active{fill:var(--neon-purple)}
+@media(max-width:560px){.program-day-counter{grid-template-columns:minmax(0,1fr) 94px;gap:8px;padding:11px}.program-day-counter-visual{width:90px;height:90px;grid-column:2;grid-row:1/3}.program-day-counter-total{grid-column:1;grid-row:2;justify-self:start;align-items:flex-start;padding:0;border:0}.program-day-counter-center strong{font-size:22px}}

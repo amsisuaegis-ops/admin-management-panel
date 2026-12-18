@@ -2276,3 +2276,60 @@ body[data-theme="dark"] .sports-numeric-popover .numeric-wheel-option.is-current
 @media(prefers-reduced-motion:reduce){
   .numeric-wheel-option,.numeric-wheel-popover{transition:none!important;animation:none!important}
 }
+
+
+/* Compact sports-program editor: reduce empty space without hiding required controls. */
+.sports-quick-program-modal{box-sizing:border-box;width:min(660px,calc(100vw - 24px));max-width:660px;max-height:min(84dvh,760px);padding:12px!important;border:1px solid color-mix(in srgb,#22d3ee 20%,var(--line));border-radius:13px;box-shadow:0 16px 44px #02061730;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.sports-quick-program-modal .student-modal-heading{align-items:center;margin-bottom:9px}
+.sports-quick-program-modal .student-modal-heading .eyebrow{font-size:9px;line-height:1.3}
+.sports-quick-program-modal .student-modal-heading h2{margin:2px 0 0;font-size:15px;line-height:1.4}
+.sports-quick-program-modal .student-modal-heading .icon-button{width:30px;height:30px}
+.sports-quick-program-modal .student-form-grid{gap:8px 10px}
+.sports-quick-program-modal .sports-program-meta{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 9px}
+.sports-quick-program-modal .student-form-grid label,.sports-quick-program-modal .sports-number-field,.sports-quick-program-modal .numeric-stepper-field{min-width:0;gap:4px;color:var(--text);font-size:10px;font-weight:600;line-height:1.4}
+.sports-quick-program-modal .student-form-grid input,.sports-quick-program-modal .student-form-grid textarea,.sports-quick-program-modal .form-select-trigger,.sports-quick-program-modal .numeric-wheel-trigger{box-sizing:border-box;min-height:37px;height:37px;padding:6px 9px;border-radius:8px;font-size:10px;box-shadow:none}
+.sports-quick-program-modal .numeric-wheel-trigger{padding-inline:8px}
+.sports-quick-program-modal .numeric-wheel-trigger strong{font-size:12px}
+.sports-quick-program-modal .numeric-stepper-label{min-height:0;font-size:9.5px;line-height:1.4}
+.sports-quick-program-modal .form-select-trigger{gap:5px}
+.sports-quick-program-modal .form-select-trigger>span{font-size:10px}
+.sports-quick-program-modal .student-form-hint{margin:6px 0 0;padding:6px 8px;border-radius:7px;font-size:9px;line-height:1.55}
+.sports-quick-program-modal .training-exercises-heading{align-items:center;margin:9px 0 7px;padding-bottom:6px}
+.sports-quick-program-modal .training-exercises-heading h3{font-size:12px}
+.sports-quick-program-modal .training-exercises-heading .student-edit-button{min-height:28px;padding:4px 8px;font-size:9.5px}
+.sports-quick-program-modal .training-exercise-list{gap:7px}
+.sports-quick-program-modal .training-exercise-editor{padding:9px;border-radius:10px;box-shadow:none}
+.sports-quick-program-modal .training-exercise-title{margin-bottom:7px;font-size:10px}
+.sports-quick-program-modal .training-exercise-title strong{font-size:10px}
+.sports-quick-program-modal .training-remove-button{width:25px;height:25px;border-radius:7px}
+.sports-quick-program-modal .sports-exercise-fields{grid-template-columns:minmax(0,1fr);gap:8px}
+.sports-quick-program-modal .sports-exercise-core{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px 8px}
+.sports-quick-program-modal .sports-exercise-core>label:first-child{grid-column:1/-1}
+.sports-quick-program-modal .sports-exercise-core .numeric-stepper-field{gap:3px}
+.sports-quick-program-modal .sports-specialty-group{padding:9px!important;border-radius:10px;border-color:color-mix(in srgb,#22d3ee 22%,var(--line));background:color-mix(in srgb,var(--surface) 97%,#22d3ee);box-shadow:none!important}
+.sports-quick-program-modal .sports-specialty-heading{margin-bottom:7px;padding-bottom:6px;border-bottom:1px solid color-mix(in srgb,#22d3ee 18%,var(--line))}
+.sports-quick-program-modal .sports-specialty-heading strong{font-size:10.5px}
+.sports-quick-program-modal .sports-specialty-heading span{display:none}
+.sports-quick-program-modal .sports-specialty-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.sports-quick-program-modal .sports-compact-select{gap:4px;font-size:9.5px;line-height:1.4}
+.sports-quick-program-modal .sports-compact-select .form-select-trigger{min-height:37px;height:37px;padding-inline:8px}
+.sports-quick-program-modal .sports-coach-notes{gap:4px;font-size:9.5px}
+.sports-quick-program-modal .sports-coach-notes textarea{min-height:35px;height:35px;padding:7px 9px;line-height:1.45;resize:vertical}
+.sports-quick-program-modal .student-modal-actions{position:sticky;bottom:-12px;margin:9px -12px -12px;padding:8px 12px;gap:7px;background:var(--surface);border-top:1px solid var(--line);z-index:2}
+.sports-quick-program-modal .student-modal-actions .button{min-width:88px;min-height:34px;padding:7px 11px;font-size:10px;box-shadow:none}
+.sports-quick-program-modal .student-alert{margin-top:7px;padding:7px 9px;font-size:10px}
+body[data-theme="dark"] .sports-quick-program-modal{border-color:#34485b;box-shadow:0 18px 48px #0008}
+body[data-theme="dark"] .sports-quick-program-modal .sports-specialty-group{border-color:#345064;background:#111d2d}
+body[data-theme="dark"] .sports-quick-program-modal .student-modal-actions{background:#0d1827}
+@media(max-width:680px){
+  .sports-quick-program-modal{width:calc(100vw - 20px);max-width:620px;max-height:90dvh;padding:10px!important;border-radius:11px}
+  .sports-quick-program-modal .sports-program-meta{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 8px}
+  .sports-quick-program-modal .sports-meta-student{grid-column:1/-1}
+  .sports-quick-program-modal .sports-exercise-core{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 8px}
+  .sports-quick-program-modal .sports-specialty-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 8px}
+  .sports-quick-program-modal .student-modal-actions{bottom:-10px;margin:8px -10px -10px;padding:8px 10px}
+}
+@media(max-width:360px){
+  .sports-quick-program-modal .student-form-grid input,.sports-quick-program-modal .student-form-grid textarea,.sports-quick-program-modal .form-select-trigger,.sports-quick-program-modal .numeric-wheel-trigger{padding-inline:7px;font-size:9.5px}
+  .sports-quick-program-modal .sports-specialty-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

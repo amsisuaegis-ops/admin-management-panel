@@ -3,15 +3,17 @@
 import { useMemo, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Archive, CalendarClock, Search, XCircle } from "lucide-react";
-import { archiveClass, createClassSession, saveClass, setClassSessionStatus } from "@/app/classes/actions";
+import { archiveClass, createClassSession, enrollStudent, saveClass, setClassSessionStatus, setClassStudentStatus } from "@/app/classes/actions";
 
 type StyleOption = { id: string; name: string };
 type TermOption = { id: string; name: string; status: string };
+type StudentOption = { id: string; student_code: string; first_name: string; last_name: string; phone: string; status?: string };
+type Enrollment = { student_id: string; status: "active" | "paused" | "completed"; student: StudentOption | null };
 type Session = { id: string; title: string; starts_at: string; ends_at: string; status: "scheduled" | "completed" | "cancelled"; notes: string | null };
 type ClassRow = {
   id: string; code: string; name: string; style_id: string | null; term_id: string | null;
   coach_name: string | null; location: string | null; capacity: number; description: string | null;
-  status: "draft" | "active" | "paused" | "completed" | "archived"; sessions: Session[];
+  status: "draft" | "active" | "paused" | "completed" | "archived"; sessions: Session[]; enrollments: Enrollment[];
 };
 
 const classStatus: Record<ClassRow["status"], string> = {
@@ -22,8 +24,8 @@ const sessionStatus: Record<Session["status"], string> = {
 };
 const dateLabel = (value: string) => new Date(value).toLocaleString("fa-IR", { dateStyle: "medium", timeStyle: "short" });
 
-export default function ClassesManager({ initialClasses, styles, terms, loadError }: {
-  initialClasses: ClassRow[]; styles: StyleOption[]; terms: TermOption[]; loadError: string | null;
+export default function ClassesManager({ initialClasses, styles, terms, students, loadError }: {
+  initialClasses: ClassRow[]; styles: StyleOption[]; terms: TermOption[]; students: StudentOption[]; loadError: string | null;
 }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
@@ -31,6 +33,7 @@ export default function ClassesManager({ initialClasses, styles, terms, loadErro
   const [error, setError] = useState("");
   const [editing, setEditing] = useState<ClassRow | null>(null);
   const [sessionClass, setSessionClass] = useState<ClassRow | null>(null);
+  const [rosterClass, setRosterClass] = useState<ClassRow | null>(null);
   const [pending, startTransition] = useTransition();
 
   const filtered = useMemo(() => initialClasses.filter((item) =>
@@ -55,6 +58,27 @@ export default function ClassesManager({ initialClasses, styles, terms, loadErro
       const result = await createClassSession(data);
       if (result.error) { setError(result.error); setMessage(""); return; }
       setMessage(result.success ?? "جلسه ثبت شد."); setError(""); setSessionClass(null); router.refresh();
+    });
+  }
+
+  function addStudent(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!rosterClass) return;
+    const data = new FormData(event.currentTarget);
+    const studentId = String(data.get("student_id") ?? "");
+    startTransition(async () => {
+      const result = await enrollStudent(rosterClass.id, studentId);
+      if (result.error) { setError(result.error); setMessage(""); return; }
+      setMessage(result.success ?? "هنرجو اضافه شد."); setError(""); setRosterClass(null); router.refresh();
+    });
+  }
+
+  function changeEnrollment(enrollment: Enrollment, status: "paused" | "completed") {
+    if (!rosterClass) return;
+    startTransition(async () => {
+      const result = await setClassStudentStatus(rosterClass.id, enrollment.student_id, status);
+      if (result.error) { setError(result.error); setMessage(""); return; }
+      setMessage(result.success ?? "وضعیت عضویت تغییر کرد."); setError(""); setRosterClass(null); router.refresh();
     });
   }
 
@@ -114,7 +138,16 @@ export default function ClassesManager({ initialClasses, styles, terms, loadErro
             <div className="term-actions">
               <button className="student-edit-button" type="button" onClick={() => { setEditing(item); window.scrollTo({ top: 0, behavior: "smooth" }); }}>ویرایش</button>
               <button className="student-edit-button" type="button" onClick={() => setSessionClass(item)}><CalendarClock size={14}/> افزودن جلسه</button>
+              <button className="student-edit-button" type="button" onClick={() => setRosterClass(item)}>مدیریت هنرجویان ({item.enrollments.filter((entry) => entry.status === "active").length}/{item.capacity})</button>
               {item.status !== "archived" && <button className="term-archive-button" type="button" disabled={pending} onClick={() => archive(item)}><Archive size={14}/> بایگانی</button>}
+            </div>
+          </div>
+          <div className="class-roster" style={{ marginTop: 14, padding: 14, borderRadius: 12, background: "var(--surface-soft, rgba(255,255,255,.03))" }}>
+            <div className="students-toolbar"><div><strong>ظرفیت و عضویت</strong><p>{item.enrollments.filter((entry) => entry.status === "active").length.toLocaleString("fa-IR")} نفر از {item.capacity.toLocaleString("fa-IR")} نفر ظرفیت</p></div><div className="metric-foot">{Math.max(0, item.capacity - item.enrollments.filter((entry) => entry.status === "active").length).toLocaleString("fa-IR")} ظرفیت خالی</div></div>
+            <div className="term-actions" style={{ marginTop: 8 }}>
+              {item.enrollments.filter((entry) => entry.status === "active").slice(0, 5).map((entry) => <span key={entry.student_id} style={{ padding: "5px 9px", borderRadius: 999, border: "1px solid var(--border, #444)", fontSize: 12 }}>{entry.student ? entry.student.first_name + " " + entry.student.last_name : "هنرجوی ثبت‌شده"}</span>)}
+              {item.enrollments.filter((entry) => entry.status === "active").length > 5 && <span className="metric-foot">و { (item.enrollments.filter((entry) => entry.status === "active").length - 5).toLocaleString("fa-IR")} نفر دیگر</span>}
+              {item.enrollments.filter((entry) => entry.status === "active").length === 0 && <span className="metric-foot">هنوز هنرجویی عضو این کلاس نیست.</span>}
             </div>
           </div>
           <div className="class-sessions">
@@ -131,6 +164,29 @@ export default function ClassesManager({ initialClasses, styles, terms, loadErro
       </div>
     </section>
 
+    {rosterClass && <div className="student-modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget && !pending) setRosterClass(null); }}>
+      <section className="student-modal" role="dialog" aria-modal="true" aria-labelledby="roster-title">
+        <div className="student-modal-heading"><div><span className="eyebrow"><span className="live-dot"/> مدیریت ظرفیت</span><h2 id="roster-title">هنرجویان · {rosterClass.name}</h2><p>{rosterClass.enrollments.filter((entry) => entry.status === "active").length} عضو فعال از ظرفیت {rosterClass.capacity}</p></div><button className="icon-button" type="button" onClick={() => setRosterClass(null)} aria-label="بستن"><XCircle size={18}/></button></div>
+        <form className="student-form" onSubmit={addStudent}>
+          <label>افزودن هنرجوی فعال
+            <select name="student_id" required defaultValue="" disabled={rosterClass.status !== "active" || rosterClass.enrollments.filter((entry) => entry.status === "active").length >= rosterClass.capacity}>
+              <option value="" disabled>انتخاب هنرجو...</option>
+              {students.filter((student) => !rosterClass.enrollments.some((entry) => entry.student_id === student.id && entry.status === "active")).map((student) => <option key={student.id} value={student.id}>{student.first_name} {student.last_name} · {student.student_code}</option>)}
+            </select>
+          </label>
+          {rosterClass.status !== "active" && <p className="metric-foot">برای ثبت‌نام، ابتدا وضعیت کلاس را فعال کنید.</p>}
+          {rosterClass.enrollments.filter((entry) => entry.status === "active").length >= rosterClass.capacity && <p className="metric-foot">ظرفیت این کلاس تکمیل شده است.</p>}
+          <div className="student-modal-actions"><button className="button button-secondary" type="button" onClick={() => setRosterClass(null)}>بستن</button><button className="button button-primary" type="submit" disabled={pending || rosterClass.status !== "active" || rosterClass.enrollments.filter((entry) => entry.status === "active").length >= rosterClass.capacity}>{pending ? "در حال ثبت..." : "افزودن به کلاس"}</button></div>
+        </form>
+        <div className="class-roster-list">
+          {rosterClass.enrollments.map((entry) => <div key={entry.student_id} className="health-item" style={{ justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
+            <div><strong>{entry.student ? entry.student.first_name + " " + entry.student.last_name : "هنرجوی ثبت‌شده"}</strong><p className="metric-foot">{entry.student?.student_code ?? entry.student_id} · {entry.status === "active" ? "عضو فعال" : entry.status === "paused" ? "متوقف" : "پایان‌یافته"}</p></div>
+            {entry.status === "active" && <div className="term-actions"><button className="term-archive-button" type="button" disabled={pending} onClick={() => changeEnrollment(entry, "paused")}>توقف عضویت</button><button className="student-edit-button" type="button" disabled={pending} onClick={() => changeEnrollment(entry, "completed")}>پایان عضویت</button></div>}
+          </div>)}
+          {!rosterClass.enrollments.length && <p className="metric-foot">فهرست عضویت خالی است.</p>}
+        </div>
+      </section>
+    </div>}
     {sessionClass && <div className="student-modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget && !pending) setSessionClass(null); }}>
       <section className="student-modal" role="dialog" aria-modal="true" aria-labelledby="session-title">
         <div className="student-modal-heading"><div><span className="eyebrow"><span className="live-dot"/> زمان‌بندی</span><h2 id="session-title">افزودن جلسه · {sessionClass.name}</h2></div><button className="icon-button" type="button" onClick={() => setSessionClass(null)} aria-label="بستن"><XCircle size={18}/></button></div>

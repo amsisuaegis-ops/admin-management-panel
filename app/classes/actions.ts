@@ -105,3 +105,48 @@ export async function setClassSessionStatus(sessionId: string, status: "schedule
   revalidatePath("/classes");
   return { success: "وضعیت جلسه به‌روزرسانی شد." };
 }
+
+export async function enrollStudent(classId: string, studentId: string): Promise<Result> {
+  if (!uuidPattern.test(classId) || !uuidPattern.test(studentId)) return { error: "کلاس یا هنرجوی انتخاب‌شده معتبر نیست." };
+  const auth = await authorized("classes.update");
+  if ("error" in auth) return auth;
+  const { error } = await auth.db.rpc("enroll_student_in_class", {
+    p_class_id: classId,
+    p_student_id: studentId
+  });
+  if (error) {
+    const message = error.message || "";
+    if (message.includes("ظرفیت")) return { error: "ظرفیت کلاس تکمیل شده است." };
+    if (message.includes("عضو این کلاس")) return { error: "این هنرجو قبلاً در کلاس ثبت شده است." };
+    if (message.includes("کلاس فعال")) return { error: "ثبت‌نام فقط در کلاس فعال امکان‌پذیر است." };
+    if (message.includes("هنرجوی فعال")) return { error: "هنرجوی انتخاب‌شده فعال نیست." };
+    return { error: "ثبت‌نام هنرجو انجام نشد؛ وضعیت کلاس و هنرجو را بررسی کنید." };
+  }
+  revalidatePath("/classes");
+  revalidatePath("/students");
+  return { success: "هنرجو با موفقیت به کلاس اضافه شد." };
+}
+
+export async function setClassStudentStatus(classId: string, studentId: string, status: "active" | "paused" | "completed"): Promise<Result> {
+  if (!uuidPattern.test(classId) || !uuidPattern.test(studentId) || !["active", "paused", "completed"].includes(status)) {
+    return { error: "درخواست تغییر وضعیت عضویت معتبر نیست." };
+  }
+  const auth = await authorized("classes.update");
+  if ("error" in auth) return auth;
+  if (status === "active") {
+    const { error } = await auth.db.rpc("enroll_student_in_class", { p_class_id: classId, p_student_id: studentId });
+    if (error) return { error: error.message?.includes("ظرفیت") ? "ظرفیت کلاس تکمیل شده است." : "فعال‌سازی مجدد عضویت انجام نشد." };
+  } else {
+    const { data, error } = await auth.db.from("class_students")
+      .update({ status })
+      .eq("class_id", classId)
+      .eq("student_id", studentId)
+      .select("student_id")
+      .maybeSingle();
+    if (error) return { error: "تغییر وضعیت عضویت انجام نشد." };
+    if (!data) return { error: "عضویت موردنظر پیدا نشد." };
+  }
+  revalidatePath("/classes");
+  revalidatePath("/students");
+  return { success: status === "paused" ? "عضویت هنرجو متوقف شد؛ سوابق حفظ شده‌اند." : status === "completed" ? "عضویت به پایان‌یافته تغییر کرد." : "عضویت هنرجو فعال شد." };
+}

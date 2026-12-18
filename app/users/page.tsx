@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 
+import AdminShell from "@/components/layout/admin-shell";
 import UsersManager from "@/components/users/users-manager";
 import { createClient } from "@/lib/supabase/server";
 
@@ -8,8 +9,12 @@ export default async function UsersPage() {
   const access = await supabase.rpc("has_permission", { required_permission: "users.read" });
 
   if (access.error || access.data !== true) {
-    return <UsersManager users={[]} stats={{ total: 0, active: 0, inactive: 0 }} canReadRoles={false}
-      loadError={access.error ? "بررسی مجوز مشاهده کاربران انجام نشد." : "شما مجوز مشاهده فهرست کاربران را ندارید."} />;
+    return (
+      <AdminShell activeSection="کاربران">
+        <UsersManager users={[]} stats={{ total: 0, active: 0, inactive: 0 }} canReadRoles={false}
+          loadError={access.error ? "بررسی مجوز مشاهده کاربران انجام نشد." : "شما مجوز مشاهده فهرست کاربران را ندارید."} />
+      </AdminShell>
+    );
   }
 
   const [usersResult, activeCountResult, inactiveCountResult, rolePermissionResult] = await Promise.all([
@@ -53,9 +58,13 @@ export default async function UsersPage() {
       ? "فهرست کاربران دریافت شد، اما خواندن نقش‌های آن‌ها ممکن نشد."
       : null;
 
-  return <UsersManager users={users} stats={{
-    total: usersResult.count ?? 0,
-    active: activeCountResult.count ?? 0,
-    inactive: inactiveCountResult.count ?? 0
-  }} canReadRoles={canReadRoles} loadError={loadError} />;
+  return (
+    <AdminShell activeSection="کاربران">
+      <UsersManager users={users} stats={{
+        total: usersResult.count ?? 0,
+        active: activeCountResult.count ?? 0,
+        inactive: inactiveCountResult.count ?? 0
+      }} canReadRoles={canReadRoles} loadError={loadError} />
+    </AdminShell>
+  );
 }

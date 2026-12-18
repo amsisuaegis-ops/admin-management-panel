@@ -139,6 +139,7 @@ using (
     and exists (
       select 1 from public.training_programs tp
       join public.students s on s.id = tp.student_id
+      join public.profiles p on p.id = s.auth_user_id and p.is_active = true
       where tp.style_id = sports_styles.id
         and tp.status = 'published'
         and s.auth_user_id = (select auth.uid())
@@ -171,6 +172,7 @@ using (
   or exists (
     select 1 from public.training_programs tp
     join public.students s on s.id = tp.student_id
+    join public.profiles p on p.id = s.auth_user_id and p.is_active = true
     where tp.id = training_exercises.program_id
       and tp.status = 'published'
       and s.auth_user_id = (select auth.uid())

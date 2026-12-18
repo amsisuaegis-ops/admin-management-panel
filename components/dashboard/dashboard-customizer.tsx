@@ -125,8 +125,8 @@ export default function DashboardCustomizer({ metrics }: { metrics: DashboardMet
             <div><h3>وضعیت داده‌ها</h3><p>وضعیت ماژول‌های متصل به داشبورد</p></div>
             <Database size={18} />
           </div>
-          <div className="health-item"><div><span className="health-indicator" /> مدیریت هنرجویان</div><strong>متصل</strong></div>
-          <div className="health-item"><div><span className="health-indicator" /> مدیریت ترم‌ها</div><strong>متصل</strong></div>
+          <div className="health-item"><div><span className={`health-indicator ${metrics.students === null ? "warning" : ""}`} /> آمار هنرجویان</div><strong>{metrics.students === null ? "خطای دریافت" : "داده دریافت شد"}</strong></div>
+          <div className="health-item"><div><span className={`health-indicator ${metrics.terms === null ? "warning" : ""}`} /> آمار ترم‌ها</div><strong>{metrics.terms === null ? "خطای دریافت" : "داده دریافت شد"}</strong></div>
           <div className="system-footer"><span>داده‌ها با سطح دسترسی کاربر واردشده خوانده می‌شوند.</span></div>
         </section>
       );

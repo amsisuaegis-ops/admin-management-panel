@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LockKeyhole, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -12,7 +11,7 @@ function getSafeNextPath(value: string | null) {
   try {
     const target = new URL(value, window.location.origin);
     if (target.origin !== window.location.origin) return null;
-    if (["/login", "/setup", "/access-denied"].includes(target.pathname)) return null;
+    if (["/login", "/access-denied"].includes(target.pathname)) return null;
     return target.pathname + target.search + target.hash;
   } catch {
     return null;
@@ -138,10 +137,7 @@ export default function LoginPage() {
           </button>
         </form>
         <div className="auth-footnote">
-          {mode === "student" ? "برای دریافت لینک فعال‌سازی، با مدیریت مجموعه تماس بگیرید." : <>
-            ثبت‌نام عمومی غیرفعال است.
-            <p>برای راه‌اندازی اولیه مدیر سامانه، از <Link href="/setup" className="auth-mode-toggle">راهنمای مدیر اولیه</Link> استفاده کنید.</p>
-          </>}
+          {mode === "student" ? "برای دریافت لینک فعال‌سازی، با مدیریت مجموعه تماس بگیرید." : "ثبت‌نام عمومی غیرفعال است."}
         </div>
       </section>
     </main>

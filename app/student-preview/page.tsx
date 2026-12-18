@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import StudentTraining from "@/components/student-portal/student-training";
 
-const DEMO_STUDENT_CODE = "STU-2923F773";
+const DEMO_STUDENT_CODE = "STU-4B3A28B3";
 
 export default async function StudentPortalPreviewPage() {
   const supabase = await createClient();
@@ -57,7 +57,7 @@ export default async function StudentPortalPreviewPage() {
         }}
       >
         <span><strong>حالت پیش‌نمایش مدیریتی</strong> · این صفحه با پرونده آزمایشی نمایش داده می‌شود؛ ورود هنرجو نیست.</span>
-        <a href="/students" style={{ color: "#22d3ee", textDecoration: "none", fontWeight: 700 }}>بازگشت به هنرجویان</a>
+        <a href="/students" aria-label="بازگشت به مدیریت هنرجویان" style={{ color: "#22d3ee", textDecoration: "none", fontWeight: 700 }}>بازگشت به هنرجویان</a>
       </div>
       <StudentTraining student={student as never} programs={(programs ?? []) as never[]} showSignOut={false} />
     </>

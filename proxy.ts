@@ -7,6 +7,7 @@ const routePermissions = [
   { path: "/my-training", permission: "student_portal.read" },
   { path: "/set-password", permission: "student_portal.read" },
   { path: "/student-preview", permission: "dashboard.read" },
+  { path: "/setup", permission: "roles.read" },
   { path: "/terms", permission: "terms.read" },
   { path: "/classes", permission: "classes.read" },
   { path: "/sports", permission: "sports.read" },
@@ -60,7 +61,6 @@ function redirectWithCookies(
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const isLoginPage = pathname === "/login";
-  const isSetupPage = pathname === "/setup";
   const isAuthCallback = pathname.startsWith("/auth/callback");
   const isStudentActivation = pathname === "/activate-student";
   const isStudentRedeemApi = pathname === "/api/student-invitations/redeem";
@@ -72,7 +72,7 @@ export async function proxy(request: NextRequest) {
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
   if (!url || !publishableKey) {
-    if (isLoginPage || isSetupPage || isAuthCallback || isStudentActivation || isStudentRedeemApi || isAccessDenied) return supabaseResponse;
+    if (isLoginPage || isAuthCallback || isStudentActivation || isStudentRedeemApi || isAccessDenied) return supabaseResponse;
 
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/login";
@@ -99,7 +99,7 @@ export async function proxy(request: NextRequest) {
     }
   });
 
-  if (isAuthCallback || isSetupPage || isStudentActivation || isStudentRedeemApi) return supabaseResponse;
+  if (isAuthCallback || isStudentActivation || isStudentRedeemApi) return supabaseResponse;
 
   const { data, error } = await supabase.auth.getClaims();
   const isAuthenticated = !error && Boolean(data?.claims?.sub);

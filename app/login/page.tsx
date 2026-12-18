@@ -11,7 +11,7 @@ function getSafeNextPath(value: string | null) {
   try {
     const target = new URL(value, window.location.origin);
     if (target.origin !== window.location.origin) return null;
-    if (["/login", "/setup", "/access-denied"].includes(target.pathname)) return null;
+    if (["/login", "/access-denied"].includes(target.pathname)) return null;
     return target.pathname + target.search + target.hash;
   } catch {
     return null;

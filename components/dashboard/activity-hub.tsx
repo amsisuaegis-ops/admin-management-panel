@@ -50,7 +50,6 @@ const routeByLabel: Record<string, string> = {
   "کاربران": "/users",
   "نقش‌ها و دسترسی‌ها": "/roles",
   "پروژه‌ها": "/projects",
-  "سفارش‌ها": "/orders",
   "ماژول‌ها": "/modules",
   "فعالیت‌ها": "/activity"
 };

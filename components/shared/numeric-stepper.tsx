@@ -328,9 +328,6 @@ export default function NumericStepper({
               ))}
             </div>
           </div>
-          <div className="numeric-wheel-actions">
-            <button type="button" onClick={() => handleOpenChange(false)}>تأیید</button>
-          </div>
         </div>
       </AnchoredPopover>
     </div>

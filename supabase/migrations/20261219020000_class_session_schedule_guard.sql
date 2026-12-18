@@ -9,8 +9,10 @@ declare
   v_class_status text;
   v_conflict boolean;
 begin
-  if tg_op = 'UPDATE' and old.status <> new.status and old.status <> 'scheduled' then
-    raise exception 'وضعیت نهایی جلسه قابل بازگشت یا تغییر نیست.';
+  if tg_op = 'UPDATE' then
+    if old.status <> new.status and old.status <> 'scheduled' then
+      raise exception 'وضعیت نهایی جلسه قابل بازگشت یا تغییر نیست.';
+    end if;
   end if;
 
   if new.status = 'scheduled' then

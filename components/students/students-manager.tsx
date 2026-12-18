@@ -2,7 +2,8 @@
 
 import { useMemo, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Search, UserPlus, Users, UserCheck, PauseCircle, GraduationCap, Pencil, X, Save, AlertCircle } from "lucide-react";
+import Link from "next/link";
+import { Search, UserPlus, Users, UserCheck, PauseCircle, GraduationCap, Pencil, X, Save, AlertCircle, Eye } from "lucide-react";
 import type { Tables } from "@/lib/supabase/database.types";
 import { saveStudent } from "@/app/students/actions";
 import StudentInviteButton from "@/components/students/student-invite-button";
@@ -88,7 +89,10 @@ export default function StudentsManager({ initialStudents, loadError }: { initia
           <h1>مدیریت هنرجویان</h1>
           
         </div>
-        <button className="button button-primary" type="button" onClick={openCreate}><UserPlus size={16}/> افزودن هنرجو</button>
+        <div className="welcome-actions">
+          <Link className="button button-light" href="/student-preview"><Eye size={15}/> پیش‌نمایش پنل هنرجو</Link>
+          <button className="button button-primary" type="button" onClick={openCreate}><UserPlus size={16}/> افزودن هنرجو</button>
+        </div>
       </div>
 
       {message && <div className="student-alert student-alert-success" role="status">{message}</div>}

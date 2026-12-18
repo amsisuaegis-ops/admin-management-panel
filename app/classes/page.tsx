@@ -1,6 +1,51 @@
-import AdminShell from "@/components/layout/admin-shell";
-import ModulePlaceholder from "@/components/shared/module-placeholder";
+export const dynamic = "force-dynamic";
 
-export default function ClassesPage() {
-  return <AdminShell activeSection="کلاس‌ها و جلسات"><ModulePlaceholder title="کلاس‌ها و جلسات" description="برنامه‌ریزی کلاس‌ها، تقویم جلسات و مدیریت نوع و وضعیت کلاس." /></AdminShell>;
+import type { SupabaseClient } from "@supabase/supabase-js";
+import AdminShell from "@/components/layout/admin-shell";
+import ClassesManager from "@/components/classes/classes-manager";
+import { createClient } from "@/lib/supabase/server";
+
+type SessionRecord = {
+  id: string;
+  title: string;
+  starts_at: string;
+  ends_at: string;
+  status: "scheduled" | "completed" | "cancelled";
+  notes: string | null;
+};
+type ClassRecord = {
+  id: string;
+  code: string;
+  name: string;
+  style_id: string | null;
+  term_id: string | null;
+  coach_name: string | null;
+  location: string | null;
+  capacity: number;
+  description: string | null;
+  status: "draft" | "active" | "paused" | "completed" | "archived";
+  class_sessions: SessionRecord[] | null;
+};
+
+export default async function ClassesPage() {
+  const supabase = await createClient();
+  const db = supabase as unknown as SupabaseClient;
+  const [classesResult, stylesResult, termsResult] = await Promise.all([
+    db.from("classes").select("id,code,name,style_id,term_id,coach_name,location,capacity,description,status,class_sessions(id,title,starts_at,ends_at,status,notes)").order("created_at", { ascending: false }).limit(100),
+    db.from("sports_styles").select("id,name").order("name").limit(200),
+    db.from("terms").select("id,name,status").order("start_date", { ascending: false }).limit(100)
+  ]);
+
+  const records = (classesResult.data ?? []) as unknown as ClassRecord[];
+  return <AdminShell activeSection="کلاس‌ها و جلسات">
+    <ClassesManager
+      initialClasses={records.map((row) => ({
+        ...row,
+        sessions: [...(row.class_sessions ?? [])].sort((a, b) => a.starts_at.localeCompare(b.starts_at))
+      }))}
+      styles={stylesResult.data ?? []}
+      terms={termsResult.data ?? []}
+      loadError={classesResult.error ? "دریافت کلاس‌ها انجام نشد. ابتدا Migration کلاس‌ها و جلسات را روی Supabase اعمال کنید و مجوز classes.read را بررسی کنید." : stylesResult.error || termsResult.error ? "بخشی از فهرست سبک‌ها یا ترم‌ها بارگذاری نشد." : null}
+    />
+  </AdminShell>;
 }

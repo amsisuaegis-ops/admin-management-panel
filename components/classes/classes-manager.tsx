@@ -54,6 +54,12 @@ export default function ClassesManager({ initialClasses, styles, terms, students
   function submitSession(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
+    // datetime-local has no timezone; convert in the browser so the server receives an unambiguous UTC instant.
+    for (const key of ["starts_at", "ends_at"]) {
+      const localValue = String(data.get(key) ?? "");
+      const localDate = new Date(localValue);
+      if (localValue && Number.isFinite(localDate.getTime())) data.set(key, localDate.toISOString());
+    }
     startTransition(async () => {
       const result = await createClassSession(data);
       if (result.error) { setError(result.error); setMessage(""); return; }

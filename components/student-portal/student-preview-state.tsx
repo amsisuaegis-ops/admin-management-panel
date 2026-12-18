@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 
 type PreviewCompletionMap = Record<string, boolean>;
 
@@ -19,7 +19,7 @@ export function StudentPreviewStateProvider({
   children,
   enabled,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
   enabled: boolean;
 }) {
   const [completions, setCompletions] = useState<PreviewCompletionMap>({});

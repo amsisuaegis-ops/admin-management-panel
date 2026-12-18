@@ -170,6 +170,7 @@ using (
     status = 'published'
     and exists (
       select 1 from public.students s
+      join public.profiles p on p.id = s.auth_user_id and p.is_active = true
       where s.id = training_programs.student_id
         and s.auth_user_id = (select auth.uid())
         and s.status = 'active'

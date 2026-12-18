@@ -62,6 +62,8 @@ export async function proxy(request: NextRequest) {
   const isLoginPage = pathname === "/login";
   const isSetupPage = pathname === "/setup";
   const isAuthCallback = pathname.startsWith("/auth/callback");
+  const isStudentActivation = pathname === "/activate-student";
+  const isStudentRedeemApi = pathname === "/api/student-invitations/redeem";
   const isAccessDenied = pathname === "/access-denied";
 
   let supabaseResponse = NextResponse.next({ request });
@@ -70,7 +72,7 @@ export async function proxy(request: NextRequest) {
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
   if (!url || !publishableKey) {
-    if (isLoginPage || isSetupPage || isAuthCallback || isAccessDenied) return supabaseResponse;
+    if (isLoginPage || isSetupPage || isAuthCallback || isStudentActivation || isStudentRedeemApi || isAccessDenied) return supabaseResponse;
 
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/login";
@@ -97,7 +99,7 @@ export async function proxy(request: NextRequest) {
     }
   });
 
-  if (isAuthCallback || isSetupPage) return supabaseResponse;
+  if (isAuthCallback || isSetupPage || isStudentActivation || isStudentRedeemApi) return supabaseResponse;
 
   const { data, error } = await supabase.auth.getClaims();
   const isAuthenticated = !error && Boolean(data?.claims?.sub);

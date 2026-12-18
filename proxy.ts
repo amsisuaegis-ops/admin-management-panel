@@ -139,11 +139,11 @@ export async function proxy(request: NextRequest) {
   );
 
   if (authorizationError || authorized !== true) {
-    if (pathname === "/") {
-      const { data: studentAccess } = await supabase.rpc("has_permission", {
-        required_permission: "student_portal.read"
-      });
-      if (studentAccess === true) return redirectWithCookies(request, "/my-training", supabaseResponse);
+    const { data: studentAccess } = await supabase.rpc("has_permission", {
+      required_permission: "student_portal.read"
+    });
+    if (studentAccess === true) {
+      return redirectWithCookies(request, "/my-training", supabaseResponse);
     }
     return redirectWithCookies(request, "/access-denied", supabaseResponse);
   }

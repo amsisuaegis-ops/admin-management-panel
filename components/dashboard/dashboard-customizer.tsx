@@ -139,7 +139,6 @@ export default function DashboardCustomizer({ metrics }: { metrics: DashboardMet
           <CircleAlert size={18} />
         </div>
         <div className="health-item"><div>درآمد و امور مالی</div><strong>در انتظار پیاده‌سازی</strong></div>
-        <div className="health-item"><div>کلاس‌ها و جلسات</div><strong>در انتظار پیاده‌سازی</strong></div>
         <div className="health-item"><div>درخواست‌های ثبت‌نام</div><strong>در انتظار پیاده‌سازی</strong></div>
         <div className="system-footer"><span>تا زمان اتصال جداول، عدد ساختگی نمایش داده نمی‌شود.</span></div>
       </section>

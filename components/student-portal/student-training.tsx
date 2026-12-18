@@ -1,6 +1,8 @@
 import { Activity, CalendarDays, Clock3, Dumbbell, ListChecks, Repeat2 } from "lucide-react";
 import SignOutButton from "@/components/auth/sign-out-button";
 import ProgramDayCounter from "@/components/student-portal/program-day-counter";
+import StudentActivityGrid from "@/components/student-portal/student-activity-grid";
+import ExerciseCompletionToggle from "@/components/student-portal/exercise-completion-toggle";
 
 type Exercise = {
   id: string;
@@ -22,6 +24,12 @@ type Program = {
   training_exercises: Exercise[];
 };
 
+type Completion = {
+  exercise_id: string;
+  program_id: string;
+  completed_on: string;
+};
+
 function formatDate(value: string) {
   const [year, month, day] = value.slice(0, 10).split("-").map(Number);
   return new Intl.DateTimeFormat("fa-IR", {
@@ -31,43 +39,18 @@ function formatDate(value: string) {
   }).format(new Date(year, month - 1, day));
 }
 
-function StudentActivityGrid() {
-  const cells = Array.from({ length: 168 }, (_, index) => index);
-  return (
-    <section className="student-activity-grid panel" aria-label="تقویم فعالیت ورزشی">
-      <div className="student-activity-grid-heading">
-        <div>
-          <h3>تقویم فعالیت</h3>
-          <p>نمای ۱۶۸ روز اخیر</p>
-        </div>
-        <span className="student-activity-grid-period">۷ × ۲۴ روز</span>
-      </div>
-      <div className="student-activity-grid-cells" dir="rtl">
-        {cells.map((day) => (
-          <span
-            className={day === 0 ? "student-activity-grid-cell is-today" : "student-activity-grid-cell"}
-            key={day}
-            title={day === 0 ? "امروز" : "بدون داده ثبت‌شده"}
-            aria-label={day === 0 ? "امروز" : "بدون داده ثبت‌شده"}
-          />
-        ))}
-      </div>
-      <div className="student-activity-grid-footer">
-        <span><i className="student-activity-grid-legend-today" /> امروز</span>
-        <span>ثبت سوابق انجام تمرین هنوز فعال نشده است.</span>
-      </div>
-    </section>
-  );
-}
-
 export default function StudentTraining({
   student,
   programs,
+  completions = [],
   showSignOut = true,
+  interactive = true,
 }: {
   student: { first_name: string; last_name: string; student_code: string };
   programs: Program[];
+  completions?: Completion[];
   showSignOut?: boolean;
+  interactive?: boolean;
 }) {
   return (
     <main className="student-portal" dir="rtl">
@@ -90,6 +73,7 @@ export default function StudentTraining({
         <div className="student-portal-programs">
           {programs.map((program) => {
             const exercises = program.training_exercises ?? [];
+            const programCompletions = completions.filter((completion) => completion.program_id === program.id);
             return (
               <section className="panel student-portal-program" key={program.id}>
                 <div className="student-portal-program-heading">
@@ -108,7 +92,9 @@ export default function StudentTraining({
                   <ProgramDayCounter startsOn={program.starts_on} endsOn={program.ends_on} />
                 ) : null}
 
-                <StudentActivityGrid />
+                {exercises.length ? (
+                  <StudentActivityGrid exercises={exercises} completions={programCompletions} />
+                ) : null}
 
                 {(program.starts_on || program.ends_on) ? (
                   <div className="student-portal-dates">
@@ -120,26 +106,38 @@ export default function StudentTraining({
 
                 <div className="student-portal-exercises-heading">
                   <div><ListChecks size={16} /><h3>تمرین‌های برنامه</h3></div>
-                  <span>{exercises.length.toLocaleString("fa-IR")} تمرین</span>
+                  <span>{exercises.length.toLocaleString("fa-IR")} تمرین · ثبت روزانه</span>
                 </div>
 
                 {exercises.length ? (
                   <div className="student-portal-exercises">
-                    {exercises.map((exercise, index) => (
-                      <article className="student-portal-exercise" key={exercise.id}>
-                        <div className="student-portal-exercise-number">{(index + 1).toLocaleString("fa-IR")}</div>
-                        <div className="student-portal-exercise-main">
-                          <h3>{exercise.name}</h3>
-                          {exercise.instructions ? <p>{exercise.instructions}</p> : null}
-                          <div className="student-portal-exercise-meta">
-                            <span><Repeat2 size={13} />{exercise.sets_count.toLocaleString("fa-IR")} ست</span>
-                            {exercise.reps_count ? <span>{exercise.reps_count.toLocaleString("fa-IR")} تکرار</span> : null}
-                            {exercise.duration_seconds ? <span><Clock3 size={13} />{exercise.duration_seconds.toLocaleString("fa-IR")} ثانیه</span> : null}
-                            {exercise.rest_seconds > 0 ? <span><Activity size={13} />استراحت {exercise.rest_seconds.toLocaleString("fa-IR")} ثانیه</span> : null}
+                    {exercises.map((exercise, index) => {
+                      const completedDates = programCompletions
+                        .filter((completion) => completion.exercise_id === exercise.id)
+                        .map((completion) => completion.completed_on.slice(0, 10));
+                      return (
+                        <article className="student-portal-exercise" key={exercise.id}>
+                          <div className="student-portal-exercise-number">{(index + 1).toLocaleString("fa-IR")}</div>
+                          <div className="student-portal-exercise-main">
+                            <h3>{exercise.name}</h3>
+                            {exercise.instructions ? <p>{exercise.instructions}</p> : null}
+                            <div className="student-portal-exercise-meta">
+                              <span><Repeat2 size={13} />{exercise.sets_count.toLocaleString("fa-IR")} ست</span>
+                              {exercise.reps_count ? <span>{exercise.reps_count.toLocaleString("fa-IR")} تکرار</span> : null}
+                              {exercise.duration_seconds ? <span><Clock3 size={13} />{exercise.duration_seconds.toLocaleString("fa-IR")} ثانیه</span> : null}
+                              {exercise.rest_seconds > 0 ? <span><Activity size={13} />استراحت {exercise.rest_seconds.toLocaleString("fa-IR")} ثانیه</span> : null}
+                            </div>
+                            <ExerciseCompletionToggle
+                              exerciseId={exercise.id}
+                              completedDates={completedDates}
+                              startsOn={program.starts_on}
+                              endsOn={program.ends_on}
+                              interactive={interactive}
+                            />
                           </div>
-                        </div>
-                      </article>
-                    ))}
+                        </article>
+                      );
+                    })}
                   </div>
                 ) : (
                   <div className="student-portal-no-exercises">هنوز تمرینی برای این برنامه ثبت نشده است.</div>

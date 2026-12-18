@@ -2454,3 +2454,51 @@ body[data-theme="dark"] .student-portal-exercise-meta span{background:#171c28;bo
  .student-activity-grid-cell{border-radius:3px}
  .student-activity-grid-footer{align-items:flex-start;flex-direction:column;gap:6px}
 }
+
+
+/* Persisted daily exercise check-ins and completion-driven activity heatmap */
+.student-activity-grid{background:linear-gradient(145deg,#120f19,#17101b);border-color:#39253d}
+.student-activity-grid-cells{grid-auto-flow:column;align-items:stretch}
+.student-activity-grid-cell{background:#28212d;border-color:#39303f;transition:background .18s,border-color .18s,box-shadow .18s}
+.student-activity-grid-cell.level-0{background:#28212d;border-color:#39303f}
+.student-activity-grid-cell.level-1{background:#4b2850;border-color:#623461}
+.student-activity-grid-cell.level-2{background:#77366e;border-color:#91417f}
+.student-activity-grid-cell.level-3{background:#b63e88;border-color:#d14a9b}
+.student-activity-grid-cell.level-4{background:#ed3f9c;border-color:#ff78c0;box-shadow:0 0 7px #ed3f9c38}
+.student-activity-grid-cell.is-today{outline:2px solid #fff;outline-offset:1px;box-shadow:0 0 0 3px #ed3f9c66}
+.student-activity-grid-cell.is-future{opacity:.22;background:#17141b;border-style:dashed}
+.student-activity-grid-cell.is-loading{opacity:.45}
+.student-activity-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 13px}
+.student-activity-summary>div{display:flex;flex-direction:column;gap:3px;min-width:0;padding:8px 10px;border:1px solid #38283c;border-radius:9px;background:#1b1420}
+.student-activity-summary strong{font-size:15px;line-height:1.4;color:#ff8bc5;font-variant-numeric:tabular-nums}
+.student-activity-summary span{font-size:9px;line-height:1.6;color:#c0aabe}
+.student-activity-grid-footer{justify-content:flex-start;gap:5px;flex-wrap:wrap}
+.student-activity-grid-legend{display:inline-block;width:9px;height:9px;border-radius:3px;border:1px solid #4b3b50}
+.student-activity-grid-legend.level-0{background:#28212d}
+.student-activity-grid-legend.level-1{background:#4b2850}
+.student-activity-grid-legend.level-2{background:#77366e}
+.student-activity-grid-legend.level-3{background:#b63e88}
+.student-activity-grid-legend.level-4{background:#ed3f9c}
+.student-activity-grid-footer-note{margin-right:auto;color:#a997a5}
+.exercise-completion-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;min-height:26px}
+.exercise-completion{position:relative;display:inline-flex;align-items:center;gap:7px;min-height:27px;padding:4px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--muted);font-size:9px;font-weight:700;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.exercise-completion input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.exercise-completion-box,.exercise-completion-preview .exercise-completion-box{display:grid;place-items:center;width:17px;height:17px;flex:none;border:1px solid #71617c;border-radius:5px;background:transparent;color:#fff;transition:background .18s,border-color .18s,box-shadow .18s}
+.exercise-completion.is-complete{border-color:#a73579;background:#32172d;color:#ffd2e8}
+.exercise-completion.is-complete .exercise-completion-box,.exercise-completion-preview.is-complete .exercise-completion-box{border-color:#ed3f9c;background:#ed3f9c;box-shadow:0 0 9px #ed3f9c55}
+.exercise-completion:has(input:focus-visible){outline:2px solid #ed3f9c;outline-offset:2px}
+.exercise-completion:has(input:disabled){opacity:.55;cursor:not-allowed}
+.exercise-completion-preview{display:inline-flex;align-items:center;gap:7px;margin-top:10px;color:var(--muted);font-size:9px}
+.exercise-completion-preview.is-complete{color:#e9a9ce}
+.exercise-completion-hint,.exercise-completion-error{font-size:9px;color:var(--muted)}
+.exercise-completion-error{color:#ff879d}
+.exercise-completion-spinner{animation:exercise-completion-spin .8s linear infinite}
+@keyframes exercise-completion-spin{to{transform:rotate(360deg)}}
+@media(max-width:700px){.student-activity-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){
+ .student-activity-grid-cells{gap:3px}
+ .student-activity-grid-cell{border-radius:2px}
+ .student-activity-summary>div{padding:7px 8px}
+ .student-activity-grid-footer-note{width:100%;margin:5px 0 0}
+ .exercise-completion-wrap{gap:5px}
+}

@@ -13,8 +13,8 @@ function value(form: FormData, key: string) {
 }
 
 function validDateTime(input: string) {
-  return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(input)
-    && !Number.isNaN(new Date(input).getTime());
+  return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(input)
+    && Number.isFinite(Date.parse(input));
 }
 
 async function authorized(permission: string) {
@@ -82,14 +82,21 @@ export async function createClassSession(formData: FormData): Promise<Result> {
   const notes = value(formData, "notes");
   if (!uuidPattern.test(classId)) return { error: "کلاس انتخاب‌شده معتبر نیست." };
   if (title.length < 2 || title.length > 120 || notes.length > 1000) return { error: "عنوان یا توضیحات جلسه معتبر نیست." };
-  if (!validDateTime(startsAt) || !validDateTime(endsAt) || new Date(endsAt) <= new Date(startsAt)) return { error: "زمان جلسه معتبر نیست؛ پایان باید بعد از شروع باشد." };
+  if (!validDateTime(startsAt) || !validDateTime(endsAt) || Date.parse(endsAt) <= Date.parse(startsAt)) return { error: "زمان جلسه معتبر نیست؛ پایان باید بعد از شروع باشد." };
   const auth = await authorized("class_sessions.create");
   if ("error" in auth) return auth;
+  const { data: classRow, error: classError } = await auth.db.from("classes")
+    .select("id,status").eq("id", classId).maybeSingle();
+  if (classError || !classRow) return { error: "کلاس انتخاب‌شده پیدا نشد." };
+  if (classRow.status !== "active") return { error: "ثبت جلسه فقط برای کلاس فعال امکان‌پذیر است." };
   const { error } = await auth.db.from("class_sessions").insert({
-    class_id: classId, title, starts_at: new Date(startsAt).toISOString(),
-    ends_at: new Date(endsAt).toISOString(), notes: notes || null, created_by: auth.user.id
+    class_id: classId, title, starts_at: startsAt,
+    ends_at: endsAt, notes: notes || null, created_by: auth.user.id
   });
-  if (error) return { error: error.code === "23505" ? "برای این کلاس در این زمان جلسه‌ای ثبت شده است." : "ثبت جلسه انجام نشد؛ کلاس و زمان را بررسی کنید." };
+  if (error) {
+    if (error.code === "23P01" || error.code === "23505") return { error: "این بازه زمانی با جلسه دیگری از همین کلاس تداخل دارد." };
+    return { error: "ثبت جلسه انجام نشد؛ کلاس و زمان را بررسی کنید." };
+  }
   revalidatePath("/classes");
   revalidatePath("/");
   return { success: "جلسه زمان‌بندی شد." };
@@ -99,9 +106,16 @@ export async function setClassSessionStatus(sessionId: string, status: "schedule
   if (!uuidPattern.test(sessionId) || !["scheduled", "completed", "cancelled"].includes(status)) return { error: "درخواست تغییر وضعیت معتبر نیست." };
   const auth = await authorized("class_sessions.update");
   if ("error" in auth) return auth;
-  const { data, error } = await auth.db.from("class_sessions").update({ status }).eq("id", sessionId).select("id").maybeSingle();
+  const { data: current, error: readError } = await auth.db.from("class_sessions")
+    .select("id,status").eq("id", sessionId).maybeSingle();
+  if (readError || !current) return { error: "جلسه پیدا نشد یا دسترسی لازم را ندارید." };
+  if (current.status !== "scheduled" || status === "scheduled") {
+    return { error: "فقط جلسه برنامه‌ریزی‌شده را می‌توان یک‌بار برگزارشده یا لغوشده ثبت کرد." };
+  }
+  const { data, error } = await auth.db.from("class_sessions").update({ status })
+    .eq("id", sessionId).eq("status", "scheduled").select("id").maybeSingle();
   if (error) return { error: "تغییر وضعیت جلسه انجام نشد." };
-  if (!data) return { error: "جلسه پیدا نشد یا دسترسی لازم را ندارید." };
+  if (!data) return { error: "وضعیت جلسه هم‌زمان تغییر کرده است؛ صفحه را تازه‌سازی کنید." };
   revalidatePath("/classes");
   return { success: "وضعیت جلسه به‌روزرسانی شد." };
 }

@@ -24,15 +24,16 @@ const sessionStatus: Record<Session["status"], string> = {
 };
 const dateLabel = (value: string) => new Date(value).toLocaleString("fa-IR", { dateStyle: "medium", timeStyle: "short" });
 
-export default function ClassesManager({ initialClasses, styles, terms, loadError }: {
-  initialClasses: ClassRow[]; styles: StyleOption[]; terms: TermOption[]; loadError: string | null;
+export default function ClassesManager({ initialClasses, styles, terms, students, loadError }: {
+  initialClasses: ClassRow[]; styles: StyleOption[]; terms: TermOption[]; students: StudentOption[]; loadError: string | null;
 }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [editing, setEditing] = useState<ClassRow | null>(null);
-  const [sessionClass, setSessionClass] = useState<ClassRow | null>(null);\n  const [rosterClass, setRosterClass] = useState<ClassRow | null>(null);
+  const [sessionClass, setSessionClass] = useState<ClassRow | null>(null);
+  const [rosterClass, setRosterClass] = useState<ClassRow | null>(null);
   const [pending, startTransition] = useTransition();
 
   const filtered = useMemo(() => initialClasses.filter((item) =>
@@ -136,7 +137,8 @@ export default function ClassesManager({ initialClasses, styles, terms, loadErro
             <div><div className="student-identity"><strong>{item.name}</strong><small dir="ltr">{item.code} · {classStatus[item.status]}</small></div><p>{item.coach_name || "مربی تعیین نشده"} · {item.location || "محل تعیین نشده"} · ظرفیت {item.capacity.toLocaleString("fa-IR")} نفر</p></div>
             <div className="term-actions">
               <button className="student-edit-button" type="button" onClick={() => { setEditing(item); window.scrollTo({ top: 0, behavior: "smooth" }); }}>ویرایش</button>
-              <button className="student-edit-button" type="button" onClick={() => setSessionClass(item)}><CalendarClock size={14}/> افزودن جلسه</button>\n              <button className="student-edit-button" type="button" onClick={() => setRosterClass(item)}>مدیریت هنرجویان ({item.enrollments.filter((entry) => entry.status === "active").length}/{item.capacity})</button>
+              <button className="student-edit-button" type="button" onClick={() => setSessionClass(item)}><CalendarClock size={14}/> افزودن جلسه</button>
+              <button className="student-edit-button" type="button" onClick={() => setRosterClass(item)}>مدیریت هنرجویان ({item.enrollments.filter((entry) => entry.status === "active").length}/{item.capacity})</button>
               {item.status !== "archived" && <button className="term-archive-button" type="button" disabled={pending} onClick={() => archive(item)}><Archive size={14}/> بایگانی</button>}
             </div>
           </div>

@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import StudentTraining from "@/components/student-portal/student-training";
 
-const DEMO_STUDENT_CODE = "STU-2923F773";
+const DEMO_STUDENT_CODE = "STU-4B3A28B3";
 
 export default async function StudentPortalPreviewPage() {
   const supabase = await createClient();

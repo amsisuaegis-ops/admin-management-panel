@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useState, useSyncExternalStore, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, LoaderCircle } from "lucide-react";
 import { setTrainingExerciseCompletion } from "@/app/my-training/actions";
@@ -11,6 +11,15 @@ function getLocalDateKey() {
   const month = String(now.getMonth() + 1).padStart(2, "0");
   const day = String(now.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
+}
+
+function subscribeToLocalDay(callback: () => void) {
+  window.addEventListener("focus", callback);
+  document.addEventListener("visibilitychange", callback);
+  return () => {
+    window.removeEventListener("focus", callback);
+    document.removeEventListener("visibilitychange", callback);
+  };
 }
 
 export default function ExerciseCompletionToggle({
@@ -27,16 +36,15 @@ export default function ExerciseCompletionToggle({
   interactive?: boolean;
 }) {
   const router = useRouter();
-  const [today, setToday] = useState("");
-  const [isCompleted, setIsCompleted] = useState(false);
+  const today = useSyncExternalStore(subscribeToLocalDay, getLocalDateKey, () => "");
+  const [optimistic, setOptimistic] = useState<{ date: string; value: boolean; basedOn: string } | null>(null);
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
-
-  useEffect(() => {
-    const localToday = getLocalDateKey();
-    setToday(localToday);
-    setIsCompleted(completedDates.includes(localToday));
-  }, [completedDates, exerciseId]);
+  const completedDatesKey = completedDates.join("|");
+  const isCompleted =
+    optimistic?.date === today && optimistic.basedOn === completedDatesKey
+      ? optimistic.value
+      : completedDates.includes(today);
 
   const inProgramWindow =
     Boolean(today) &&
@@ -61,7 +69,7 @@ export default function ExerciseCompletionToggle({
         return;
       }
 
-      setIsCompleted(nextCompleted);
+      setOptimistic({ date: today, value: nextCompleted, basedOn: completedDatesKey });
       router.refresh();
     });
   }

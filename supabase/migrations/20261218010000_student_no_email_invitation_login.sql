@@ -34,16 +34,19 @@ set search_path = ''
 as $$
 declare
   v_invitation_id uuid;
+  v_student_id uuid;
 begin
   if p_token_hash !~ '^[a-f0-9]{64}$' or p_expires_at <= now()
      or p_expires_at > now() + interval '49 hours' then
     raise exception 'invalid_invitation_parameters';
   end if;
 
-  if not exists (
-    select 1 from public.students s
-    where s.id = p_student_id and s.status = 'active' and s.auth_user_id is null
-  ) then
+  select s.id into v_student_id
+  from public.students s
+  where s.id = p_student_id and s.status = 'active' and s.auth_user_id is null
+  for update;
+
+  if not found then
     raise exception 'student_not_eligible';
   end if;
 
@@ -73,26 +76,36 @@ as $$
 declare
   v_invitation public.student_invitations%rowtype;
   v_student public.students%rowtype;
+  v_student_id uuid;
   v_student_role_id uuid;
 begin
+  -- Lock the student first in both invitation creation and redemption to avoid deadlocks.
+  select student_id into v_student_id
+  from public.student_invitations
+  where token_hash = p_token_hash;
+
+  if not found then
+    raise exception 'invitation_invalid_or_expired';
+  end if;
+
+  select * into v_student
+  from public.students
+  where id = v_student_id
+  for update;
+
+  if not found or v_student.status <> 'active' or v_student.auth_user_id is not null then
+    raise exception 'student_not_eligible';
+  end if;
+
   select * into v_invitation
   from public.student_invitations
-  where token_hash = p_token_hash
+  where token_hash = p_token_hash and student_id = v_student_id
   for update;
 
   if not found or v_invitation.consumed_at is not null
      or v_invitation.revoked_at is not null
      or v_invitation.expires_at <= now() then
     raise exception 'invitation_invalid_or_expired';
-  end if;
-
-  select * into v_student
-  from public.students
-  where id = v_invitation.student_id
-  for update;
-
-  if not found or v_student.status <> 'active' or v_student.auth_user_id is not null then
-    raise exception 'student_not_eligible';
   end if;
 
   select id into v_student_role_id

@@ -2496,3 +2496,121 @@ body[data-theme="dark"] .student-portal-exercise-meta span{border-color:#2b3040;
  .student-portal-exercise-meta{grid-column:1/-1;grid-row:2}
  .student-portal-exercise-meta span{font-size:9px}
 }
+
+
+/* Student portal refinement: calmer hierarchy, readable density, and responsive rows */
+.student-portal{max-width:1120px;margin:0 auto;padding:22px clamp(14px,2.5vw,28px) 48px}
+.student-portal-header{max-width:none;min-height:58px;margin:0 auto 18px;padding:0 0 14px;border-bottom:1px solid var(--line);gap:16px}
+.student-portal-brand{gap:11px}
+.student-portal-mark{width:38px;height:38px;border-radius:11px}
+.student-portal-header h1{font-size:19px;line-height:1.4;margin:2px 0 0}
+.student-portal-account{gap:9px}
+.student-portal-student-name{font-size:12px}
+.student-portal-student-code{font-size:10px;padding:5px 8px;border-radius:8px}
+.student-portal-programs{max-width:none;gap:16px}
+.student-portal-program{padding:20px;border-radius:16px;border-color:var(--line);box-shadow:var(--shadow)}
+.student-portal-program-heading{align-items:center;gap:12px}
+.student-portal-program-heading .training-style-icon{width:40px;height:40px;border-radius:12px}
+.student-portal-program-kicker{gap:8px}
+.student-portal-program-kicker>span:first-child{font-size:11px}
+.student-portal-published{padding:4px 9px;font-size:10px}
+.student-portal-program-heading h2{font-size:17px;line-height:1.55;margin:5px 0 0}
+.student-portal-program-heading p{display:block;margin:4px 0 0;color:var(--muted);font-size:12px;line-height:1.8}
+.program-day-counter{width:100%;max-width:none;justify-content:space-between;gap:12px;margin:16px 0 12px;padding:11px 14px;border-radius:11px;background:var(--panel2)}
+.program-day-counter-kicker,.program-day-counter>strong,.program-day-counter-remaining{font-size:11px}
+.program-day-counter-remaining{margin-right:auto;padding-right:12px}
+.student-activity-grid{margin:12px 0 16px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--panel,var(--surface));color:var(--text);box-shadow:none}
+.student-activity-grid-heading{margin-bottom:13px}
+.student-activity-grid-heading h3{font-size:14px;color:var(--text);margin:0 0 4px}
+.student-activity-grid-heading p{font-size:11px;color:var(--muted)}
+.student-activity-grid-period{padding:5px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--muted);font-size:10px}
+.student-activity-summary{gap:9px;margin:0 0 14px}
+.student-activity-summary>div{gap:5px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.student-activity-summary strong{font-size:18px;line-height:1.25;color:var(--text)}
+.student-activity-summary span{font-size:10px;color:var(--muted)}
+.student-activity-grid-cells{gap:4px}
+.student-activity-grid-cell{border-radius:4px}
+.student-activity-grid-cell.level-0{border-color:var(--line);background:var(--panel2)}
+.student-activity-grid-cell.level-1{border-color:#287a5c;background:#287a5c}
+.student-activity-grid-cell.level-2{border-color:#23996c;background:#23996c}
+.student-activity-grid-cell.level-3{border-color:#22b879;background:#22b879}
+.student-activity-grid-cell.level-4{border-color:#54d69a;background:#54d69a;box-shadow:0 0 8px #22b87938}
+.student-activity-grid-cell.is-today{outline:2px solid var(--text);outline-offset:2px;box-shadow:0 0 0 4px #22b87933}
+.student-activity-grid-cell.is-future{background:transparent;opacity:.35}
+.student-activity-grid-footer{gap:7px;margin-top:12px;color:var(--muted);font-size:10px}
+.student-activity-grid-footer>span:first-child{color:var(--muted)}
+.student-activity-grid-legend{width:10px;height:10px;border-color:var(--line);border-radius:3px}
+.student-activity-grid-legend.level-0{background:var(--panel2)}
+.student-activity-grid-legend.level-1{background:#287a5c}
+.student-activity-grid-legend.level-2{background:#23996c}
+.student-activity-grid-legend.level-3{background:#22b879}
+.student-activity-grid-legend.level-4{background:#54d69a}
+.student-activity-grid-footer-note{color:var(--muted)}
+.student-portal-dates{gap:8px;margin:12px 0 18px;font-size:11px}
+.student-portal-dates span+span{margin-right:4px;padding-right:10px}
+.student-portal-exercises-heading{margin:18px 0 10px}
+.student-portal-exercises-heading>div{gap:8px}
+.student-portal-exercises-heading h3{font-size:14px}
+.student-portal-exercises-heading>span{font-size:10px}
+.student-portal-exercises{gap:8px}
+.student-portal-exercise{grid-template-columns:34px minmax(0,1fr) auto;gap:12px;padding:12px 14px;border-radius:11px;background:var(--surface,var(--panel));}
+.student-portal-exercise-number{width:32px;height:32px;border-radius:9px;font-size:12px}
+.student-portal-exercise-main{display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.student-portal-exercise-main h3{font-size:13px;line-height:1.6;white-space:normal;overflow:visible;text-overflow:clip}
+.student-portal-exercise-meta{flex-wrap:wrap;gap:6px}
+.student-portal-exercise-meta span{gap:5px;padding:5px 8px;border-radius:7px;font-size:10px}
+.student-portal-exercise-meta span svg{width:12px;height:12px}
+.student-portal-exercise-details{position:absolute;left:12px;top:12px}
+.student-portal-exercise-details summary{width:25px;height:25px;border-radius:7px}
+.student-portal-exercise-details p{right:auto;left:0;top:calc(100% + 6px)}
+.exercise-completion-wrap,.exercise-completion-preview{gap:7px;min-height:34px}
+.exercise-completion{min-height:34px;padding:6px 10px;border-radius:9px;font-size:11px}
+.exercise-completion-box,.exercise-completion-preview .exercise-completion-box{width:18px;height:18px;border-radius:5px}
+.exercise-completion-preview{font-size:10px}
+.exercise-completion-hint,.exercise-completion-error{font-size:10px}
+.student-preview-banner{display:flex;align-items:center;justify-content:space-between;gap:14px;width:min(1064px,calc(100% - 32px));margin:18px auto 4px;padding:12px 16px;border:1px solid color-mix(in srgb,#22b879 38%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--surface) 94%,#22b879 6%);color:var(--text);font-size:11px;line-height:1.8}
+.student-preview-banner strong{color:#22b879}
+.student-preview-banner a{flex:none;color:#22b879;text-decoration:none;font-weight:700;white-space:nowrap}
+.student-preview-banner a:hover{text-decoration:underline}
+body[data-theme="dark"] .student-portal-program{background:#10151e;border-color:#293241}
+body[data-theme="dark"] .student-activity-grid{background:#10151e;border-color:#293241}
+body[data-theme="dark"] .student-activity-summary>div{background:#171e29;border-color:#2a3443}
+body[data-theme="dark"] .student-activity-grid-cell.level-0{background:#202936;border-color:#303b4b}
+body[data-theme="dark"] .student-portal-exercise{background:#141b26;border-color:#2a3443}
+body[data-theme="dark"] .student-portal-exercise-meta span{background:#1b2431;border-color:#303b4b}
+body[data-theme="dark"] .student-preview-banner{background:#111c1b;border-color:#245442;color:#e8f2ed}
+@media(max-width:700px){
+ .student-portal{padding:16px 12px 36px}
+ .student-portal-header{align-items:center}
+ .student-portal-header h1{font-size:17px}
+ .student-portal-program{padding:15px}
+ .student-activity-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .student-activity-grid{padding:13px}
+ .student-activity-grid-cells{gap:3px}
+ .student-portal-exercise{grid-template-columns:30px minmax(0,1fr) auto;gap:9px;padding:10px}
+ .student-portal-exercise-number{width:28px;height:28px}
+ .student-portal-exercise-main h3{font-size:12px}
+ .student-preview-banner{align-items:flex-start;flex-direction:column;width:calc(100% - 24px);gap:6px;margin-top:12px}
+}
+@media(max-width:480px){
+ .student-portal{padding-inline:9px}
+ .student-portal-header{align-items:flex-start;flex-direction:column}
+ .student-portal-account{justify-content:flex-start}
+ .student-portal-program{padding:12px}
+ .student-portal-program-heading h2{font-size:14px}
+ .student-activity-grid{padding:10px}
+ .student-activity-grid-cells{gap:2px}
+ .student-activity-grid-cell{border-radius:2px}
+ .student-activity-summary>div{padding:8px}
+ .student-activity-summary strong{font-size:16px}
+ .student-portal-exercise{grid-template-columns:26px minmax(0,1fr);gap:8px;padding:10px}
+ .student-portal-exercise-number{width:26px;height:26px}
+ .student-portal-exercise-main{grid-column:2;grid-row:1;gap:6px;padding-left:26px}
+ .student-portal-exercise-main h3{font-size:11px}
+ .student-portal-exercise-meta{gap:4px}
+ .student-portal-exercise-meta span{padding:4px 6px;font-size:9px}
+ .student-portal-exercise-details{left:9px;top:9px}
+ .exercise-completion-wrap,.exercise-completion-preview{grid-column:2;justify-self:start;min-height:30px}
+ .exercise-completion{min-height:30px;font-size:10px}
+ .student-activity-grid-footer-note{width:100%;margin:3px 0 0}
+}

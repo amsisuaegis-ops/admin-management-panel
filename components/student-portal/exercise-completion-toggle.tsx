@@ -57,28 +57,32 @@ export default function ExerciseCompletionToggle({
     setError("");
     startTransition(async () => {
       const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-      const result = await setTrainingExerciseCompletion({
-        exerciseId,
-        completedOn: today,
-        completed: nextCompleted,
-        timezone,
-      });
+      try {
+        const result = await setTrainingExerciseCompletion({
+          exerciseId,
+          completedOn: today,
+          completed: nextCompleted,
+          timezone,
+        });
 
-      if (!result.success) {
-        setError(result.error || "ثبت وضعیت انجام نشد.");
-        return;
+        if (!result.success) {
+          setError(result.error || "ثبت وضعیت انجام نشد.");
+          return;
+        }
+
+        setOptimistic({ date: today, value: nextCompleted, basedOn: completedDatesKey });
+        router.refresh();
+      } catch {
+        setError("ارتباط با سرور برقرار نشد. دوباره تلاش کنید.");
       }
-
-      setOptimistic({ date: today, value: nextCompleted, basedOn: completedDatesKey });
-      router.refresh();
     });
   }
 
   if (!interactive) {
     return (
-      <div className={`exercise-completion-preview${isCompleted ? " is-complete" : ""}`}>
-        <span className="exercise-completion-box">{isCompleted ? <Check size={13} /> : null}</span>
-        <span>{isCompleted ? "امروز انجام شده" : "وضعیت ثبت هنرجو"}</span>
+      <div className={`exercise-completion-preview${isCompleted ? " is-complete" : ""}`} aria-label={isCompleted ? "امروز انجام شده" : "هنوز ثبت نشده"}>
+        <span className="exercise-completion-box">{isCompleted ? <Check size={12} /> : null}</span>
+        <span>{isCompleted ? "انجام‌شده" : "ثبت‌نشده"}</span>
       </div>
     );
   }
@@ -91,18 +95,19 @@ export default function ExerciseCompletionToggle({
           checked={isCompleted}
           disabled={!today || !inProgramWindow || pending}
           onChange={(event) => handleChange(event.currentTarget.checked)}
+          aria-label={isCompleted ? "لغو ثبت انجام تمرین امروز" : "ثبت انجام تمرین امروز"}
         />
         <span className="exercise-completion-box" aria-hidden="true">
-          {pending ? <LoaderCircle size={13} className="exercise-completion-spinner" /> : isCompleted ? <Check size={13} /> : null}
+          {pending ? <LoaderCircle size={12} className="exercise-completion-spinner" /> : isCompleted ? <Check size={12} /> : null}
         </span>
         <span className="exercise-completion-label">
-          {pending ? "در حال ذخیره..." : isCompleted ? "امروز انجام شد" : "امروز انجام شد؟"}
+          {pending ? "ذخیره" : isCompleted ? "انجام شد" : "تکمیل"}
         </span>
       </label>
       {today && !inProgramWindow ? (
-        <span className="exercise-completion-hint">خارج از بازه زمانی برنامه</span>
+        <span className="exercise-completion-hint">خارج از بازه</span>
       ) : null}
-      {error ? <span className="exercise-completion-error" role="status">{error}</span> : null}
+      {error ? <span className="exercise-completion-error" role="alert">{error}</span> : null}
     </div>
   );
 }

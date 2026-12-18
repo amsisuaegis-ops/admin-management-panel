@@ -1650,7 +1650,7 @@ body[data-theme="dark"] .role-search,
 body[data-theme="dark"] .table-search,
 body[data-theme="dark"] .users-status-filter,
 body[data-theme="dark"] .form-select-trigger,
-body[data-theme="dark"] input,
+body[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
 body[data-theme="dark"] textarea,
 body[data-theme="dark"] select{
   background-color:#0a1728;

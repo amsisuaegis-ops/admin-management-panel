@@ -3,6 +3,7 @@ import SignOutButton from "@/components/auth/sign-out-button";
 import ProgramDayCounter from "@/components/student-portal/program-day-counter";
 import StudentActivityGrid from "@/components/student-portal/student-activity-grid";
 import ExerciseCompletionToggle from "@/components/student-portal/exercise-completion-toggle";
+import { StudentPreviewStateProvider } from "@/components/student-portal/student-preview-state";
 
 type Exercise = {
   id: string;
@@ -55,6 +56,7 @@ export default function StudentTraining({
   previewOnly?: boolean;
 }) {
   return (
+    <StudentPreviewStateProvider enabled={previewOnly}>
     <main className="student-portal" dir="rtl">
       <header className="student-portal-header">
         <div className="student-portal-brand">
@@ -164,5 +166,6 @@ export default function StudentTraining({
         </section>
       )}
     </main>
+    </StudentPreviewStateProvider>
   );
 }

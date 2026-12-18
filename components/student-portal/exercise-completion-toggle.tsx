@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, LoaderCircle } from "lucide-react";
 import { setTrainingExerciseCompletion } from "@/app/my-training/actions";
+import { useStudentPreviewState } from "@/components/student-portal/student-preview-state";
 
 function getLocalDateKey() {
   const now = new Date();
@@ -38,14 +39,15 @@ export default function ExerciseCompletionToggle({
   previewOnly?: boolean;
 }) {
   const router = useRouter();
+  const { completions: previewCompletions, setCompletion: setPreviewCompletion } = useStudentPreviewState();
   const today = useSyncExternalStore(subscribeToLocalDay, getLocalDateKey, () => "");
   const [optimistic, setOptimistic] = useState<{ date: string; value: boolean; basedOn: string } | null>(null);
-  const [previewCompleted, setPreviewCompleted] = useState<{ date: string; value: boolean } | null>(null);
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
   const completedDatesKey = completedDates.join("|");
-  const isCompleted = previewOnly && previewCompleted?.date === today
-    ? previewCompleted.value
+  const previewValue = previewCompletions[`${exerciseId}|${today}`];
+  const isCompleted = previewOnly && previewValue !== undefined
+    ? previewValue
     : optimistic?.date === today && optimistic.basedOn === completedDatesKey
       ? optimistic.value
       : completedDates.includes(today);
@@ -90,7 +92,7 @@ export default function ExerciseCompletionToggle({
             type="checkbox"
             checked={isCompleted}
             disabled={!today || !inProgramWindow}
-            onChange={(event) => setPreviewCompleted({ date: today, value: event.currentTarget.checked })}
+            onChange={(event) => setPreviewCompletion(exerciseId, today, event.currentTarget.checked)}
             aria-label={isCompleted ? "لغو تیک نمایشی تمرین" : "تیک نمایشی تمرین"}
           />
           <span className="exercise-completion-box" aria-hidden="true">

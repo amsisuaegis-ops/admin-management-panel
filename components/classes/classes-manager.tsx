@@ -7,7 +7,7 @@ import { archiveClass, createClassSession, enrollStudent, saveClass, setClassSes
 
 type StyleOption = { id: string; name: string };
 type TermOption = { id: string; name: string; status: string };
-type StudentOption = { id: string; student_code: string; first_name: string; last_name: string; phone: string; status: string };
+type StudentOption = { id: string; student_code: string; first_name: string; last_name: string; phone: string; status?: string };
 type Enrollment = { student_id: string; status: "active" | "paused" | "completed"; student: StudentOption | null };
 type Session = { id: string; title: string; starts_at: string; ends_at: string; status: "scheduled" | "completed" | "cancelled"; notes: string | null };
 type ClassRow = {

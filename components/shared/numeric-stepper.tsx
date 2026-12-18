@@ -216,7 +216,11 @@ export default function NumericStepper({
 
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
     if (event.button !== 0) return;
+    flushInputDelta();
     cancelInertia();
+    drag.current.remainder = 0;
+    drag.current.pendingDelta = 0;
+    setTrackOffset(0);
     pointerActiveRef.current = true;
     setWheelMoving(true);
     const target = event.target instanceof HTMLElement

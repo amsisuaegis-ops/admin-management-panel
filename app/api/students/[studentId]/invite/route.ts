@@ -58,7 +58,7 @@ export async function POST(request: Request, context: { params: Promise<{ studen
   const random = new Uint8Array(32);
   crypto.getRandomValues(random);
   const token = btoa(Array.from(random, byte => String.fromCharCode(byte)).join(""))
-    .replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+    .replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
   const tokenHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
   const expiresAt = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();

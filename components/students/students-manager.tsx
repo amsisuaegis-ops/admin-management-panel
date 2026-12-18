@@ -7,6 +7,7 @@ import type { Tables } from "@/lib/supabase/database.types";
 import { saveStudent } from "@/app/students/actions";
 import StudentInviteButton from "@/components/students/student-invite-button";
 import FormSelect from "@/components/shared/form-select";
+import styles from "./students-manager.module.css";
 
 type Student = Tables<"students">;
 type StudentStatus = Student["status"];
@@ -109,22 +110,34 @@ export default function StudentsManager({ initialStudents, loadError }: { initia
           </div>
         </div>
 
-        <div className="table-wrap">
-          <table className="students-table">
-            <thead><tr><th>هنرجو</th><th>کد پرونده</th><th>شماره تماس</th><th>وضعیت</th><th>تاریخ ثبت</th><th>عملیات</th></tr></thead>
-            <tbody>
-              {filtered.length ? filtered.map((student) => <tr key={student.id}>
-                <td><div className="person-cell"><div className="person-avatar lavender">{initials(student)}</div><div className="student-identity"><strong>{student.first_name} {student.last_name}</strong><small>ورود با کد هنرجویی</small>{student.auth_user_id ? <small className="student-account-linked">حساب هنرجو فعال است</small> : student.status === "active" ? <StudentInviteButton studentId={student.id}/> : <small>برای عضویت غیرفعال لینک ساخته نمی‌شود</small>}</div></div></td>
-                <td className="student-code" dir="ltr">{student.student_code}</td>
-                <td dir="ltr" className="student-phone">{student.phone}</td>
-                <td><span className={`status-pill ${statusClasses[student.status]}`}>{statusLabels[student.status]}</span></td>
-                <td className="time-cell">{new Date(student.created_at).toLocaleDateString("fa-IR")}</td>
-                <td><button className="student-edit-button" type="button" onClick={() => openEdit(student)} aria-label={`ویرایش پرونده ${student.first_name} ${student.last_name}`}><Pencil size={15}/> پرونده</button></td>
-              </tr>) : <tr><td colSpan={6} className="empty-search">{loadError ? "داده‌ای برای نمایش در دسترس نیست." : "هنرجویی با این مشخصات پیدا نشد."}</td></tr>}
-            </tbody>
-          </table>
+        <div className={styles.studentGrid}>
+          {filtered.length ? filtered.map((student, index) => (
+            <article className={styles.studentCard} key={student.id}>
+              <div className={styles.cardTop}>
+                <div className={styles.identity}>
+                  <div className={`person-avatar lavender ${styles.avatar}`}>{initials(student)}</div>
+                  <div className={styles.nameBlock}>
+                    <strong>{student.first_name} {student.last_name}</strong>
+                    <span dir="ltr">{student.student_code}</span>
+                  </div>
+                </div>
+                <span className={`status-pill ${statusClasses[student.status]}`}>{statusLabels[student.status]}</span>
+              </div>
+              <div className={styles.cardBottom}>
+                <div className={styles.meta}>
+                  <span dir="ltr">{student.phone}</span>
+                  <small>ثبت {new Date(student.created_at).toLocaleDateString("fa-IR")}</small>
+                  {student.auth_user_id ? <small className="student-account-linked">حساب فعال</small> : student.status === "active" ? <StudentInviteButton studentId={student.id}/> : null}
+                </div>
+                <div className={styles.activityGrid} aria-label="نشانگر تزئینی پرونده" aria-hidden="true">
+                  {Array.from({ length: 28 }, (_, cell) => <i key={cell} className={cell === (index % 7) || cell === 13 + (index % 5) ? styles.activeCell : ""} />)}
+                </div>
+                <button className={`student-edit-button ${styles.editButton}`} type="button" onClick={() => openEdit(student)} aria-label={`ویرایش پرونده ${student.first_name} ${student.last_name}`}><Pencil size={14}/> پرونده</button>
+              </div>
+            </article>
+          )) : <div className={styles.emptyState}>{loadError ? "داده‌ای برای نمایش در دسترس نیست." : "هنرجویی با این مشخصات پیدا نشد."}</div>}
         </div>
-        <div className="students-table-footer"><span>نمایش {filtered.length.toLocaleString("fa-IR")} از {initialStudents.length.toLocaleString("fa-IR")} پرونده</span><span>حداکثر ۱۰۰ پرونده اخیر</span></div>
+        <div className={styles.footer}><span>نمایش {filtered.length.toLocaleString("fa-IR")} از {initialStudents.length.toLocaleString("fa-IR")} پرونده</span><span>حداکثر ۱۰۰ پرونده اخیر</span></div>
       </section>
 
       {modalOpen && <div className="student-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setModalOpen(false); }}>

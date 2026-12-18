@@ -25,7 +25,6 @@ export async function saveStudent(formData: FormData): Promise<ActionResult> {
   if (!firstName || firstName.length > 80) return { error: "نام باید بین ۱ تا ۸۰ نویسه باشد." };
   if (!lastName || lastName.length > 100) return { error: "نام خانوادگی باید بین ۱ تا ۱۰۰ نویسه باشد." };
   if (!/^[0-9+() -]{7,24}$/.test(phone)) return { error: "شماره تماس معتبر نیست." };
-  if (email && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)) return { error: "ایمیل معتبر نیست." };
   if (birthDate) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) return { error: "تاریخ تولد معتبر نیست." };
     const parsedBirthDate = new Date(`${birthDate}T00:00:00.000Z`);

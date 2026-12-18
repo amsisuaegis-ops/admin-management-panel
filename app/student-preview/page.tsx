@@ -67,10 +67,10 @@ export default async function StudentPortalPreviewPage() {
           fontSize: 12
         }}
       >
-        <span><strong>حالت پیش‌نمایش مدیریتی</strong> · این صفحه با پرونده آزمایشی نمایش داده می‌شود؛ ورود هنرجو نیست.</span>
+        <span><strong>حالت پیش‌نمایش مدیریتی</strong> · تیک‌ها فقط برای نمایش قابل تغییرند و با تازه‌سازی صفحه پاک می‌شوند؛ هیچ سابقه‌ای ذخیره نمی‌شود.</span>
         <a href="/students" aria-label="بازگشت به مدیریت هنرجویان" style={{ color: "#22d3ee", textDecoration: "none", fontWeight: 700 }}>بازگشت به هنرجویان</a>
       </div>
-      <StudentTraining student={student as never} programs={(programs ?? []) as never[]} completions={(completions ?? []) as never[]} showSignOut={false} interactive={false} />
+      <StudentTraining student={student as never} programs={(programs ?? []) as never[]} completions={(completions ?? []) as never[]} showSignOut={false} interactive={false} previewOnly />
     </>
   );
 }

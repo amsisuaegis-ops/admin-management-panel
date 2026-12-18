@@ -94,7 +94,10 @@ export async function createClassSession(formData: FormData): Promise<Result> {
     ends_at: endsAt, notes: notes || null, created_by: auth.user.id
   });
   if (error) {
-    if (error.code === "23P01" || error.code === "23505") return { error: "این بازه زمانی با جلسه دیگری از همین کلاس تداخل دارد." };
+    if (error.code === "23P01" || error.code === "23505" || error.message?.includes("تداخل")) {
+      return { error: "این بازه زمانی با جلسه دیگری از همین کلاس تداخل دارد." };
+    }
+    if (error.message?.includes("فقط برای کلاس فعال")) return { error: "ثبت جلسه فقط برای کلاس فعال امکان‌پذیر است." };
     return { error: "ثبت جلسه انجام نشد؛ کلاس و زمان را بررسی کنید." };
   }
   revalidatePath("/classes");

@@ -1534,3 +1534,53 @@ body[data-theme="dark"] .metric-card:hover,body[data-theme="dark"] .panel:hover{
 @media(prefers-reduced-motion:reduce){
   .metric-card,.panel,.button-primary,.icon-button,.student-edit-button,.sports-open-presets{transition:none}
 }
+
+
+/* Popovers are portalled to document.body; style them by their explicit scoped class. */
+.sports-quick-select-popover{
+  z-index:240!important;
+  width:min(var(--radix-popover-trigger-width),calc(100vw - 28px));
+  min-width:0;max-width:calc(100vw - 28px);
+  max-height:min(var(--radix-popover-content-available-height,48dvh),48dvh,340px);
+  overflow:hidden;border-color:#22d3ee66;
+  box-shadow:0 18px 48px #02061755,0 0 22px #22d3ee20;
+}
+.sports-quick-select-popover .form-select-panel{
+  max-height:min(var(--radix-popover-content-available-height,48dvh),48dvh,340px);
+}
+.sports-quick-select-popover .form-select-options{
+  max-height:min(calc(var(--radix-popover-content-available-height,48dvh) - 56px),40dvh,280px);
+}
+.sports-quick-select-popover .form-select-option.is-selected,
+.sports-quick-select-popover .form-select-option.is-active{
+  border-color:#22d3ee55;background:#22d3ee18;color:var(--text);
+}
+.sports-numeric-popover{
+  z-index:250!important;width:min(190px,calc(100vw - 28px));
+  border-color:#a78bfa88;box-shadow:0 18px 48px #02061755,0 0 22px #a78bfa22;
+}
+body[data-theme="dark"] .sports-quick-select-popover,
+body[data-theme="dark"] .sports-numeric-popover{
+  background:#101b2e;border-color:#22d3ee77;
+  box-shadow:0 20px 52px #0009,0 0 24px #22d3ee1c;
+}
+body[data-theme="dark"] .sports-quick-select-popover .form-select-option.is-selected,
+body[data-theme="dark"] .sports-quick-select-popover .form-select-option.is-active{
+  background:#22d3ee20;color:#e7faff;border-color:#22d3ee66;
+}
+body[data-theme="dark"] .sports-numeric-popover .numeric-wheel-option.is-current{
+  background:#123044;border-color:#22d3ee;color:#ecfeff;
+  box-shadow:inset 3px 0 0 #22d3ee,inset -3px 0 0 #22d3ee,0 0 16px #22d3ee20;
+}
+body[data-theme="dark"] .sports-numeric-popover .numeric-wheel-actions button{
+  background:#123044;border-color:#22d3ee77;color:#e7faff;
+}
+@media(max-width:560px){
+  .sports-quick-select-popover{
+    width:min(var(--radix-popover-trigger-width),calc(100vw - 24px));
+    max-height:min(var(--radix-popover-content-available-height,44dvh),44dvh,300px);
+  }
+  .sports-quick-select-popover .form-select-panel{
+    max-height:min(var(--radix-popover-content-available-height,44dvh),44dvh,300px);
+  }
+}

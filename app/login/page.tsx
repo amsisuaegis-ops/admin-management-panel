@@ -31,9 +31,10 @@ export default function LoginPage() {
     setErrorMessage("");
     setIsSubmitting(true);
 
-    const supabase = createClient();
+    let supabase: ReturnType<typeof createClient> | null = null;
 
     try {
+      supabase = createClient();
       const { error: signInError } = await supabase.auth.signInWithPassword({
         email: email.trim().toLowerCase(),
         password
@@ -71,7 +72,13 @@ export default function LoginPage() {
       await supabase.auth.signOut();
       setErrorMessage("برای این حساب دسترسی فعال تعریف نشده است. با مدیریت مجموعه تماس بگیرید.");
     } catch {
-      await supabase.auth.signOut();
+      if (supabase) {
+        try {
+          await supabase.auth.signOut();
+        } catch {
+          // Keep the user-facing authentication error generic.
+        }
+      }
       setErrorMessage("اتصال به سامانه ورود برقرار نشد. دوباره تلاش کنید.");
     } finally {
       setIsSubmitting(false);

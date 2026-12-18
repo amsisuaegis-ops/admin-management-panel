@@ -49,26 +49,9 @@ export default async function StudentPortalPreviewPage() {
 
   return (
     <>
-      <div
-        dir="rtl"
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          flexWrap: "wrap",
-          gap: 12,
-          margin: "16px auto",
-          width: "min(1100px, calc(100% - 32px))",
-          padding: "12px 16px",
-          border: "1px solid #22d3ee55",
-          borderRadius: 12,
-          background: "color-mix(in srgb, var(--surface, #10131b) 94%, #22d3ee)",
-          color: "var(--text, #f1f2f8)",
-          fontSize: 12
-        }}
-      >
+      <div className="student-preview-banner" dir="rtl">
         <span><strong>حالت پیش‌نمایش مدیریتی</strong> · تیک‌ها فقط برای نمایش قابل تغییرند و با تازه‌سازی صفحه پاک می‌شوند؛ هیچ سابقه‌ای ذخیره نمی‌شود.</span>
-        <a href="/students" aria-label="بازگشت به مدیریت هنرجویان" style={{ color: "#22d3ee", textDecoration: "none", fontWeight: 700 }}>بازگشت به هنرجویان</a>
+        <a href="/students" aria-label="بازگشت به مدیریت هنرجویان">بازگشت به هنرجویان</a>
       </div>
       <StudentTraining student={student as never} programs={(programs ?? []) as never[]} completions={(completions ?? []) as never[]} showSignOut={false} interactive={false} previewOnly />
     </>

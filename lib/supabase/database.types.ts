@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      training_exercise_completions: {
+        Row: {
+          id: string
+          student_id: string
+          program_id: string
+          exercise_id: string
+          completed_on: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          student_id: string
+          program_id: string
+          exercise_id: string
+          completed_on: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          student_id?: string
+          program_id?: string
+          exercise_id?: string
+          completed_on?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
       terms: {
         Row: {
           id: string
@@ -300,6 +327,15 @@ export type Database = {
     Functions: {
       has_permission: {
         Args: { required_permission: string }
+        Returns: boolean
+      }
+      set_training_exercise_completion: {
+        Args: {
+          p_exercise_id: string
+          p_completed_on: string
+          p_completed: boolean
+          p_timezone: string
+        }
         Returns: boolean
       }
     }

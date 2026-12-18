@@ -1828,3 +1828,55 @@ body[data-theme="dark"] .role-item.selected{background:#1b2540}
   .panel,.metric-card,.dashboard-editor,.dashboard-widget-shell,
   .dashboard-editor-item,tbody tr{transition:none}
 }
+
+
+/* Definitive sizing for the sports preset picker.
+   This is a non-modal Radix popover: keep the page undimmed and scroll only the list. */
+.sports-presets-popover{
+  box-sizing:border-box!important;
+  width:min(300px,calc(100vw - 48px))!important;
+  min-width:0!important;
+  max-width:calc(100vw - 48px)!important;
+  max-height:min(var(--radix-popover-content-available-height,48dvh),48dvh,360px)!important;
+  display:flex!important;
+  flex-direction:column!important;
+  overflow:hidden!important;
+  padding:0!important;
+  border-radius:14px!important;
+  transform-origin:var(--radix-popover-content-transform-origin);
+  animation:none!important;
+  transition:none!important;
+}
+.sports-presets-popover-heading{
+  flex:0 0 auto!important;
+  padding:10px 12px!important;
+}
+.sports-presets-popover-scroll{
+  flex:1 1 auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+  padding:6px 9px 9px!important;
+}
+.sports-presets-popover-group{padding:4px 2px 7px!important}
+.sports-presets-popover-option{
+  min-height:38px!important;
+  padding:7px 9px!important;
+}
+.sports-presets-popover .anchored-popover-arrow{
+  fill:var(--surface);
+}
+@media(max-width:560px){
+  .sports-presets-popover{
+    width:min(300px,calc(100vw - 40px))!important;
+    max-width:calc(100vw - 40px)!important;
+    max-height:min(var(--radix-popover-content-available-height,48dvh),48dvh,340px)!important;
+  }
+  .sports-presets-popover-scroll{padding-inline:8px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .sports-presets-popover{animation:none!important;transition:none!important}
+}

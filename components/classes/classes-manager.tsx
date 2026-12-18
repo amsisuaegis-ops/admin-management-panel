@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Archive, CalendarClock, Plus, Search, Users, XCircle } from "lucide-react";
+import { Archive, CalendarClock, Search, XCircle } from "lucide-react";
 import { archiveClass, createClassSession, saveClass, setClassSessionStatus } from "@/app/classes/actions";
 
 type StyleOption = { id: string; name: string };

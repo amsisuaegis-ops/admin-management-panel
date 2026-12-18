@@ -31,6 +31,35 @@ function formatDate(value: string) {
   }).format(new Date(year, month - 1, day));
 }
 
+function StudentActivityGrid() {
+  const cells = Array.from({ length: 168 }, (_, index) => index);
+  return (
+    <section className="student-activity-grid panel" aria-label="تقویم فعالیت ورزشی">
+      <div className="student-activity-grid-heading">
+        <div>
+          <h3>تقویم فعالیت</h3>
+          <p>نمای ۱۶۸ روز اخیر</p>
+        </div>
+        <span className="student-activity-grid-period">۷ × ۲۴ روز</span>
+      </div>
+      <div className="student-activity-grid-cells" dir="rtl">
+        {cells.map((day) => (
+          <span
+            className={day === 0 ? "student-activity-grid-cell is-today" : "student-activity-grid-cell"}
+            key={day}
+            title={day === 0 ? "امروز" : "بدون داده ثبت‌شده"}
+            aria-label={day === 0 ? "امروز" : "بدون داده ثبت‌شده"}
+          />
+        ))}
+      </div>
+      <div className="student-activity-grid-footer">
+        <span><i className="student-activity-grid-legend-today" /> امروز</span>
+        <span>ثبت سوابق انجام تمرین هنوز فعال نشده است.</span>
+      </div>
+    </section>
+  );
+}
+
 export default function StudentTraining({
   student,
   programs,
@@ -78,6 +107,8 @@ export default function StudentTraining({
                 {program.starts_on && program.ends_on ? (
                   <ProgramDayCounter startsOn={program.starts_on} endsOn={program.ends_on} />
                 ) : null}
+
+                <StudentActivityGrid />
 
                 {(program.starts_on || program.ends_on) ? (
                   <div className="student-portal-dates">

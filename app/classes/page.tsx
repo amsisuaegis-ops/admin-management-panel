@@ -16,7 +16,7 @@ type SessionRecord = {
 type EnrollmentRecord = {
   student_id: string;
   status: "active" | "paused" | "completed";
-  students: { id: string; student_code: string; first_name: string; last_name: string; phone: string } | null;
+  students: { id: string; student_code: string; first_name: string; last_name: string; phone: string; status?: string } | null;
 };
 type ClassRecord = {
   id: string;

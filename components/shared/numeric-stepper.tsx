@@ -29,8 +29,6 @@ export default function NumericStepper({
   const frameRef = useRef<number | null>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const pointerActiveRef = useRef(false);
-  const pendingValueRef = useRef<string | null>(null);
-  const notifyFrameRef = useRef<number | null>(null);
   const onChangeRef = useRef(onChange);
   const id = useId().replace(/:/g, "");
   const parsed = value === "" ? min : Number(value);
@@ -59,25 +57,9 @@ export default function NumericStepper({
     onChangeRef.current = onChange;
   }, [onChange]);
 
-  function flushChange(value?: string) {
-    if (notifyFrameRef.current !== null) {
-      cancelAnimationFrame(notifyFrameRef.current);
-      notifyFrameRef.current = null;
-    }
-    const next = value ?? pendingValueRef.current;
-    pendingValueRef.current = null;
-    if (next !== null && next !== undefined) onChangeRef.current(next);
-  }
-
   function emitChange(next: number) {
-    pendingValueRef.current = String(Number(next.toFixed(4)));
-    if (notifyFrameRef.current !== null) return;
-    notifyFrameRef.current = requestAnimationFrame(() => {
-      notifyFrameRef.current = null;
-      const pending = pendingValueRef.current;
-      pendingValueRef.current = null;
-      if (pending !== null) onChangeRef.current(pending);
-    });
+    // Update the controlled value on the same input frame; do not add a second RAF of latency.
+    onChangeRef.current(String(Number(next.toFixed(4))));
   }
 
   function setTrackOffset(offset: number) {
@@ -97,7 +79,7 @@ export default function NumericStepper({
     drag.current.remainder = 0;
     setTrackOffset(0);
     setWheelMoving(false);
-    flushChange(String(Number(safe.toFixed(4))));
+    onChangeRef.current(String(Number(safe.toFixed(4))));
   }
 
   const cancelInertia = useCallback(() => {
@@ -126,7 +108,7 @@ export default function NumericStepper({
   }
 
   function startInertia() {
-    let velocity = Math.max(-4.8, Math.min(4.8, drag.current.velocity));
+    let velocity = Math.max(-7.2, Math.min(7.2, drag.current.velocity));
     let previous = performance.now();
     if (Math.abs(velocity) < 0.075) {
       drag.current.remainder = 0;
@@ -139,7 +121,7 @@ export default function NumericStepper({
       const elapsed = Math.min(32, now - previous);
       previous = now;
       applyDelta(velocity * elapsed);
-      velocity *= Math.pow(0.94, elapsed / 16.67);
+      velocity *= Math.pow(0.93, elapsed / 16.67);
       if (Math.abs(velocity) > 0.035 && valueRef.current > min && valueRef.current < max) {
         frameRef.current = requestAnimationFrame(tick);
       } else {
@@ -156,7 +138,6 @@ export default function NumericStepper({
     setOpen(next);
     if (!next) {
       pointerActiveRef.current = false;
-      flushChange();
       cancelInertia();
       drag.current.remainder = 0;
       drag.current.pendingDelta = 0;
@@ -199,7 +180,7 @@ export default function NumericStepper({
     if (!state.moved) {
       state.pendingDelta += delta;
       state.distance += Math.abs(delta);
-      if (state.distance < 5) {
+      if (state.distance < 2) {
         setTrackOffset(-state.pendingDelta);
         return;
       }
@@ -211,7 +192,7 @@ export default function NumericStepper({
     }
     if (Math.abs(delta) > 0.5) {
       const instantVelocity = delta / elapsed;
-      state.velocity = state.velocity * 0.62 + instantVelocity * 0.38;
+      state.velocity = state.velocity * 0.25 + instantVelocity * 0.75;
       applyDelta(delta);
     }
   }
@@ -243,13 +224,9 @@ export default function NumericStepper({
   function handleWheel(event: WheelEvent<HTMLDivElement>) {
     event.preventDefault();
     cancelInertia();
-    setWheelMoving(true);
-    drag.current.remainder = 0;
     const multiplier = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 120 : 1;
+    // Keep sub-row deltas between trackpad events so slow scrolling is never discarded.
     applyDelta(event.deltaY * multiplier);
-    drag.current.remainder = 0;
-    setTrackOffset(0);
-    setWheelMoving(false);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -279,7 +256,6 @@ export default function NumericStepper({
 
   useEffect(() => () => {
     cancelInertia();
-    if (notifyFrameRef.current !== null) cancelAnimationFrame(notifyFrameRef.current);
   }, [cancelInertia]);
 
   return (

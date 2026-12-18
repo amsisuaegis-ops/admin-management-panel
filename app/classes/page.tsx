@@ -24,14 +24,14 @@ type ClassRecord = {
   capacity: number;
   description: string | null;
   status: "draft" | "active" | "paused" | "completed" | "archived";
-  class_sessions: SessionRecord[] | null;
+  class_sessions: SessionRecord[] | null;\n  class_students: { student_id: string; status: "active" | "paused" | "completed"; students: { id: string; student_code: string; first_name: string; last_name: string; phone: string } | null }[] | null;
 };
 
 export default async function ClassesPage() {
   const supabase = await createClient();
   const db = supabase as unknown as SupabaseClient;
-  const [classesResult, stylesResult, termsResult] = await Promise.all([
-    db.from("classes").select("id,code,name,style_id,term_id,coach_name,location,capacity,description,status,class_sessions(id,title,starts_at,ends_at,status,notes)").order("created_at", { ascending: false }).limit(100),
+  const [classesResult, stylesResult, termsResult, studentsResult] = await Promise.all([
+    db.from("classes").select("id,code,name,style_id,term_id,coach_name,location,capacity,description,status,class_sessions(id,title,starts_at,ends_at,status,notes),class_students(student_id,status,students!class_students_student_id_fkey(id,student_code,first_name,last_name,phone))").order("created_at", { ascending: false }).limit(100),
     db.from("sports_styles").select("id,name").order("name").limit(200),
     db.from("terms").select("id,name,status").order("start_date", { ascending: false }).limit(100)
   ]);
@@ -41,11 +41,11 @@ export default async function ClassesPage() {
     <ClassesManager
       initialClasses={records.map((row) => ({
         ...row,
-        sessions: [...(row.class_sessions ?? [])].sort((a, b) => a.starts_at.localeCompare(b.starts_at))
+        sessions: [...(row.class_sessions ?? [])].sort((a, b) => a.starts_at.localeCompare(b.starts_at)),\n        enrollments: (row.class_students ?? []).map((entry) => ({ ...entry, student: entry.students }))
       }))}
       styles={stylesResult.data ?? []}
       terms={termsResult.data ?? []}
-      loadError={classesResult.error ? "دریافت کلاس‌ها انجام نشد. ابتدا Migration کلاس‌ها و جلسات را روی Supabase اعمال کنید و مجوز classes.read را بررسی کنید." : stylesResult.error || termsResult.error ? "بخشی از فهرست سبک‌ها یا ترم‌ها بارگذاری نشد." : null}
+      loadError={classesResult.error ? "دریافت کلاس‌ها انجام نشد. ابتدا Migration کلاس‌ها و جلسات را روی Supabase اعمال کنید و مجوز classes.read را بررسی کنید." : stylesResult.error || termsResult.error || studentsResult.error ? "بخشی از فهرست سبک‌ها، ترم‌ها یا هنرجویان بارگذاری نشد." : null}
     />
   </AdminShell>;
 }

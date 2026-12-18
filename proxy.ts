@@ -4,6 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 const routePermissions = [
   { path: "/students", permission: "students.read" },
   { path: "/my-training", permission: "student_portal.read" },
+  { path: "/set-password", permission: "student_portal.read" },
   { path: "/student-preview", permission: "dashboard.read" },
   { path: "/terms", permission: "terms.read" },
   { path: "/classes", permission: "classes.read" },

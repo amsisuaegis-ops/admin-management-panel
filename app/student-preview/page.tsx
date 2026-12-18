@@ -59,7 +59,7 @@ export default async function StudentPortalPreviewPage() {
         <span><strong>حالت پیش‌نمایش مدیریتی</strong> · این صفحه با پرونده آزمایشی نمایش داده می‌شود؛ ورود هنرجو نیست.</span>
         <a href="/students" style={{ color: "#22d3ee", textDecoration: "none", fontWeight: 700 }}>بازگشت به هنرجویان</a>
       </div>
-      <StudentTraining student={student as never} programs={(programs ?? []) as never[]} />
+      <StudentTraining student={student as never} programs={(programs ?? []) as never[]} showSignOut={false} />
     </>
   );
 }

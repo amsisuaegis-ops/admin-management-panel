@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useSyncExternalStore } from "react";
+import { useStudentPreviewState } from "@/components/student-portal/student-preview-state";
 
 type Exercise = { id: string; name: string };
 type Completion = { exercise_id: string; completed_on: string };
@@ -44,6 +45,7 @@ export default function StudentActivityGrid({
   completions: Completion[];
 }) {
   const today = useSyncExternalStore(subscribeToLocalDay, getLocalDateKey, () => "");
+  const { completions: previewCompletions } = useStudentPreviewState();
 
   const exerciseIds = useMemo(() => new Set(exercises.map((exercise) => exercise.id)), [exercises]);
   const activityByDay = useMemo(() => {
@@ -55,8 +57,22 @@ export default function StudentActivityGrid({
       completedExercises.add(completion.exercise_id);
       map.set(date, completedExercises);
     }
+
+    // Overlay preview-only changes without writing to the database.
+    for (const [key, completed] of Object.entries(previewCompletions)) {
+      const separatorIndex = key.lastIndexOf("|");
+      const exerciseId = key.slice(0, separatorIndex);
+      const date = key.slice(separatorIndex + 1);
+      if (separatorIndex < 0 || !exerciseIds.has(exerciseId)) continue;
+      const completedExercises = map.get(date) ?? new Set<string>();
+      if (completed) completedExercises.add(exerciseId);
+      else completedExercises.delete(exerciseId);
+      if (completedExercises.size) map.set(date, completedExercises);
+      else map.delete(date);
+    }
+
     return map;
-  }, [completions, exerciseIds]);
+  }, [completions, exerciseIds, previewCompletions]);
 
   const days = useMemo(() => {
     if (!today) return [];

@@ -6,10 +6,22 @@ import { useRouter } from "next/navigation";
 import { LockKeyhole, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
-const INITIAL_ADMIN_EMAIL = "amsisu.aegis@gmail.com";
+function getSafeNextPath(value: string | null) {
+  if (!value || !value.startsWith("/") || value.startsWith("//")) return null;
+
+  try {
+    const target = new URL(value, window.location.origin);
+    if (target.origin !== window.location.origin) return null;
+    if (["/login", "/setup", "/access-denied"].includes(target.pathname)) return null;
+    return `${target.pathname}${target.search}${target.hash}`;
+  } catch {
+    return null;
+  }
+}
 
 export default function LoginPage() {
   const router = useRouter();
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -19,26 +31,48 @@ export default function LoginPage() {
     setErrorMessage("");
     setIsSubmitting(true);
 
+    const supabase = createClient();
+
     try {
-      const supabase = createClient();
-      const { error } = await supabase.auth.signInWithPassword({
-        email: INITIAL_ADMIN_EMAIL,
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
         password
       });
 
-      if (error) {
-        setErrorMessage("ورود انجام نشد. گذرواژه را بررسی کنید یا ابتدا راه‌اندازی امن مدیر اولیه را انجام دهید.");
+      if (signInError) {
+        setErrorMessage("ایمیل یا گذرواژه صحیح نیست.");
         return;
       }
 
-      const requestedPath = new URLSearchParams(window.location.search).get("next");
-      const safePath = requestedPath?.startsWith("/") && !requestedPath.startsWith("//")
-        ? requestedPath
-        : "/";
-      router.replace(safePath);
-      router.refresh();
+      const [adminAccess, studentAccess] = await Promise.all([
+        supabase.rpc("has_permission", { required_permission: "dashboard.read" }),
+        supabase.rpc("has_permission", { required_permission: "student_portal.read" })
+      ]);
+
+      if (adminAccess.error || studentAccess.error) {
+        await supabase.auth.signOut();
+        setErrorMessage("بررسی دسترسی حساب انجام نشد. کمی بعد دوباره تلاش کنید.");
+        return;
+      }
+
+      if (adminAccess.data === true) {
+        const requestedPath = getSafeNextPath(new URLSearchParams(window.location.search).get("next"));
+        router.replace(requestedPath ?? "/");
+        router.refresh();
+        return;
+      }
+
+      if (studentAccess.data === true) {
+        router.replace("/my-training");
+        router.refresh();
+        return;
+      }
+
+      await supabase.auth.signOut();
+      setErrorMessage("برای این حساب دسترسی فعال تعریف نشده است. با مدیریت مجموعه تماس بگیرید.");
     } catch {
-      setErrorMessage("اتصال احراز هویت آماده نیست. تنظیمات محیطی پروژه را بررسی کنید.");
+      await supabase.auth.signOut();
+      setErrorMessage("اتصال به سامانه ورود برقرار نشد. دوباره تلاش کنید.");
     } finally {
       setIsSubmitting(false);
     }
@@ -54,17 +88,28 @@ export default function LoginPage() {
 
         <div className="auth-heading">
           <div className="auth-lock"><LockKeyhole size={21} aria-hidden="true" /></div>
-          <h1>ورود به پنل مدیریت</h1>
-          <p>با حساب مدیر مجموعه وارد شوید.</p>
+          <h1>ورود به سامانه</h1>
+          <p>مدیران و هنرجویان با حساب اختصاصی خود وارد شوند.</p>
         </div>
 
         <form className="auth-form" onSubmit={handleSubmit}>
-          <label htmlFor="email">آدرس ایمیل مدیر</label>
-          <input id="email" type="email" autoComplete="username" value={INITIAL_ADMIN_EMAIL} readOnly />
+          <label htmlFor="email">ایمیل حساب کاربری</label>
+          <input
+            id="email"
+            type="email"
+            dir="ltr"
+            autoComplete="username"
+            required
+            maxLength={254}
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="name@example.com"
+          />
           <label htmlFor="password">گذرواژه</label>
           <input
             id="password"
             type="password"
+            dir="ltr"
             autoComplete="current-password"
             required
             value={password}
@@ -78,9 +123,9 @@ export default function LoginPage() {
         </form>
 
         <div className="auth-footnote">
-          حساب مدیر اولیه هنوز راه‌اندازی نشده است؟{" "}
-          <Link href="/setup" className="auth-mode-toggle">راهنمای راه‌اندازی امن مدیر</Link>
-          <p>ثبت‌نام عمومی غیرفعال است؛ نقش مدیر کل فقط از طریق فرایند کنترل‌شده پایگاه داده تخصیص می‌یابد.</p>
+          حساب هنرجویی باید از سوی مدیریت مجموعه ایجاد و به پرونده هنرجو متصل شود.
+          <p>برای راه‌اندازی اولیه مدیر سامانه، از <Link href="/setup" className="auth-mode-toggle">راهنمای مدیر اولیه</Link> استفاده کنید.</p>
+          <p>ثبت‌نام عمومی غیرفعال است.</p>
         </div>
       </section>
     </main>

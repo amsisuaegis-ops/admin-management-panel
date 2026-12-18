@@ -12,14 +12,15 @@ type NumericStepperProps = {
   step?: number;
   required?: boolean;
   placeholder?: string;
+  popoverClassName?: string;
   onChange: (value: string) => void;
 };
 
 const ROW_HEIGHT = 24;
-const VISIBLE_ROWS = 9;
+const VISIBLE_ROWS = 7;
 
 export default function NumericStepper({
-  label, value, min, max, step = 1, required = false, placeholder = "انتخاب عدد", onChange
+  label, value, min, max, step = 1, required = false, placeholder = "انتخاب عدد", popoverClassName = "", onChange
 }: NumericStepperProps) {
   const [open, setOpen] = useState(false);
   const [wheelMoving, setWheelMoving] = useState(false);
@@ -287,7 +288,7 @@ export default function NumericStepper({
       <AnchoredPopover
         open={open}
         onOpenChange={handleOpenChange}
-        className="numeric-wheel-popover"
+        className={`numeric-wheel-popover ${popoverClassName}`.trim()}
         side="bottom"
         align="end"
         sideOffset={7}
@@ -351,7 +352,6 @@ export default function NumericStepper({
               ))}
             </div>
           </div>
-          <div className="numeric-wheel-hint">برای تغییر سریع، فهرست را بالا یا پایین بکشید؛ رها کنید تا حرکت نرم متوقف شود.</div>
           <div className="numeric-wheel-actions">
             <button type="button" onClick={() => handleOpenChange(false)}>تأیید</button>
           </div>

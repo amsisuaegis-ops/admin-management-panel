@@ -1368,3 +1368,219 @@ body[data-theme="dark"] .auth-setup-warning{border-color:#665637;background:#302
 .form-select-popover,.sports-presets-popover{animation:none!important;transition:none!important;}
 .form-select-options,.sports-presets-popover-scroll{overscroll-behavior:contain;scrollbar-gutter:stable;}
 @media(prefers-reduced-motion:reduce){.form-select-popover,.sports-presets-popover{animation:none!important;transition:none!important}}
+
+
+
+/* Neon refinement: sports editor controls, dashboard surfaces and actions */
+.sports-quick-program-backdrop{z-index:80!important}
+.sports-quick-program-modal{
+  position:relative;isolation:isolate;
+  border-color:color-mix(in srgb,#8b5cf6 48%,var(--line));
+  box-shadow:0 0 0 1px #8b5cf622,0 22px 70px #05081655,0 0 34px #8b5cf61c;
+}
+.sports-quick-program-modal .training-exercise-editor{
+  border-color:color-mix(in srgb,#8b5cf6 28%,var(--line));
+  background:linear-gradient(145deg,color-mix(in srgb,var(--surface) 96%,#8b5cf6),var(--panel2));
+  box-shadow:inset 0 1px 0 #ffffff12,0 8px 22px #080b1810;
+}
+.sports-quick-program-modal .sports-specialty-group{
+  padding:14px;
+  border:1px solid color-mix(in srgb,#22d3ee 42%,var(--line));
+  border-radius:14px;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--surface) 92%,#22d3ee),color-mix(in srgb,var(--surface) 97%,#8b5cf6));
+  box-shadow:inset 0 0 22px #22d3ee0a,0 0 18px #22d3ee12;
+}
+.sports-quick-program-modal .sports-specialty-heading{
+  padding-bottom:9px;border-bottom:1px solid color-mix(in srgb,#22d3ee 24%,var(--line));
+}
+.sports-quick-program-modal .sports-specialty-heading strong{color:var(--text);font-size:12px}
+.sports-quick-program-modal .sports-specialty-heading span{color:var(--muted)}
+.sports-quick-program-modal .sports-specialty-grid{
+  grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;
+}
+.sports-quick-program-modal .sports-compact-select{display:flex;flex-direction:column;gap:7px;min-width:0}
+.sports-quick-program-modal .form-select-control,
+.sports-quick-program-modal .form-select-trigger{width:100%;min-width:0}
+.sports-quick-program-modal .form-select-trigger,
+.sports-quick-program-modal .numeric-wheel-trigger,
+.sports-quick-program-modal .student-form-grid input,
+.sports-quick-program-modal .student-form-grid textarea{
+  border-color:color-mix(in srgb,#8b5cf6 26%,var(--line));
+  border-radius:11px;
+  box-shadow:inset 0 1px 0 #ffffff0b;
+}
+.sports-quick-program-modal .form-select-trigger:hover,
+.sports-quick-program-modal .numeric-wheel-trigger:hover{
+  border-color:#22d3ee;box-shadow:0 0 0 2px #22d3ee20,0 0 16px #22d3ee16;
+}
+.sports-quick-program-modal .form-select-trigger:focus-visible,
+.sports-quick-program-modal .numeric-wheel-trigger:focus-visible{
+  outline:0;border-color:#22d3ee;box-shadow:0 0 0 3px #22d3ee2b,0 0 18px #22d3ee22;
+}
+.sports-quick-program-modal .form-select-popover{
+  z-index:240!important;
+  width:min(var(--radix-popover-trigger-width),calc(100vw - 28px));
+  min-width:0;max-width:calc(100vw - 28px);
+  max-height:min(var(--radix-popover-content-available-height,48dvh),48dvh,340px);
+  overflow:hidden;border-color:#22d3ee66;
+  box-shadow:0 18px 48px #02061755,0 0 22px #22d3ee20;
+}
+.sports-quick-program-modal .form-select-panel{
+  max-height:min(var(--radix-popover-content-available-height,48dvh),48dvh,340px);
+}
+.sports-quick-program-modal .form-select-options{
+  max-height:min(calc(var(--radix-popover-content-available-height,48dvh) - 56px),40dvh,280px);
+}
+.sports-quick-program-modal .form-select-option.is-selected,
+.sports-quick-program-modal .form-select-option.is-active{
+  border-color:#22d3ee55;background:#22d3ee18;color:var(--text);
+}
+.sports-quick-program-modal .numeric-wheel-popover{
+  z-index:250!important;width:min(190px,calc(100vw - 28px));
+  border-color:#a78bfa88;box-shadow:0 18px 48px #02061755,0 0 22px #a78bfa22;
+}
+.numeric-wheel-list{height:184px;max-height:184px}
+.numeric-wheel-option.is-current{
+  border-color:#22d3ee88;background:color-mix(in srgb,var(--surface) 82%,#22d3ee);
+  box-shadow:inset 3px 0 0 #22d3ee,inset -3px 0 0 #22d3ee;
+}
+.numeric-wheel-actions button{
+  border-color:#22d3ee66;background:color-mix(in srgb,var(--surface) 88%,#22d3ee);
+}
+.numeric-wheel-actions button:hover{border-color:#22d3ee;background:#22d3ee22;box-shadow:0 0 14px #22d3ee25}
+.sports-quick-program-modal .sports-coach-notes textarea:focus{
+  border-color:#22d3ee;box-shadow:0 0 0 3px #22d3ee20;
+}
+.sports-quick-program-modal .student-modal-actions .button-primary,
+.button-primary{
+  border-color:#8b5cf6;
+  background:linear-gradient(115deg,#7c3aed 0%,#6d5dfc 54%,#2563eb 100%);
+  box-shadow:0 0 0 1px #a78bfa35,0 6px 18px #7c3aed35,0 0 22px #8b5cf628;
+  transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
+}
+.button-primary:hover:not(:disabled){
+  transform:translateY(-1px);filter:brightness(1.08);
+  box-shadow:0 0 0 1px #c4b5fd66,0 9px 24px #7c3aed48,0 0 28px #8b5cf63b;
+}
+.button-success,.student-alert-success{
+  border-color:#22c55e;color:#15803d;
+}
+.button-success{background:linear-gradient(115deg,#16a34a,#22c55e);color:#fff;box-shadow:0 0 18px #22c55e35}
+.button-danger,.training-remove-button{
+  border-color:#ef444466;color:#ef4444;
+}
+.training-remove-button:hover:not(:disabled){
+  border-color:#ef4444;background:#ef44441a;color:#dc2626;
+  box-shadow:0 0 14px #ef44442b;
+}
+.icon-button,.student-edit-button,.sports-open-presets{
+  transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease;
+}
+.icon-button:hover:not(:disabled),.student-edit-button:hover:not(:disabled),.sports-open-presets:hover:not(:disabled){
+  border-color:#22d3ee88;box-shadow:0 0 0 2px #22d3ee18,0 0 18px #22d3ee20;
+}
+.metric-card,.panel{
+  transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+.metric-card:hover,.panel:hover{
+  border-color:color-mix(in srgb,#8b5cf6 48%,var(--line));
+  box-shadow:var(--shadow),0 0 0 1px #8b5cf61c,0 0 22px #8b5cf614;
+}
+.metric-icon.green{background:#16a34a18;color:#16a34a;box-shadow:inset 0 0 0 1px #22c55e30,0 0 16px #22c55e18}
+.metric-icon.orange{background:#ef444418;color:#ef4444;box-shadow:inset 0 0 0 1px #ef444430,0 0 16px #ef444418}
+.trend-up{color:#16a34a}
+.trend-down{color:#ef4444}
+body[data-theme="dark"] .sports-quick-program-modal .sports-specialty-group{
+  background:linear-gradient(135deg,#102334,#171d35);
+  border-color:#22d3ee55;box-shadow:inset 0 0 24px #22d3ee0d,0 0 20px #22d3ee12;
+}
+body[data-theme="dark"] .sports-quick-program-modal .training-exercise-editor{
+  background:linear-gradient(145deg,#111d31,#171d34);border-color:#8b5cf655;
+}
+body[data-theme="dark"] .sports-quick-program-modal .form-select-popover,
+body[data-theme="dark"] .sports-quick-program-modal .numeric-wheel-popover{
+  background:#101b2e;border-color:#22d3ee77;
+  box-shadow:0 20px 52px #0009,0 0 24px #22d3ee1c;
+}
+body[data-theme="dark"] .sports-quick-program-modal .form-select-option.is-selected,
+body[data-theme="dark"] .sports-quick-program-modal .form-select-option.is-active{
+  background:#22d3ee20;color:#e7faff;border-color:#22d3ee66;
+}
+body[data-theme="dark"] .numeric-wheel-option.is-current{
+  background:#123044;border-color:#22d3ee;color:#ecfeff;
+  box-shadow:inset 3px 0 0 #22d3ee,inset -3px 0 0 #22d3ee,0 0 16px #22d3ee20;
+}
+body[data-theme="dark"] .numeric-wheel-actions button{
+  background:#123044;border-color:#22d3ee77;color:#e7faff;
+}
+body[data-theme="dark"] .metric-card:hover,body[data-theme="dark"] .panel:hover{
+  box-shadow:var(--shadow),0 0 0 1px #a78bfa2b,0 0 26px #8b5cf61c;
+}
+@media(max-width:760px){
+  .sports-quick-program-modal .sports-specialty-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+  .numeric-wheel-list{height:184px;max-height:184px}
+  .sports-quick-program-modal .sports-specialty-grid{grid-template-columns:minmax(0,1fr);gap:11px}
+  .sports-quick-program-modal .sports-specialty-group{padding:12px}
+  .sports-quick-program-modal .form-select-popover{
+    width:min(var(--radix-popover-trigger-width),calc(100vw - 24px));
+    max-height:min(var(--radix-popover-content-available-height,44dvh),44dvh,300px);
+  }
+  .sports-quick-program-modal .form-select-panel{
+    max-height:min(var(--radix-popover-content-available-height,44dvh),44dvh,300px);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .metric-card,.panel,.button-primary,.icon-button,.student-edit-button,.sports-open-presets{transition:none}
+}
+
+
+/* Popovers are portalled to document.body; style them by their explicit scoped class. */
+.sports-quick-select-popover{
+  z-index:240!important;
+  width:min(var(--radix-popover-trigger-width),calc(100vw - 28px));
+  min-width:0;max-width:calc(100vw - 28px);
+  max-height:min(var(--radix-popover-content-available-height,48dvh),48dvh,340px);
+  overflow:hidden;border-color:#22d3ee66;
+  box-shadow:0 18px 48px #02061755,0 0 22px #22d3ee20;
+}
+.sports-quick-select-popover .form-select-panel{
+  max-height:min(var(--radix-popover-content-available-height,48dvh),48dvh,340px);
+}
+.sports-quick-select-popover .form-select-options{
+  max-height:min(calc(var(--radix-popover-content-available-height,48dvh) - 56px),40dvh,280px);
+}
+.sports-quick-select-popover .form-select-option.is-selected,
+.sports-quick-select-popover .form-select-option.is-active{
+  border-color:#22d3ee55;background:#22d3ee18;color:var(--text);
+}
+.sports-numeric-popover{
+  z-index:250!important;width:min(190px,calc(100vw - 28px));
+  border-color:#a78bfa88;box-shadow:0 18px 48px #02061755,0 0 22px #a78bfa22;
+}
+body[data-theme="dark"] .sports-quick-select-popover,
+body[data-theme="dark"] .sports-numeric-popover{
+  background:#101b2e;border-color:#22d3ee77;
+  box-shadow:0 20px 52px #0009,0 0 24px #22d3ee1c;
+}
+body[data-theme="dark"] .sports-quick-select-popover .form-select-option.is-selected,
+body[data-theme="dark"] .sports-quick-select-popover .form-select-option.is-active{
+  background:#22d3ee20;color:#e7faff;border-color:#22d3ee66;
+}
+body[data-theme="dark"] .sports-numeric-popover .numeric-wheel-option.is-current{
+  background:#123044;border-color:#22d3ee;color:#ecfeff;
+  box-shadow:inset 3px 0 0 #22d3ee,inset -3px 0 0 #22d3ee,0 0 16px #22d3ee20;
+}
+body[data-theme="dark"] .sports-numeric-popover .numeric-wheel-actions button{
+  background:#123044;border-color:#22d3ee77;color:#e7faff;
+}
+@media(max-width:560px){
+  .sports-quick-select-popover{
+    width:min(var(--radix-popover-trigger-width),calc(100vw - 24px));
+    max-height:min(var(--radix-popover-content-available-height,44dvh),44dvh,300px);
+  }
+  .sports-quick-select-popover .form-select-panel{
+    max-height:min(var(--radix-popover-content-available-height,44dvh),44dvh,300px);
+  }
+}

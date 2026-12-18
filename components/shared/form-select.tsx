@@ -16,12 +16,13 @@ type FormSelectProps = {
   disabled?: boolean;
   ariaLabel?: string;
   className?: string;
+  popoverClassName?: string;
   searchable?: boolean;
 };
 
 export default function FormSelect({
   name, options, value, defaultValue = "", onValueChange, placeholder = "انتخاب کنید",
-  required = false, disabled = false, ariaLabel, className = "", searchable
+  required = false, disabled = false, ariaLabel, className = "", popoverClassName = "", searchable
 }: FormSelectProps) {
   const [internalValue, setInternalValue] = useState(defaultValue);
   const [open, setOpen] = useState(false);
@@ -113,7 +114,7 @@ export default function FormSelect({
       <AnchoredPopover
         open={open}
         onOpenChange={handleOpenChange}
-        className="form-select-popover"
+        className={`form-select-popover ${popoverClassName}`.trim()}
         side="bottom"
         align="end"
         sideOffset={4}

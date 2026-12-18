@@ -86,7 +86,7 @@ export default function StudentsManager({ initialStudents, loadError }: { initia
         <div>
           <div className="eyebrow"><span className="live-dot"/> پرونده و وضعیت عضویت</div>
           <h1>مدیریت هنرجویان</h1>
-          <p>پرونده‌ها، اطلاعات تماس و وضعیت هنرجویان مجموعه را مدیریت کنید.</p>
+          
         </div>
         <button className="button button-primary" type="button" onClick={openCreate}><UserPlus size={16}/> افزودن هنرجو</button>
       </div>
@@ -124,15 +124,13 @@ export default function StudentsManager({ initialStudents, loadError }: { initia
                 <span className={`status-pill ${statusClasses[student.status]}`}>{statusLabels[student.status]}</span>
               </div>
               <div className={styles.cardBottom}>
-                <div className={styles.meta}>
-                  <span dir="ltr">{student.phone}</span>
-                  <small>ثبت {new Date(student.created_at).toLocaleDateString("fa-IR")}</small>
-                  {student.auth_user_id ? <small className="student-account-linked">حساب فعال</small> : student.status === "active" ? <StudentInviteButton studentId={student.id}/> : null}
-                </div>
                 <div className={styles.activityGrid} aria-label="نشانگر تزئینی پرونده" aria-hidden="true">
                   {Array.from({ length: 28 }, (_, cell) => <i key={cell} className={cell === (index % 7) || cell === 13 + (index % 5) ? styles.activeCell : ""} />)}
                 </div>
-                <button className={`student-edit-button ${styles.editButton}`} type="button" onClick={() => openEdit(student)} aria-label={`ویرایش پرونده ${student.first_name} ${student.last_name}`}><Pencil size={14}/> پرونده</button>
+                <div className={styles.cardActions}>
+                  {student.auth_user_id ? <span className={styles.linked}>حساب فعال</span> : student.status === "active" ? <StudentInviteButton studentId={student.id}/> : null}
+                  <button className={`student-edit-button ${styles.editButton}`} type="button" onClick={() => openEdit(student)} aria-label={`ویرایش پرونده ${student.first_name} ${student.last_name}`}><Pencil size={12}/></button>
+                </div>
               </div>
             </article>
           )) : <div className={styles.emptyState}>{loadError ? "داده‌ای برای نمایش در دسترس نیست." : "هنرجویی با این مشخصات پیدا نشد."}</div>}

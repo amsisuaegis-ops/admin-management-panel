@@ -18,8 +18,7 @@ begin
   if tg_op = 'UPDATE' then
     if new.class_id is distinct from old.class_id
        or new.student_id is distinct from old.student_id
-       or new.created_by is distinct from old.created_by
-       or new.joined_at is distinct from old.joined_at then
+ then
       raise exception 'شناسه‌ها و سوابق اصلی عضویت قابل تغییر نیستند.';
     end if;
   elsif new.status <> 'active' then

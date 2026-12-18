@@ -40,12 +40,12 @@ export default function ExerciseCompletionToggle({
   const router = useRouter();
   const today = useSyncExternalStore(subscribeToLocalDay, getLocalDateKey, () => "");
   const [optimistic, setOptimistic] = useState<{ date: string; value: boolean; basedOn: string } | null>(null);
-  const [previewCompleted, setPreviewCompleted] = useState<boolean | null>(null);
+  const [previewCompleted, setPreviewCompleted] = useState<{ date: string; value: boolean } | null>(null);
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
   const completedDatesKey = completedDates.join("|");
-  const isCompleted = previewOnly && previewCompleted !== null
-    ? previewCompleted
+  const isCompleted = previewOnly && previewCompleted?.date === today
+    ? previewCompleted.value
     : optimistic?.date === today && optimistic.basedOn === completedDatesKey
       ? optimistic.value
       : completedDates.includes(today);
@@ -90,7 +90,7 @@ export default function ExerciseCompletionToggle({
             type="checkbox"
             checked={isCompleted}
             disabled={!today || !inProgramWindow}
-            onChange={(event) => setPreviewCompleted(event.currentTarget.checked)}
+            onChange={(event) => setPreviewCompleted({ date: today, value: event.currentTarget.checked })}
             aria-label={isCompleted ? "لغو تیک نمایشی تمرین" : "تیک نمایشی تمرین"}
           />
           <span className="exercise-completion-box" aria-hidden="true">

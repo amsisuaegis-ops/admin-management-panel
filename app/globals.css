@@ -1273,11 +1273,15 @@ body[data-theme="dark"] .sports-presets-popover-option.is-added{background:#202f
 .numeric-wheel-hint{text-align:center;color:var(--muted);font-size:9px;line-height:1.65}
 .numeric-wheel-actions{display:flex;justify-content:center}
 .numeric-wheel-actions button{
-  min-width:86px;height:32px;padding:0 14px;border:1px solid var(--line);
-  border-radius:9px;background:var(--bg);color:var(--text);font:inherit;
-  font-size:10px;font-weight:700;cursor:pointer;transition:background .14s,border-color .14s
+  min-width:86px;height:32px;padding:0 16px;border:1px solid color-mix(in srgb,var(--purple) 55%,var(--line));
+  border-radius:0;background:linear-gradient(135deg,color-mix(in srgb,var(--purple-soft) 82%,var(--surface)),var(--bg));color:var(--text);font:inherit;
+  font-size:10px;font-weight:800;cursor:pointer;
+  clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));
+  transition:background .12s ease,border-color .12s ease,filter .12s ease
 }
-.numeric-wheel-actions button:hover{border-color:var(--purple);background:var(--purple-soft)}
+.numeric-wheel-actions button:hover{border-color:var(--purple);background:var(--purple-soft);filter:brightness(1.08)}
+.numeric-wheel-actions button:active{filter:brightness(.96)}
+.numeric-wheel-actions button:focus-visible{outline:2px solid var(--purple);outline-offset:3px}
 .anchored-popover-arrow{fill:var(--surface);stroke:var(--line);stroke-width:1px}
 .form-select-popover .anchored-popover-arrow{fill:var(--surface);stroke:var(--line)}
 .numeric-wheel-popover .anchored-popover-arrow{fill:var(--surface);stroke:var(--line)}

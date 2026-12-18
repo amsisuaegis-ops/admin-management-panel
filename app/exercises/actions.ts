@@ -29,7 +29,12 @@ export async function createTrainingProgram(formData: FormData): Promise<Result>
   if (!/^[0-9a-f-]{36}$/i.test(studentId) || !/^[0-9a-f-]{36}$/i.test(styleId)) return { error: "هنرجو یا سبک ورزشی انتخاب‌شده معتبر نیست." };
   if (title.length < 2 || title.length > 160 || description.length > 1500) return { error: "عنوان یا توضیحات برنامه معتبر نیست." };
   if (!["draft", "published"].includes(status)) return { error: "وضعیت برنامه معتبر نیست." };
-  const validDate = (value: string) => !value || (/^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(new Date(value + "T00:00:00Z").getTime()));
+  const validDate = (value: string) => {
+    if (!value) return true;
+    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+    const parsed = new Date(`${value}T00:00:00.000Z`);
+    return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+  };
   if (!validDate(startsOn) || !validDate(endsOn) || (startsOn && endsOn && endsOn < startsOn)) return { error: "بازه زمانی برنامه معتبر نیست." };
   if (durationDays !== null && (!Number.isInteger(durationDays) || durationDays < 1 || durationDays > 365)) return { error: "مدت برنامه باید بین ۱ تا ۳۶۵ روز باشد." };
   let effectiveStartsOn = startsOn;

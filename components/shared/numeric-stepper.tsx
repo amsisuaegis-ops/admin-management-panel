@@ -16,7 +16,7 @@ type NumericStepperProps = {
 };
 
 const ROW_HEIGHT = 24;
-const VISIBLE_ROWS = 9;
+const VISIBLE_ROWS = 7;
 
 export default function NumericStepper({
   label, value, min, max, step = 1, required = false, placeholder = "انتخاب عدد", onChange
@@ -351,7 +351,6 @@ export default function NumericStepper({
               ))}
             </div>
           </div>
-          <div className="numeric-wheel-hint">برای تغییر سریع، فهرست را بالا یا پایین بکشید؛ رها کنید تا حرکت نرم متوقف شود.</div>
           <div className="numeric-wheel-actions">
             <button type="button" onClick={() => handleOpenChange(false)}>تأیید</button>
           </div>

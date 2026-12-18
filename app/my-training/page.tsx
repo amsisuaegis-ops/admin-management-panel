@@ -37,5 +37,31 @@ export default async function MyTrainingPage() {
     );
   }
 
-  return <StudentTraining student={student as never} programs={(programs ?? []) as never[]}/>;
+  const activityStart = new Date();
+  activityStart.setUTCDate(activityStart.getUTCDate() - 170);
+  const { data: completions, error: completionsError } = await db
+    .from("training_exercise_completions")
+    .select("exercise_id,program_id,completed_on")
+    .eq("student_id", student.id)
+    .gte("completed_on", activityStart.toISOString().slice(0, 10))
+    .order("completed_on", { ascending: false });
+
+  if (completionsError) {
+    return (
+      <main className="student-portal" dir="rtl">
+        <section className="panel student-portal-empty">
+          <h1>بارگذاری سوابق تمرین انجام نشد</h1>
+          <p>اطلاعات ثبت فعالیت در دسترس نیست. لطفاً کمی بعد دوباره تلاش کنید.</p>
+        </section>
+      </main>
+    );
+  }
+
+  return (
+    <StudentTraining
+      student={student as never}
+      programs={(programs ?? []) as never[]}
+      completions={(completions ?? []) as never[]}
+    />
+  );
 }

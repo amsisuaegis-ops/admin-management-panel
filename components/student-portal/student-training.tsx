@@ -45,12 +45,14 @@ export default function StudentTraining({
   completions = [],
   showSignOut = true,
   interactive = true,
+  previewOnly = false,
 }: {
   student: { first_name: string; last_name: string; student_code: string };
   programs: Program[];
   completions?: Completion[];
   showSignOut?: boolean;
   interactive?: boolean;
+  previewOnly?: boolean;
 }) {
   return (
     <main className="student-portal" dir="rtl">
@@ -141,6 +143,7 @@ export default function StudentTraining({
                             startsOn={program.starts_on}
                             endsOn={program.ends_on}
                             interactive={interactive}
+                            previewOnly={previewOnly}
                           />
                         </article>
                       );

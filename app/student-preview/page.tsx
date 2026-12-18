@@ -36,6 +36,17 @@ export default async function StudentPortalPreviewPage() {
 
   if (programsError) throw new Error("امکان بارگذاری پیش‌نمایش برنامه تمرینی وجود ندارد.");
 
+  const activityStart = new Date();
+  activityStart.setUTCDate(activityStart.getUTCDate() - 170);
+  const { data: completions, error: completionsError } = await db
+    .from("training_exercise_completions")
+    .select("exercise_id,program_id,completed_on")
+    .eq("student_id", student.id)
+    .gte("completed_on", activityStart.toISOString().slice(0, 10))
+    .order("completed_on", { ascending: false });
+
+  if (completionsError) throw new Error("امکان بارگذاری سوابق فعالیت هنرجو وجود ندارد.");
+
   return (
     <>
       <div
@@ -59,7 +70,7 @@ export default async function StudentPortalPreviewPage() {
         <span><strong>حالت پیش‌نمایش مدیریتی</strong> · این صفحه با پرونده آزمایشی نمایش داده می‌شود؛ ورود هنرجو نیست.</span>
         <a href="/students" aria-label="بازگشت به مدیریت هنرجویان" style={{ color: "#22d3ee", textDecoration: "none", fontWeight: 700 }}>بازگشت به هنرجویان</a>
       </div>
-      <StudentTraining student={student as never} programs={(programs ?? []) as never[]} showSignOut={false} />
+      <StudentTraining student={student as never} programs={(programs ?? []) as never[]} completions={(completions ?? []) as never[]} showSignOut={false} interactive={false} />
     </>
   );
 }

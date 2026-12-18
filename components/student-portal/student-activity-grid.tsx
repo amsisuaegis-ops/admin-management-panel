@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 
 type Exercise = { id: string; name: string };
 type Completion = { exercise_id: string; completed_on: string };
@@ -8,6 +8,15 @@ type Completion = { exercise_id: string; completed_on: string };
 function getLocalDateKey() {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
+
+function subscribeToLocalDay(callback: () => void) {
+  window.addEventListener("focus", callback);
+  document.addEventListener("visibilitychange", callback);
+  return () => {
+    window.removeEventListener("focus", callback);
+    document.removeEventListener("visibilitychange", callback);
+  };
 }
 
 function addDays(dateKey: string, amount: number) {
@@ -34,11 +43,7 @@ export default function StudentActivityGrid({
   exercises: Exercise[];
   completions: Completion[];
 }) {
-  const [today, setToday] = useState("");
-
-  useEffect(() => {
-    setToday(getLocalDateKey());
-  }, []);
+  const today = useSyncExternalStore(subscribeToLocalDay, getLocalDateKey, () => "");
 
   const exerciseIds = useMemo(() => new Set(exercises.map((exercise) => exercise.id)), [exercises]);
   const activityByDay = useMemo(() => {

@@ -108,7 +108,7 @@ export default function NumericStepper({
   }
 
   function startInertia() {
-    let velocity = Math.max(-7.2, Math.min(7.2, drag.current.velocity));
+    let velocity = Math.max(-5.2, Math.min(5.2, drag.current.velocity));
     let previous = performance.now();
     if (Math.abs(velocity) < 0.075) {
       drag.current.remainder = 0;
@@ -121,7 +121,7 @@ export default function NumericStepper({
       const elapsed = Math.min(32, now - previous);
       previous = now;
       applyDelta(velocity * elapsed);
-      velocity *= Math.pow(0.93, elapsed / 16.67);
+      velocity *= Math.pow(0.88, elapsed / 16.67);
       if (Math.abs(velocity) > 0.035 && valueRef.current > min && valueRef.current < max) {
         frameRef.current = requestAnimationFrame(tick);
       } else {

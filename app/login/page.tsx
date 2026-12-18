@@ -5,15 +5,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LockKeyhole, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { getStudentLoginEmail } from "@/lib/auth/student-identity";
 
 function getSafeNextPath(value: string | null) {
   if (!value || !value.startsWith("/") || value.startsWith("//")) return null;
-
   try {
     const target = new URL(value, window.location.origin);
     if (target.origin !== window.location.origin) return null;
     if (["/login", "/setup", "/access-denied"].includes(target.pathname)) return null;
-    return `${target.pathname}${target.search}${target.hash}`;
+    return target.pathname + target.search + target.hash;
   } catch {
     return null;
   }
@@ -21,7 +21,9 @@ function getSafeNextPath(value: string | null) {
 
 export default function LoginPage() {
   const router = useRouter();
+  const [mode, setMode] = useState<"admin" | "student">("admin");
   const [email, setEmail] = useState("");
+  const [studentCode, setStudentCode] = useState("");
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -30,54 +32,73 @@ export default function LoginPage() {
     event.preventDefault();
     setErrorMessage("");
     setIsSubmitting(true);
-
     let supabase: ReturnType<typeof createClient> | null = null;
 
     try {
       supabase = createClient();
+      const loginEmail = mode === "admin"
+        ? email.trim().toLowerCase()
+        : getStudentLoginEmail(studentCode);
+
+      if (!loginEmail) {
+        setErrorMessage("کد هنرجویی معتبر نیست.");
+        return;
+      }
+
       const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: email.trim().toLowerCase(),
+        email: loginEmail,
         password
       });
-
       if (signInError) {
-        setErrorMessage("ایمیل یا گذرواژه صحیح نیست.");
+        setErrorMessage(mode === "admin" ? "ایمیل یا گذرواژه صحیح نیست." : "کد هنرجویی یا گذرواژه صحیح نیست.");
         return;
       }
 
-      const [adminAccess, studentAccess] = await Promise.all([
-        supabase.rpc("has_permission", { required_permission: "dashboard.read" }),
-        supabase.rpc("has_permission", { required_permission: "student_portal.read" })
-      ]);
+      if (mode === "student") {
+        const { data: userResult, error: userError } = await supabase.auth.getUser();
+        if (userError || !userResult.user) {
+          await supabase.auth.signOut();
+          setErrorMessage("بررسی حساب هنرجویی انجام نشد.");
+          return;
+        }
+        const { data: student, error: studentError } = await supabase
+          .from("students")
+          .select("status")
+          .eq("auth_user_id", userResult.user.id)
+          .maybeSingle();
 
-      if (adminAccess.error || studentAccess.error) {
-        await supabase.auth.signOut();
-        setErrorMessage("بررسی دسترسی حساب انجام نشد. کمی بعد دوباره تلاش کنید.");
-        return;
-      }
-
-      if (adminAccess.data === true) {
-        const requestedPath = getSafeNextPath(new URLSearchParams(window.location.search).get("next"));
-        router.replace(requestedPath ?? "/");
-        router.refresh();
-        return;
-      }
-
-      if (studentAccess.data === true) {
+        if (studentError || !student || student.status !== "active") {
+          await supabase.auth.signOut();
+          setErrorMessage("حساب هنرجویی فعال نیست. با مدیریت مجموعه تماس بگیرید.");
+          return;
+        }
+        const { data: allowed, error: permissionError } = await supabase.rpc("has_permission", {
+          required_permission: "student_portal.read"
+        });
+        if (permissionError || allowed !== true) {
+          await supabase.auth.signOut();
+          setErrorMessage("دسترسی پنل هنرجویی برای این حساب فعال نیست.");
+          return;
+        }
         router.replace("/my-training");
         router.refresh();
         return;
       }
 
-      await supabase.auth.signOut();
-      setErrorMessage("برای این حساب دسترسی فعال تعریف نشده است. با مدیریت مجموعه تماس بگیرید.");
+      const { data: adminAccess, error: permissionError } = await supabase.rpc("has_permission", {
+        required_permission: "dashboard.read"
+      });
+      if (permissionError || adminAccess !== true) {
+        await supabase.auth.signOut();
+        setErrorMessage("این حساب دسترسی مدیریتی ندارد.");
+        return;
+      }
+      const requestedPath = getSafeNextPath(new URLSearchParams(window.location.search).get("next"));
+      router.replace(requestedPath ?? "/");
+      router.refresh();
     } catch {
       if (supabase) {
-        try {
-          await supabase.auth.signOut();
-        } catch {
-          // Keep the user-facing authentication error generic.
-        }
+        try { await supabase.auth.signOut(); } catch { /* Keep authentication errors generic. */ }
       }
       setErrorMessage("اتصال به سامانه ورود برقرار نشد. دوباره تلاش کنید.");
     } finally {
@@ -89,50 +110,38 @@ export default function LoginPage() {
     <main className="auth-page" dir="rtl">
       <section className="auth-card">
         <div className="auth-brand">
-          <span><ShieldCheck size={23} aria-hidden="true" /></span>
+          <span><ShieldCheck size={23} aria-hidden="true"/></span>
           <div><strong>نُوا پنل</strong><small>مرکز مدیریت هوشمند</small></div>
         </div>
-
         <div className="auth-heading">
-          <div className="auth-lock"><LockKeyhole size={21} aria-hidden="true" /></div>
+          <div className="auth-lock"><LockKeyhole size={21} aria-hidden="true"/></div>
           <h1>ورود به سامانه</h1>
-          <p>مدیران و هنرجویان با حساب اختصاصی خود وارد شوند.</p>
+          <p>نوع حساب خود را انتخاب کنید.</p>
         </div>
-
+        <div className="auth-mode-switch" role="group" aria-label="نوع حساب">
+          <button type="button" className={mode === "admin" ? "active" : ""} onClick={() => { setMode("admin"); setErrorMessage(""); }}>مدیر و کارکنان</button>
+          <button type="button" className={mode === "student" ? "active" : ""} onClick={() => { setMode("student"); setErrorMessage(""); }}>هنرجو</button>
+        </div>
         <form className="auth-form" onSubmit={handleSubmit}>
-          <label htmlFor="email">ایمیل حساب کاربری</label>
-          <input
-            id="email"
-            type="email"
-            dir="ltr"
-            autoComplete="username"
-            required
-            maxLength={254}
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            placeholder="name@example.com"
-          />
+          {mode === "admin" ? <>
+            <label htmlFor="email">ایمیل حساب کاربری</label>
+            <input id="email" type="email" dir="ltr" autoComplete="username" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} placeholder="name@example.com"/>
+          </> : <>
+            <label htmlFor="student-code">کد هنرجویی</label>
+            <input id="student-code" type="text" dir="ltr" autoComplete="username" required maxLength={12} value={studentCode} onChange={e => setStudentCode(e.target.value.toUpperCase())} placeholder="STU-XXXXXXXX"/>
+          </>}
           <label htmlFor="password">گذرواژه</label>
-          <input
-            id="password"
-            type="password"
-            dir="ltr"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            placeholder="گذرواژه حساب"
-          />
+          <input id="password" type="password" dir="ltr" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} placeholder="گذرواژه حساب"/>
           {errorMessage && <p className="auth-error" role="alert">{errorMessage}</p>}
           <button type="submit" className="button button-primary auth-submit" disabled={isSubmitting}>
             {isSubmitting ? "در حال بررسی..." : "ورود امن"}
           </button>
         </form>
-
         <div className="auth-footnote">
-          حساب هنرجویی باید از سوی مدیریت مجموعه ایجاد و به پرونده هنرجو متصل شود.
-          <p>برای راه‌اندازی اولیه مدیر سامانه، از <Link href="/setup" className="auth-mode-toggle">راهنمای مدیر اولیه</Link> استفاده کنید.</p>
-          <p>ثبت‌نام عمومی غیرفعال است.</p>
+          {mode === "student" ? "برای دریافت لینک فعال‌سازی، با مدیریت مجموعه تماس بگیرید." : <>
+            ثبت‌نام عمومی غیرفعال است.
+            <p>برای راه‌اندازی اولیه مدیر سامانه، از <Link href="/setup" className="auth-mode-toggle">راهنمای مدیر اولیه</Link> استفاده کنید.</p>
+          </>}
         </div>
       </section>
     </main>

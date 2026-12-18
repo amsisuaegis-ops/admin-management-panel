@@ -1,24 +1,22 @@
 import { NextResponse } from "next/server";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import { createClient as createSupabaseAdminClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { getSupabasePublicEnv } from "@/lib/supabase/env";
 
 export const dynamic = "force-dynamic";
+type WorkerSecrets = { SUPABASE_SECRET_KEY?: string };
 
-type WorkerSecrets = {
-  SUPABASE_SECRET_KEY?: string;
-};
-
-function json(message: string, status: number) {
-  return NextResponse.json({ message }, { status });
+function json(message: string, status: number, extra: Record<string, unknown> = {}) {
+  return NextResponse.json({ message, ...extra }, {
+    status,
+    headers: { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" }
+  });
 }
 
 export async function POST(request: Request, context: { params: Promise<{ studentId: string }> }) {
-  const requestUrl = new URL(request.url);
-  if (request.headers.get("origin") !== requestUrl.origin) {
-    return json("درخواست از مبدأ معتبر ارسال نشده است.", 403);
-  }
+  const origin = new URL(request.url);
+  if (request.headers.get("origin") !== origin.origin) return json("درخواست نامعتبر است.", 403);
 
   const { studentId } = await context.params;
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(studentId)) {
@@ -26,73 +24,57 @@ export async function POST(request: Request, context: { params: Promise<{ studen
   }
 
   const supabase = await createClient();
-  const { data: authData, error: authError } = await supabase.auth.getUser();
-  if (authError || !authData.user) {
-    return json("برای ادامه باید دوباره وارد پنل شوید.", 401);
-  }
+  const { data: auth, error: authError } = await supabase.auth.getUser();
+  if (authError || !auth.user) return json("برای ادامه وارد پنل شوید.", 401);
 
   const { data: allowed, error: permissionError } = await supabase.rpc("has_permission", {
     required_permission: "students.update"
   });
-  if (permissionError || allowed !== true) {
-    return json("برای دعوت هنرجو دسترسی لازم را ندارید.", 403);
-  }
+  if (permissionError || allowed !== true) return json("دسترسی ساخت لینک هنرجو را ندارید.", 403);
 
   const { data: student, error: studentError } = await supabase
     .from("students")
-    .select("*")
+    .select("id,student_code,status,auth_user_id")
     .eq("id", studentId)
     .maybeSingle();
 
   if (studentError || !student) return json("پرونده هنرجو پیدا نشد.", 404);
+  if (student.status !== "active") return json("فقط برای هنرجوی فعال می‌توان لینک ساخت.", 409);
+  if (student.auth_user_id) return json("این هنرجو قبلاً حساب اختصاصی دارد.", 409);
+  if (!/^STU-[A-Z0-9]{8}$/i.test(student.student_code)) return json("کد هنرجویی معتبر نیست.", 409);
 
-  const studentRecord = student as typeof student & { auth_user_id?: string | null };
-  if (studentRecord.auth_user_id) return json("این هنرجو قبلاً به یک حساب کاربری متصل شده است.", 409);
-  if (student.status !== "active") return json("فقط برای هنرجوی فعال می‌توان دعوت‌نامه ارسال کرد.", 409);
-  if (!student.email) return json("ابتدا ایمیل هنرجو را در پرونده ثبت کنید.", 400);
-
-  let secretKey: string | undefined;
+  let secret: string | undefined;
   try {
     const { env } = getCloudflareContext();
-    secretKey = (env as typeof env & WorkerSecrets).SUPABASE_SECRET_KEY;
-  } catch {
-    return json("تنظیمات امن دعوت در محیط سرور کامل نشده است.", 503);
-  }
-
-  if (!secretKey) return json("کلید محرمانه دعوت در تنظیمات Worker ثبت نشده است.", 503);
+    secret = (env as typeof env & WorkerSecrets).SUPABASE_SECRET_KEY;
+  } catch { return json("تنظیمات امن سرور کامل نیست.", 503); }
+  if (!secret) return json("کلید محرمانه Supabase در تنظیمات Worker ثبت نشده است.", 503);
 
   const { url } = getSupabasePublicEnv();
-  const admin = createSupabaseClient(
-    url,
-    secretKey,
-    { auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false } }
-  );
-
-  const { error: inviteError } = await admin.auth.admin.inviteUserByEmail(student.email, {
-    redirectTo: new URL("/auth/callback", requestUrl.origin).toString()
+  const admin = createSupabaseAdminClient(url, secret, {
+    auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false }
   });
 
-  if (inviteError) {
-    const alreadyExists = /already|registered|exists/i.test(inviteError.message);
-    return json(
-      alreadyExists
-        ? "برای این ایمیل حسابی وجود دارد؛ از گزینه «اتصال حساب» استفاده کنید."
-        : "ارسال دعوت‌نامه انجام نشد. تنظیمات Auth و ایمیل Supabase را بررسی کنید.",
-      alreadyExists ? 409 : 502
-    );
-  }
+  const random = new Uint8Array(32);
+  crypto.getRandomValues(random);
+  const token = btoa(Array.from(random, byte => String.fromCharCode(byte)).join(""))
+    .replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+  const tokenHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+  const expiresAt = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
 
-  const { error: linkError } = await supabase.rpc("link_student_account" as never, {
+  const { error: inviteError } = await admin.rpc("create_student_invitation", {
     p_student_id: studentId,
-    p_email: student.email
-  } as never);
+    p_token_hash: tokenHash,
+    p_expires_at: expiresAt,
+    p_created_by: auth.user.id
+  });
+  if (inviteError) return json("ساخت لینک انجام نشد. وضعیت پرونده یا تنظیمات پایگاه داده را بررسی کنید.", 409);
 
-  if (linkError) {
-    return json(
-      "دعوت‌نامه ارسال شد، اما اتصال خودکار کامل نشد. پس از بررسی حساب، از گزینه «اتصال حساب» استفاده کنید.",
-      202
-    );
-  }
-
-  return NextResponse.json({ message: "دعوت‌نامه ارسال و حساب هنرجو به پرونده متصل شد." });
+  const inviteUrl = new URL("/activate-student", origin.origin);
+  inviteUrl.searchParams.set("token", token);
+  return json("لینک فعال‌سازی ۴۸ ساعته ساخته شد. لینک قبلی این هنرجو باطل شده است.", 200, {
+    inviteUrl: inviteUrl.toString(),
+    expiresAt
+  });
 }

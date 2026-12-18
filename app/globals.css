@@ -2333,3 +2333,14 @@ body[data-theme="dark"] .sports-quick-program-modal .student-modal-actions{backg
   .sports-quick-program-modal .student-form-grid input,.sports-quick-program-modal .student-form-grid textarea,.sports-quick-program-modal .form-select-trigger,.sports-quick-program-modal .numeric-wheel-trigger{padding-inline:7px;font-size:9.5px}
   .sports-quick-program-modal .sports-specialty-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+.student-invite-link{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;width:min(100%,340px);margin-top:5px}
+.student-invite-link input{width:100%;min-width:0;height:32px;padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--text);font-size:9px}
+.student-invite-link .student-edit-button{white-space:nowrap}
+.student-invite-link a{grid-column:1/-1;display:inline-flex;align-items:center;gap:5px;color:var(--purple);font-size:9px;text-decoration:none}
+.student-portal-header .signout-button{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);font-size:11px}
+@media(max-width:560px){.student-invite-link{width:min(100%,280px)}.student-portal-header{align-items:flex-start}.student-portal-header .signout-button{padding:8px 9px}}
+
+.auth-mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;margin:0 0 18px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.auth-mode-switch button{min-height:36px;border:0;border-radius:7px;background:transparent;color:var(--muted);font:inherit;font-size:12px;cursor:pointer}
+.auth-mode-switch button.active{background:var(--panel);color:var(--text);box-shadow:0 1px 5px #0002}

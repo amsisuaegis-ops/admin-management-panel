@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { Search, UserPlus, Users, UserCheck, PauseCircle, GraduationCap, Pencil, X, Save, AlertCircle } from "lucide-react";
 import type { Tables } from "@/lib/supabase/database.types";
 import { saveStudent } from "@/app/students/actions";
-import StudentLinkButton from "@/components/students/student-link-button";
 import StudentInviteButton from "@/components/students/student-invite-button";
 import FormSelect from "@/components/shared/form-select";
 
@@ -115,7 +114,7 @@ export default function StudentsManager({ initialStudents, loadError }: { initia
             <thead><tr><th>هنرجو</th><th>کد پرونده</th><th>شماره تماس</th><th>وضعیت</th><th>تاریخ ثبت</th><th>عملیات</th></tr></thead>
             <tbody>
               {filtered.length ? filtered.map((student) => <tr key={student.id}>
-                <td><div className="person-cell"><div className="person-avatar lavender">{initials(student)}</div><div className="student-identity"><strong>{student.first_name} {student.last_name}</strong><small>{student.email || "ایمیل ثبت نشده"}</small>{student.auth_user_id ? <small className="student-account-linked">حساب هنرجو متصل است</small> : student.email && <><StudentLinkButton studentId={student.id} hasEmail={true}/><StudentInviteButton studentId={student.id}/></>}</div></div></td>
+                <td><div className="person-cell"><div className="person-avatar lavender">{initials(student)}</div><div className="student-identity"><strong>{student.first_name} {student.last_name}</strong><small>ورود با کد هنرجویی</small>{student.auth_user_id ? <small className="student-account-linked">حساب هنرجو فعال است</small> : student.status === "active" ? <StudentInviteButton studentId={student.id}/> : <small>برای عضویت غیرفعال لینک ساخته نمی‌شود</small>}</div></div></td>
                 <td className="student-code" dir="ltr">{student.student_code}</td>
                 <td dir="ltr" className="student-phone">{student.phone}</td>
                 <td><span className={`status-pill ${statusClasses[student.status]}`}>{statusLabels[student.status]}</span></td>
@@ -137,7 +136,6 @@ export default function StudentsManager({ initialStudents, loadError }: { initia
               <label>نام *<input name="first_name" required maxLength={80} defaultValue={editing?.first_name ?? ""} placeholder="نام هنرجو"/></label>
               <label>نام خانوادگی *<input name="last_name" required maxLength={100} defaultValue={editing?.last_name ?? ""} placeholder="نام خانوادگی"/></label>
               <label>شماره تماس *<input name="phone" required maxLength={24} inputMode="tel" dir="ltr" defaultValue={editing?.phone ?? ""} placeholder="+98..."/></label>
-              <label>ایمیل<input name="email" type="email" maxLength={254} dir="ltr" defaultValue={editing?.email ?? ""} placeholder="name@example.com"/></label>
               <label>تاریخ تولد<input name="birth_date" type="date" defaultValue={editing?.birth_date ?? ""}/></label>
               <label>وضعیت عضویت<FormSelect name="status" defaultValue={editing?.status ?? "active"} options={[{ value: "active", label: "فعال" }, { value: "paused", label: "متوقف" }, { value: "graduated", label: "فارغ‌التحصیل" }]}/></label>
               <label>نام تماس اضطراری<input name="emergency_contact_name" maxLength={120} defaultValue={editing?.emergency_contact_name ?? ""} placeholder="نام و نسبت"/></label>

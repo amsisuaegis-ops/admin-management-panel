@@ -34,7 +34,7 @@ function formatDate(value: string) {
   const [year, month, day] = value.slice(0, 10).split("-").map(Number);
   return new Intl.DateTimeFormat("fa-IR", {
     year: "numeric",
-    month: "long",
+    month: "short",
     day: "numeric",
   }).format(new Date(year, month - 1, day));
 }
@@ -56,7 +56,7 @@ export default function StudentTraining({
     <main className="student-portal" dir="rtl">
       <header className="student-portal-header">
         <div className="student-portal-brand">
-          <span className="student-portal-mark"><Dumbbell size={17} /></span>
+          <span className="student-portal-mark"><Dumbbell size={16} /></span>
           <div>
             <span className="eyebrow">فضای اختصاصی هنرجو</span>
             <h1>برنامه تمرینی من</h1>
@@ -77,7 +77,7 @@ export default function StudentTraining({
             return (
               <section className="panel student-portal-program" key={program.id}>
                 <div className="student-portal-program-heading">
-                  <div className="training-style-icon"><Dumbbell size={18} /></div>
+                  <div className="training-style-icon"><Dumbbell size={16} /></div>
                   <div className="student-portal-program-title">
                     <div className="student-portal-program-kicker">
                       <span>{program.sports_styles?.name ?? "سبک ورزشی"}</span>
@@ -98,15 +98,15 @@ export default function StudentTraining({
 
                 {(program.starts_on || program.ends_on) ? (
                   <div className="student-portal-dates">
-                    <CalendarDays size={14} />
-                    {program.starts_on ? <span>شروع: {formatDate(program.starts_on)}</span> : null}
-                    {program.ends_on ? <span>پایان: {formatDate(program.ends_on)}</span> : null}
+                    <CalendarDays size={13} />
+                    {program.starts_on ? <span>شروع {formatDate(program.starts_on)}</span> : null}
+                    {program.ends_on ? <span>پایان {formatDate(program.ends_on)}</span> : null}
                   </div>
                 ) : null}
 
                 <div className="student-portal-exercises-heading">
-                  <div><ListChecks size={16} /><h3>تمرین‌های برنامه</h3></div>
-                  <span>{exercises.length.toLocaleString("fa-IR")} تمرین · ثبت روزانه</span>
+                  <div><ListChecks size={15} /><h3>تمرین‌ها</h3></div>
+                  <span>{exercises.length.toLocaleString("fa-IR")} مورد · تیک روزانه</span>
                 </div>
 
                 {exercises.length ? (
@@ -116,31 +116,30 @@ export default function StudentTraining({
                         .filter((completion) => completion.exercise_id === exercise.id)
                         .map((completion) => completion.completed_on.slice(0, 10));
                       return (
-                        <article className="student-portal-exercise" key={exercise.id}>
+                        <article className="student-portal-exercise" key={exercise.id} title={exercise.instructions ?? undefined}>
                           <div className="student-portal-exercise-number">{(index + 1).toLocaleString("fa-IR")}</div>
                           <div className="student-portal-exercise-main">
                             <h3>{exercise.name}</h3>
-                            {exercise.instructions ? <p>{exercise.instructions}</p> : null}
                             <div className="student-portal-exercise-meta">
-                              <span><Repeat2 size={13} />{exercise.sets_count.toLocaleString("fa-IR")} ست</span>
+                              <span><Repeat2 size={12} />{exercise.sets_count.toLocaleString("fa-IR")} ست</span>
                               {exercise.reps_count ? <span>{exercise.reps_count.toLocaleString("fa-IR")} تکرار</span> : null}
-                              {exercise.duration_seconds ? <span><Clock3 size={13} />{exercise.duration_seconds.toLocaleString("fa-IR")} ثانیه</span> : null}
-                              {exercise.rest_seconds > 0 ? <span><Activity size={13} />استراحت {exercise.rest_seconds.toLocaleString("fa-IR")} ثانیه</span> : null}
+                              {exercise.duration_seconds ? <span><Clock3 size={12} />{exercise.duration_seconds.toLocaleString("fa-IR")} ثانیه</span> : null}
+                              {exercise.rest_seconds > 0 ? <span><Activity size={12} />استراحت {exercise.rest_seconds.toLocaleString("fa-IR")} ثانیه</span> : null}
                             </div>
-                            <ExerciseCompletionToggle
-                              exerciseId={exercise.id}
-                              completedDates={completedDates}
-                              startsOn={program.starts_on}
-                              endsOn={program.ends_on}
-                              interactive={interactive}
-                            />
                           </div>
+                          <ExerciseCompletionToggle
+                            exerciseId={exercise.id}
+                            completedDates={completedDates}
+                            startsOn={program.starts_on}
+                            endsOn={program.ends_on}
+                            interactive={interactive}
+                          />
                         </article>
                       );
                     })}
                   </div>
                 ) : (
-                  <div className="student-portal-no-exercises">هنوز تمرینی برای این برنامه ثبت نشده است.</div>
+                  <div className="student-portal-no-exercises">تمرینی برای این برنامه ثبت نشده است.</div>
                 )}
               </section>
             );
@@ -148,9 +147,9 @@ export default function StudentTraining({
         </div>
       ) : (
         <section className="panel student-portal-empty">
-          <Dumbbell size={28} />
-          <h2>هنوز برنامه‌ای برای شما منتشر نشده</h2>
-          <p>پس از اختصاص و انتشار برنامه توسط مربی، تمرین‌ها در همین صفحه نمایش داده می‌شوند.</p>
+          <Dumbbell size={26} />
+          <h2>هنوز برنامه‌ای منتشر نشده</h2>
+          <p>پس از انتشار برنامه توسط مربی، تمرین‌ها اینجا نمایش داده می‌شوند.</p>
         </section>
       )}
     </main>

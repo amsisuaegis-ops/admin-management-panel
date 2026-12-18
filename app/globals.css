@@ -2614,3 +2614,21 @@ body[data-theme="dark"] .student-preview-banner{background:#111c1b;border-color:
  .exercise-completion{min-height:30px;font-size:10px}
  .student-activity-grid-footer-note{width:100%;margin:3px 0 0}
 }
+
+
+.announcement-preview{display:block;max-width:520px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.announcement-modal-backdrop{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:18px;background:rgba(12,15,24,.58);backdrop-filter:blur(3px)}
+.announcement-modal{width:min(620px,100%);max-height:min(88vh,820px);overflow:auto;padding:22px;border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.25)}
+.announcement-modal-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding-bottom:17px;border-bottom:1px solid var(--line)}
+.announcement-modal-heading h2{font-size:17px;margin:0 0 6px}
+.announcement-modal-heading p{font-size:11px;color:var(--muted);margin:0;line-height:1.8}
+.announcement-form{display:grid;gap:15px;padding-top:18px}
+.announcement-form>label{display:grid;gap:7px;font-size:11px;font-weight:700;color:var(--text)}
+.announcement-form input:not([type=hidden]),.announcement-form textarea{width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);padding:11px 12px;font:inherit;font-size:12px;outline:none}
+.announcement-form textarea{resize:vertical;line-height:2}
+.announcement-form input:focus,.announcement-form textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px color-mix(in srgb,var(--purple) 13%,transparent)}
+.announcement-form-note{padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--muted);font-size:10px;line-height:1.9}
+.announcement-form-actions{display:flex;justify-content:flex-end;gap:9px;padding-top:5px}
+body[data-theme="dark"] .announcement-modal{background:#151b27;border-color:#303b4b}
+body[data-theme="dark"] .announcement-form input:not([type=hidden]),body[data-theme="dark"] .announcement-form textarea,body[data-theme="dark"] .announcement-form-note{background:#10151e;border-color:#303b4b;color:#e7ebf2}
+@media(max-width:640px){.announcement-modal{padding:16px}.announcement-preview{max-width:220px}.announcement-modal-backdrop{padding:10px}}

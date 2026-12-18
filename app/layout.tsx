@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="fa" dir="rtl">
-      <body className={vazirmatn.variable}>{children}</body>
+      <body className={vazirmatn.variable} data-theme="dark">{children}</body>
     </html>
   );
 }

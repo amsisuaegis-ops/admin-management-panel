@@ -1,5 +1,6 @@
 -- Operational announcements with draft, published and archived states.
 insert into public.app_permissions (permission_key, module, description) values
+  ('announcements.read', 'announcements', 'مشاهده اعلان‌ها'),
   ('announcements.create', 'announcements', 'ایجاد اعلان'),
   ('announcements.update', 'announcements', 'ویرایش و انتشار اعلان')
 on conflict (permission_key) do nothing;
@@ -7,7 +8,9 @@ on conflict (permission_key) do nothing;
 insert into public.app_role_permissions (role_id, permission_id)
 select r.id, p.id
 from public.app_roles r
-join public.app_permissions p on p.permission_key in ('announcements.create', 'announcements.update')
+join public.app_permissions p on p.permission_key in (
+  'announcements.read', 'announcements.create', 'announcements.update'
+)
 where r.code in ('super_admin', 'admin', 'manager')
 on conflict do nothing;
 

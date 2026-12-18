@@ -42,6 +42,7 @@ export default function AnnouncementsManager({
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<"all" | Announcement["status"]>("all");
   const [editing, setEditing] = useState<Announcement | null>(null);
+  const [statusDraft, setStatusDraft] = useState<"draft" | "published">("draft");
   const [modalOpen, setModalOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
@@ -58,6 +59,7 @@ export default function AnnouncementsManager({
 
   function openCreate() {
     setEditing(null);
+    setStatusDraft("draft");
     setErrorMessage("");
     setMessage("");
     setModalOpen(true);
@@ -65,6 +67,7 @@ export default function AnnouncementsManager({
 
   function openEdit(item: Announcement) {
     setEditing(item);
+    setStatusDraft(item.status === "published" ? "published" : "draft");
     setErrorMessage("");
     setMessage("");
     setModalOpen(true);
@@ -156,10 +159,7 @@ export default function AnnouncementsManager({
             {editing && <input type="hidden" name="id" value={editing.id}/>}
             <label>عنوان اعلان<input name="title" required minLength={2} maxLength={120} defaultValue={editing?.title ?? ""} placeholder="مثلاً اطلاعیه تغییر ساعت کلاس‌ها"/></label>
             <label>متن اعلان<textarea name="body" required minLength={2} maxLength={5000} rows={6} defaultValue={editing?.body ?? ""} placeholder="متن کامل اطلاعیه را بنویسید..."/></label>
-            <label>وضعیت انتشار<FormSelect value={editing?.status === "published" ? "published" : "draft"} onValueChange={value => {
-              const select = document.getElementById("announcement-status") as HTMLInputElement | null;
-              if (select) select.value = value;
-            }} ariaLabel="وضعیت انتشار" options={[{value:"draft",label:"پیش‌نویس"},{value:"published",label:"انتشار اعلان"}]}/><input id="announcement-status" type="hidden" name="status" value={editing?.status === "published" ? "published" : "draft"}/></label>
+            <label>وضعیت انتشار<FormSelect name="status" value={statusDraft} onValueChange={value => setStatusDraft(value as "draft" | "published")} ariaLabel="وضعیت انتشار" options={[{value:"draft",label:"پیش‌نویس"},{value:"published",label:"انتشار اعلان"}]}/></label>
             <div className="announcement-form-note">اعلان منتشرشده در این نسخه در فهرست مدیریت ثبت می‌شود؛ ارسال پیامک، ایمیل یا پوش نوتیفیکیشن هنوز فعال نیست.</div>
             {errorMessage && <div className="student-alert student-alert-error" role="alert">{errorMessage}</div>}
             <div className="announcement-form-actions"><button className="button button-light" type="button" onClick={() => setModalOpen(false)} disabled={isPending}>انصراف</button><button className="button button-primary" type="submit" disabled={isPending}>{isPending ? "در حال ذخیره..." : editing ? "ذخیره تغییرات" : "ثبت اعلان"}</button></div>

@@ -62,6 +62,10 @@ begin
     raise exception 'not_authenticated';
   end if;
 
+  if p_completed is null then
+    raise exception 'invalid_completion_state';
+  end if;
+
   if p_timezone is null or char_length(p_timezone) > 100
      or not exists (
        select 1 from pg_catalog.pg_timezone_names

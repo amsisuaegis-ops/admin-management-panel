@@ -10,6 +10,7 @@ declare
   v_class_status text;
   v_student_status text;
   v_active_count integer;
+  v_needs_capacity_check boolean;
 begin
   if auth.uid() is null or not private.has_permission('classes.update') then
     raise exception 'برای مدیریت عضویت کلاس مجوز کافی ندارید.';
@@ -54,7 +55,13 @@ begin
 
     -- Re-activation and inserts must respect capacity. Pausing/completing
     -- an existing active enrollment does not consume additional capacity.
-    if tg_op = 'INSERT' or old.status <> 'active' then
+    if tg_op = 'INSERT' then
+      v_needs_capacity_check := true;
+    else
+      v_needs_capacity_check := old.status <> 'active';
+    end if;
+
+    if v_needs_capacity_check then
       select count(*)
         into v_active_count
       from public.class_students

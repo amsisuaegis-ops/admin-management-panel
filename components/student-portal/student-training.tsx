@@ -1,4 +1,4 @@
-import { Activity, CalendarDays, Clock3, Dumbbell, ListChecks, Repeat2 } from "lucide-react";
+import { Activity, CalendarDays, Clock3, Dumbbell, Info, ListChecks, Repeat2 } from "lucide-react";
 import SignOutButton from "@/components/auth/sign-out-button";
 import ProgramDayCounter from "@/components/student-portal/program-day-counter";
 import StudentActivityGrid from "@/components/student-portal/student-activity-grid";
@@ -116,16 +116,24 @@ export default function StudentTraining({
                         .filter((completion) => completion.exercise_id === exercise.id)
                         .map((completion) => completion.completed_on.slice(0, 10));
                       return (
-                        <article className="student-portal-exercise" key={exercise.id} title={exercise.instructions ?? undefined}>
+                        <article className="student-portal-exercise" key={exercise.id}>
                           <div className="student-portal-exercise-number">{(index + 1).toLocaleString("fa-IR")}</div>
                           <div className="student-portal-exercise-main">
                             <h3>{exercise.name}</h3>
                             <div className="student-portal-exercise-meta">
-                              <span><Repeat2 size={12} />{exercise.sets_count.toLocaleString("fa-IR")} ست</span>
-                              {exercise.reps_count ? <span>{exercise.reps_count.toLocaleString("fa-IR")} تکرار</span> : null}
-                              {exercise.duration_seconds ? <span><Clock3 size={12} />{exercise.duration_seconds.toLocaleString("fa-IR")} ثانیه</span> : null}
-                              {exercise.rest_seconds > 0 ? <span><Activity size={12} />استراحت {exercise.rest_seconds.toLocaleString("fa-IR")} ثانیه</span> : null}
+                              <span className="exercise-meta-sets"><Repeat2 size={12} />{exercise.sets_count.toLocaleString("fa-IR")} ست</span>
+                              {exercise.reps_count ? <span className="exercise-meta-reps">{exercise.reps_count.toLocaleString("fa-IR")} تکرار</span> : null}
+                              {exercise.duration_seconds ? <span className="exercise-meta-duration"><Clock3 size={12} />{exercise.duration_seconds.toLocaleString("fa-IR")} ثانیه</span> : null}
+                              {exercise.rest_seconds > 0 ? <span className="exercise-meta-rest"><Activity size={12} />استراحت {exercise.rest_seconds.toLocaleString("fa-IR")} ثانیه</span> : null}
                             </div>
+                            {exercise.instructions ? (
+                              <details className="student-portal-exercise-details">
+                                <summary aria-label={"نمایش توضیحات " + exercise.name} title="توضیحات تمرین">
+                                  <Info size={14} aria-hidden="true" />
+                                </summary>
+                                <p>{exercise.instructions}</p>
+                              </details>
+                            ) : null}
                           </div>
                           <ExerciseCompletionToggle
                             exerciseId={exercise.id}

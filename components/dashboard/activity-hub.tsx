@@ -43,12 +43,13 @@ const routeByLabel: Record<string, string> = {
   "یادآوری‌ها": "/reminders",
   "تبلیغات و بنرها": "/banners",
   "تلگرام": "/telegram",
+  "سفارش‌ها": "/orders",
   "گزارش‌ها": "/reports",
   "تنظیمات سایت": "/settings",
+  "تنظیمات": "/settings",
   "کاربران": "/users",
   "نقش‌ها و دسترسی‌ها": "/roles",
   "پروژه‌ها": "/projects",
-  "سفارش‌ها": "/orders",
   "ماژول‌ها": "/modules",
   "فعالیت‌ها": "/activity"
 };

@@ -61,6 +61,8 @@ function redirectWithCookies(
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const isLoginPage = pathname === "/login";
+  const isPublicMetadata = ["/robots.txt", "/sitemap.xml", "/favicon.ico", "/manifest.webmanifest"].includes(pathname);
+  if (isPublicMetadata) return NextResponse.next({ request });
   const isAuthCallback = pathname.startsWith("/auth/callback");
   const isStudentActivation = pathname === "/activate-student";
   const isStudentRedeemApi = pathname === "/api/student-invitations/redeem";

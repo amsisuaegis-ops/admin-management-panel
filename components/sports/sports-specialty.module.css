@@ -1,49 +1,43 @@
 .specialtyGroup {
   min-width: 0;
-  padding: 16px;
-  border: 1px solid color-mix(in srgb, #22d3ee 34%, var(--line));
-  border-radius: 16px;
-  background:
-    radial-gradient(circle at 100% 0%, color-mix(in srgb, #22d3ee 9%, transparent), transparent 42%),
-    linear-gradient(135deg, color-mix(in srgb, var(--surface) 94%, #22d3ee), color-mix(in srgb, var(--surface) 97%, #8b5cf6));
-  box-shadow: inset 0 1px 0 #ffffff18, 0 8px 24px #080b1810;
+  padding: 9px;
+  border: 1px solid color-mix(in srgb, #22d3ee 22%, var(--line));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface) 97%, #22d3ee);
+  box-shadow: none;
 }
 
 .specialtyHeading {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: 6px;
+  margin-bottom: 7px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid color-mix(in srgb, #22d3ee 18%, var(--line));
 }
 
 .specialtyHeading strong {
-  font-size: 12px;
-  font-weight: 800;
-  color: var(--text);
-}
-
-.specialtyHeading span {
   font-size: 10px;
-  color: var(--muted);
+  font-weight: 750;
+  color: var(--text);
 }
 
 .specialtyGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: start;
-  gap: 12px;
+  gap: 7px;
 }
 
 .specialtyField {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
   min-width: 0;
   color: var(--text);
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.6;
+  font-size: 9px;
+  font-weight: 650;
+  line-height: 1.45;
 }
 
 .specialtyField :global(.form-select-control) {
@@ -53,154 +47,132 @@
 
 .specialtyTrigger {
   width: 100%;
-  min-height: 48px;
-  padding: 0 13px;
-  border: 1px solid color-mix(in srgb, #22d3ee 30%, var(--line));
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--surface) 94%, #22d3ee);
+  min-height: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid color-mix(in srgb, #22d3ee 20%, var(--line));
+  border-radius: 8px;
+  background: var(--surface);
   color: var(--text);
-  font-size: 12px;
-  font-weight: 650;
-  box-shadow: inset 0 1px 0 #ffffff18, 0 3px 10px #0206170a;
+  font-size: 10px;
+  font-weight: 600;
+  box-shadow: none;
 }
 
 .specialtyTrigger:hover:not(:disabled),
 .specialtyTrigger[aria-expanded="true"] {
-  border-color: #22d3ee;
-  background: color-mix(in srgb, var(--surface) 88%, #22d3ee);
-  box-shadow: 0 0 0 3px #22d3ee18, 0 5px 14px #02061710;
+  border-color: color-mix(in srgb, #22d3ee 58%, var(--line));
+  background: color-mix(in srgb, var(--surface) 96%, #22d3ee);
+  box-shadow: 0 0 0 2px #22d3ee12;
 }
 
 .specialtyTrigger:focus-visible {
-  outline: 2px solid #22d3ee;
-  outline-offset: 2px;
+  outline: 2px solid #22d3ee88;
+  outline-offset: 1px;
 }
 
 .specialtyPopover {
   z-index: 260 !important;
-  width: max(var(--radix-popover-trigger-width), min(230px, calc(100vw - 28px)));
-  max-width: calc(100vw - 28px);
-  max-height: min(var(--radix-popover-content-available-height, 48dvh), 48dvh, 340px);
+  width: max(var(--radix-popover-trigger-width), min(210px, calc(100vw - 24px)));
+  max-width: calc(100vw - 24px);
+  max-height: min(var(--radix-popover-content-available-height, 48dvh), 48dvh, 320px);
   overflow: hidden;
-  border: 1px solid #22d3ee70;
-  border-radius: 14px;
+  border: 1px solid #22d3ee55;
+  border-radius: 11px;
   background: var(--surface);
-  box-shadow: 0 18px 46px #02061745, 0 0 22px #22d3ee18;
+  box-shadow: 0 12px 28px #02061728;
 }
 
 .specialtyPopover :global(.form-select-panel) {
   max-height: inherit;
-  padding: 7px;
+  padding: 5px;
   background: var(--surface);
 }
 
 .specialtyPopover :global(.form-select-options) {
-  gap: 4px;
-  max-height: min(calc(var(--radix-popover-content-available-height, 48dvh) - 18px), 42dvh, 300px);
-  padding: 2px;
+  gap: 2px;
+  max-height: min(calc(var(--radix-popover-content-available-height, 48dvh) - 12px), 42dvh, 280px);
+  padding: 1px;
 }
 
 .specialtyPopover :global(.form-select-option) {
-  min-height: 42px;
-  padding: 9px 12px;
+  min-height: 34px;
+  padding: 6px 9px;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: 7px;
   background: transparent;
   color: var(--text);
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 600;
   transition: background .12s ease, border-color .12s ease;
 }
 
 .specialtyPopover :global(.form-select-option:hover),
-.specialtyPopover :global(.form-select-option.is-active) {
-  border-color: #22d3ee55;
-  background: #22d3ee12;
-}
-
+.specialtyPopover :global(.form-select-option.is-active),
 .specialtyPopover :global(.form-select-option.is-selected) {
-  border-color: #22d3ee66;
-  background: #22d3ee18;
+  border-color: #22d3ee44;
+  background: #22d3ee12;
   color: var(--text);
 }
 
-/* Keep the selected state clear through the row highlight, without a checkmark. */
 .specialtyPopover :global(.form-select-option.is-selected > svg) {
   display: none;
 }
 
 @media (max-width: 560px) {
-  .specialtyGroup {
-    padding: 12px;
-    border-radius: 13px;
-  }
-
-  .specialtyHeading {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 3px;
-    margin-bottom: 11px;
-  }
-
   .specialtyGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 11px 9px;
-  }
-
-  .specialtyField {
-    font-size: 10px;
-    gap: 6px;
-  }
-
-  .specialtyTrigger {
-    min-height: 44px;
-    padding-inline: 10px;
-    font-size: 11px;
+    gap: 7px 8px;
   }
 }
 
 @media (max-width: 360px) {
   .specialtyGrid {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .specialtyTrigger {
+    padding-inline: 6px;
+    font-size: 9px;
   }
 }
 
 :global(body[data-theme="dark"]) .specialtyGroup {
-  border-color: #22d3ee55;
-  background:
-    radial-gradient(circle at 100% 0%, #22d3ee12, transparent 42%),
-    linear-gradient(135deg, #111f32, #171b31);
-  box-shadow: inset 0 1px 0 #ffffff0a, 0 8px 24px #0003;
+  border-color: #22d3ee35;
+  background: #111d2d;
+  box-shadow: none;
 }
 
 :global(body[data-theme="dark"]) .specialtyTrigger {
-  border-color: #22d3ee55;
-  background: #111f32;
-  color: #e8faff;
+  border-color: #385064;
+  background: #0d1827;
+  color: #e4edf7;
 }
 
 :global(body[data-theme="dark"]) .specialtyTrigger:hover:not(:disabled),
 :global(body[data-theme="dark"]) .specialtyTrigger[aria-expanded="true"] {
-  border-color: #22d3ee;
-  background: #153047;
+  border-color: #22d3ee88;
+  background: #142536;
+  box-shadow: 0 0 0 2px #22d3ee12;
 }
 
 :global(body[data-theme="dark"]) .specialtyPopover {
-  border-color: #22d3ee77;
-  background: #101b2e;
+  border-color: #34566b;
+  background: #101b2b;
+  box-shadow: 0 14px 32px #0007;
 }
 
 :global(body[data-theme="dark"]) .specialtyPopover :global(.form-select-panel) {
-  background: #101b2e;
+  background: #101b2b;
 }
 
 :global(body[data-theme="dark"]) .specialtyPopover :global(.form-select-option) {
-  color: #e8faff;
+  color: #e4edf7;
 }
 
 :global(body[data-theme="dark"]) .specialtyPopover :global(.form-select-option.is-selected),
 :global(body[data-theme="dark"]) .specialtyPopover :global(.form-select-option.is-active) {
-  border-color: #22d3ee66;
-  background: #22d3ee20;
-  color: #e8faff;
+  border-color: #22d3ee55;
+  background: #22d3ee18;
+  color: #e4edf7;
 }

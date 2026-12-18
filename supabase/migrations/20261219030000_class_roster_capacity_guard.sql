@@ -85,7 +85,7 @@ for each row execute function private.guard_class_student_enrollment();
 
 -- The application only needs to read roster rows and change enrollment status.
 -- New enrollments must go through enroll_student_in_class().
-revoke all on public.class_students from anon, authenticated;
+revoke all on public.class_students from public, anon, authenticated;
 grant select, update (status) on public.class_students to authenticated;
 
 comment on function private.guard_class_student_enrollment() is

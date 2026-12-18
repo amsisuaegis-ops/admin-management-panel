@@ -33,9 +33,13 @@ function formatDate(value: string) {
 
 export default function AnnouncementsManager({
   initialAnnouncements,
+  canCreate,
+  canUpdate,
   loadError
 }: {
   initialAnnouncements: Announcement[];
+  canCreate: boolean;
+  canUpdate: boolean;
   loadError: string | null;
 }) {
   const router = useRouter();
@@ -114,7 +118,7 @@ export default function AnnouncementsManager({
           <h1>مدیریت اعلان‌ها</h1>
           <p>اعلان‌های داخلی را ایجاد کنید، منتشر کنید یا برای حفظ سوابق بایگانی کنید.</p>
         </div>
-        <button className="button button-primary" type="button" onClick={openCreate}><FilePlus2 size={16}/> اعلان جدید</button>
+        {canCreate && <button className="button button-primary" type="button" onClick={openCreate}><FilePlus2 size={16}/> اعلان جدید</button>}
       </div>
 
       {message && <div className="student-alert student-alert-success" role="status"><CheckCircle2 size={16}/>{message}</div>}
@@ -144,7 +148,7 @@ export default function AnnouncementsManager({
                 <td><span className={`status-pill ${classes[item.status]}`}>{labels[item.status]}</span></td>
                 <td className="time-cell">{item.published_at ? formatDate(item.published_at) : "—"}</td>
                 <td className="time-cell">{formatDate(item.updated_at)}</td>
-                <td><div className="term-actions"><button className="student-edit-button" type="button" onClick={() => openEdit(item)} disabled={item.status === "archived" || isPending}><Pencil size={14}/> ویرایش</button>{item.status !== "archived" && <button className="term-archive-button" type="button" onClick={() => archive(item)} disabled={isPending} aria-label={`بایگانی اعلان ${item.title}`}><Archive size={14}/> بایگانی</button>}</div></td>
+                <td><div className="term-actions">{canUpdate && <><button className="student-edit-button" type="button" onClick={() => openEdit(item)} disabled={item.status === "archived" || isPending}><Pencil size={14}/> ویرایش</button>{item.status !== "archived" && <button className="term-archive-button" type="button" onClick={() => archive(item)} disabled={isPending} aria-label={`بایگانی اعلان ${item.title}`}><Archive size={14}/> بایگانی</button>}</>}</div></td>
               </tr>) : <tr><td colSpan={5} className="empty-search">{loadError ? "اطلاعات اعلان‌ها در دسترس نیست." : query || status !== "all" ? "اعلانی با این مشخصات پیدا نشد." : "هنوز اعلانی ثبت نشده است."}</td></tr>}
             </tbody>
           </table>

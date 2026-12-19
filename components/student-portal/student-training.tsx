@@ -147,7 +147,7 @@ export default function StudentTraining({
                               {exercise.rest_seconds > 0 ? <span className="exercise-meta-rest"><Activity size={12} />استراحت {exercise.rest_seconds.toLocaleString("fa-IR")} ثانیه</span> : null}
                               {exercise.active_days ? <span className="exercise-meta-days"><CalendarDays size={12} />{exercise.active_days.toLocaleString("fa-IR")} روز برنامه</span> : null}
                             </div>
-                            {exerciseEnd ? <ProgramDayCounter compact startsOn={exerciseStart} endsOn={exerciseEnd} completedDates={completedDates} /> : null}
+                            {exerciseEnd ? <ProgramDayCounter compactView startsOn={exerciseStart} endsOn={exerciseEnd} completedDates={completedDates} /> : null}
                             {exercise.instructions ? (
                               <details className="student-portal-exercise-details">
                                 <summary aria-label={"نمایش توضیحات " + exercise.name} title="توضیحات تمرین">

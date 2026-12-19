@@ -13,6 +13,7 @@ type Exercise = {
   reps_count: number | null;
   duration_seconds: number | null;
   rest_seconds: number;
+  active_days: number | null;
 };
 
 type Program = {
@@ -21,6 +22,7 @@ type Program = {
   description: string | null;
   starts_on: string | null;
   ends_on: string | null;
+  created_at: string;
   sports_styles: { name: string } | null;
   training_exercises: Exercise[];
 };
@@ -30,6 +32,13 @@ type Completion = {
   program_id: string;
   completed_on: string;
 };
+
+function addCalendarDays(value: string, amount: number) {
+  const [year, month, day] = value.slice(0, 10).split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  date.setUTCDate(date.getUTCDate() + amount);
+  return date.toISOString().slice(0, 10);
+}
 
 function formatDate(value: string) {
   const [year, month, day] = value.slice(0, 10).split("-").map(Number);
@@ -119,6 +128,13 @@ export default function StudentTraining({
                       const completedDates = programCompletions
                         .filter((completion) => completion.exercise_id === exercise.id)
                         .map((completion) => completion.completed_on.slice(0, 10));
+                      const exerciseStart = (program.starts_on ?? program.created_at).slice(0, 10);
+                      const configuredExerciseEnd = exercise.active_days
+                        ? addCalendarDays(exerciseStart, exercise.active_days - 1)
+                        : program.ends_on?.slice(0, 10) ?? null;
+                      const exerciseEnd = program.ends_on && configuredExerciseEnd
+                        ? (program.ends_on.slice(0, 10) < configuredExerciseEnd ? program.ends_on.slice(0, 10) : configuredExerciseEnd)
+                        : configuredExerciseEnd ?? program.ends_on?.slice(0, 10) ?? null;
                       return (
                         <article className="student-portal-exercise" key={exercise.id}>
                           <div className="student-portal-exercise-number">{(index + 1).toLocaleString("fa-IR")}</div>
@@ -129,7 +145,9 @@ export default function StudentTraining({
                               {exercise.reps_count ? <span className="exercise-meta-reps">{exercise.reps_count.toLocaleString("fa-IR")} تکرار</span> : null}
                               {exercise.duration_seconds ? <span className="exercise-meta-duration"><Clock3 size={12} />{exercise.duration_seconds.toLocaleString("fa-IR")} ثانیه</span> : null}
                               {exercise.rest_seconds > 0 ? <span className="exercise-meta-rest"><Activity size={12} />استراحت {exercise.rest_seconds.toLocaleString("fa-IR")} ثانیه</span> : null}
+                              {exercise.active_days ? <span className="exercise-meta-days"><CalendarDays size={12} />{exercise.active_days.toLocaleString("fa-IR")} روز برنامه</span> : null}
                             </div>
+                            {exerciseEnd ? <ProgramDayCounter compact startsOn={exerciseStart} endsOn={exerciseEnd} completedDates={completedDates} /> : null}
                             {exercise.instructions ? (
                               <details className="student-portal-exercise-details">
                                 <summary aria-label={"نمایش توضیحات " + exercise.name} title="توضیحات تمرین">
@@ -142,8 +160,8 @@ export default function StudentTraining({
                           <ExerciseCompletionToggle
                             exerciseId={exercise.id}
                             completedDates={completedDates}
-                            startsOn={program.starts_on}
-                            endsOn={program.ends_on}
+                            startsOn={exerciseStart}
+                            endsOn={exerciseEnd}
                             interactive={interactive}
                             previewOnly={previewOnly}
                           />

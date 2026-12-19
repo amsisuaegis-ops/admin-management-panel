@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, type FormEvent } from "react";
+import { useEffect, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Dumbbell, Plus, Pencil, Power, Save, X, Trash2, AlertCircle, Swords, Activity, Sparkles } from "lucide-react";
 import AnchoredPopover from "@/components/shared/anchored-popover";
@@ -87,6 +87,19 @@ export default function SportsManager({ styles, students, loadError }: { styles:
   const [pending, startTransition] = useTransition();
   const selectedQuickStudent = students.find(student => student.id === quickStudentId) ?? null;
   const isCalisthenics = quickStyleName.includes("کلیستنیکس");
+
+  // Lock the page behind the program editor; only the dialog itself may scroll.
+  useEffect(() => {
+    if (!quickStyleId) return;
+    const bodyOverflow = document.body.style.overflow;
+    const rootOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = bodyOverflow;
+      document.documentElement.style.overflow = rootOverflow;
+    };
+  }, [quickStyleId]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, type CSSProperties } from "react";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const CIRCLE_RADIUS = 39;
@@ -134,6 +134,17 @@ export default function ProgramDayCounter({
               r={CIRCLE_RADIUS}
               strokeDasharray={`${progressLength} ${CIRCLE_CIRCUMFERENCE}`}
               transform="rotate(-90 50 50)"
+            />
+          ) : null}
+          {progressLength > 0 ? (
+            <circle
+              className="program-day-progress-beam"
+              cx="50"
+              cy="50"
+              r={CIRCLE_RADIUS}
+              strokeDasharray={`5 ${CIRCLE_CIRCUMFERENCE}`}
+              transform="rotate(-90 50 50)"
+              style={{ "--program-progress-length": `${progressLength}px` } as CSSProperties}
             />
           ) : null}
           {dots.map((dot) => (

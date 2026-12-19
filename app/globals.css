@@ -2890,3 +2890,59 @@ body[data-theme="dark"] .page-footer{color:#8190a3}
   body[data-theme="dark"] .metric-card{padding:12px 11px}
   body[data-theme="dark"] .metric-value{font-size:clamp(18px,5vw,22px)}
 }
+
+
+/* Mobile-first interaction polish: keep dialogs inside the viewport and isolate their scroll. */
+html,body{width:100%;max-width:100%;overflow-x:clip}
+.app-shell,.main-area,.content{min-width:0;max-width:100%}
+.sports-quick-program-backdrop{
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+  place-items:center;
+}
+.sports-quick-program-modal{
+  width:min(660px,100%);
+  max-width:100%;
+  max-height:calc(100dvh - 20px);
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-gutter:stable;
+  touch-action:pan-y;
+}
+.sports-quick-program-modal form{min-width:0}
+.sports-quick-program-modal .sports-exercise-fields,
+.sports-quick-program-modal .sports-exercise-core,
+.sports-quick-program-modal .sports-specialty-grid{min-width:0}
+.numeric-wheel-list{overscroll-behavior:contain;touch-action:none}
+.numeric-wheel-option{
+  transition:opacity .24s cubic-bezier(.2,.75,.25,1),color .24s cubic-bezier(.2,.75,.25,1),background-color .24s cubic-bezier(.2,.75,.25,1),border-color .24s cubic-bezier(.2,.75,.25,1),transform .24s cubic-bezier(.2,.75,.25,1),font-size .24s cubic-bezier(.2,.75,.25,1);
+}
+.numeric-wheel-option.is-current{transform:scale(1.025)}
+@media(max-width:680px){
+  .sports-quick-program-backdrop{place-items:start center;padding-top:max(8px,env(safe-area-inset-top))}
+  .sports-quick-program-modal{
+    width:100%;
+    max-height:calc(100dvh - max(16px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));
+    padding:clamp(9px,2.8vw,13px)!important;
+    border-radius:14px;
+  }
+  .sports-quick-program-modal .student-modal-actions{
+    position:sticky;
+    bottom:calc(-1 * clamp(9px,2.8vw,13px));
+    margin-inline:calc(-1 * clamp(9px,2.8vw,13px));
+    padding-inline:clamp(9px,2.8vw,13px);
+    padding-bottom:max(8px,env(safe-area-inset-bottom));
+  }
+  .topbar{padding-inline:clamp(10px,3vw,18px)}
+  .content{padding-inline:clamp(10px,3vw,18px)}
+}
+@media(max-width:380px){
+  .sports-quick-program-modal .sports-exercise-core,
+  .sports-quick-program-modal .sports-specialty-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sports-quick-program-modal .sports-program-meta{grid-template-columns:minmax(0,1fr)}
+  .sports-quick-program-modal .sports-meta-student{grid-column:auto}
+}

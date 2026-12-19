@@ -2983,3 +2983,14 @@ html,body{overscroll-behavior-y:none}
   .sports-quick-program-modal .sports-specialty-grid{grid-template-columns:minmax(0,1fr)}
   .sports-quick-program-modal .student-modal-actions{gap:6px}
 }
+
+
+/* Isolate touch scrolling inside every open selection surface. */
+.form-select-options{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.form-select-panel{max-width:calc(100vw - 16px)}
+.numeric-wheel-popover,.sports-numeric-popover,.sports-quick-select-popover{max-width:calc(100vw - 16px)}
+@media(max-width:680px){
+  .form-select-popover,.numeric-wheel-popover,.sports-numeric-popover,.sports-quick-select-popover{max-width:calc(100vw - 16px)}
+  .form-select-panel{max-height:min(56dvh,360px)}
+  .form-select-options{max-height:min(48dvh,310px)}
+}

@@ -9,6 +9,10 @@ describe("route authorization mapping", () => {
     });
   }
 
+  it("uses the same audit permission required by the activity page", () => {
+    assert.equal(getRequiredPermission("/activity"), "audit.read");
+  });
+
   for (const path of ["/", "/login"]) {
     it(`requires dashboard.read for ${path}`, () => {
       assert.equal(getRequiredPermission(path), "dashboard.read");

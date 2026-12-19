@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { Clock3, Download, Search, UserCheck, UserPlus, Users, UserX } from "lucide-react";
-import AdminShell from "@/components/layout/admin-shell";
 
 type UserRecord = { id: string; name: string; email: string; joined: string; active: boolean; roles: string[] };
 type UserStats = { total: number; active: number; inactive: number };
@@ -19,7 +18,7 @@ export default function UsersManager({ users, stats, canReadRoles, loadError }: 
   }), [users, query, status]);
 
   return (
-    <AdminShell activeSection="کاربران">
+    
       <div className="content">
         <div className="module-heading">
           <div><div className="eyebrow"><span className="live-dot"/> مدیریت دسترسی و حساب‌ها</div><h1>کاربران</h1><p>فهرست حساب‌های ثبت‌شده در سامانه و وضعیت دسترسی آن‌ها.</p></div>
@@ -56,6 +55,6 @@ export default function UsersManager({ users, stats, canReadRoles, loadError }: 
         </section>
         <footer className="page-footer"><span>© ۱۴۰۵ نُوا پنل · تمامی حقوق محفوظ است.</span><span>منبع: پروفایل‌های واقعی Supabase</span></footer>
       </div>
-    </AdminShell>
+    
   );
 }

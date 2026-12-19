@@ -22,13 +22,9 @@ export default async function HomePage() {
     supabase.from("students").select("id", { count: "exact", head: true }).eq("status", "active"),
     supabase.from("terms").select("id", { count: "exact", head: true }),
     supabase.from("terms").select("id", { count: "exact", head: true }).eq("status", "active"),
-    // @ts-expect-error Live schema contains classes; generated Database types have not been refreshed yet.
     supabase.from("classes").select("id", { count: "exact", head: true }).eq("status", "active"),
-    // @ts-expect-error Live schema contains class_sessions; generated Database types have not been refreshed yet.
     supabase.from("class_sessions").select("id", { count: "exact", head: true }).eq("status", "scheduled").gte("starts_at", now),
-    // @ts-expect-error Live schema contains training_programs; generated Database types have not been refreshed yet.
     supabase.from("training_programs").select("id", { count: "exact", head: true }).eq("status", "published"),
-    // @ts-expect-error Live schema contains training_exercises; generated Database types have not been refreshed yet.
     supabase.from("training_exercises").select("id", { count: "exact", head: true })
   ]);
 

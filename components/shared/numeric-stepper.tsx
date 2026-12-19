@@ -20,14 +20,14 @@ const ROW_HEIGHT = 30;
 const VISIBLE_ROWS = 7;
 const MAX_FLICK_VELOCITY = 1.15;
 const INERTIA_DECAY = 0.78;
-const SETTLE_DURATION = 240;
+const SETTLE_DURATION = 280;
 
 export default function NumericStepper({
   label, value, min, max, step = 1, required = false, placeholder = "انتخاب عدد", popoverClassName = "", onChange
 }: NumericStepperProps) {
   const [open, setOpen] = useState(false);
   const [wheelMoving, setWheelMoving] = useState(false);
-  const drag = useRef({ startTime: 0, lastY: 0, lastTime: 0, pendingDelta: 0, distance: 0, velocity: 0, remainder: 0, moved: false, tapValue: null as number | null });
+  const drag = useRef({ startTime: 0, startY: 0, lastY: 0, lastTime: 0, pendingDelta: 0, distance: 0, velocity: 0, remainder: 0, moved: false, tapValue: null as number | null });
   const valueRef = useRef(min);
   const frameRef = useRef<number | null>(null);
   const inputFrameRef = useRef<number | null>(null);
@@ -230,6 +230,7 @@ export default function NumericStepper({
       : null;
     drag.current = {
       startTime: performance.now(),
+      startY: event.clientY,
       lastY: event.clientY,
       lastTime: performance.now(),
       pendingDelta: 0,
@@ -252,14 +253,14 @@ export default function NumericStepper({
     state.lastTime = now;
     if (!state.moved) {
       state.pendingDelta += delta;
-      state.distance += Math.abs(delta);
-      if (state.distance < 2) {
-        setTrackOffset(-state.pendingDelta);
+      state.distance = Math.abs(state.startY - event.clientY);
+      if (state.distance < 8) {
+        setTrackOffset(-state.startY + event.clientY);
         return;
       }
       state.moved = true;
-      state.velocity = state.pendingDelta / Math.max(1, now - state.startTime);
-      const initialDelta = state.pendingDelta;
+      state.velocity = (state.startY - event.clientY) / Math.max(1, now - state.startTime);
+      const initialDelta = state.startY - event.clientY;
       state.pendingDelta = 0;
       queueInputDelta(initialDelta);
       return;
@@ -352,6 +353,45 @@ export default function NumericStepper({
       handleOpenChange(false);
     }
   }
+
+  // A numeric popover is modal for touch scrolling: keep the page behind it still.
+  useEffect(() => {
+    if (!open) return;
+    const scrollY = window.scrollY;
+    const body = document.body;
+    const root = document.documentElement;
+    const previousBody = {
+      position: body.style.position,
+      top: body.style.top,
+      left: body.style.left,
+      right: body.style.right,
+      width: body.style.width,
+      overflow: body.style.overflow
+    };
+    const previousRoot = {
+      overflow: root.style.overflow,
+      overscrollBehavior: root.style.overscrollBehavior
+    };
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.left = "0";
+    body.style.right = "0";
+    body.style.width = "100%";
+    body.style.overflow = "hidden";
+    root.style.overflow = "hidden";
+    root.style.overscrollBehavior = "none";
+    return () => {
+      body.style.position = previousBody.position;
+      body.style.top = previousBody.top;
+      body.style.left = previousBody.left;
+      body.style.right = previousBody.right;
+      body.style.width = previousBody.width;
+      body.style.overflow = previousBody.overflow;
+      root.style.overflow = previousRoot.overflow;
+      root.style.overscrollBehavior = previousRoot.overscrollBehavior;
+      if (previousBody.position !== "fixed") window.scrollTo(0, scrollY);
+    };
+  }, [open]);
 
   useEffect(() => () => {
     cancelInertia();

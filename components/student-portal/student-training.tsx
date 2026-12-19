@@ -3,7 +3,7 @@ import SignOutButton from "@/components/auth/sign-out-button";
 import ProgramDayCounter from "@/components/student-portal/program-day-counter";
 import StudentActivityGrid from "@/components/student-portal/student-activity-grid";
 import ExerciseCompletionToggle from "@/components/student-portal/exercise-completion-toggle";
-import { StudentPreviewStateProvider } from "@/components/student-portal/student-preview-state";
+import { StudentPreviewStateProvider, useStudentPreviewState } from "@/components/student-portal/student-preview-state";
 
 type Exercise = {
   id: string;
@@ -47,6 +47,29 @@ function formatDate(value: string) {
     month: "short",
     day: "numeric",
   }).format(new Date(year, month - 1, day));
+}
+
+function ExerciseDayCounter({
+  exerciseId,
+  startsOn,
+  endsOn,
+  completedDates,
+}: {
+  exerciseId: string;
+  startsOn: string;
+  endsOn: string;
+  completedDates: string[];
+}) {
+  const { completions: previewCompletions } = useStudentPreviewState();
+  const effectiveDates = new Set(completedDates);
+  const prefix = exerciseId + "|";
+  for (const [key, completed] of Object.entries(previewCompletions)) {
+    if (!key.startsWith(prefix)) continue;
+    const date = key.slice(prefix.length);
+    if (completed) effectiveDates.add(date);
+    else effectiveDates.delete(date);
+  }
+  return <ProgramDayCounter compactView startsOn={startsOn} endsOn={endsOn} completedDates={[...effectiveDates]} />;
 }
 
 export default function StudentTraining({
@@ -147,7 +170,7 @@ export default function StudentTraining({
                               {exercise.rest_seconds > 0 ? <span className="exercise-meta-rest"><Activity size={12} />استراحت {exercise.rest_seconds.toLocaleString("fa-IR")} ثانیه</span> : null}
                               {exercise.active_days ? <span className="exercise-meta-days"><CalendarDays size={12} />{exercise.active_days.toLocaleString("fa-IR")} روز برنامه</span> : null}
                             </div>
-                            {exerciseEnd ? <ProgramDayCounter compactView startsOn={exerciseStart} endsOn={exerciseEnd} completedDates={completedDates} /> : null}
+                            {exerciseEnd ? <ExerciseDayCounter exerciseId={exercise.id} startsOn={exerciseStart} endsOn={exerciseEnd} completedDates={completedDates} /> : null}
                             {exercise.instructions ? (
                               <details className="student-portal-exercise-details">
                                 <summary aria-label={"نمایش توضیحات " + exercise.name} title="توضیحات تمرین">

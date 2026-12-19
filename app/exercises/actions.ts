@@ -49,7 +49,8 @@ export async function createTrainingProgram(formData: FormData): Promise<Result>
     const repsRaw = String(formData.get(`exercise_${i}_reps`) ?? "").trim();
     const durationRaw = String(formData.get(`exercise_${i}_duration`) ?? "").trim();
     const rest = Number(formData.get(`exercise_${i}_rest`) ?? 0);
-    const activeDays = Number(formData.get(`exercise_${i}_active_days`) ?? 30);
+    const activeDaysRaw = String(formData.get(`exercise_${i}_active_days`) ?? "").trim();
+    const activeDays = activeDaysRaw ? Number(activeDaysRaw) : 30;
     const reps = repsRaw ? Number(repsRaw) : null;
     const duration = durationRaw ? Number(durationRaw) : null;
     if (name.length < 2 || name.length > 160 || instructions.length > 1500) return { error: `نام یا توضیحات حرکت شماره ${i + 1} معتبر نیست.` };

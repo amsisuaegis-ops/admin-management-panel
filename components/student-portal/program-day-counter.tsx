@@ -32,10 +32,12 @@ export default function ProgramDayCounter({
   startsOn,
   endsOn,
   completedDates = [],
+  compact = false,
 }: {
   startsOn: string;
   endsOn: string;
   completedDates?: string[];
+  compact?: boolean;
 }) {
   const progress = useMemo(() => {
     const start = dateKeyToUtc(startsOn);
@@ -77,7 +79,7 @@ export default function ProgramDayCounter({
   if (!progress.valid) {
     return (
       <div className="program-day-counter is-invalid" role="status">
-        <span className="program-day-counter-kicker">مدت برنامه</span>
+        <span className="program-day-counter-kicker">{compact ? "مدت این حرکت" : "مدت برنامه"}</span>
         <strong>تاریخ برنامه معتبر نیست</strong>
       </div>
     );
@@ -103,10 +105,10 @@ export default function ProgramDayCounter({
   const progressLength = progressCircumference * Math.min(Math.max(0, progress.completedThrough - 1) / progress.total, 1);
 
   return (
-    <section className="program-day-counter" aria-label="شمارش معکوس و پیشرفت روزانه برنامه تمرینی">
+    <section className={`program-day-counter${compact ? " is-exercise" : ""}`} aria-label={compact ? "پیشرفت روزانه این حرکت" : "شمارش معکوس و پیشرفت روزانه برنامه تمرینی"}>
       <div className="program-day-counter-copy">
         <span className="program-day-counter-kicker">مدت برنامه</span>
-        <strong>{progress.finished ? "دوره به پایان رسیده" : progress.beforeStart ? "شمارش معکوس تا شروع برنامه" : "شمارش معکوس روزانه"}</strong>
+        <strong>{compact ? (progress.finished ? "بازه حرکت تمام شده" : progress.beforeStart ? "حرکت هنوز شروع نشده" : "پیشرفت روزانه حرکت") : progress.finished ? "دوره به پایان رسیده" : progress.beforeStart ? "شمارش معکوس تا شروع برنامه" : "شمارش معکوس روزانه"}</strong>
         <p>
           {progress.finished
             ? "زمان برنامه به پایان رسیده است."

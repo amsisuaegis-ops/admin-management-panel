@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type PointerEvent, type WheelEvent, type KeyboardEvent } from "react";
 import { ChevronDown } from "lucide-react";
 import AnchoredPopover from "@/components/shared/anchored-popover";
+import { useDocumentScrollLock } from "@/components/shared/use-document-scroll-lock";
 
 type NumericStepperProps = {
   label: string;
@@ -18,16 +19,16 @@ type NumericStepperProps = {
 
 const ROW_HEIGHT = 30;
 const VISIBLE_ROWS = 7;
-const MAX_FLICK_VELOCITY = 2.4;
-const INERTIA_DECAY = 0.88;
-const SETTLE_DURATION = 150;
+const MAX_FLICK_VELOCITY = 1.15;
+const INERTIA_DECAY = 0.78;
+const SETTLE_DURATION = 280;
 
 export default function NumericStepper({
   label, value, min, max, step = 1, required = false, placeholder = "انتخاب عدد", popoverClassName = "", onChange
 }: NumericStepperProps) {
   const [open, setOpen] = useState(false);
   const [wheelMoving, setWheelMoving] = useState(false);
-  const drag = useRef({ startTime: 0, lastY: 0, lastTime: 0, pendingDelta: 0, distance: 0, velocity: 0, remainder: 0, moved: false, tapValue: null as number | null });
+  const drag = useRef({ startTime: 0, startY: 0, lastY: 0, lastTime: 0, pendingDelta: 0, distance: 0, velocity: 0, remainder: 0, moved: false, tapValue: null as number | null });
   const valueRef = useRef(min);
   const frameRef = useRef<number | null>(null);
   const inputFrameRef = useRef<number | null>(null);
@@ -230,6 +231,7 @@ export default function NumericStepper({
       : null;
     drag.current = {
       startTime: performance.now(),
+      startY: event.clientY,
       lastY: event.clientY,
       lastTime: performance.now(),
       pendingDelta: 0,
@@ -252,14 +254,14 @@ export default function NumericStepper({
     state.lastTime = now;
     if (!state.moved) {
       state.pendingDelta += delta;
-      state.distance += Math.abs(delta);
-      if (state.distance < 2) {
-        setTrackOffset(-state.pendingDelta);
+      state.distance = Math.abs(state.startY - event.clientY);
+      if (state.distance < 8) {
+        setTrackOffset(-state.startY + event.clientY);
         return;
       }
       state.moved = true;
-      state.velocity = state.pendingDelta / Math.max(1, now - state.startTime);
-      const initialDelta = state.pendingDelta;
+      state.velocity = (state.startY - event.clientY) / Math.max(1, now - state.startTime);
+      const initialDelta = state.startY - event.clientY;
       state.pendingDelta = 0;
       queueInputDelta(initialDelta);
       return;
@@ -272,11 +274,22 @@ export default function NumericStepper({
     }
   }
 
-  function handlePointerUp() {
+  function handlePointerUp(event: PointerEvent<HTMLDivElement>) {
     pointerActiveRef.current = false;
     const state = drag.current;
     flushInputDelta();
-    if (!state.moved && state.tapValue !== null) choose(state.tapValue);
+
+    // Pointer capture can retarget pointerup to the list itself. Resolve the
+    // actual release coordinate so the exact visible row under the finger wins.
+    const releaseTarget = document.elementFromPoint(event.clientX, event.clientY);
+    const releaseOption = releaseTarget instanceof HTMLElement
+      ? releaseTarget.closest<HTMLElement>("[data-wheel-value]")
+      : null;
+    const releasedValue = releaseOption && event.currentTarget.contains(releaseOption)
+      ? Number(releaseOption.dataset.wheelValue)
+      : state.tapValue;
+
+    if (!state.moved && releasedValue !== null && Number.isFinite(releasedValue)) choose(releasedValue);
     else if (state.moved) startInertia();
     else settleWheel();
     state.tapValue = null;
@@ -341,6 +354,8 @@ export default function NumericStepper({
       handleOpenChange(false);
     }
   }
+
+  useDocumentScrollLock(open);
 
   useEffect(() => () => {
     cancelInertia();

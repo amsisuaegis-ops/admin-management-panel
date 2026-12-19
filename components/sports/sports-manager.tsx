@@ -4,6 +4,7 @@ import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Dumbbell, Plus, Pencil, Power, Save, X, Trash2, AlertCircle, Swords, Activity, Sparkles } from "lucide-react";
 import AnchoredPopover from "@/components/shared/anchored-popover";
+import { useDocumentScrollLock } from "@/components/shared/use-document-scroll-lock";
 import NumericStepper from "@/components/shared/numeric-stepper";
 import FormSelect from "@/components/shared/form-select";
 import specialtyStyles from "./sports-specialty.module.css";
@@ -87,6 +88,8 @@ export default function SportsManager({ styles, students, loadError }: { styles:
   const [pending, startTransition] = useTransition();
   const selectedQuickStudent = students.find(student => student.id === quickStudentId) ?? null;
   const isCalisthenics = quickStyleName.includes("کلیستنیکس");
+
+  useDocumentScrollLock(Boolean(quickStyleId));
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

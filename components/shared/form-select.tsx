@@ -3,6 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Check, ChevronDown, Search } from "lucide-react";
 import AnchoredPopover from "@/components/shared/anchored-popover";
+import { useDocumentScrollLock } from "@/components/shared/use-document-scroll-lock";
 
 export type FormSelectOption = { value: string; label: string; disabled?: boolean };
 type FormSelectProps = {
@@ -53,6 +54,8 @@ export default function FormSelect({
     listRef.current?.querySelector<HTMLElement>(`[data-option-value="${CSS.escape(activeValue)}"]`)
       ?.scrollIntoView({ block: "nearest" });
   }, [open, activeValue, filtered]);
+
+  useDocumentScrollLock(open);
 
   function close() {
     setOpen(false);

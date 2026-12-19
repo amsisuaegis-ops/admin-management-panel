@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Dumbbell, Plus, Pencil, Power, Save, X, Trash2, AlertCircle, Swords, Activity, Sparkles } from "lucide-react";
 import AnchoredPopover from "@/components/shared/anchored-popover";
+import { useDocumentScrollLock } from "@/components/shared/use-document-scroll-lock";
 import NumericStepper from "@/components/shared/numeric-stepper";
 import FormSelect from "@/components/shared/form-select";
 import specialtyStyles from "./sports-specialty.module.css";
@@ -88,44 +89,7 @@ export default function SportsManager({ styles, students, loadError }: { styles:
   const selectedQuickStudent = students.find(student => student.id === quickStudentId) ?? null;
   const isCalisthenics = quickStyleName.includes("کلیستنیکس");
 
-  // Lock the page behind the program editor; only the dialog itself may scroll.
-  useEffect(() => {
-    if (!quickStyleId) return;
-    const scrollY = window.scrollY;
-    const body = document.body;
-    const root = document.documentElement;
-    const previousBody = {
-      position: body.style.position,
-      top: body.style.top,
-      left: body.style.left,
-      right: body.style.right,
-      width: body.style.width,
-      overflow: body.style.overflow
-    };
-    const previousRoot = {
-      overflow: root.style.overflow,
-      overscrollBehavior: root.style.overscrollBehavior
-    };
-    body.style.position = "fixed";
-    body.style.top = `-${scrollY}px`;
-    body.style.left = "0";
-    body.style.right = "0";
-    body.style.width = "100%";
-    body.style.overflow = "hidden";
-    root.style.overflow = "hidden";
-    root.style.overscrollBehavior = "none";
-    return () => {
-      body.style.position = previousBody.position;
-      body.style.top = previousBody.top;
-      body.style.left = previousBody.left;
-      body.style.right = previousBody.right;
-      body.style.width = previousBody.width;
-      body.style.overflow = previousBody.overflow;
-      root.style.overflow = previousRoot.overflow;
-      root.style.overscrollBehavior = previousRoot.overscrollBehavior;
-      if (previousBody.position !== "fixed") window.scrollTo(0, scrollY);
-    };
-  }, [quickStyleId]);
+  useDocumentScrollLock(Boolean(quickStyleId));
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

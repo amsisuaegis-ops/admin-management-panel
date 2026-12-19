@@ -204,6 +204,7 @@ export default function EnrollmentRequestsManager({
                       {canReview && item.status !== "converted" && <>
                         <button type="button" disabled={pending} onClick={() => { setEditing(item); setModalOpen(true); setError(""); setMessage(""); }}><Pencil size={12}/> ویرایش</button>
                         {item.status === "pending" && <button type="button" disabled={pending} onClick={() => changeStatus(item, "reviewing")}>شروع بررسی</button>}
+                        {item.status === "reviewing" && <button type="button" disabled={pending} onClick={() => changeStatus(item, "pending")}>بازگرداندن به انتظار</button>}
                         {item.status !== "accepted" && <button type="button" disabled={pending} onClick={() => changeStatus(item, "accepted")}><Check size={12}/> تأیید</button>}
                         {item.status !== "rejected" && <button type="button" className={styles.rejectButton} disabled={pending} onClick={() => changeStatus(item, "rejected")}>رد</button>}
                         {item.status === "rejected" && <button type="button" disabled={pending} onClick={() => changeStatus(item, "pending")}>بازگشایی</button>}

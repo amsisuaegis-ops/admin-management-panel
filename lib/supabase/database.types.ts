@@ -405,6 +405,10 @@ export type Database = {
         Args: { required_permission: string }
         Returns: boolean
       }
+      review_enrollment_request: {
+        Args: { p_request_id: string; p_status: string }
+        Returns: string
+      }
       convert_enrollment_request: {
         Args: { p_request_id: string }
         Returns: string

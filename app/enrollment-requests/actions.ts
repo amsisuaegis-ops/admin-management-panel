@@ -18,10 +18,16 @@ async function authorized(permission: string) {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) return { error: "نشست کاربری معتبر نیست؛ دوباره وارد شوید." } as const;
-  const { data: allowed, error: permissionError } = await supabase.rpc("has_permission", {
-    required_permission: permission
-  });
-  if (permissionError || allowed !== true) return { error: "برای این عملیات دسترسی لازم را ندارید." } as const;
+  const [permissionResult, readResult] = await Promise.all([
+    supabase.rpc("has_permission", { required_permission: permission }),
+    supabase.rpc("has_permission", { required_permission: "enrollment_requests.read" })
+  ]);
+  if (readResult.error || readResult.data !== true) {
+    return { error: "برای مشاهده و انجام عملیات روی درخواست‌ها مجوز لازم را ندارید." } as const;
+  }
+  if (permissionResult.error || permissionResult.data !== true) {
+    return { error: "برای این عملیات دسترسی لازم را ندارید." } as const;
+  }
   return { supabase, user: data.user } as const;
 }
 

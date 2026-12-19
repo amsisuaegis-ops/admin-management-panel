@@ -71,7 +71,15 @@ with check (
 create policy "enrollment_requests_update_authorized"
 on public.enrollment_requests for update to authenticated
 using ((select private.has_permission('enrollment_requests.update')))
-with check ((select private.has_permission('enrollment_requests.update')));
+with check (
+  (select private.has_permission('enrollment_requests.update'))
+  and status <> 'converted'
+  and student_id is null
+  and (
+    (status in ('accepted', 'rejected') and reviewed_by = (select auth.uid()) and reviewed_at is not null)
+    or (status in ('pending', 'reviewing') and reviewed_by is null and reviewed_at is null)
+  )
+);
 
 revoke all on public.enrollment_requests from anon, authenticated;
 grant select, insert, update on public.enrollment_requests to authenticated;

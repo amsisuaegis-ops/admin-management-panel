@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition, type FormEvent } from "react";
+import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Dumbbell, Plus, Pencil, Power, Save, X, Trash2, AlertCircle, Swords, Activity, Sparkles } from "lucide-react";
 import AnchoredPopover from "@/components/shared/anchored-popover";

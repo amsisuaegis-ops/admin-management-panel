@@ -32,12 +32,12 @@ export default function ProgramDayCounter({
   startsOn,
   endsOn,
   completedDates = [],
-  compact = false,
+  compactView = false,
 }: {
   startsOn: string;
   endsOn: string;
   completedDates?: string[];
-  compact?: boolean;
+  compactView?: boolean;
 }) {
   const progress = useMemo(() => {
     const start = dateKeyToUtc(startsOn);
@@ -85,9 +85,9 @@ export default function ProgramDayCounter({
     );
   }
 
-  const compact = progress.total > 30;
+  const isDense = progress.total > 30;
   const dotRadius = progress.total <= 30 ? 2.15 : progress.total <= 60 ? 1.45 : progress.total <= 120 ? 0.95 : 0.62;
-  const orbitRadius = compact ? 34 : 42;
+  const orbitRadius = isDense ? 34 : 42;
   const progressRadius = orbitRadius;
   const progressCircumference = 2 * Math.PI * progressRadius;
   const dots = Array.from({ length: progress.total }, (_, index) => {
@@ -105,10 +105,10 @@ export default function ProgramDayCounter({
   const progressLength = progressCircumference * Math.min(Math.max(0, progress.completedThrough - 1) / progress.total, 1);
 
   return (
-    <section className={`program-day-counter${compact ? " is-exercise" : ""}`} aria-label={compact ? "پیشرفت روزانه این حرکت" : "شمارش معکوس و پیشرفت روزانه برنامه تمرینی"}>
+    <section className={`program-day-counter${compactView ? " is-exercise" : ""}`} aria-label={compactView ? "پیشرفت روزانه این حرکت" : "شمارش معکوس و پیشرفت روزانه برنامه تمرینی"}>
       <div className="program-day-counter-copy">
-        <span className="program-day-counter-kicker">مدت برنامه</span>
-        <strong>{compact ? (progress.finished ? "بازه حرکت تمام شده" : progress.beforeStart ? "حرکت هنوز شروع نشده" : "پیشرفت روزانه حرکت") : progress.finished ? "دوره به پایان رسیده" : progress.beforeStart ? "شمارش معکوس تا شروع برنامه" : "شمارش معکوس روزانه"}</strong>
+        <span className="program-day-counter-kicker">{compactView ? "مدت این حرکت" : "مدت برنامه"}</span>
+        <strong>{compactView ? (progress.finished ? "بازه حرکت تمام شده" : progress.beforeStart ? "حرکت هنوز شروع نشده" : "پیشرفت روزانه حرکت") : progress.finished ? "دوره به پایان رسیده" : progress.beforeStart ? "شمارش معکوس تا شروع برنامه" : "شمارش معکوس روزانه"}</strong>
         <p>
           {progress.finished
             ? "زمان برنامه به پایان رسیده است."
@@ -121,7 +121,7 @@ export default function ProgramDayCounter({
           {progress.completed.size.toLocaleString("fa-IR")} روز دارای فعالیت ثبت‌شده
         </span>
       </div>
-      <div className={`program-day-counter-visual${compact ? " is-compact" : ""}`}>
+      <div className={`program-day-counter-visual${isDense ? " is-compact" : ""}`}>
         <svg viewBox="0 0 100 100" role="img" aria-label={progress.remaining.toLocaleString("fa-IR") + " روز باقی‌مانده از " + progress.total.toLocaleString("fa-IR") + "، " + progress.completed.size.toLocaleString("fa-IR") + " روز با فعالیت ثبت‌شده"}>
           <circle className="program-day-orbit" cx="50" cy="50" r={progressRadius} />
           {progress.completedThrough > 0 ? (

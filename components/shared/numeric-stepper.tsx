@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type PointerEvent, type WheelEvent, type KeyboardEvent } from "react";
 import { ChevronDown } from "lucide-react";
 import AnchoredPopover from "@/components/shared/anchored-popover";
+import { useDocumentScrollLock } from "@/components/shared/use-document-scroll-lock";
 
 type NumericStepperProps = {
   label: string;

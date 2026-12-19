@@ -12,9 +12,9 @@
 
 ## دسترسی‌ها
 
-- `enrollment_requests.read`: مشاهده فهرست
-- `enrollment_requests.create`: ثبت درخواست
-- `enrollment_requests.update`: ویرایش و بررسی درخواست
+- `enrollment_requests.read`: مشاهده فهرست؛ پیش‌نیاز تمام عملیات نوشتن
+- `enrollment_requests.create`: ثبت درخواست، همراه با مجوز مشاهده
+- `enrollment_requests.update`: ویرایش و بررسی درخواست، همراه با مجوز مشاهده
 - تغییر وضعیت فقط از RPC سمت سرور با قفل ردیف و کنترل انتقال مجاز انجام می‌شود؛ تغییر مستقیم ستون وضعیت از Data API مجاز نیست.
 - تبدیل درخواست علاوه بر مجوز بالا به `students.create` و در صورت انتخاب کلاس به `classes.update` نیاز دارد.
 - مجوزهای SQL نیز به‌صورت ستونی محدود شده‌اند: کاربر عادی نمی‌تواند `id`، `created_by`، `student_id`، `created_at` یا `updated_at` را از طریق Data API تغییر دهد. `student_id` فقط در تابع تراکنشی تبدیل تنظیم می‌شود.

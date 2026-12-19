@@ -10,7 +10,7 @@ import FormSelect from "@/components/shared/form-select";
 type Student = { id: string; student_code: string; first_name: string; last_name: string; email: string | null; auth_user_id: string | null };
 type Style = { id: string; name: string };
 type Exercise = { name: string; instructions: string; sets: string; reps: string; duration: string; rest: string; activeDays: string };
-type Program = { id: string; title: string; status: string; created_at: string; students: { first_name: string; last_name: string; student_code: string } | null; sports_styles: { name: string } | null; training_exercises: { id: string; name: string; instructions: string | null; sets_count: number; reps_count: number | null; duration_seconds: number | null; rest_seconds: number }[] };
+type Program = { id: string; title: string; status: string; created_at: string; students: { first_name: string; last_name: string; student_code: string } | null; sports_styles: { name: string } | null; training_exercises: { id: string; name: string; instructions: string | null; sets_count: number; reps_count: number | null; duration_seconds: number | null; rest_seconds: number; active_days: number | null }[] };
 
 const emptyExercise = (): Exercise => ({ name: "", instructions: "", sets: "3", reps: "", duration: "", rest: "60", activeDays: "30" });
 

@@ -36,10 +36,10 @@ export default async function EnrollmentRequestsPage() {
       .order("created_at", { ascending: false })
       .limit(200),
     stylesAccess.data === true
-      ? db.from("sports_styles").select("id,name").eq("is_active", true).order("name").limit(200)
+      ? db.from("sports_styles").select("id,name,is_active").order("name").limit(200)
       : Promise.resolve({ data: [], error: null }),
     classesAccess.data === true
-      ? db.from("classes").select("id,name,capacity").eq("status", "active").order("name").limit(200)
+      ? db.from("classes").select("id,name,capacity,status").order("name").limit(200)
       : Promise.resolve({ data: [], error: null })
   ]);
 
@@ -47,8 +47,8 @@ export default async function EnrollmentRequestsPage() {
     <AdminShell activeSection="درخواست‌های ثبت‌نام">
       <EnrollmentRequestsManager
         requests={(requestsResult.data ?? []) as RequestRow[]}
-        styles={(stylesResult.data ?? []) as { id: string; name: string }[]}
-        classes={(classesResult.data ?? []) as { id: string; name: string; capacity: number }[]}
+        styles={(stylesResult.data ?? []) as { id: string; name: string; is_active: boolean }[]}
+        classes={(classesResult.data ?? []) as { id: string; name: string; capacity: number; status: string }[]}
         canCreate={createAccess.data === true}
         canReview={updateAccess.data === true}
         loadError={requestsResult.error

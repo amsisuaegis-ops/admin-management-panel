@@ -14,6 +14,223 @@ export type Database = {
   }
   public: {
     Tables: {
+      classes: {
+        Row: {
+          id: string
+          code: string
+          name: string
+          style_id: string | null
+          term_id: string | null
+          coach_name: string | null
+          location: string | null
+          capacity: number
+          description: string | null
+          status: string
+          created_by: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          code: string
+          name: string
+          style_id?: string | null
+          term_id?: string | null
+          coach_name?: string | null
+          location?: string | null
+          capacity?: number
+          description?: string | null
+          status?: string
+          created_by: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          code?: string
+          name?: string
+          style_id?: string | null
+          term_id?: string | null
+          coach_name?: string | null
+          location?: string | null
+          capacity?: number
+          description?: string | null
+          status?: string
+          created_by?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "classes_style_id_fkey"
+            columns: ["style_id"]
+            isOneToOne: false
+            referencedRelation: "sports_styles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "classes_term_id_fkey"
+            columns: ["term_id"]
+            isOneToOne: false
+            referencedRelation: "terms"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      class_sessions: {
+        Row: {
+          id: string
+          class_id: string
+          title: string
+          starts_at: string
+          ends_at: string
+          status: string
+          notes: string | null
+          created_by: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          class_id: string
+          title?: string
+          starts_at: string
+          ends_at: string
+          status?: string
+          notes?: string | null
+          created_by: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          class_id?: string
+          title?: string
+          starts_at?: string
+          ends_at?: string
+          status?: string
+          notes?: string | null
+          created_by?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "class_sessions_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      training_programs: {
+        Row: {
+          id: string
+          student_id: string
+          style_id: string
+          title: string
+          description: string | null
+          status: string
+          starts_on: string | null
+          ends_on: string | null
+          created_by: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          student_id: string
+          style_id: string
+          title: string
+          description?: string | null
+          status?: string
+          starts_on?: string | null
+          ends_on?: string | null
+          created_by: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          student_id?: string
+          style_id?: string
+          title?: string
+          description?: string | null
+          status?: string
+          starts_on?: string | null
+          ends_on?: string | null
+          created_by?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "training_programs_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "training_programs_style_id_fkey"
+            columns: ["style_id"]
+            isOneToOne: false
+            referencedRelation: "sports_styles"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      training_exercises: {
+        Row: {
+          id: string
+          program_id: string
+          name: string
+          instructions: string | null
+          position: number
+          sets_count: number
+          reps_count: number | null
+          duration_seconds: number | null
+          rest_seconds: number
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          program_id: string
+          name: string
+          instructions?: string | null
+          position?: number
+          sets_count: number
+          reps_count?: number | null
+          duration_seconds?: number | null
+          rest_seconds?: number
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          program_id?: string
+          name?: string
+          instructions?: string | null
+          position?: number
+          sets_count?: number
+          reps_count?: number | null
+          duration_seconds?: number | null
+          rest_seconds?: number
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "training_exercises_program_id_fkey"
+            columns: ["program_id"]
+            isOneToOne: false
+            referencedRelation: "training_programs"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
       training_exercise_completions: {
         Row: {
           id: string

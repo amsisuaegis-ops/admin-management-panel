@@ -5,6 +5,8 @@ import Link from "next/link";
 import { ArrowDownLeft, Bell, CircleHelp, Command, Menu, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun, X } from "lucide-react";
 import SignOutButton from "@/components/auth/sign-out-button";
 import { navGroups } from "@/lib/dashboard-data";
+import { getRequiredPermission } from "@/lib/auth/route-permissions";
+import { createClient } from "@/lib/supabase/client";
 
 type NavigationLabel =
   | "داشبورد"
@@ -67,6 +69,41 @@ export default function AdminShell({ children, activeSection }: { children: Reac
   const [searchQuery, setSearchQuery] = useState("");
   const [helpOpen, setHelpOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [allowedPaths, setAllowedPaths] = useState<string[]>([]);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadNavigationPermissions() {
+      try {
+        const supabase = createClient();
+        const paths = Array.from(new Set(navGroups.flatMap((group) =>
+          group.items.map((item) => routeByLabel[item.label as NavigationLabel] ?? "/access-denied")
+        )));
+        const checks = await Promise.all(paths.map(async (path) => {
+          const permission = getRequiredPermission(path);
+          if (!permission) return { path, allowed: false };
+          const { data, error } = await supabase.rpc("has_permission", {
+            required_permission: permission
+          });
+          return { path, allowed: !error && data === true };
+        }));
+
+        if (active) setAllowedPaths(checks.filter((item) => item.allowed).map((item) => item.path));
+      } catch {
+        if (active) setAllowedPaths([]);
+      }
+    }
+
+    void loadNavigationPermissions();
+    return () => { active = false; };
+  }, []);
+
+  const visibleNavGroups = useMemo(() => navGroups
+    .map((group) => ({ ...group, items: group.items.filter((item) =>
+      allowedPaths.includes(routeByLabel[item.label as NavigationLabel] ?? "/access-denied")
+    ) }))
+    .filter((group) => group.items.length > 0), [allowedPaths]);
 
   useEffect(() => {
     document.body.dataset.theme = darkMode ? "dark" : "light";
@@ -75,10 +112,10 @@ export default function AdminShell({ children, activeSection }: { children: Reac
   const searchResults = useMemo(() => {
     const query = searchQuery.trim().toLocaleLowerCase("fa");
     if (!query) return [];
-    return navGroups.flatMap((group) => group.items)
+    return visibleNavGroups.flatMap((group) => group.items)
       .filter((item) => item.label.toLocaleLowerCase("fa").includes(query))
       .slice(0, 7);
-  }, [searchQuery]);
+  }, [searchQuery, visibleNavGroups]);
 
   return (
     <main className={`app-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}>
@@ -94,7 +131,7 @@ export default function AdminShell({ children, activeSection }: { children: Reac
           <div className="workspace-copy"><strong>فضای کاری اصلی</strong><small>پلن سازمانی</small></div>
         </div>
         <nav className="navigation" aria-label="منوی اصلی">
-          {navGroups.map(group => <section className="nav-group" key={group.title}>
+          {visibleNavGroups.map(group => <section className="nav-group" key={group.title}>
             <p className="nav-heading">{group.title}</p>
             {group.items.map(item => {
               const Icon = item.icon;
@@ -115,7 +152,7 @@ export default function AdminShell({ children, activeSection }: { children: Reac
             </button>
             {helpOpen && <div className="shell-help-popover">
               <strong>راهنمای سریع</strong>
-              {quickLinks.map((item) => <Link key={item.label} href={routeByLabel[item.label as NavigationLabel] ?? "/access-denied"} onClick={() => { setHelpOpen(false); setSidebarOpen(false); }}>
+              {quickLinks.filter((item) => allowedPaths.includes(routeByLabel[item.label])).map((item) => <Link key={item.label} href={routeByLabel[item.label as NavigationLabel] ?? "/access-denied"} onClick={() => { setHelpOpen(false); setSidebarOpen(false); }}>
                 <span>{item.label}</span><small>{item.description}</small>
               </Link>)}
               <p>راهنمای جامع و آموزش گام‌به‌گام هنوز به پنل متصل نشده است.</p>
@@ -155,7 +192,7 @@ export default function AdminShell({ children, activeSection }: { children: Reac
               {notificationsOpen && <div className="shell-notification-popover">
                 <div><strong>مرکز اعلان‌ها</strong><button type="button" className="shell-popover-close" onClick={() => setNotificationsOpen(false)} aria-label="بستن"><X size={14}/></button></div>
                 <p>فید اعلان‌های سیستمی هنوز به این بخش متصل نشده است.</p>
-                <Link href="/announcements" onClick={() => setNotificationsOpen(false)}>مدیریت اعلان‌های داخلی</Link>
+                {allowedPaths.includes("/announcements") && <Link href="/announcements" onClick={() => setNotificationsOpen(false)}>مدیریت اعلان‌های داخلی</Link>}
               </div>}
             </div>
             <div className="top-divider"/><div className="top-user"><div className="profile-avatar small">N</div><span>حساب کاربری</span></div>

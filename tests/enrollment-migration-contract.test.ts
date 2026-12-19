@@ -10,6 +10,10 @@ const auditMigration = readFileSync(
   new URL("../supabase/migrations/20261219052000_audit_core_mutation_triggers.sql", import.meta.url),
   "utf8"
 );
+const readPermissionsMigration = readFileSync(
+  new URL("../supabase/migrations/20261217005541_sports_management_read_permissions.sql", import.meta.url),
+  "utf8"
+);
 
 describe("enrollment request migration release contract", () => {
   it("creates a constrained request table with a terminal converted state", () => {
@@ -17,6 +21,13 @@ describe("enrollment request migration release contract", () => {
     assert.match(migration, /status in \('pending', 'reviewing', 'accepted', 'rejected', 'converted'\)/i);
     assert.match(migration, /status = 'converted' and student_id is not null/i);
     assert.match(migration, /status <> 'converted' and student_id is null/i);
+  });
+
+  it("defines and assigns the read permission required by the route and RLS", () => {
+    assert.match(readPermissionsMigration, /'enrollment_requests\.read'/i);
+    assert.match(readPermissionsMigration, /'enrollment_requests\.read'[\s\S]*?where r\.code in \('super_admin', 'admin'\)/i);
+    assert.match(readPermissionsMigration, /'enrollment_requests\.read'[\s\S]*?where r\.code = 'manager'/i);
+    assert.match(readPermissionsMigration, /'enrollment_requests\.read'[\s\S]*?where r\.code = 'support'/i);
   });
 
   it("enables row-level security and requires read permission for access", () => {

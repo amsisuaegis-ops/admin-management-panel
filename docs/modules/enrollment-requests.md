@@ -16,6 +16,7 @@
 - `enrollment_requests.create`: ثبت درخواست
 - `enrollment_requests.update`: ویرایش و بررسی درخواست
 - تبدیل درخواست علاوه بر مجوز بالا به `students.create` و در صورت انتخاب کلاس به `classes.update` نیاز دارد.
+- مجوزهای SQL نیز به‌صورت ستونی محدود شده‌اند: کاربر عادی نمی‌تواند `id`، `created_by`، `student_id`، `created_at` یا `updated_at` را از طریق Data API تغییر دهد. `student_id` فقط در تابع تراکنشی تبدیل تنظیم می‌شود.
 
 مجوزهای ایجاد و بررسی در Migration به نقش‌های `super_admin`، `admin` و `manager` اختصاص می‌یابند. نقش پشتیبانی مطابق مجوز موجود فقط دسترسی مشاهده دارد.
 
@@ -25,7 +26,7 @@
 
 ## راه‌اندازی
 
-Migration زیر باید پس از ادغام PR و با فرایند کنترل‌شده روی Supabase اعمال شود:
+Migration زیر به Migration ثبت Audit Log در PR #82 وابسته است؛ ابتدا PRهای زنجیره‌ای قبلی باید به‌ترتیب ادغام شوند. سپس Migration با فرایند کنترل‌شده روی Supabase اعمال شود:
 
 `supabase/migrations/20261219083000_enrollment_request_management.sql`
 

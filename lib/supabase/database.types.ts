@@ -134,6 +134,82 @@ export type Database = {
         }
         Relationships: []
       }
+      enrollment_requests: {
+        Row: {
+          id: string
+          first_name: string
+          last_name: string
+          phone: string
+          email: string | null
+          preferred_style_id: string | null
+          requested_class_id: string | null
+          notes: string | null
+          status: "pending" | "reviewing" | "accepted" | "rejected" | "converted"
+          student_id: string | null
+          created_by: string
+          reviewed_by: string | null
+          reviewed_at: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          first_name: string
+          last_name: string
+          phone: string
+          email?: string | null
+          preferred_style_id?: string | null
+          requested_class_id?: string | null
+          notes?: string | null
+          status?: "pending" | "reviewing" | "accepted" | "rejected" | "converted"
+          student_id?: string | null
+          created_by: string
+          reviewed_by?: string | null
+          reviewed_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          first_name?: string
+          last_name?: string
+          phone?: string
+          email?: string | null
+          preferred_style_id?: string | null
+          requested_class_id?: string | null
+          notes?: string | null
+          status?: "pending" | "reviewing" | "accepted" | "rejected" | "converted"
+          student_id?: string | null
+          created_by?: string
+          reviewed_by?: string | null
+          reviewed_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "enrollment_requests_preferred_style_id_fkey"
+            columns: ["preferred_style_id"]
+            isOneToOne: false
+            referencedRelation: "sports_styles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "enrollment_requests_requested_class_id_fkey"
+            columns: ["requested_class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "enrollment_requests_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
       app_permissions: {
         Row: {
           created_at: string
@@ -328,6 +404,10 @@ export type Database = {
       has_permission: {
         Args: { required_permission: string }
         Returns: boolean
+      }
+      convert_enrollment_request: {
+        Args: { p_request_id: string }
+        Returns: string
       }
       set_training_exercise_completion: {
         Args: {

@@ -73,7 +73,8 @@ using ((select private.has_permission('enrollment_requests.read')));
 create policy "enrollment_requests_create_authorized"
 on public.enrollment_requests for insert to authenticated
 with check (
-  (select private.has_permission('enrollment_requests.create'))
+  (select private.has_permission('enrollment_requests.read'))
+  and (select private.has_permission('enrollment_requests.create'))
   and created_by = (select auth.uid())
   and status = 'pending'
   and student_id is null
@@ -81,9 +82,13 @@ with check (
 
 create policy "enrollment_requests_update_authorized"
 on public.enrollment_requests for update to authenticated
-using ((select private.has_permission('enrollment_requests.update')))
+using (
+  (select private.has_permission('enrollment_requests.read'))
+  and (select private.has_permission('enrollment_requests.update'))
+)
 with check (
-  (select private.has_permission('enrollment_requests.update'))
+  (select private.has_permission('enrollment_requests.read'))
+  and (select private.has_permission('enrollment_requests.update'))
   and status <> 'converted'
   and student_id is null
 );
@@ -131,7 +136,8 @@ begin
     raise exception 'نشست کاربری معتبر نیست.';
   end if;
 
-  if not private.has_permission('enrollment_requests.update') then
+  if not private.has_permission('enrollment_requests.read')
+     or not private.has_permission('enrollment_requests.update') then
     raise exception 'برای بررسی درخواست ثبت‌نام مجوز کافی ندارید.';
   end if;
 
@@ -189,7 +195,8 @@ begin
     raise exception 'نشست کاربری معتبر نیست.';
   end if;
 
-  if not private.has_permission('enrollment_requests.update')
+  if not private.has_permission('enrollment_requests.read')
+     or not private.has_permission('enrollment_requests.update')
      or not private.has_permission('students.create') then
     raise exception 'برای تبدیل درخواست به پرونده هنرجو مجوز کافی ندارید.';
   end if;

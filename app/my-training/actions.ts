@@ -51,6 +51,9 @@ export async function setTrainingExerciseCompletion(input: {
     if (message.includes("completion_must_be_today")) {
       return { success: false, error: "ثبت فقط برای تاریخ امروز امکان‌پذیر است." };
     }
+    if (message.includes("exercise_schedule_inactive_today")) {
+      return { success: false, error: "بازه زمانی تعیین‌شده برای این حرکت به پایان رسیده یا هنوز شروع نشده است." };
+    }
     if (message.includes("program_not_active_today")) {
       return { success: false, error: "این برنامه در تاریخ امروز فعال نیست." };
     }

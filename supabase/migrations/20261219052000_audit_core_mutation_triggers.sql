@@ -39,6 +39,10 @@ begin
   where fields.key not in (
     'email',
     'phone',
+    'first_name',
+    'last_name',
+    'coach_name',
+    'created_by',
     'birth_date',
     'display_name',
     'avatar_url',

@@ -146,8 +146,8 @@ export default function DashboardCustomizer({ metrics }: { metrics: DashboardMet
           <div><h3>بخش‌های در انتظار تکمیل</h3><p>این موارد هنوز منبع داده عملیاتی ندارند.</p></div>
           <CircleAlert size={18} />
         </div>
-        <div className="health-item"><div>درآمد و امور مالی</div><strong>در انتظار پیاده‌سازی</strong></div>
-        <div className="health-item"><div>درخواست‌های ثبت‌نام</div><strong>در انتظار پیاده‌سازی</strong></div>
+        <div className="health-item"><div>امور مالی و تسویه‌حساب</div><strong>در انتظار اتصال گردش‌کار</strong></div>
+        <div className="health-item"><div>پرداخت و تطبیق تراکنش‌ها</div><strong>در انتظار اتصال درگاه و دفتر مالی</strong></div>
         <div className="system-footer"><span>تا زمان اتصال جداول، عدد ساختگی نمایش داده نمی‌شود.</span></div>
       </section>
     );

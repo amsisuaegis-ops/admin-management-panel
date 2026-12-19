@@ -3060,7 +3060,7 @@ body[data-theme="dark"] .program-day-counter-visual .program-day-dot:not(.is-com
 }
 @keyframes program-day-beam{
   from{stroke-dashoffset:0;opacity:.5}
-  to{stroke-dashoffset:calc(-1 * var(--program-progress-length));opacity:1}
+  to{stroke-dashoffset:calc(0px - var(--program-progress-length));opacity:1}
 }
 @media(prefers-reduced-motion:reduce){
   .program-day-counter-visual .program-day-progress-beam{animation:none;opacity:.9}

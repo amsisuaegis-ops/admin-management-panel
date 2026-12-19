@@ -123,7 +123,7 @@ returns text
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $review$
 declare
   v_current_status text;
 begin
@@ -135,7 +135,7 @@ begin
     raise exception 'برای بررسی درخواست ثبت‌نام مجوز کافی ندارید.';
   end if;
 
-  if p_status not in ('pending', 'reviewing', 'accepted', 'rejected') then
+  if p_status is null or p_status not in ('pending', 'reviewing', 'accepted', 'rejected') then
     raise exception 'وضعیت انتخاب‌شده معتبر نیست.';
   end if;
 
@@ -170,7 +170,7 @@ begin
 
   return p_status;
 end;
-$;
+$review$;
 
 revoke all on function public.review_enrollment_request(uuid, text) from public, anon;
 grant execute on function public.review_enrollment_request(uuid, text) to authenticated;

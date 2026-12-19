@@ -2946,3 +2946,40 @@ html,body{width:100%;max-width:100%;overflow-x:clip}
   .sports-quick-program-modal .sports-program-meta{grid-template-columns:minmax(0,1fr)}
   .sports-quick-program-modal .sports-meta-student{grid-column:auto}
 }
+
+
+/* Final narrow-screen guardrails for the full admin shell and touch popovers. */
+html,body{overscroll-behavior-y:none}
+.app-shell{width:100%;max-width:100%;min-width:0;overflow-x:clip}
+.main-area{width:0;min-width:0;max-width:100%;flex:1 1 0%}
+.content{width:100%;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.numeric-wheel-popover,.sports-quick-select-popover{max-width:calc(100vw - 16px)}
+.numeric-wheel-list{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.numeric-wheel-option{transition:opacity .28s cubic-bezier(.16,1,.3,1),color .28s cubic-bezier(.16,1,.3,1),background-color .28s cubic-bezier(.16,1,.3,1),border-color .28s cubic-bezier(.16,1,.3,1),transform .28s cubic-bezier(.16,1,.3,1)}
+.numeric-wheel-option.is-current{will-change:transform}
+@media(max-width:680px){
+  .app-shell,.main-area{width:100%;min-width:0}
+  .topbar{width:100%;min-width:0;gap:8px;padding-inline:clamp(8px,2.8vw,15px)}
+  .topbar-right,.topbar-left{min-width:0;gap:clamp(5px,1.8vw,9px)}
+  .topbar-right{flex:1 1 auto;overflow:hidden}
+  .topbar-left{flex:0 1 auto}
+  .breadcrumb{min-width:0;max-width:42vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .content{padding-inline:clamp(9px,3vw,15px);padding-bottom:max(18px,env(safe-area-inset-bottom))}
+  .module-heading{min-width:0;flex-wrap:wrap}
+  .module-heading>div{min-width:0;flex:1 1 180px}
+  .module-heading>.button{flex:0 0 auto;max-width:100%}
+  .student-modal-backdrop{width:100%;max-width:100vw;overscroll-behavior:contain}
+  .sports-quick-program-modal{box-sizing:border-box;width:calc(100vw - 16px);max-width:620px;max-height:calc(100dvh - max(12px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+  .sports-quick-program-modal .sports-exercise-core{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sports-quick-program-modal .sports-program-meta{grid-template-columns:minmax(0,1fr)}
+  .sports-quick-program-modal .sports-meta-student{grid-column:auto}
+}
+@media(max-width:380px){
+  .topbar{gap:5px;padding-inline:8px}
+  .breadcrumb{max-width:35vw;font-size:9px}
+  .content{padding-inline:8px}
+  .sports-quick-program-modal{width:calc(100vw - 12px);padding:9px!important}
+  .sports-quick-program-modal .sports-exercise-core,
+  .sports-quick-program-modal .sports-specialty-grid{grid-template-columns:minmax(0,1fr)}
+  .sports-quick-program-modal .student-modal-actions{gap:6px}
+}

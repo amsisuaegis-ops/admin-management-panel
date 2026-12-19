@@ -37,7 +37,7 @@ export async function createEnrollmentRequest(formData: FormData): Promise<Actio
   if (!firstName || firstName.length > 80) return { error: "نام باید بین ۱ تا ۸۰ نویسه باشد." };
   if (!lastName || lastName.length > 100) return { error: "نام خانوادگی باید بین ۱ تا ۱۰۰ نویسه باشد." };
   if (!/^[0-9+() -]{7,24}$/.test(phone)) return { error: "شماره تماس معتبر نیست." };
-  if (email && (email.length > 254 || !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$/i.test(email))) {
+  if (email && (email.length > 254 || !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(email))) {
     return { error: "نشانی ایمیل معتبر نیست." };
   }
   if (styleId && !validUuid(styleId)) return { error: "سبک ورزشی انتخاب‌شده معتبر نیست." };
@@ -142,7 +142,7 @@ export async function updateEnrollmentRequest(
   if (!firstName || firstName.length > 80) return { error: "نام باید بین ۱ تا ۸۰ نویسه باشد." };
   if (!lastName || lastName.length > 100) return { error: "نام خانوادگی باید بین ۱ تا ۱۰۰ نویسه باشد." };
   if (!/^[0-9+() -]{7,24}$/.test(phone)) return { error: "شماره تماس معتبر نیست." };
-  if (email && (email.length > 254 || !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$/i.test(email))) {
+  if (email && (email.length > 254 || !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(email))) {
     return { error: "نشانی ایمیل معتبر نیست." };
   }
   if (styleId && !validUuid(styleId)) return { error: "سبک ورزشی انتخاب‌شده معتبر نیست." };

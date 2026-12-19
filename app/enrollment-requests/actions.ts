@@ -81,21 +81,18 @@ export async function updateEnrollmentRequestStatus(
   const auth = await authorized("enrollment_requests.update");
   if ("error" in auth) return { error: auth.error };
 
-  const reviewed = status === "accepted" || status === "rejected";
-  const { data, error } = await auth.supabase
-    .from("enrollment_requests")
-    .update({
-      status,
-      reviewed_by: reviewed ? auth.user.id : null,
-      reviewed_at: reviewed ? new Date().toISOString() : null
-    })
-    .eq("id", requestId)
-    .neq("status", "converted")
-    .select("id")
-    .maybeSingle();
+  const { error } = await auth.supabase.rpc("review_enrollment_request", {
+    p_request_id: requestId,
+    p_status: status
+  });
 
-  if (error) return { error: "تغییر وضعیت درخواست انجام نشد؛ دوباره تلاش کنید." };
-  if (!data) return { error: "درخواست پیدا نشد یا قبلاً به پرونده هنرجو تبدیل شده است." };
+  if (error) {
+    const message = error.message ?? "";
+    if (message.includes("تغییر وضعیت")) return { error: "این تغییر وضعیت از مرحله فعلی مجاز نیست؛ فهرست را تازه‌سازی کنید." };
+    if (message.includes("پیدا نشد")) return { error: "درخواست پیدا نشد." };
+    if (message.includes("مجوز کافی ندارید")) return { error: "مجوز بررسی درخواست را ندارید." };
+    return { error: "تغییر وضعیت درخواست انجام نشد؛ دوباره تلاش کنید." };
+  }
 
   revalidatePath("/enrollment-requests");
   return { success: "وضعیت درخواست به‌روزرسانی شد." };

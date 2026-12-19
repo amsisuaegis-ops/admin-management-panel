@@ -18,9 +18,9 @@ type NumericStepperProps = {
 
 const ROW_HEIGHT = 30;
 const VISIBLE_ROWS = 7;
-const MAX_FLICK_VELOCITY = 2.4;
-const INERTIA_DECAY = 0.88;
-const SETTLE_DURATION = 150;
+const MAX_FLICK_VELOCITY = 1.15;
+const INERTIA_DECAY = 0.78;
+const SETTLE_DURATION = 240;
 
 export default function NumericStepper({
   label, value, min, max, step = 1, required = false, placeholder = "انتخاب عدد", popoverClassName = "", onChange
@@ -272,11 +272,22 @@ export default function NumericStepper({
     }
   }
 
-  function handlePointerUp() {
+  function handlePointerUp(event: PointerEvent<HTMLDivElement>) {
     pointerActiveRef.current = false;
     const state = drag.current;
     flushInputDelta();
-    if (!state.moved && state.tapValue !== null) choose(state.tapValue);
+
+    // Pointer capture can retarget pointerup to the list itself. Resolve the
+    // actual release coordinate so the exact visible row under the finger wins.
+    const releaseTarget = document.elementFromPoint(event.clientX, event.clientY);
+    const releaseOption = releaseTarget instanceof HTMLElement
+      ? releaseTarget.closest<HTMLElement>("[data-wheel-value]")
+      : null;
+    const releasedValue = releaseOption && event.currentTarget.contains(releaseOption)
+      ? Number(releaseOption.dataset.wheelValue)
+      : state.tapValue;
+
+    if (!state.moved && releasedValue !== null && Number.isFinite(releasedValue)) choose(releasedValue);
     else if (state.moved) startInertia();
     else settleWheel();
     state.tapValue = null;

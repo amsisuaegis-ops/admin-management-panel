@@ -41,7 +41,7 @@ export default async function MyTrainingPage() {
   activityStart.setUTCDate(activityStart.getUTCDate() - 170);
   const earliestProgramStart = (programs ?? [])
     .map((program) => program.starts_on)
-    .filter((value): value is string => typeof value === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(value))
+    .filter((value): value is string => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value))
     .sort()[0];
   const completionStart = earliestProgramStart ?? activityStart.toISOString().slice(0, 10);
   const { data: completions, error: completionsError } = await db

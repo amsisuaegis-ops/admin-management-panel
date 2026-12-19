@@ -79,7 +79,7 @@ export default function ProgramDayCounter({
   if (!progress.valid) {
     return (
       <div className="program-day-counter is-invalid" role="status">
-        <span className="program-day-counter-kicker">{compact ? "مدت این حرکت" : "مدت برنامه"}</span>
+        <span className="program-day-counter-kicker">{compactView ? "مدت این حرکت" : "مدت برنامه"}</span>
         <strong>تاریخ برنامه معتبر نیست</strong>
       </div>
     );

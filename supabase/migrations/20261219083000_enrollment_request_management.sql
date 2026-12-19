@@ -46,9 +46,20 @@ create table public.enrollment_requests (
 
 create index enrollment_requests_status_created_idx
   on public.enrollment_requests(status, created_at desc);
+create index enrollment_requests_preferred_style_id_idx
+  on public.enrollment_requests(preferred_style_id)
+  where preferred_style_id is not null;
 create index enrollment_requests_class_id_idx
   on public.enrollment_requests(requested_class_id)
   where requested_class_id is not null;
+create index enrollment_requests_student_id_uidx
+  on public.enrollment_requests(student_id)
+  where student_id is not null;
+create index enrollment_requests_created_by_idx
+  on public.enrollment_requests(created_by);
+create index enrollment_requests_reviewed_by_idx
+  on public.enrollment_requests(reviewed_by)
+  where reviewed_by is not null;
 create trigger enrollment_requests_set_updated_at
 before update on public.enrollment_requests
 for each row execute function private.set_updated_at();

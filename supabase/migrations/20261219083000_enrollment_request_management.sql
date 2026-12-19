@@ -82,7 +82,29 @@ with check (
 );
 
 revoke all on public.enrollment_requests from anon, authenticated;
-grant select, insert, update on public.enrollment_requests to authenticated;
+grant select on public.enrollment_requests to authenticated;
+grant insert (
+  first_name,
+  last_name,
+  phone,
+  email,
+  preferred_style_id,
+  requested_class_id,
+  notes,
+  created_by
+) on public.enrollment_requests to authenticated;
+grant update (
+  first_name,
+  last_name,
+  phone,
+  email,
+  preferred_style_id,
+  requested_class_id,
+  notes,
+  status,
+  reviewed_by,
+  reviewed_at
+) on public.enrollment_requests to authenticated;
 
 -- The existing audit trigger records field names only; personal values and notes are excluded.
 create trigger audit_enrollment_requests_changes

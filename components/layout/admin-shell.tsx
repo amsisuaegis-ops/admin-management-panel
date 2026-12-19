@@ -6,7 +6,28 @@ import { ArrowDownLeft, Bell, CircleHelp, Command, Menu, Moon, PanelLeftClose, P
 import SignOutButton from "@/components/auth/sign-out-button";
 import { navGroups } from "@/lib/dashboard-data";
 
-type NavigationLabel = (typeof navGroups)[number]["items"][number]["label"];
+type NavigationLabel =
+  | "داشبورد"
+  | "هنرجویان"
+  | "ترم‌ها"
+  | "کلاس‌ها و جلسات"
+  | "سبک‌های ورزشی"
+  | "تعرفه‌ها و شهریه"
+  | "درخواست‌های ثبت‌نام"
+  | "تمرین‌ها"
+  | "اعلان‌ها"
+  | "یادآوری‌ها"
+  | "تبلیغات و بنرها"
+  | "تلگرام"
+  | "امور مالی"
+  | "گزارش‌ها"
+  | "تنظیمات سایت"
+  | "کاربران"
+  | "نقش‌ها و دسترسی‌ها"
+  | "پروژه‌ها"
+  | "سفارش‌ها"
+  | "ماژول‌ها"
+  | "فعالیت‌ها";
 
 const routeByLabel: Record<NavigationLabel, string> = {
   "داشبورد": "/",
@@ -32,7 +53,7 @@ const routeByLabel: Record<NavigationLabel, string> = {
   "فعالیت‌ها": "/activity"
 };
 
-const quickLinks = [
+const quickLinks: { label: NavigationLabel; description: string }[] = [
   { label: "هنرجویان", description: "پرونده‌ها و وضعیت هنرجویان" },
   { label: "کلاس‌ها و جلسات", description: "برنامه و ظرفیت کلاس‌ها" },
   { label: "اعلان‌ها", description: "اطلاعیه‌های داخلی مجموعه" },
@@ -77,7 +98,7 @@ export default function AdminShell({ children, activeSection }: { children: Reac
             <p className="nav-heading">{group.title}</p>
             {group.items.map(item => {
               const Icon = item.icon;
-              const href = routeByLabel[item.label];
+              const href = routeByLabel[item.label as NavigationLabel] ?? "/access-denied";
               return <Link key={item.label} href={href} onClick={() => setSidebarOpen(false)} className={`nav-link ${activeSection === item.label ? "active" : ""}`} title={item.label} aria-current={activeSection === item.label ? "page" : undefined}>
                 <Icon size={18}/><span>{item.label}</span>
               </Link>;
@@ -94,7 +115,7 @@ export default function AdminShell({ children, activeSection }: { children: Reac
             </button>
             {helpOpen && <div className="shell-help-popover">
               <strong>راهنمای سریع</strong>
-              {quickLinks.map((item) => <Link key={item.label} href={routeByLabel[item.label]} onClick={() => { setHelpOpen(false); setSidebarOpen(false); }}>
+              {quickLinks.map((item) => <Link key={item.label} href={routeByLabel[item.label as NavigationLabel] ?? "/access-denied"} onClick={() => { setHelpOpen(false); setSidebarOpen(false); }}>
                 <span>{item.label}</span><small>{item.description}</small>
               </Link>)}
               <p>راهنمای جامع و آموزش گام‌به‌گام هنوز به پنل متصل نشده است.</p>

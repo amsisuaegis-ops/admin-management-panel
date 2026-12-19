@@ -29,7 +29,7 @@ export default async function StudentPortalPreviewPage() {
 
   const { data: programs, error: programsError } = await db
     .from("training_programs")
-    .select("id,title,description,starts_on,ends_on,sports_styles(name),training_exercises(id,name,instructions,sets_count,reps_count,duration_seconds,rest_seconds)")
+    .select("id,title,description,starts_on,ends_on,created_at,sports_styles(name),training_exercises(id,name,instructions,sets_count,reps_count,duration_seconds,rest_seconds,active_days)")
     .eq("student_id", student.id)
     .eq("status", "published")
     .order("created_at", { ascending: false });

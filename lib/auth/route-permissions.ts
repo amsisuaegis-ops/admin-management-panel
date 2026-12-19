@@ -21,7 +21,7 @@ export const routePermissions = [
   { path: "/orders", permission: "orders.read" },
   { path: "/finance", permission: "finance.read" },
   { path: "/reports", permission: "reports.read" },
-  { path: "/activity", permission: "activity.read" },
+  { path: "/activity", permission: "audit.read" },
   { path: "/modules", permission: "modules.read" },
   { path: "/settings", permission: "settings.read" }
 ] as const;

@@ -8,7 +8,7 @@ const CIRCLE_CIRCUMFERENCE = 2 * Math.PI * CIRCLE_RADIUS;
 
 function dateKeyToUtc(value: string): number | null {
   const key = value.slice(0, 10);
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(key)) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return null;
 
   const [year, month, day] = key.split("-").map(Number);
   const timestamp = Date.UTC(year, month - 1, day);

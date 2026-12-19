@@ -2994,3 +2994,76 @@ html,body{overscroll-behavior-y:none}
   .form-select-panel{max-height:min(56dvh,360px)}
   .form-select-options{max-height:min(48dvh,310px)}
 }
+
+
+/* Program duration ring: completed days, inner orbit for long programs, and a travelling light. */
+.program-day-counter-visual .program-day-orbit{
+  fill:none;
+  stroke:color-mix(in srgb,var(--muted) 24%,transparent);
+  stroke-width:1;
+}
+.program-day-counter-visual .program-day-progress{
+  fill:none;
+  stroke:var(--neon-purple,var(--purple));
+  stroke-width:1.7;
+  stroke-linecap:round;
+  filter:drop-shadow(0 0 2px color-mix(in srgb,var(--neon-purple,var(--purple)) 85%,transparent));
+  transition:stroke-dasharray .45s ease,opacity .25s ease;
+}
+.program-day-counter-visual .program-day-progress-beam{
+  fill:none;
+  stroke:#fff;
+  stroke-width:2.4;
+  stroke-linecap:round;
+  opacity:.95;
+  filter:drop-shadow(0 0 3px var(--neon-purple,var(--purple))) drop-shadow(0 0 5px var(--neon-purple,var(--purple)));
+  animation:program-day-beam 3.2s ease-in-out infinite alternate;
+}
+.program-day-counter-visual .program-day-dot{
+  fill:color-mix(in srgb,var(--muted) 25%,transparent);
+  stroke:transparent;
+  stroke-width:0;
+  transition:fill .28s ease,filter .28s ease,stroke .28s ease,opacity .28s ease;
+}
+.program-day-counter-visual .program-day-dot.is-complete{
+  fill:#55e6a5;
+  filter:drop-shadow(0 0 2px #55e6a5) drop-shadow(0 0 4px #22c985);
+}
+.program-day-counter-visual .program-day-dot.is-today{
+  stroke:color-mix(in srgb,var(--text) 88%,transparent);
+  stroke-width:1;
+}
+.program-day-counter-visual.is-compact .program-day-dot:not(.is-complete){
+  opacity:.78;
+}
+.program-day-counter-activity{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  margin-top:3px;
+  color:var(--muted);
+  font-size:9px;
+}
+.program-day-counter-activity i{
+  width:6px;
+  height:6px;
+  flex:none;
+  border-radius:50%;
+  background:#55e6a5;
+  box-shadow:0 0 5px #55e6a5,0 0 9px #22c985;
+}
+body[data-theme="dark"] .program-day-counter-visual .program-day-orbit{
+  stroke:#3a3b4b;
+}
+body[data-theme="dark"] .program-day-counter-visual .program-day-dot:not(.is-complete){
+  fill:#55566b;
+}
+@keyframes program-day-beam{
+  from{stroke-dashoffset:0;opacity:.5}
+  to{stroke-dashoffset:calc(0px - var(--program-progress-length));opacity:1}
+}
+@media(prefers-reduced-motion:reduce){
+  .program-day-counter-visual .program-day-progress-beam{animation:none;opacity:.9}
+  .program-day-counter-visual .program-day-dot,
+  .program-day-counter-visual .program-day-progress{transition:none}
+}

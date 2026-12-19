@@ -39,11 +39,16 @@ export default async function MyTrainingPage() {
 
   const activityStart = new Date();
   activityStart.setUTCDate(activityStart.getUTCDate() - 170);
+  const earliestProgramStart = (programs ?? [])
+    .map((program) => program.starts_on)
+    .filter((value): value is string => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value))
+    .sort()[0];
+  const completionStart = earliestProgramStart ?? activityStart.toISOString().slice(0, 10);
   const { data: completions, error: completionsError } = await db
     .from("training_exercise_completions")
     .select("exercise_id,program_id,completed_on")
     .eq("student_id", student.id)
-    .gte("completed_on", activityStart.toISOString().slice(0, 10))
+    .gte("completed_on", completionStart)
     .order("completed_on", { ascending: false });
 
   if (completionsError) {

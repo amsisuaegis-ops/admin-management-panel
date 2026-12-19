@@ -93,7 +93,7 @@ export default function StudentTraining({
                 </div>
 
                 {program.starts_on && program.ends_on ? (
-                  <ProgramDayCounter startsOn={program.starts_on} endsOn={program.ends_on} />
+                  <ProgramDayCounter startsOn={program.starts_on} endsOn={program.ends_on} completedDates={Array.from(new Set(programCompletions.map((completion) => completion.completed_on.slice(0, 10))))} />
                 ) : null}
 
                 {exercises.length ? (

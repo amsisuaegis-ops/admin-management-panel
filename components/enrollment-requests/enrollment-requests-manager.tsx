@@ -2,10 +2,11 @@
 
 import { useMemo, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Clock3, FilePlus2, Filter, GraduationCap, Phone, RefreshCw, Search, UserRoundCheck, X, XCircle } from "lucide-react";
+import { Check, Clock3, FilePlus2, Filter, GraduationCap, Pencil, Phone, RefreshCw, Search, UserRoundCheck, X, XCircle } from "lucide-react";
 import {
   convertEnrollmentRequest,
   createEnrollmentRequest,
+  updateEnrollmentRequest,
   updateEnrollmentRequestStatus
 } from "@/app/enrollment-requests/actions";
 import styles from "./enrollment-requests-manager.module.css";
@@ -70,6 +71,7 @@ export default function EnrollmentRequestsManager({
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | RequestStatus>("all");
   const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState<EnrollmentRequest | null>(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
@@ -98,13 +100,16 @@ export default function EnrollmentRequestsManager({
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     startTransition(async () => {
-      const result = await createEnrollmentRequest(formData);
+      const result = editing
+        ? await updateEnrollmentRequest(editing.id, formData)
+        : await createEnrollmentRequest(formData);
       if (result.error) {
         setError(result.error);
         setMessage("");
         return;
       }
       setModalOpen(false);
+      setEditing(null);
       setError("");
       setMessage(result.success ?? "درخواست ثبت شد.");
       router.refresh();
@@ -155,7 +160,7 @@ export default function EnrollmentRequestsManager({
           <h1>درخواست‌های ثبت‌نام</h1>
           <p>درخواست را ثبت کنید، بررسی کنید و پس از تأیید به پرونده هنرجو تبدیل کنید.</p>
         </div>
-        {canCreate && <button className={styles.primaryButton} type="button" onClick={() => { setModalOpen(true); setError(""); setMessage(""); }}>
+        {canCreate && <button className={styles.primaryButton} type="button" onClick={() => { setEditing(null); setModalOpen(true); setError(""); setMessage(""); }}>
           <FilePlus2 size={16}/> ثبت درخواست
         </button>}
       </header>
@@ -197,6 +202,7 @@ export default function EnrollmentRequestsManager({
                   <td>
                     <div className={styles.actions}>
                       {canReview && item.status !== "converted" && <>
+                        <button type="button" disabled={pending} onClick={() => { setEditing(item); setModalOpen(true); setError(""); setMessage(""); }}><Pencil size={12}/> ویرایش</button>
                         {item.status === "pending" && <button type="button" disabled={pending} onClick={() => changeStatus(item, "reviewing")}>شروع بررسی</button>}
                         {item.status !== "accepted" && <button type="button" disabled={pending} onClick={() => changeStatus(item, "accepted")}><Check size={12}/> تأیید</button>}
                         {item.status !== "rejected" && <button type="button" className={styles.rejectButton} disabled={pending} onClick={() => changeStatus(item, "rejected")}>رد</button>}
@@ -218,18 +224,18 @@ export default function EnrollmentRequestsManager({
 
       {modalOpen && <div className={styles.backdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !pending) setModalOpen(false); }}>
         <section className={styles.modal} role="dialog" aria-modal="true" aria-labelledby="enrollment-form-title">
-          <div className={styles.modalHeading}><div><span className={styles.eyebrow}><FilePlus2 size={14}/> ثبت متقاضی جدید</span><h2 id="enrollment-form-title">اطلاعات درخواست ثبت‌نام</h2></div><button type="button" className={styles.close} onClick={() => setModalOpen(false)} disabled={pending} aria-label="بستن"><X size={18}/></button></div>
+          <div className={styles.modalHeading}><div><span className={styles.eyebrow}><FilePlus2 size={14}/> {editing ? "ویرایش درخواست" : "ثبت متقاضی جدید"}</span><h2 id="enrollment-form-title">{editing ? "ویرایش اطلاعات درخواست" : "اطلاعات درخواست ثبت‌نام"}</h2></div><button type="button" className={styles.close} onClick={() => setModalOpen(false)} disabled={pending} aria-label="بستن"><X size={18}/></button></div>
           <form onSubmit={submitRequest}>
             <div className={styles.formGrid}>
-              <label>نام *<input name="first_name" required maxLength={80} placeholder="نام متقاضی"/></label>
-              <label>نام خانوادگی *<input name="last_name" required maxLength={100} placeholder="نام خانوادگی"/></label>
-              <label>شماره تماس *<input name="phone" required maxLength={24} inputMode="tel" dir="ltr" placeholder="09..."/></label>
-              <label>ایمیل<input name="email" type="email" maxLength={254} dir="ltr" placeholder="name@example.com"/></label>
-              <label>سبک موردعلاقه<select name="preferred_style_id" defaultValue=""><option value="">انتخاب نشده</option>{styleOptions.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-              <label>کلاس موردنظر<select name="requested_class_id" defaultValue=""><option value="">انتخاب نشده</option>{classes.map((item) => <option key={item.id} value={item.id}>{item.name} · ظرفیت {item.capacity}</option>)}</select></label>
-              <label className={styles.fullWidth}>توضیحات<textarea name="notes" rows={3} maxLength={2000} placeholder="زمان مناسب تماس یا توضیحات متقاضی..."/></label>
+              <label>نام *<input name="first_name" required maxLength={80} defaultValue={editing?.first_name ?? ""} placeholder="نام متقاضی"/></label>
+              <label>نام خانوادگی *<input name="last_name" required maxLength={100} defaultValue={editing?.last_name ?? ""} placeholder="نام خانوادگی"/></label>
+              <label>شماره تماس *<input name="phone" required maxLength={24} inputMode="tel" dir="ltr" defaultValue={editing?.phone ?? ""} placeholder="09..."/></label>
+              <label>ایمیل<input name="email" type="email" maxLength={254} dir="ltr" defaultValue={editing?.email ?? ""} placeholder="name@example.com"/></label>
+              <label>سبک موردعلاقه<select name="preferred_style_id" defaultValue={editing?.preferred_style_id ?? ""}><option value="">انتخاب نشده</option>{styleOptions.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+              <label>کلاس موردنظر<select name="requested_class_id" defaultValue={editing?.requested_class_id ?? ""}><option value="">انتخاب نشده</option>{classes.map((item) => <option key={item.id} value={item.id}>{item.name} · ظرفیت {item.capacity}</option>)}</select></label>
+              <label className={styles.fullWidth}>توضیحات<textarea name="notes" rows={3} maxLength={2000} defaultValue={editing?.notes ?? ""} placeholder="زمان مناسب تماس یا توضیحات متقاضی..."/></label>
             </div>
-            <div className={styles.formActions}><button className={styles.cancel} type="button" onClick={() => setModalOpen(false)} disabled={pending}>انصراف</button><button className={styles.primaryButton} type="submit" disabled={pending}>{pending ? "در حال ثبت..." : "ثبت درخواست"}</button></div>
+            <div className={styles.formActions}><button className={styles.cancel} type="button" onClick={() => setModalOpen(false)} disabled={pending}>انصراف</button><button className={styles.primaryButton} type="submit" disabled={pending}>{pending ? "در حال ذخیره..." : editing ? "ذخیره تغییرات" : "ثبت درخواست"}</button></div>
           </form>
         </section>
       </div>}

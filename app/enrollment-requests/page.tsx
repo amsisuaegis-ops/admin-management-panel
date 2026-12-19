@@ -23,15 +23,24 @@ type RequestRow = {
 export default async function EnrollmentRequestsPage() {
   const supabase = await createClient();
   const db = supabase as unknown as SupabaseClient;
-  const [requestsResult, stylesResult, classesResult, createAccess, updateAccess] = await Promise.all([
+  const [createAccess, updateAccess, stylesAccess, classesAccess] = await Promise.all([
+    supabase.rpc("has_permission", { required_permission: "enrollment_requests.create" }),
+    supabase.rpc("has_permission", { required_permission: "enrollment_requests.update" }),
+    supabase.rpc("has_permission", { required_permission: "sports.read" }),
+    supabase.rpc("has_permission", { required_permission: "classes.read" })
+  ]);
+
+  const [requestsResult, stylesResult, classesResult] = await Promise.all([
     db.from("enrollment_requests")
       .select("id,first_name,last_name,phone,email,preferred_style_id,requested_class_id,notes,status,student_id,created_at,reviewed_at")
       .order("created_at", { ascending: false })
       .limit(200),
-    db.from("sports_styles").select("id,name").eq("is_active", true).order("name").limit(200),
-    db.from("classes").select("id,name,capacity").eq("status", "active").order("name").limit(200),
-    supabase.rpc("has_permission", { required_permission: "enrollment_requests.create" }),
-    supabase.rpc("has_permission", { required_permission: "enrollment_requests.update" })
+    stylesAccess.data === true
+      ? db.from("sports_styles").select("id,name").eq("is_active", true).order("name").limit(200)
+      : Promise.resolve({ data: [], error: null }),
+    classesAccess.data === true
+      ? db.from("classes").select("id,name,capacity").eq("status", "active").order("name").limit(200)
+      : Promise.resolve({ data: [], error: null })
   ]);
 
   return (
@@ -42,8 +51,10 @@ export default async function EnrollmentRequestsPage() {
         classes={(classesResult.data ?? []) as { id: string; name: string; capacity: number }[]}
         canCreate={createAccess.data === true}
         canReview={updateAccess.data === true}
-        loadError={requestsResult.error || stylesResult.error || classesResult.error
-          ? "دریافت اطلاعات درخواست‌ها یا فهرست کلاس‌ها و سبک‌ها انجام نشد. Migration ماژول و مجوزهای دسترسی را بررسی کنید."
+        loadError={requestsResult.error
+          || (stylesAccess.data === true && stylesResult.error)
+          || (classesAccess.data === true && classesResult.error)
+          ? "دریافت درخواست‌ها یا فهرست‌های وابسته انجام نشد. مجوزها و Migration ماژول را بررسی کنید."
           : null}
       />
     </AdminShell>

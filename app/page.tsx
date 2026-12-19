@@ -24,7 +24,7 @@ export default async function HomePage() {
     supabase.from("terms").select("id", { count: "exact", head: true }).eq("status", "active"),
     supabase.from("classes").select("id", { count: "exact", head: true }).eq("status", "active"),
     supabase.from("class_sessions").select("id", { count: "exact", head: true }).eq("status", "scheduled").gte("starts_at", now),
-    supabase.from("training_programs").select("id", { count: "exact", head: true }).eq("status", "active"),
+    supabase.from("training_programs").select("id", { count: "exact", head: true }).eq("status", "published"),
     supabase.from("training_exercises").select("id", { count: "exact", head: true })
   ]);
 

@@ -19,8 +19,8 @@ type NumericStepperProps = {
 
 const ROW_HEIGHT = 30;
 const VISIBLE_ROWS = 7;
-const MAX_FLICK_VELOCITY = 1.15;
-const INERTIA_DECAY = 0.78;
+const MAX_FLICK_VELOCITY = 4.2;
+const INERTIA_DECAY = 0.9;
 const SETTLE_DURATION = 280;
 
 export default function NumericStepper({

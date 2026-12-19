@@ -4,12 +4,12 @@ This checklist describes the release state of the administration panel as of 202
 
 ## 1. Current source and deployment state
 
-- Main commit: `adf968f5835d747b8f306b36dc992aaf78cc8e9f`.
-- PRs #78, #79, #81, #82 and #86 are merged.
+- Main commit: `1396262b0cbb285d7e7d5f9981285d06a32a6365`.
+- PRs #78, #79, #81, #82, #86, #89, #90, #91 and #92 are merged.
 - PR #86 integrated the audit activity browser, enrollment-request workflow and route-authorization tests.
 - Post-merge quality workflow run #50468466236: successful.
 - Post-merge Cloudflare deployment workflow run #50468466202: successful.
-- Latest verified Cloudflare Worker version: `64b47099-1dd4-450a-ac16-394871ca5035`, serving 100% traffic.
+- Latest verified Cloudflare Worker version: 108, serving 100% traffic.
 - Worker URL: https://nova-admin-management-panel.amsisu-aegis.workers.dev/
 - Public unauthenticated HTTP checks did not establish authenticated application functionality. A role-based browser smoke test is still required.
 
@@ -73,11 +73,11 @@ After tests, clean up synthetic records only through the approved test-environme
 ## 5. Application gaps to close
 
 - Enrollment request listing currently loads at most 200 records and filters that set client-side. Implement server-side search, filtering and pagination before treating it as a high-volume operational module.
-- Sidebar navigation is currently static. Permission-aware visibility should be added for sensitive links such as Activity. Route/server authorization remains the actual security boundary.
+- Permission-aware sidebar filtering was added in PR #89 using `has_permission`; verify it with authenticated roles. Route/server authorization remains the actual security boundary.
 - Users and roles are not yet full operational management workflows; some controls are intentionally read-only or disabled.
-- Dashboard charts and some metrics remain sample data.
+- Dashboard totals for core entities are queried from Supabase, but exercise-definition count is not completion progress and financial/payment metrics remain placeholders.
 - Pricing, finance, reminders, banners, Telegram, reports, settings, projects, orders and module tools still need real end-to-end workflows.
-- Automated end-to-end and live database integration coverage is incomplete.
+- Mobile modal, scroll-lock and numeric-picker refinements were deployed in PR #91; daily progress-ring UI was deployed in PR #92. Physical-device testing and authenticated end-to-end/live database integration coverage remain incomplete.
 
 ## 6. Security and operations
 

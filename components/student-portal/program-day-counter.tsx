@@ -127,7 +127,7 @@ export default function ProgramDayCounter({
               className="program-day-progress"
               cx="50"
               cy="50"
-              r={CIRCLE_RADIUS}
+              r={progressRadius}
               strokeDasharray={`${progressLength} ${progressCircumference}`}
               transform="rotate(-90 50 50)"
             />
@@ -137,7 +137,7 @@ export default function ProgramDayCounter({
               className="program-day-progress-beam"
               cx="50"
               cy="50"
-              r={CIRCLE_RADIUS}
+              r={progressRadius}
               strokeDasharray={`5 ${progressCircumference}`}
               transform="rotate(-90 50 50)"
               style={{ "--program-progress-length": `${progressLength}px` } as CSSProperties}

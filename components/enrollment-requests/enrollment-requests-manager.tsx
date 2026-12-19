@@ -196,7 +196,7 @@ export default function EnrollmentRequestsManager({
                 <tr key={item.id}>
                   <td><div className={styles.identity}><strong>{item.first_name} {item.last_name}</strong><small>{item.notes || "بدون توضیحات"}</small></div></td>
                   <td><div className={styles.contact}><span><Phone size={12}/><bdi>{item.phone}</bdi></span>{item.email && <small><bdi>{item.email}</bdi></small>}</div></td>
-                  <td><div className={styles.interest}><span>{item.preferred_style_id ? styleNames.get(item.preferred_style_id) ?? "سبک غیرفعال" : "بدون سبک مشخص"}</span><small>{item.requested_class_id ? classNames.get(item.requested_class_id) ?? "کلاس غیرفعال" : "بدون کلاس مشخص"}</small></div></td>
+                  <td><div className={styles.interest}><span>{item.preferred_style_id ? styleNames.get(item.preferred_style_id) ?? "سبک ثبت‌شده" : "بدون سبک مشخص"}</span><small>{item.requested_class_id ? classNames.get(item.requested_class_id) ?? "کلاس ثبت‌شده" : "بدون کلاس مشخص"}</small></div></td>
                   <td><span className={`${styles.status} ${styles[statusClass[item.status]]}`}>{statusLabels[item.status]}</span></td>
                   <td className={styles.date}>{dateLabel(item.created_at)}</td>
                   <td>

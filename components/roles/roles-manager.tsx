@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { Check, Eye, LockKeyhole, Search, Shield, ShieldCheck, UserCog } from "lucide-react";
-import AdminShell from "@/components/layout/admin-shell";
 
 type Permission = { id: string; key: string; module: string; description: string };
 type Role = { id: string; code: string; name: string; description: string | null; isSystem: boolean; permissions: Permission[] };
@@ -23,7 +22,7 @@ export default function RolesManager({ roles, loadError }: { roles: Role[]; load
   const selectedRole = filteredRoles.find((role) => role.id === selectedId) ?? filteredRoles[0] ?? null;
 
   return (
-    <AdminShell activeSection="نقش‌ها و دسترسی‌ها">
+    
       <div className="content">
         <div className="module-heading">
           <div><div className="eyebrow"><span className="live-dot"/> کنترل دسترسی مبتنی بر نقش</div><h1>نقش‌ها و دسترسی‌ها</h1><p>نقش‌ها و مجوزهای ثبت‌شده در پایگاه داده را مشاهده کنید.</p></div>
@@ -55,6 +54,6 @@ export default function RolesManager({ roles, loadError }: { roles: Role[]; load
         </div>
         <footer className="page-footer"><span>© ۱۴۰۵ نُوا پنل · تمامی حقوق محفوظ است.</span><span>منبع: پایگاه داده سامانه</span></footer>
       </div>
-    </AdminShell>
+    
   );
 }

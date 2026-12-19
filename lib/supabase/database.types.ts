@@ -192,6 +192,7 @@ export type Database = {
           reps_count: number | null
           duration_seconds: number | null
           rest_seconds: number
+          active_days: number | null
           created_at: string
           updated_at: string
         }
@@ -205,6 +206,7 @@ export type Database = {
           reps_count?: number | null
           duration_seconds?: number | null
           rest_seconds?: number
+          active_days?: number | null
           created_at?: string
           updated_at?: string
         }
@@ -218,6 +220,7 @@ export type Database = {
           reps_count?: number | null
           duration_seconds?: number | null
           rest_seconds?: number
+          active_days?: number | null
           created_at?: string
           updated_at?: string
         }

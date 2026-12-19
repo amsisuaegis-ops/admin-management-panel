@@ -102,7 +102,7 @@ export default function ProgramDayCounter({
       today: index + 1 === progress.currentDay && !progress.beforeStart && !progress.finished,
     };
   });
-  const progressLength = progressCircumference * Math.min(Math.max(0, progress.completedThrough - 1) / progress.total, 1);
+  const progressLength = progressCircumference * Math.min(Math.max(0, progress.completedThrough) / progress.total, 1);
 
   return (
     <section className={`program-day-counter${compactView ? " is-exercise" : ""}`} aria-label={compactView ? "پیشرفت روزانه این حرکت" : "شمارش معکوس و پیشرفت روزانه برنامه تمرینی"}>

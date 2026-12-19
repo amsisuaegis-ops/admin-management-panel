@@ -6,12 +6,12 @@ This checklist is the operational gate for promoting the current administration-
 
 Do not merge the stacked pull requests out of order.
 
-- PR #78: independent private-sitemap protection.
+- PR #78: private-sitemap protection. Merge this before PR #80 because both change `proxy.ts`; then refresh/rebase PR #80 and resolve any overlap against the updated base.
 - PR #79, then PR #80: UI baseline followed by route-authorization test coverage.
-- PR #81: independent supporting index for `announcements.created_by`.
+- PR #81: supporting index for `announcements.created_by`; independent of the application feature chains.
 - PR #82, then PR #83, then PR #84: audit trigger foundation, activity browser, then enrollment-request workflow.
 
-Before each merge, refresh the PR and confirm the head SHA, mergeability, required checks and changed-file scope. Resolve any conflict against the latest base. This checklist does not authorize merging or deployment.
+Before each merge, refresh the PR and confirm the head SHA, mergeability, required checks and changed-file scope. Re-check the stacked PR bases after each upstream merge; a previously green check does not validate a newly rebased commit. Resolve any conflict against the latest base. This checklist does not authorize merging or deployment.
 
 ## 2. Database backup and migration gate
 

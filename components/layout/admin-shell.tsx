@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowDownLeft, Bell, ChevronDown, CircleHelp, Command, Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun, X } from "lucide-react";
+import { ArrowDownLeft, Bell, CircleHelp, Command, Menu, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun, X } from "lucide-react";
 import SignOutButton from "@/components/auth/sign-out-button";
 import { navGroups } from "@/lib/dashboard-data";
 
@@ -26,20 +26,36 @@ const routeByLabel: Record<string, string> = {
   "نقش‌ها و دسترسی‌ها": "/roles",
   "پروژه‌ها": "/projects",
   "سفارش‌ها": "/orders",
-  "تحلیل و گزارش‌ها": "/reports",
   "ماژول‌ها": "/modules",
-  "فعالیت‌ها": "/activity",
-  "تنظیمات": "/settings"
+  "فعالیت‌ها": "/activity"
 };
+
+const quickLinks = [
+  { label: "هنرجویان", description: "پرونده‌ها و وضعیت هنرجویان" },
+  { label: "کلاس‌ها و جلسات", description: "برنامه و ظرفیت کلاس‌ها" },
+  { label: "اعلان‌ها", description: "اطلاعیه‌های داخلی مجموعه" },
+  { label: "گزارش‌ها", description: "گزارش‌های مدیریتی" }
+];
 
 export default function AdminShell({ children, activeSection }: { children: React.ReactNode; activeSection: string }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [darkMode, setDarkMode] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
 
   useEffect(() => {
     document.body.dataset.theme = darkMode ? "dark" : "light";
   }, [darkMode]);
+
+  const searchResults = useMemo(() => {
+    const query = searchQuery.trim().toLocaleLowerCase("fa");
+    if (!query) return [];
+    return navGroups.flatMap((group) => group.items)
+      .filter((item) => item.label.toLocaleLowerCase("fa").includes(query))
+      .slice(0, 7);
+  }, [searchQuery]);
 
   return (
     <main className={`app-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}>
@@ -50,7 +66,10 @@ export default function AdminShell({ children, activeSection }: { children: Reac
           <div><strong>نُوا<span>پنل</span></strong><small>مرکز مدیریت هوشمند</small></div>
           <button className="icon-button close-sidebar" onClick={() => setSidebarOpen(false)} aria-label="بستن"><X size={18}/></button>
         </div>
-        <div className="workspace-switch"><div className="workspace-avatar">N</div><div className="workspace-copy"><strong>فضای کاری اصلی</strong><small>پلن سازمانی</small></div><ChevronDown size={16} className="muted-icon"/></div>
+        <div className="workspace-switch">
+          <div className="workspace-avatar">N</div>
+          <div className="workspace-copy"><strong>فضای کاری اصلی</strong><small>پلن سازمانی</small></div>
+        </div>
         <nav className="navigation" aria-label="منوی اصلی">
           {navGroups.map(group => <section className="nav-group" key={group.title}>
             <p className="nav-heading">{group.title}</p>
@@ -64,7 +83,21 @@ export default function AdminShell({ children, activeSection }: { children: Reac
           </section>)}
         </nav>
         <div className="sidebar-bottom">
-          <div className="help-card"><div className="help-icon"><CircleHelp size={18}/></div><strong>به راهنمایی نیاز دارید؟</strong><p>از مرکز راهنما پاسخ سؤالاتتان را پیدا کنید.</p><button type="button" disabled>مشاهده راهنما <ArrowDownLeft size={14}/></button></div>
+          <div className="help-card">
+            <div className="help-icon"><CircleHelp size={18}/></div>
+            <strong>به راهنمایی نیاز دارید؟</strong>
+            <p>دسترسی سریع به بخش‌های پرکاربرد پنل.</p>
+            <button type="button" aria-expanded={helpOpen} onClick={() => setHelpOpen((open) => !open)}>
+              {helpOpen ? "بستن راهنما" : "مشاهده راهنما"} <ArrowDownLeft size={14}/>
+            </button>
+            {helpOpen && <div className="shell-help-popover">
+              <strong>راهنمای سریع</strong>
+              {quickLinks.map((item) => <Link key={item.label} href={routeByLabel[item.label]} onClick={() => { setHelpOpen(false); setSidebarOpen(false); }}>
+                <span>{item.label}</span><small>{item.description}</small>
+              </Link>)}
+              <p>راهنمای جامع و آموزش گام‌به‌گام هنوز به پنل متصل نشده است.</p>
+            </div>}
+          </div>
           <div className="profile-row"><div className="profile-avatar">N</div><div className="profile-copy"><strong>حساب واردشده</strong><small>دسترسی کنترل‌شده</small></div><SignOutButton/></div>
         </div>
       </aside>
@@ -79,9 +112,30 @@ export default function AdminShell({ children, activeSection }: { children: Reac
             <button className="icon-button theme-toggle" type="button" onClick={() => setDarkMode((current) => !current)} aria-label={darkMode ? "فعال‌کردن پوسته روشن" : "فعال‌کردن پوسته تیره"} aria-pressed={darkMode} title={darkMode ? "پوسته روشن" : "پوسته تیره"}>
               {darkMode ? <Sun size={18}/> : <Moon size={18}/>}
             </button>
-            <div className="search-box" aria-label="جستجوی سراسری در نسخه بعدی"><span>جستجوی سراسری به‌زودی</span></div>
-            <button className="icon-button notification-button" aria-label="اعلان‌ها" disabled><Bell size={19}/></button>
-            <div className="top-divider"/><div className="top-user"><div className="profile-avatar small">A</div><ChevronDown size={15}/></div>
+            <div className="shell-search-wrap">
+              <label className="search-box" aria-label="جستجوی بخش‌های پنل">
+                <Search size={16}/>
+                <input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Escape") setSearchQuery(""); }} placeholder="جستجو و رفتن به بخش..." />
+                {searchQuery && <button type="button" className="shell-search-clear" onClick={() => setSearchQuery("")} aria-label="پاک کردن جستجو"><X size={13}/></button>}
+              </label>
+              {searchQuery.trim() && <div className="shell-search-results" role="listbox" aria-label="نتایج جستجو">
+                {searchResults.length ? searchResults.map((item) => {
+                  const Icon = item.icon;
+                  return <Link key={item.label} href={routeByLabel[item.label] ?? "/"} onClick={() => setSearchQuery("")}>
+                    <Icon size={15}/><span>{item.label}</span><small>رفتن به بخش</small>
+                  </Link>;
+                }) : <p>بخشی با این عنوان پیدا نشد.</p>}
+              </div>}
+            </div>
+            <div className="shell-notification-wrap">
+              <button className="icon-button notification-button" type="button" aria-label="وضعیت اعلان‌ها" aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen((open) => !open)}><Bell size={19}/></button>
+              {notificationsOpen && <div className="shell-notification-popover">
+                <div><strong>مرکز اعلان‌ها</strong><button type="button" className="shell-popover-close" onClick={() => setNotificationsOpen(false)} aria-label="بستن"><X size={14}/></button></div>
+                <p>فید اعلان‌های سیستمی هنوز به این بخش متصل نشده است.</p>
+                <Link href="/announcements" onClick={() => setNotificationsOpen(false)}>مدیریت اعلان‌های داخلی</Link>
+              </div>}
+            </div>
+            <div className="top-divider"/><div className="top-user"><div className="profile-avatar small">N</div><span>حساب کاربری</span></div>
           </div>
         </header>
         {children}

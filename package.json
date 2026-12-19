@@ -11,7 +11,8 @@
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
-    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "test": "vitest run"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
@@ -30,6 +31,7 @@
     "typescript": "^5.8.0",
     "eslint": "^9.39.0",
     "eslint-config-next": "^16.5.2",
-    "wrangler": "^4.68.0"
+    "wrangler": "^4.68.0",
+    "vitest": "^3.2.4"
   }
 }

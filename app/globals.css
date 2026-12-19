@@ -3067,3 +3067,31 @@ body[data-theme="dark"] .program-day-counter-visual .program-day-dot:not(.is-com
   .program-day-counter-visual .program-day-dot,
   .program-day-counter-visual .program-day-progress{transition:none}
 }
+
+/* Per-exercise schedule rings: compact enough to sit inside each student exercise card. */
+.program-day-counter.is-exercise{
+  grid-template-columns:minmax(0,1fr) 66px auto;
+  gap:7px;
+  margin:7px 0 2px;
+  padding:6px 9px;
+  border-style:dashed;
+  background:color-mix(in srgb,var(--surface) 82%,var(--purple-soft));
+}
+.program-day-counter.is-exercise .program-day-counter-copy{gap:2px}
+.program-day-counter.is-exercise .program-day-counter-kicker{font-size:9px}
+.program-day-counter.is-exercise .program-day-counter-copy>strong{font-size:10px}
+.program-day-counter.is-exercise .program-day-counter-copy p{font-size:9px}
+.program-day-counter.is-exercise .program-day-counter-activity{font-size:8px}
+.program-day-counter.is-exercise .program-day-counter-visual{width:62px;height:62px}
+.program-day-counter.is-exercise .program-day-counter-center strong{font-size:15px}
+.program-day-counter.is-exercise .program-day-counter-center span,
+.program-day-counter.is-exercise .program-day-counter-total span{font-size:8px}
+.program-day-counter.is-exercise .program-day-counter-total{padding-right:7px}
+.program-day-counter.is-exercise .program-day-counter-total strong{font-size:12px}
+.exercise-meta-days{display:inline-flex;align-items:center;gap:4px;color:var(--nova-accent,var(--purple))}
+.exercise-meta-days svg{width:12px;height:12px;flex:none}
+@media(max-width:560px){
+  .program-day-counter.is-exercise{grid-template-columns:minmax(0,1fr) 56px auto;gap:5px;padding:5px 7px}
+  .program-day-counter.is-exercise .program-day-counter-visual{width:54px;height:54px;grid-column:auto;grid-row:auto}
+  .program-day-counter.is-exercise .program-day-counter-total{grid-column:auto;grid-row:auto}
+}

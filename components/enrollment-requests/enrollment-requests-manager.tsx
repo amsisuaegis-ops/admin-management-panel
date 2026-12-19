@@ -26,8 +26,8 @@ type EnrollmentRequest = {
   created_at: string;
   reviewed_at: string | null;
 };
-type Option = { id: string; name: string };
-type ClassOption = Option & { capacity: number };
+type StyleOption = { id: string; name: string; is_active: boolean };
+type ClassOption = { id: string; name: string; capacity: number; status: string };
 
 const statusLabels: Record<RequestStatus, string> = {
   pending: "در انتظار بررسی",
@@ -61,7 +61,7 @@ export default function EnrollmentRequestsManager({
   loadError
 }: {
   requests: EnrollmentRequest[];
-  styles: Option[];
+  styles: StyleOption[];
   classes: ClassOption[];
   canCreate: boolean;
   canReview: boolean;
@@ -231,8 +231,18 @@ export default function EnrollmentRequestsManager({
               <label>نام خانوادگی *<input name="last_name" required maxLength={100} defaultValue={editing?.last_name ?? ""} placeholder="نام خانوادگی"/></label>
               <label>شماره تماس *<input name="phone" required maxLength={24} inputMode="tel" dir="ltr" defaultValue={editing?.phone ?? ""} placeholder="09..."/></label>
               <label>ایمیل<input name="email" type="email" maxLength={254} dir="ltr" defaultValue={editing?.email ?? ""} placeholder="name@example.com"/></label>
-              <label>سبک موردعلاقه<select name="preferred_style_id" defaultValue={editing?.preferred_style_id ?? ""}><option value="">انتخاب نشده</option>{styleOptions.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-              <label>کلاس موردنظر<select name="requested_class_id" defaultValue={editing?.requested_class_id ?? ""}><option value="">انتخاب نشده</option>{classes.map((item) => <option key={item.id} value={item.id}>{item.name} · ظرفیت {item.capacity}</option>)}</select></label>
+              <label>سبک موردعلاقه
+                {styleOptions.length ? <select name="preferred_style_id" defaultValue={editing?.preferred_style_id ?? ""}>
+                  <option value="">انتخاب نشده</option>
+                  {styleOptions.filter((item) => item.is_active || item.id === editing?.preferred_style_id).map((item) => <option key={item.id} value={item.id}>{item.name}{item.is_active ? "" : " · غیرفعال"}</option>)}
+                </select> : <><input type="hidden" name="preferred_style_id" value={editing?.preferred_style_id ?? ""}/><span>فهرست سبک‌ها در دسترس نیست؛ مقدار قبلی حفظ می‌شود.</span></>}
+              </label>
+              <label>کلاس موردنظر
+                {classes.length ? <select name="requested_class_id" defaultValue={editing?.requested_class_id ?? ""}>
+                  <option value="">انتخاب نشده</option>
+                  {classes.filter((item) => item.status === "active" || item.id === editing?.requested_class_id).map((item) => <option key={item.id} value={item.id}>{item.name} · ظرفیت {item.capacity}{item.status === "active" ? "" : " · غیرفعال"}</option>)}
+                </select> : <><input type="hidden" name="requested_class_id" value={editing?.requested_class_id ?? ""}/><span>فهرست کلاس‌ها در دسترس نیست؛ مقدار قبلی حفظ می‌شود.</span></>}
+              </label>
               <label className={styles.fullWidth}>توضیحات<textarea name="notes" rows={3} maxLength={2000} defaultValue={editing?.notes ?? ""} placeholder="زمان مناسب تماس یا توضیحات متقاضی..."/></label>
             </div>
             <div className={styles.formActions}><button className={styles.cancel} type="button" onClick={() => setModalOpen(false)} disabled={pending}>انصراف</button><button className={styles.primaryButton} type="submit" disabled={pending}>{pending ? "در حال ذخیره..." : editing ? "ذخیره تغییرات" : "ثبت درخواست"}</button></div>

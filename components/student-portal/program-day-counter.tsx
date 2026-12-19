@@ -3,8 +3,6 @@
 import { useMemo, type CSSProperties } from "react";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const CIRCLE_RADIUS = 39;
-const CIRCLE_CIRCUMFERENCE = 2 * Math.PI * CIRCLE_RADIUS;
 
 function dateKeyToUtc(value: string): number | null {
   const key = value.slice(0, 10);
@@ -88,6 +86,8 @@ export default function ProgramDayCounter({
   const compact = progress.total > 30;
   const dotRadius = progress.total <= 30 ? 2.15 : progress.total <= 60 ? 1.45 : progress.total <= 120 ? 0.95 : 0.62;
   const orbitRadius = compact ? 34 : 42;
+  const progressRadius = orbitRadius;
+  const progressCircumference = 2 * Math.PI * progressRadius;
   const dots = Array.from({ length: progress.total }, (_, index) => {
     const angle = (index / progress.total) * Math.PI * 2 - Math.PI / 2;
     const day = new Date((dateKeyToUtc(startsOn) ?? 0) + index * DAY_MS).toISOString().slice(0, 10);
@@ -100,7 +100,7 @@ export default function ProgramDayCounter({
       today: index + 1 === progress.currentDay && !progress.beforeStart && !progress.finished,
     };
   });
-  const progressLength = CIRCLE_CIRCUMFERENCE * Math.min(Math.max(0, progress.completedThrough - 1) / progress.total, 1);
+  const progressLength = progressCircumference * Math.min(Math.max(0, progress.completedThrough - 1) / progress.total, 1);
 
   return (
     <section className="program-day-counter" aria-label="شمارش معکوس و پیشرفت روزانه برنامه تمرینی">
@@ -121,14 +121,14 @@ export default function ProgramDayCounter({
       </div>
       <div className={`program-day-counter-visual${compact ? " is-compact" : ""}`}>
         <svg viewBox="0 0 100 100" role="img" aria-label={progress.remaining.toLocaleString("fa-IR") + " روز باقی‌مانده از " + progress.total.toLocaleString("fa-IR") + "، " + progress.completed.size.toLocaleString("fa-IR") + " روز با فعالیت ثبت‌شده"}>
-          <circle className="program-day-orbit" cx="50" cy="50" r={CIRCLE_RADIUS} />
+          <circle className="program-day-orbit" cx="50" cy="50" r={progressRadius} />
           {progress.completedThrough > 0 ? (
             <circle
               className="program-day-progress"
               cx="50"
               cy="50"
               r={CIRCLE_RADIUS}
-              strokeDasharray={`${progressLength} ${CIRCLE_CIRCUMFERENCE}`}
+              strokeDasharray={`${progressLength} ${progressCircumference}`}
               transform="rotate(-90 50 50)"
             />
           ) : null}
@@ -138,7 +138,7 @@ export default function ProgramDayCounter({
               cx="50"
               cy="50"
               r={CIRCLE_RADIUS}
-              strokeDasharray={`5 ${CIRCLE_CIRCUMFERENCE}`}
+              strokeDasharray={`5 ${progressCircumference}`}
               transform="rotate(-90 50 50)"
               style={{ "--program-progress-length": `${progressLength}px` } as CSSProperties}
             />

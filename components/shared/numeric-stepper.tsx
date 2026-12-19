@@ -88,6 +88,8 @@ export default function NumericStepper({
     setTrackOffset(0);
     setWheelMoving(false);
     onChangeRef.current(String(Number(safe.toFixed(4))));
+    // A direct tap on a number commits the selection and dismisses the picker.
+    setOpen(false);
   }
 
   const cancelInertia = useCallback(() => {

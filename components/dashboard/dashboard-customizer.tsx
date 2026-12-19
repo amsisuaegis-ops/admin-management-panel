@@ -13,6 +13,10 @@ type DashboardMetrics = {
   activeStudents: number | null;
   terms: number | null;
   activeTerms: number | null;
+  classes: number | null;
+  upcomingSessions: number | null;
+  activePrograms: number | null;
+  exercises: number | null;
 };
 
 type WidgetId = "metrics" | "activity" | "health" | "pending";
@@ -97,7 +101,11 @@ export default function DashboardCustomizer({ metrics }: { metrics: DashboardMet
         { label: "کل هنرجویان", value: metrics.students, icon: Users, tone: "violet", detail: "تعداد پرونده‌های ثبت‌شده" },
         { label: "هنرجویان فعال", value: metrics.activeStudents, icon: UserRoundCheck, tone: "green", detail: "دارای وضعیت فعال" },
         { label: "کل ترم‌ها", value: metrics.terms, icon: CalendarDays, tone: "blue", detail: "شامل تمام وضعیت‌ها" },
-        { label: "ترم‌های فعال", value: metrics.activeTerms, icon: Activity, tone: "orange", detail: "ترم‌های در حال برگزاری" }
+        { label: "ترم‌های فعال", value: metrics.activeTerms, icon: Activity, tone: "orange", detail: "ترم‌های در حال برگزاری" },
+        { label: "کلاس‌های فعال", value: metrics.classes, icon: CalendarDays, tone: "green", detail: "کلاس‌های قابل برگزاری" },
+        { label: "جلسات پیش‌رو", value: metrics.upcomingSessions, icon: Activity, tone: "blue", detail: "جلسات زمان‌بندی‌شده آینده" },
+        { label: "برنامه‌های تمرینی فعال", value: metrics.activePrograms, icon: UserRoundCheck, tone: "violet", detail: "برنامه‌های منتشرشده" },
+        { label: "تمرین‌های تعریف‌شده", value: metrics.exercises, icon: Users, tone: "orange", detail: "تمرین‌های ثبت‌شده در برنامه‌ها" }
       ];
       return (
         <section className="metrics-grid dashboard-widget-content" aria-label="شاخص‌های کلیدی">
@@ -138,8 +146,8 @@ export default function DashboardCustomizer({ metrics }: { metrics: DashboardMet
           <div><h3>بخش‌های در انتظار تکمیل</h3><p>این موارد هنوز منبع داده عملیاتی ندارند.</p></div>
           <CircleAlert size={18} />
         </div>
-        <div className="health-item"><div>درآمد و امور مالی</div><strong>در انتظار پیاده‌سازی</strong></div>
-        <div className="health-item"><div>درخواست‌های ثبت‌نام</div><strong>در انتظار پیاده‌سازی</strong></div>
+        <div className="health-item"><div>امور مالی و تسویه‌حساب</div><strong>در انتظار اتصال گردش‌کار</strong></div>
+        <div className="health-item"><div>پرداخت و تطبیق تراکنش‌ها</div><strong>در انتظار اتصال درگاه و دفتر مالی</strong></div>
         <div className="system-footer"><span>تا زمان اتصال جداول، عدد ساختگی نمایش داده نمی‌شود.</span></div>
       </section>
     );

@@ -2808,3 +2808,85 @@ body[data-theme="dark"] .shell-help-popover>a:hover{background:rgba(101,230,210,
 @media(max-width:640px){
   .shell-search-wrap .search-box input{display:block}
 }
+
+
+/* GYM20 performance-inspired dashboard: dark glass surfaces, gold identity, emerald progress and cyan timing accents. */
+body[data-theme="dark"]{
+  --nova-accent:#45e6a3;
+  --nova-accent-soft:rgba(69,230,163,.10);
+  --nova-glow:0 0 0 1px rgba(69,230,163,.10),0 0 24px rgba(69,230,163,.07);
+  --bg:#080b12;
+  --surface:#111925;
+  --line:#2a3545;
+  --text:#edf2f7;
+  --muted:#91a0b2;
+  --shadow:0 12px 30px rgba(0,0,0,.24);
+}
+body[data-theme="dark"] .sidebar,
+body[data-theme="dark"] .topbar{
+  background:rgba(12,17,26,.94);
+  border-color:#273343;
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+}
+body[data-theme="dark"] .brand strong span{color:#e8c46b}
+body[data-theme="dark"] .brand-mark{
+  background:linear-gradient(145deg,#e8c46b,#a77b32);
+  color:#17130a;
+  box-shadow:0 7px 20px rgba(232,196,107,.17);
+}
+body[data-theme="dark"] .workspace-switch,
+body[data-theme="dark"] .help-card{
+  background:linear-gradient(145deg,rgba(24,34,48,.94),rgba(15,22,32,.94));
+  border-color:#2d3b4e;
+}
+body[data-theme="dark"] .workspace-avatar{
+  background:rgba(232,196,107,.13);
+  color:#e8c46b;
+}
+body[data-theme="dark"] .nav-link.active{
+  background:linear-gradient(100deg,rgba(69,230,163,.15),rgba(69,230,163,.045));
+  color:#67efb2;
+  box-shadow:inset -3px 0 #45e6a3;
+}
+body[data-theme="dark"] .nav-link:hover{background:rgba(69,230,163,.07);color:#67efb2}
+body[data-theme="dark"] .welcome-row h1{color:#f2d58a}
+body[data-theme="dark"] .eyebrow{color:#67efb2}
+body[data-theme="dark"] .live-dot{background:#45e6a3;box-shadow:0 0 0 4px rgba(69,230,163,.12),0 0 14px rgba(69,230,163,.45)}
+body[data-theme="dark"] .metric-card,
+body[data-theme="dark"] .panel,
+body[data-theme="dark"] .dashboard-widget-shell,
+body[data-theme="dark"] .dashboard-editor{
+  background:linear-gradient(145deg,rgba(21,30,43,.97),rgba(14,21,31,.97));
+  border-color:#2b3849;
+  box-shadow:0 12px 30px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.025);
+}
+body[data-theme="dark"] .metric-card:hover,
+body[data-theme="dark"] .panel:hover,
+body[data-theme="dark"] .dashboard-widget-shell:hover{
+  border-color:rgba(69,230,163,.32);
+  box-shadow:0 12px 30px rgba(0,0,0,.25),0 0 22px rgba(69,230,163,.06);
+}
+body[data-theme="dark"] .metric-icon.green{background:rgba(69,230,163,.13);color:#55e8a7}
+body[data-theme="dark"] .metric-icon.blue{background:rgba(62,202,235,.13);color:#58d8f4}
+body[data-theme="dark"] .metric-icon.violet{background:rgba(150,133,255,.13);color:#b4a7ff}
+body[data-theme="dark"] .metric-icon.orange{background:rgba(232,196,107,.13);color:#e8c46b}
+body[data-theme="dark"] .metric-value{color:#f5f7fb}
+body[data-theme="dark"] .metric-foot{color:#91a0b2}
+body[data-theme="dark"] .button-primary{background:linear-gradient(120deg,#e8c46b,#c69a4b);border-color:#e8c46b;color:#17130a;box-shadow:0 6px 18px rgba(232,196,107,.15)}
+body[data-theme="dark"] .button-primary:hover:not(:disabled){background:linear-gradient(120deg,#f1d78f,#d5aa5a)}
+body[data-theme="dark"] .button-light{background:#172231;border-color:#344256;color:#dce6f1}
+body[data-theme="dark"] .dashboard-widget-toolbar{border-color:#293647}
+body[data-theme="dark"] .dashboard-widget-actions button:hover:not(:disabled){background:rgba(69,230,163,.10);color:#67efb2}
+body[data-theme="dark"] .health-item{border-color:#293647;color:#aab8c7}
+body[data-theme="dark"] .health-item strong{color:#e7edf5}
+body[data-theme="dark"] .health-indicator{background:#45e6a3;box-shadow:0 0 9px rgba(69,230,163,.35)}
+body[data-theme="dark"] .system-footer{color:#91a0b2}
+body[data-theme="dark"] .dashboard-editor-item{background:rgba(255,255,255,.025);border-color:#2b3849}
+body[data-theme="dark"] .dashboard-editor-item.is-added{border-color:rgba(69,230,163,.25)}
+body[data-theme="dark"] .dashboard-editor-item button{color:#67efb2}
+body[data-theme="dark"] .page-footer{color:#8190a3}
+@media(max-width:640px){
+  body[data-theme="dark"] .metric-card{padding:12px 11px}
+  body[data-theme="dark"] .metric-value{font-size:clamp(18px,5vw,22px)}
+}

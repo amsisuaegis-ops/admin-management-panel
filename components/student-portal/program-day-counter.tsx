@@ -54,7 +54,6 @@ export default function ProgramDayCounter({
     const finished = today > end;
     const currentDay = beforeStart ? 0 : finished ? total : elapsed + 1;
     const remaining = beforeStart ? total : finished ? 0 : Math.max(1, total - elapsed);
-    const finalDay = !beforeStart && !finished && today === end;
     const completed = new Set(
       completedDates
         .map((value) => value.slice(0, 10))
@@ -63,9 +62,7 @@ export default function ProgramDayCounter({
           return timestamp !== null && timestamp >= start && timestamp <= end;
         }),
     );
-    const completedThrough = completed.size
-      ? Math.max(...Array.from(completed, (value) => Math.floor(((dateKeyToUtc(value) ?? start) - start) / DAY_MS) + 1))
-      : 0;
+    const completedThrough = Array.from(completed).reduce((latest, value) => Math.max(latest, Math.floor(((dateKeyToUtc(value) ?? start) - start) / DAY_MS) + 1), 0);
 
     return {
       valid: true as const,
@@ -74,7 +71,6 @@ export default function ProgramDayCounter({
       remaining,
       beforeStart,
       finished,
-      finalDay,
       completed,
       completedThrough,
     };
@@ -104,7 +100,7 @@ export default function ProgramDayCounter({
       today: index + 1 === progress.currentDay && !progress.beforeStart && !progress.finished,
     };
   });
-  const progressLength = CIRCLE_CIRCUMFERENCE * Math.min(progress.completedThrough / progress.total, 1);
+  const progressLength = CIRCLE_CIRCUMFERENCE * Math.min(Math.max(0, progress.completedThrough - 1) / progress.total, 1);
 
   return (
     <section className="program-day-counter" aria-label="شمارش معکوس و پیشرفت روزانه برنامه تمرینی">

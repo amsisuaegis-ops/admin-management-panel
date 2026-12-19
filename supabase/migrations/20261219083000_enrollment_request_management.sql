@@ -86,10 +86,6 @@ with check (
   (select private.has_permission('enrollment_requests.update'))
   and status <> 'converted'
   and student_id is null
-  and (
-    (status in ('accepted', 'rejected') and reviewed_by = (select auth.uid()) and reviewed_at is not null)
-    or (status in ('pending', 'reviewing') and reviewed_by is null and reviewed_at is null)
-  )
 );
 
 revoke all on public.enrollment_requests from anon, authenticated;
@@ -111,16 +107,73 @@ grant update (
   email,
   preferred_style_id,
   requested_class_id,
-  notes,
-  status,
-  reviewed_by,
-  reviewed_at
+  notes
 ) on public.enrollment_requests to authenticated;
 
 -- The existing audit trigger records field names only; personal values and notes are excluded.
 create trigger audit_enrollment_requests_changes
 after insert or update or delete on public.enrollment_requests
 for each row execute function private.audit_row_change();
+
+create or replace function public.review_enrollment_request(
+  p_request_id uuid,
+  p_status text
+)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  v_current_status text;
+begin
+  if auth.uid() is null then
+    raise exception 'نشست کاربری معتبر نیست.';
+  end if;
+
+  if not private.has_permission('enrollment_requests.update') then
+    raise exception 'برای بررسی درخواست ثبت‌نام مجوز کافی ندارید.';
+  end if;
+
+  if p_status not in ('pending', 'reviewing', 'accepted', 'rejected') then
+    raise exception 'وضعیت انتخاب‌شده معتبر نیست.';
+  end if;
+
+  select status
+    into v_current_status
+  from public.enrollment_requests
+  where id = p_request_id
+  for update;
+
+  if not found then
+    raise exception 'درخواست ثبت‌نام پیدا نشد.';
+  end if;
+
+  if p_status = v_current_status then
+    return v_current_status;
+  end if;
+
+  if not (
+    (v_current_status = 'pending' and p_status in ('reviewing', 'accepted', 'rejected'))
+    or (v_current_status = 'reviewing' and p_status in ('accepted', 'rejected'))
+    or (v_current_status = 'accepted' and p_status = 'rejected')
+    or (v_current_status = 'rejected' and p_status = 'pending')
+  ) then
+    raise exception 'تغییر وضعیت از حالت فعلی به وضعیت درخواستی مجاز نیست.';
+  end if;
+
+  update public.enrollment_requests
+  set status = p_status,
+      reviewed_by = case when p_status in ('accepted', 'rejected') then auth.uid() else null end,
+      reviewed_at = case when p_status in ('accepted', 'rejected') then now() else null end
+  where id = p_request_id;
+
+  return p_status;
+end;
+$;
+
+revoke all on function public.review_enrollment_request(uuid, text) from public, anon;
+grant execute on function public.review_enrollment_request(uuid, text) to authenticated;
 
 create or replace function public.convert_enrollment_request(p_request_id uuid)
 returns uuid

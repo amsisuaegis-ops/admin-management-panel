@@ -124,3 +124,57 @@ export async function convertEnrollmentRequest(requestId: string): Promise<Actio
   revalidatePath("/");
   return { success: "پرونده هنرجو ساخته شد و درخواست به سوابق تبدیل‌شده منتقل شد." };
 }
+
+export async function updateEnrollmentRequest(
+  requestId: string,
+  formData: FormData
+): Promise<ActionResult> {
+  if (!validUuid(requestId)) return { error: "شناسه درخواست معتبر نیست." };
+
+  const firstName = readText(formData, "first_name");
+  const lastName = readText(formData, "last_name");
+  const phone = readText(formData, "phone");
+  const email = readText(formData, "email").toLowerCase();
+  const styleId = readText(formData, "preferred_style_id");
+  const classId = readText(formData, "requested_class_id");
+  const notes = readText(formData, "notes");
+
+  if (!firstName || firstName.length > 80) return { error: "نام باید بین ۱ تا ۸۰ نویسه باشد." };
+  if (!lastName || lastName.length > 100) return { error: "نام خانوادگی باید بین ۱ تا ۱۰۰ نویسه باشد." };
+  if (!/^[0-9+() -]{7,24}$/.test(phone)) return { error: "شماره تماس معتبر نیست." };
+  if (email && (email.length > 254 || !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$/i.test(email))) {
+    return { error: "نشانی ایمیل معتبر نیست." };
+  }
+  if (styleId && !validUuid(styleId)) return { error: "سبک ورزشی انتخاب‌شده معتبر نیست." };
+  if (classId && !validUuid(classId)) return { error: "کلاس انتخاب‌شده معتبر نیست." };
+  if (notes.length > 2000) return { error: "توضیحات نباید بیشتر از ۲۰۰۰ نویسه باشد." };
+
+  const auth = await authorized("enrollment_requests.update");
+  if ("error" in auth) return { error: auth.error };
+
+  const { data, error } = await auth.supabase
+    .from("enrollment_requests")
+    .update({
+      first_name: firstName,
+      last_name: lastName,
+      phone,
+      email: email || null,
+      preferred_style_id: styleId || null,
+      requested_class_id: classId || null,
+      notes: notes || null
+    })
+    .eq("id", requestId)
+    .neq("status", "converted")
+    .select("id")
+    .maybeSingle();
+
+  if (error) {
+    return { error: error.code === "23503"
+      ? "سبک یا کلاس انتخاب‌شده دیگر در دسترس نیست."
+      : "ویرایش درخواست انجام نشد؛ اطلاعات و دسترسی را بررسی کنید." };
+  }
+  if (!data) return { error: "درخواست پیدا نشد یا قبلاً به پرونده هنرجو تبدیل شده است." };
+
+  revalidatePath("/enrollment-requests");
+  return { success: "اطلاعات درخواست به‌روزرسانی شد." };
+}

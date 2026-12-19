@@ -19,9 +19,9 @@ type NumericStepperProps = {
 
 const ROW_HEIGHT = 30;
 const VISIBLE_ROWS = 7;
-const MAX_FLICK_VELOCITY = 4.2;
-const INERTIA_DECAY = 0.9;
-const SETTLE_DURATION = 280;
+const MAX_FLICK_VELOCITY = 1.35;
+const INERTIA_DECAY = 0.84;
+const SETTLE_DURATION = 220;
 
 export default function NumericStepper({
   label, value, min, max, step = 1, required = false, placeholder = "انتخاب عدد", popoverClassName = "", onChange

@@ -20,7 +20,7 @@ create table public.enrollment_requests (
   email text check (
     email is null or (
       char_length(email) <= 254
-      and email ~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$'
+      and email ~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$'
     )
   ),
   preferred_style_id uuid references public.sports_styles(id) on delete set null,

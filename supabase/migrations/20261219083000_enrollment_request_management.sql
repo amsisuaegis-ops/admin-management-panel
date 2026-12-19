@@ -161,7 +161,7 @@ begin
 
   if not (
     (v_current_status = 'pending' and p_status in ('reviewing', 'accepted', 'rejected'))
-    or (v_current_status = 'reviewing' and p_status in ('accepted', 'rejected'))
+    or (v_current_status = 'reviewing' and p_status in ('pending', 'accepted', 'rejected'))
     or (v_current_status = 'accepted' and p_status = 'rejected')
     or (v_current_status = 'rejected' and p_status = 'pending')
   ) then

@@ -111,9 +111,9 @@ export default function ProgramDayCounter({
         <strong>{compactView ? (progress.finished ? "بازه حرکت تمام شده" : progress.beforeStart ? "حرکت هنوز شروع نشده" : "پیشرفت روزانه حرکت") : progress.finished ? "دوره به پایان رسیده" : progress.beforeStart ? "شمارش معکوس تا شروع برنامه" : "شمارش معکوس روزانه"}</strong>
         <p>
           {progress.finished
-            ? "زمان برنامه به پایان رسیده است."
+            ? (compactView ? "روزهای تعریف‌شده این حرکت به پایان رسیده است." : "زمان برنامه به پایان رسیده است.")
             : progress.beforeStart
-              ? "برنامه هنوز شروع نشده است."
+              ? (compactView ? "بازه زمانی این حرکت هنوز آغاز نشده است." : "برنامه هنوز شروع نشده است.")
               : "روز " + progress.currentDay.toLocaleString("fa-IR") + " از " + progress.total.toLocaleString("fa-IR")}
         </p>
         <span className="program-day-counter-activity">

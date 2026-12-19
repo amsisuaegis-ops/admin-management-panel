@@ -6,7 +6,9 @@ import { ArrowDownLeft, Bell, CircleHelp, Command, Menu, Moon, PanelLeftClose, P
 import SignOutButton from "@/components/auth/sign-out-button";
 import { navGroups } from "@/lib/dashboard-data";
 
-const routeByLabel: Record<string, string> = {
+type NavigationLabel = (typeof navGroups)[number]["items"][number]["label"];
+
+const routeByLabel: Record<NavigationLabel, string> = {
   "داشبورد": "/",
   "هنرجویان": "/students",
   "ترم‌ها": "/terms",
@@ -75,7 +77,7 @@ export default function AdminShell({ children, activeSection }: { children: Reac
             <p className="nav-heading">{group.title}</p>
             {group.items.map(item => {
               const Icon = item.icon;
-              const href = routeByLabel[item.label] ?? "/";
+              const href = routeByLabel[item.label];
               return <Link key={item.label} href={href} onClick={() => setSidebarOpen(false)} className={`nav-link ${activeSection === item.label ? "active" : ""}`} title={item.label} aria-current={activeSection === item.label ? "page" : undefined}>
                 <Icon size={18}/><span>{item.label}</span>
               </Link>;
@@ -113,15 +115,15 @@ export default function AdminShell({ children, activeSection }: { children: Reac
               {darkMode ? <Sun size={18}/> : <Moon size={18}/>}
             </button>
             <div className="shell-search-wrap">
-              <label className="search-box" aria-label="جستجوی بخش‌های پنل">
+              <div className="search-box" role="search">
                 <Search size={16}/>
-                <input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Escape") setSearchQuery(""); }} placeholder="جستجو و رفتن به بخش..." />
+                <input aria-label="جستجوی بخش‌های پنل" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Escape") setSearchQuery(""); }} placeholder="جستجو و رفتن به بخش..." />
                 {searchQuery && <button type="button" className="shell-search-clear" onClick={() => setSearchQuery("")} aria-label="پاک کردن جستجو"><X size={13}/></button>}
-              </label>
-              {searchQuery.trim() && <div className="shell-search-results" role="listbox" aria-label="نتایج جستجو">
+              </div>
+              {searchQuery.trim() && <div className="shell-search-results" aria-label="نتایج جستجو">
                 {searchResults.length ? searchResults.map((item) => {
                   const Icon = item.icon;
-                  return <Link key={item.label} href={routeByLabel[item.label] ?? "/"} onClick={() => setSearchQuery("")}>
+                  return <Link key={item.label} href={routeByLabel[item.label]} onClick={() => setSearchQuery("")}>
                     <Icon size={15}/><span>{item.label}</span><small>رفتن به بخش</small>
                   </Link>;
                 }) : <p>بخشی با این عنوان پیدا نشد.</p>}

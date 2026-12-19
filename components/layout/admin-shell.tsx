@@ -144,7 +144,7 @@ export default function AdminShell({ children, activeSection }: { children: Reac
               {searchQuery.trim() && <div className="shell-search-results" aria-label="نتایج جستجو">
                 {searchResults.length ? searchResults.map((item) => {
                   const Icon = item.icon;
-                  return <Link key={item.label} href={routeByLabel[item.label]} onClick={() => setSearchQuery("")}>
+                  return <Link key={item.label} href={routeByLabel[item.label as NavigationLabel] ?? "/access-denied"} onClick={() => setSearchQuery("")}>
                     <Icon size={15}/><span>{item.label}</span><small>رفتن به بخش</small>
                   </Link>;
                 }) : <p>بخشی با این عنوان پیدا نشد.</p>}

@@ -3307,3 +3307,31 @@ body[data-theme="dark"] .numeric-wheel-list::after{
   background:radial-gradient(ellipse at center,rgba(34,211,238,.22) 0%,rgba(34,211,238,.11) 48%,rgba(34,211,238,0) 78%);
   box-shadow:inset 0 0 14px rgba(34,211,238,.15),0 0 18px rgba(34,211,238,.2);
 }
+
+/* Numeric picker proportions: narrower column, taller number window. */
+.numeric-wheel-popover,
+.sports-numeric-popover{
+  width:min(148px,calc(100vw - 24px))!important;
+}
+.numeric-wheel-panel{
+  padding:8px!important;
+  gap:6px!important;
+}
+.numeric-wheel-list{
+  height:252px!important;
+  max-height:252px!important;
+  padding-inline:4px!important;
+}
+.numeric-wheel-track{
+  inset-inline:4px!important;
+}
+@media(max-width:560px){
+  .numeric-wheel-popover,
+  .sports-numeric-popover{
+    width:min(148px,calc(100vw - 24px))!important;
+  }
+  .numeric-wheel-list{
+    height:236px!important;
+    max-height:236px!important;
+  }
+}

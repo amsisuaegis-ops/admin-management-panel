@@ -44,12 +44,17 @@ export default function NumericStepper({
 
   const stepCount = Math.max(0, Math.ceil((max - min) / step - 1e-8));
   const currentIndex = Math.min(stepCount, Math.max(0, Math.round((current - min) / step)));
+  // The open wheel owns its live value until it closes. This prevents a delayed
+  // controlled-parent render from briefly restoring a stale virtual window.
+  const [wheelValue, setWheelValue] = useState(current);
+  const activeValue = open ? wheelValue : current;
+  const activeIndex = Math.min(stepCount, Math.max(0, Math.round((activeValue - min) / step)));
   // Render only the nine rows surrounding the current value. The previous
   // implementation mounted the entire range (up to 86,400 DOM nodes for a
   // duration picker), which made the form unresponsive on mobile devices.
   const visibleValues = useMemo(() => {
-    const first = Math.max(0, currentIndex - 4);
-    const last = Math.min(stepCount, currentIndex + 4);
+    const first = Math.max(0, activeIndex - 4);
+    const last = Math.min(stepCount, activeIndex + 4);
     return Array.from({ length: last - first + 1 }, (_, slot) => {
       const index = first + slot;
       return {
@@ -58,17 +63,17 @@ export default function NumericStepper({
         slot
       };
     });
-  }, [currentIndex, max, min, step, stepCount]);
+  }, [activeIndex, max, min, step, stepCount]);
 
   // Keep the imperative wheel position synchronized with the controlled value
   // during render; an effect here leaves one frame where the track uses stale data.
-  valueRef.current = current;
+  valueRef.current = activeValue;
 
   useLayoutEffect(() => {
-    // Re-anchor the virtual window whenever a whole value is crossed.
-    // The rendered nine rows have changed absolute indices at this point.
+    // While open, wheelValue is authoritative so delayed parent commits cannot
+    // shift the rows underneath. Closed values are refreshed on the next open.
     if (open) setTrackOffset(-drag.current.remainder);
-  }, [open, currentIndex]);
+  }, [open, current]);
 
   useEffect(() => {
     onChangeRef.current = onChange;
@@ -145,6 +150,7 @@ export default function NumericStepper({
     cancelInertia();
     const safe = normalize(next);
     valueRef.current = safe;
+    setWheelValue(safe);
     drag.current.remainder = 0;
     drag.current.pendingDelta = 0;
     setTrackOffset(0);
@@ -211,6 +217,7 @@ export default function NumericStepper({
       state.remainder -= steps * ROW_HEIGHT;
       if (after !== before) {
         valueRef.current = after;
+        setWheelValue(after);
         emitChange(after);
       } else {
         // A non-step-aligned maximum can be reached before the nominal index.
@@ -256,6 +263,7 @@ export default function NumericStepper({
   }
 
   function handleOpenChange(next: boolean) {
+    if (next) setWheelValue(current);
     setOpen(next);
     if (!next) {
       pointerActiveRef.current = false;
@@ -422,8 +430,9 @@ export default function NumericStepper({
         onOpenChange={handleOpenChange}
         className={`numeric-wheel-popover ${popoverClassName}`.trim()}
         side="bottom"
-        align="end"
+        align="start"
         sideOffset={7}
+        collisionPadding={12}
         trigger={
           <button
             type="button"
@@ -434,7 +443,7 @@ export default function NumericStepper({
             aria-expanded={open}
             aria-controls={`numeric-wheel-list-${id}`}
           >
-            <strong key={`${currentIndex}-${value === "" ? "empty" : "value"}`} className="numeric-wheel-value-roll">{value === "" ? placeholder : current.toLocaleString("fa-IR", { maximumFractionDigits: 3 })}</strong>
+            <strong key={`${activeIndex}-${value === "" ? "empty" : "value"}`} className="numeric-wheel-value-roll">{value === "" ? placeholder : activeValue.toLocaleString("fa-IR", { maximumFractionDigits: 3 })}</strong>
             <ChevronDown size={15} aria-hidden="true" />
           </button>
         }
@@ -478,8 +487,8 @@ export default function NumericStepper({
                   data-wheel-value={number}
                   data-wheel-index={index}
                   role="option"
-                  aria-selected={number === current}
-                  className={`numeric-wheel-option ${number === current ? "is-current" : ""} ${index === 0 || index === stepCount ? "is-edge" : ""}`}
+                  aria-selected={index === activeIndex}
+                  className={`numeric-wheel-option ${index === activeIndex ? "is-current" : ""} ${index === 0 || index === stepCount ? "is-edge" : ""}`}
                 >
                   <span>{number.toLocaleString("fa-IR", { maximumFractionDigits: 3 })}</span>
                 </div>

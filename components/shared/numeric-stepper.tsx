@@ -17,10 +17,10 @@ type NumericStepperProps = {
   onChange: (value: string) => void;
 };
 
-const ROW_HEIGHT = 30;
+// Each rendered row is 22px high with a 2px CSS gap. Keep physics in sync with layout.\nconst ROW_HEIGHT = 24;
 const VISIBLE_ROWS = 7;
-const MAX_FLICK_VELOCITY = 0.45;
-const INERTIA_DECAY = 0.68;
+const MAX_FLICK_VELOCITY = 0.9;
+const INERTIA_DECAY = 0.78;
 const SETTLE_DURATION = 220;
 
 export default function NumericStepper({
@@ -186,7 +186,7 @@ export default function NumericStepper({
     let previous = performance.now();
     // Keep a small velocity-based finish, but never let release inertia cross
     // the half-row threshold and silently select another number.
-    const maxInertiaDistance = Math.min(8, Math.max(0, ROW_HEIGHT / 2 - Math.abs(drag.current.remainder) - 0.5));
+    const maxInertiaDistance = Math.max(0, ROW_HEIGHT / 2 - Math.abs(drag.current.remainder) - 0.75);
     let travelled = 0;
     if (Math.abs(velocity) < 0.075 || maxInertiaDistance <= 0) {
       settleWheel();

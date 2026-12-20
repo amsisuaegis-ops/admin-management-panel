@@ -3110,3 +3110,44 @@ body[data-theme="dark"] .program-day-counter-visual .program-day-dot:not(.is-com
 @media(prefers-reduced-motion:reduce){
   .numeric-wheel-value-roll{animation:none}
 }
+
+
+/* Final numeric-wheel motion model: fixed centre window, continuously scaled rows. */
+.numeric-wheel-list{position:relative;isolation:isolate}
+.numeric-wheel-list::after{
+  content:"";
+  position:absolute;
+  z-index:1;
+  inset-inline:8px;
+  top:50%;
+  height:30px;
+  box-sizing:border-box;
+  transform:translateY(-50%);
+  border:1px solid color-mix(in srgb,#22d3ee 72%,var(--line));
+  border-radius:8px;
+  background:color-mix(in srgb,#22d3ee 7%,transparent);
+  box-shadow:inset 0 0 12px #22d3ee0c,0 0 12px #22d3ee12;
+  pointer-events:none;
+}
+.numeric-wheel-track{position:relative;z-index:2}
+.numeric-wheel-option{
+  transition:none!important;
+  will-change:transform,opacity,font-size;
+}
+.numeric-wheel-option.is-current{
+  border-color:transparent!important;
+  background:transparent!important;
+  color:var(--text)!important;
+  box-shadow:none!important;
+}
+.numeric-wheel-option.is-current,
+.numeric-wheel-option.is-edge:not(.is-current){transition:none!important}
+.numeric-wheel-list.is-moving .numeric-wheel-option{transition:none!important}
+body[data-theme="dark"] .numeric-wheel-list::after{
+  border-color:#22d3ee88;
+  background:#22d3ee0b;
+  box-shadow:inset 0 0 14px #22d3ee10,0 0 14px #22d3ee18;
+}
+@media(prefers-reduced-motion:reduce){
+  .numeric-wheel-option{transition:none!important}
+}

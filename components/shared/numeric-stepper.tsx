@@ -71,14 +71,11 @@ export default function NumericStepper({
 
   useLayoutEffect(() => {
     if (!open) return;
-    // Radix mounts the popup in a portal. Measure after that portal has been
-    // laid out, otherwise the first measurement can be zero and leave the
-    // selected value at the top while the centre guide sits several rows below.
-    const frame = requestAnimationFrame(() => {
-      valueRef.current = wheelValue;
-      setTrackOffset(-drag.current.remainder);
-    });
-    return () => cancelAnimationFrame(frame);
+    // Apply geometry and distance-based styling synchronously after React has
+    // committed the virtual rows. A deferred RAF left one frame of stale rows
+    // whenever the active value crossed into the next virtual window.
+    valueRef.current = wheelValue;
+    setTrackOffset(-drag.current.remainder);
   }, [open, current, wheelValue, visibleValues.length]);
 
   useEffect(() => {
@@ -94,13 +91,11 @@ export default function NumericStepper({
     const track = trackRef.current;
     if (!track) return;
     const index = Math.min(stepCount, Math.max(0, Math.round((valueRef.current - min) / step)));
-    const viewport = track.parentElement;
-    const viewportHeight = viewport?.getBoundingClientRect().height || 184;
-    // Use the rendered viewport geometry (not a stale clientHeight from the
-    // pre-portal layout) and align the selected 28px row to its true centre.
-    const centeredTop = Math.max(0, (viewportHeight - 28) / 2);
+    // CSS anchors the track's first row at the exact vertical centre line.
+    // Move only by whole row pitches from that stable origin; this avoids
+    // viewport-height / portal-measurement drift on mobile browsers.
     const first = Math.max(0, index - 4);
-    track.style.transform = `translate3d(0, ${centeredTop - (index - first) * ROW_HEIGHT + offset}px, 0)`;
+    track.style.transform = `translate3d(0, ${-(index - first) * ROW_HEIGHT + offset}px, 0)`;
 
     // The track contains only the nine visible rows. Their data-index keeps
     // styling tied to the absolute value index, not the small DOM slot index.
@@ -121,15 +116,11 @@ export default function NumericStepper({
       const scale = 1.12 - eased * 0.40;
       const fontSize = 19 - eased * 8;
       const fontWeight = 850 - eased * 300;
-      const strokeWidth = (1 - eased) * 0.22;
       const opacity = 1 - eased * 0.82;
       row.style.transform = `scale(${scale.toFixed(4)})`;
       row.style.fontSize = `${fontSize.toFixed(3)}px`;
       row.style.fontWeight = fontWeight.toFixed(1);
-      // Text stroke provides genuinely continuous perceived thickness even
-      // when the active font only ships static (non-variable) weight files.
-      row.style.setProperty("-webkit-text-stroke-width", `${strokeWidth.toFixed(3)}px`);
-      row.style.setProperty("-webkit-text-stroke-color", "currentColor");
+
       row.style.opacity = opacity.toFixed(4);
       row.style.zIndex = progress < 0.5 ? "2" : "0";
     }
@@ -138,8 +129,6 @@ export default function NumericStepper({
       row.style.removeProperty("transform");
       row.style.removeProperty("font-size");
       row.style.removeProperty("font-weight");
-      row.style.removeProperty("-webkit-text-stroke-width");
-      row.style.removeProperty("-webkit-text-stroke-color");
       row.style.removeProperty("opacity");
       row.style.removeProperty("z-index");
     }
@@ -490,7 +479,7 @@ export default function NumericStepper({
               ) : (
                 <div
                   id={`numeric-wheel-option-${id}-${index}`}
-                  key={index}
+                  key={slot}
                   data-wheel-value={number}
                   data-wheel-index={index}
                   role="option"

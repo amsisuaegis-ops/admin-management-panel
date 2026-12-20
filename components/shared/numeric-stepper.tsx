@@ -27,7 +27,7 @@ const INERTIA_DECAY = 0.90;
 export default function NumericStepper({
   label, value, min, max, step = 1, required = false, placeholder = "انتخاب عدد", popoverClassName = "", onChange
 }: NumericStepperProps) {
-  const minimum = Math.min(max, Math.max(1, min));
+  const minimum = Math.min(max, Math.max(0, min));
   const [open, setOpen] = useState(false);
   const [wheelMoving, setWheelMoving] = useState(false);
   const drag = useRef({ startTime: 0, startY: 0, lastY: 0, lastTime: 0, pendingDelta: 0, distance: 0, velocity: 0, remainder: 0, startRemainder: 0, moved: false, tapValue: null as number | null });
@@ -311,26 +311,26 @@ export default function NumericStepper({
     state.lastY = event.clientY;
     state.lastTime = now;
     if (!state.moved) {
-      state.pendingDelta += delta;
       state.distance = Math.abs(state.startY - event.clientY);
-      if (state.distance < 8) {
-        // Preserve the existing fractional wheel position and follow the finger
-        // from its exact down-point; never snap the track to pointer coordinates.
+      // A large dead zone made touch input feel delayed before the wheel
+      // started tracking the finger. Keep only a tiny movement threshold.
+      if (state.distance < 2) {
         setTrackOffset(-(state.startRemainder + state.startY - event.clientY));
         return;
       }
       state.moved = true;
-      state.velocity = delta / elapsed;
       const initialDelta = state.startY - event.clientY;
-      state.pendingDelta = 0;
-      queueInputDelta(initialDelta);
+      state.velocity = initialDelta / Math.max(1, now - state.startTime);
+      // Pointer events already arrive at display-frame cadence. Applying them
+      // directly avoids an extra RAF queue and removes one frame of latency.
+      applyDelta(initialDelta);
       return;
     }
     if (Math.abs(delta) > 0.25) {
       const instantVelocity = delta / elapsed;
       const smoothing = 1 - Math.exp(-elapsed / 45);
       state.velocity += (instantVelocity - state.velocity) * smoothing;
-      queueInputDelta(delta);
+      applyDelta(delta);
     }
   }
 

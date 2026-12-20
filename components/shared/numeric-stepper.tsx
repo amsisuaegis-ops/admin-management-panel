@@ -65,8 +65,10 @@ export default function NumericStepper({
   valueRef.current = current;
 
   useLayoutEffect(() => {
+    // Re-anchor the virtual window whenever a whole value is crossed.
+    // The rendered nine rows have changed absolute indices at this point.
     if (open) setTrackOffset(-drag.current.remainder);
-  }, [open]);
+  }, [open, currentIndex]);
 
   useEffect(() => {
     onChangeRef.current = onChange;

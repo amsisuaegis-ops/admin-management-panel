@@ -167,7 +167,7 @@ export default function NumericStepper({
   function applyDelta(delta: number) {
     const state = drag.current;
     state.remainder += delta;
-    const steps = Math.sign(state.remainder) * Math.floor((Math.abs(state.remainder) + ROW_HEIGHT / 2) / ROW_HEIGHT);
+    const steps = Math.sign(state.remainder) * Math.floor(Math.abs(state.remainder) / ROW_HEIGHT);
     if (steps) {
       const before = valueRef.current;
       const after = normalize(before + steps * step);
@@ -187,7 +187,7 @@ export default function NumericStepper({
     let previous = performance.now();
     // Keep a small velocity-based finish, but never let release inertia cross
     // the half-row threshold and silently select another number.
-    const maxInertiaDistance = Math.max(0, ROW_HEIGHT / 2 - Math.abs(drag.current.remainder) - 0.75);
+    const maxInertiaDistance = Math.max(0, ROW_HEIGHT - Math.abs(drag.current.remainder) - 0.75);
     let travelled = 0;
     if (Math.abs(velocity) < 0.075 || maxInertiaDistance <= 0) {
       settleWheel();

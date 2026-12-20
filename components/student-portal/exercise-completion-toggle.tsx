@@ -6,15 +6,11 @@ import { Check, LoaderCircle } from "lucide-react";
 import { setTrainingExerciseCompletion } from "@/app/my-training/actions";
 import { useStudentPreviewState } from "@/components/student-portal/student-preview-state";
 
-function getLocalDateKey() {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+function getUtcDateKey() {
+  return new Date().toISOString().slice(0, 10);
 }
 
-function subscribeToLocalDay(callback: () => void) {
+function subscribeToUtcDay(callback: () => void) {
   window.addEventListener("focus", callback);
   document.addEventListener("visibilitychange", callback);
   return () => {
@@ -40,7 +36,7 @@ export default function ExerciseCompletionToggle({
 }) {
   const router = useRouter();
   const { completions: previewCompletions, setCompletion: setPreviewCompletion } = useStudentPreviewState();
-  const today = useSyncExternalStore(subscribeToLocalDay, getLocalDateKey, () => "");
+  const today = useSyncExternalStore(subscribeToUtcDay, getUtcDateKey, () => "");
   const [optimistic, setOptimistic] = useState<{ date: string; value: boolean; basedOn: string } | null>(null);
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
@@ -62,13 +58,11 @@ export default function ExerciseCompletionToggle({
 
     setError("");
     startTransition(async () => {
-      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
       try {
         const result = await setTrainingExerciseCompletion({
           exerciseId,
           completedOn: today,
           completed: nextCompleted,
-          timezone,
         });
 
         if (!result.success) {

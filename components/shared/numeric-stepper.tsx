@@ -328,8 +328,11 @@ export default function NumericStepper({
     }
     if (wheelSettleTimeoutRef.current !== null) clearTimeout(wheelSettleTimeoutRef.current);
     const multiplier = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 120 : 1;
-    // Batch high-frequency trackpad events to one visual update per display frame.
-    queueInputDelta(event.deltaY * multiplier);
+    // Normalize coarse mouse-wheel ticks so a single event never skips several
+    // values. Keep fractional pixel movement visible until a full row passes.
+    const rawDelta = event.deltaY * multiplier;
+    const smoothDelta = Math.sign(rawDelta) * Math.min(Math.abs(rawDelta) * 0.22, 18);
+    queueInputDelta(smoothDelta);
     setWheelMoving(true);
     wheelSettleTimeoutRef.current = setTimeout(() => {
       wheelSettleTimeoutRef.current = null;

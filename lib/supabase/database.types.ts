@@ -638,7 +638,6 @@ export type Database = {
           p_exercise_id: string
           p_completed_on: string
           p_completed: boolean
-          p_timezone: string
         }
         Returns: boolean
       }

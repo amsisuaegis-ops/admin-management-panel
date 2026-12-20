@@ -88,7 +88,7 @@ export default function NumericStepper({
     // not the 30px pitch, with the viewport's exact centre.
     const centeredTop = (viewportHeight - 28) / 2;
     const first = Math.max(0, index - 4);
-    track.style.transform = `translate3d(0, ${centeredTop - first * ROW_HEIGHT + offset}px, 0)`;
+    track.style.transform = `translate3d(0, ${centeredTop - (index - first) * ROW_HEIGHT + offset}px, 0)`;
 
     // The track contains only the nine visible rows. Their data-index keeps
     // styling tied to the absolute value index, not the small DOM slot index.

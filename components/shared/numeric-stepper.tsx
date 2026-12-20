@@ -68,11 +68,30 @@ export default function NumericStepper({
   }
 
   function setTrackOffset(offset: number) {
-    if (!trackRef.current) return;
+    const track = trackRef.current;
+    if (!track) return;
     const index = Math.round((valueRef.current - min) / step);
-    const viewportHeight = trackRef.current.parentElement?.clientHeight ?? 220;
+    const viewportHeight = track.parentElement?.clientHeight ?? 220;
     const centeredTop = (viewportHeight - ROW_HEIGHT) / 2;
-    trackRef.current.style.transform = `translate3d(0, ${centeredTop - index * ROW_HEIGHT + offset}px, 0)`;
+    track.style.transform = `translate3d(0, ${centeredTop - index * ROW_HEIGHT + offset}px, 0)`;
+
+    // Scale every row from its live distance to the centre, not from the
+    // discrete selected-value state. This makes an incoming number visibly
+    // grow continuously as it travels into the selection window.
+    const rows = track.children;
+    for (let rowIndex = 0; rowIndex < rows.length; rowIndex += 1) {
+      const row = rows.item(rowIndex) as HTMLElement | null;
+      if (!row || row.classList.contains("is-empty")) continue;
+      const distance = Math.abs((rowIndex - index) * ROW_HEIGHT + offset);
+      const progress = Math.min(1, distance / (ROW_HEIGHT * 3));
+      const scale = 1.08 - progress * 0.36;
+      const fontSize = 18 - progress * 7;
+      const opacity = Math.max(0.16, 1 - progress * 0.78);
+      row.style.transform = `scale(${scale.toFixed(3)})`;
+      row.style.fontSize = `${fontSize.toFixed(2)}px`;
+      row.style.opacity = opacity.toFixed(3);
+      row.style.zIndex = progress < 0.34 ? "2" : "0";
+    }
   }
 
   function normalize(next: number) {

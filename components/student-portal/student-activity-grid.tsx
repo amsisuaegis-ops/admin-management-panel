@@ -6,12 +6,11 @@ import { useStudentPreviewState } from "@/components/student-portal/student-prev
 type Exercise = { id: string; name: string };
 type Completion = { exercise_id: string; completed_on: string };
 
-function getLocalDateKey() {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+function getUtcDateKey() {
+  return new Date().toISOString().slice(0, 10);
 }
 
-function subscribeToLocalDay(callback: () => void) {
+function subscribeToUtcDay(callback: () => void) {
   window.addEventListener("focus", callback);
   document.addEventListener("visibilitychange", callback);
   return () => {
@@ -44,7 +43,7 @@ export default function StudentActivityGrid({
   exercises: Exercise[];
   completions: Completion[];
 }) {
-  const today = useSyncExternalStore(subscribeToLocalDay, getLocalDateKey, () => "");
+  const today = useSyncExternalStore(subscribeToUtcDay, getUtcDateKey, () => "");
   const { completions: previewCompletions } = useStudentPreviewState();
 
   const exerciseIds = useMemo(() => new Set(exercises.map((exercise) => exercise.id)), [exercises]);

@@ -23,9 +23,8 @@ function dateKeyToUtc(value: string): number | null {
   return timestamp;
 }
 
-function getLocalTodayKey() {
-  const now = new Date();
-  return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+function getUtcTodayKey() {
+  return new Date().toISOString().slice(0, 10);
 }
 
 export default function ProgramDayCounter({
@@ -42,7 +41,7 @@ export default function ProgramDayCounter({
   const progress = useMemo(() => {
     const start = dateKeyToUtc(startsOn);
     const end = dateKeyToUtc(endsOn);
-    const today = dateKeyToUtc(getLocalTodayKey());
+    const today = dateKeyToUtc(getUtcTodayKey());
 
     if (start === null || end === null || today === null || end < start) {
       return { valid: false as const };

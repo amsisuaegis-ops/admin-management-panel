@@ -94,8 +94,7 @@ grant execute on function public.create_training_program(uuid, uuid, text, text,
 create or replace function public.set_training_exercise_completion(
   p_exercise_id uuid,
   p_completed_on date,
-  p_completed boolean,
-  p_timezone text
+  p_completed boolean
 )
 returns boolean
 language plpgsql
@@ -118,20 +117,14 @@ begin
     raise exception 'invalid_completion_state';
   end if;
 
-  if p_timezone is null or char_length(p_timezone) > 100
-     or not exists (
-       select 1 from pg_catalog.pg_timezone_names
-       where name = p_timezone
-     ) then
-    raise exception 'invalid_timezone';
-  end if;
-
+  -- Completion days use one server-authoritative calendar: UTC.
+  -- The client cannot shift the accepted date by supplying a different timezone.
   if p_completed_on is null
-     or p_completed_on <> (pg_catalog.now() at time zone p_timezone)::date then
+     or p_completed_on <> (pg_catalog.now() at time zone 'UTC')::date then
     raise exception 'completion_must_be_today';
   end if;
 
-  select s.id, tp.id, coalesce(tp.starts_on, tp.created_at::date),
+  select s.id, tp.id, coalesce(tp.starts_on, (tp.created_at at time zone 'UTC')::date),
          tp.ends_on, e.active_days
     into v_student_id, v_program_id, v_starts_on, v_ends_on, v_active_days
   from public.training_exercises e
@@ -180,7 +173,10 @@ begin
 end;
 $$;
 
-revoke all on function public.set_training_exercise_completion(uuid, date, boolean, text)
+-- Remove the legacy client-timezone overload so callers cannot keep using it.
+drop function if exists public.set_training_exercise_completion(uuid, date, boolean, text);
+
+revoke all on function public.set_training_exercise_completion(uuid, date, boolean)
   from public, anon, authenticated;
-grant execute on function public.set_training_exercise_completion(uuid, date, boolean, text)
+grant execute on function public.set_training_exercise_completion(uuid, date, boolean)
   to authenticated;

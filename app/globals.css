@@ -3118,6 +3118,10 @@ body[data-theme="dark"] .program-day-counter-visual .program-day-dot:not(.is-com
 .numeric-wheel-list{
   position:relative;
   display:block!important;
+  width:100%;
+  height:220px;
+  max-height:220px;
+  overflow:hidden;
   isolation:isolate;
 }
 .numeric-wheel-list::after{

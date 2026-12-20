@@ -32,10 +32,13 @@ begin
   if auth.uid() is null or not private.has_permission('exercises.create') then
     raise exception 'not_authorized';
   end if;
-  if jsonb_typeof(p_exercises) <> 'array' or jsonb_array_length(p_exercises) < 1 or jsonb_array_length(p_exercises) > 40 then
+  if p_exercises is null or jsonb_typeof(p_exercises) is distinct from 'array' then
     raise exception 'invalid_exercises';
   end if;
-  if p_status not in ('draft', 'published') then
+  if jsonb_array_length(p_exercises) < 1 or jsonb_array_length(p_exercises) > 40 then
+    raise exception 'invalid_exercises';
+  end if;
+  if p_status is null or p_status not in ('draft', 'published') then
     raise exception 'invalid_status';
   end if;
 

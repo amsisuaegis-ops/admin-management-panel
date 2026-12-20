@@ -44,11 +44,21 @@ export default function NumericStepper({
 
   const stepCount = Math.max(0, Math.ceil((max - min) / step - 1e-8));
   const currentIndex = Math.min(stepCount, Math.max(0, Math.round((current - min) / step)));
-  const visibleValues = useMemo(() => Array.from({ length: stepCount + 1 }, (_, index) => ({
-    value: Number((index === stepCount ? max : min + index * step).toFixed(4)),
-    index,
-    slot: index
-  })), [max, min, step, stepCount]);
+  // Render only the nine rows surrounding the current value. The previous
+  // implementation mounted the entire range (up to 86,400 DOM nodes for a
+  // duration picker), which made the form unresponsive on mobile devices.
+  const visibleValues = useMemo(() => {
+    const first = Math.max(0, currentIndex - 4);
+    const last = Math.min(stepCount, currentIndex + 4);
+    return Array.from({ length: last - first + 1 }, (_, slot) => {
+      const index = first + slot;
+      return {
+        value: Number((index === stepCount ? max : min + index * step).toFixed(4)),
+        index,
+        slot
+      };
+    });
+  }, [currentIndex, max, min, step, stepCount]);
 
   // Keep the imperative wheel position synchronized with the controlled value
   // during render; an effect here leaves one frame where the track uses stale data.
@@ -75,22 +85,20 @@ export default function NumericStepper({
     // Rows are 28px tall with a 2px pitch gap. Align the actual 28px row box,
     // not the 30px pitch, with the viewport's exact centre.
     const centeredTop = (viewportHeight - 28) / 2;
-    track.style.transform = `translate3d(0, ${centeredTop - index * ROW_HEIGHT + offset}px, 0)`;
+    const first = Math.max(0, index - 4);
+    track.style.transform = `translate3d(0, ${centeredTop - first * ROW_HEIGHT + offset}px, 0)`;
 
-    // Keep a rolling nine-row styling window. Only rows leaving that window
-    // are reset; rows that remain nearby are updated in place. This avoids
-    // clearing and reapplying every inline style on every animation frame.
+    // The track contains only the nine visible rows. Their data-index keeps
+    // styling tied to the absolute value index, not the small DOM slot index.
     const rows = track.children;
     const nextStyledRows = new Set<HTMLElement>();
-    const first = Math.max(0, index - 4);
-    const last = Math.min(rows.length - 1, index + 4);
-    for (let rowIndex = first; rowIndex <= last; rowIndex += 1) {
-      const row = rows.item(rowIndex) as HTMLElement | null;
+    for (let slot = 0; slot < rows.length; slot += 1) {
+      const row = rows.item(slot) as HTMLElement | null;
       if (!row || row.classList.contains("is-empty")) continue;
+      const rowIndex = Number(row.dataset.wheelIndex);
+      if (!Number.isFinite(rowIndex)) continue;
       nextStyledRows.add(row);
-      // Calculate the row's live distance from the fixed centre line.
-      // The fractional drag offset is included, so styling changes on every
-      // animation frame—even before a whole numeric step is committed.
+      // Include fractional drag offset for truly continuous styling.
       const distance = Math.abs((rowIndex - index) * ROW_HEIGHT + offset);
       const progress = Math.min(1, distance / (ROW_HEIGHT * 4));
       // Smoothstep provides a continuous, non-linear ramp with no threshold
@@ -466,6 +474,7 @@ export default function NumericStepper({
                   id={`numeric-wheel-option-${id}-${index}`}
                   key={index}
                   data-wheel-value={number}
+                  data-wheel-index={index}
                   role="option"
                   aria-selected={number === current}
                   className={`numeric-wheel-option ${number === current ? "is-current" : ""} ${index === 0 || index === stepCount ? "is-edge" : ""}`}

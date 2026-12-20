@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, useLayoutEffe
 import { ChevronDown } from "lucide-react";
 import AnchoredPopover from "@/components/shared/anchored-popover";
 import { useDocumentScrollLock } from "@/components/shared/use-document-scroll-lock";
-import { normalizeWheelDelta } from "@/lib/numeric-wheel";
+import { getNumericWheelSlots, normalizeWheelDelta } from "@/lib/numeric-wheel";
 
 type NumericStepperProps = {
   label: string;
@@ -50,21 +50,11 @@ export default function NumericStepper({
   const [wheelValue, setWheelValue] = useState(current);
   const activeValue = open ? wheelValue : current;
   const activeIndex = Math.min(stepCount, Math.max(0, Math.round((activeValue - minimum) / step)));
-  // Render only the nine rows surrounding the current value. The previous
-  // implementation mounted the entire range (up to 86,400 DOM nodes for a
-  // duration picker), which made the form unresponsive on mobile devices.
-  const visibleValues = useMemo(() => {
-    const first = Math.max(0, activeIndex - 4);
-    const last = Math.min(stepCount, activeIndex + 4);
-    return Array.from({ length: last - first + 1 }, (_, slot) => {
-      const index = first + slot;
-      return {
-        value: Number((index === stepCount ? max : minimum + index * step).toFixed(4)),
-        index,
-        slot
-      };
-    });
-  }, [activeIndex, max, minimum, step, stepCount]);
+  // The active value remains pinned to the centre DOM slot.
+  const visibleValues = useMemo(
+    () => getNumericWheelSlots(activeIndex, stepCount, minimum, max, step),
+    [activeIndex, max, minimum, step, stepCount]
+  );
 
   // Keep the imperative wheel position synchronized with the controlled value
   // during render; an effect here leaves one frame where the track uses stale data.
@@ -92,11 +82,9 @@ export default function NumericStepper({
     const track = trackRef.current;
     if (!track) return;
     const index = Math.min(stepCount, Math.max(0, Math.round((valueRef.current - minimum) / step)));
-    // CSS anchors the track's first row at the exact vertical centre line.
-    // Move only by whole row pitches from that stable origin; this avoids
-    // viewport-height / portal-measurement drift on mobile browsers.
-    const first = Math.max(0, index - 4);
-    track.style.transform = `translate3d(0, ${-(index - first) * ROW_HEIGHT + offset}px, 0)`;
+    // The track's first row is anchored at the viewport centre. Slot 4 is
+    // always the selected value, so only the fractional drag offset is applied.
+    track.style.transform = `translate3d(0, ${-4 * ROW_HEIGHT + offset}px, 0)`;
 
     // The track contains only the nine visible rows. Their data-index keeps
     // styling tied to the absolute value index, not the small DOM slot index.

@@ -13,9 +13,8 @@ export async function setTrainingExerciseCompletion(input: {
   exerciseId: string;
   completedOn: string;
   completed: boolean;
-  timezone: string;
 }): Promise<CompletionResult> {
-  const { exerciseId, completedOn, completed, timezone } = input;
+  const { exerciseId, completedOn, completed } = input;
 
   if (!/^[0-9a-f-]{36}$/i.test(exerciseId)) {
     return { success: false, error: "شناسه تمرین معتبر نیست." };
@@ -29,7 +28,7 @@ export async function setTrainingExerciseCompletion(input: {
     return { success: false, error: "تاریخ ثبت فعالیت معتبر نیست." };
   }
 
-  if (typeof completed !== "boolean" || !timezone || timezone.length > 100) {
+  if (typeof completed !== "boolean") {
     return { success: false, error: "اطلاعات ثبت فعالیت کامل نیست." };
   }
 
@@ -43,7 +42,6 @@ export async function setTrainingExerciseCompletion(input: {
     p_exercise_id: exerciseId,
     p_completed_on: completedOn,
     p_completed: completed,
-    p_timezone: timezone,
   });
 
   if (error) {
@@ -59,9 +57,6 @@ export async function setTrainingExerciseCompletion(input: {
     }
     if (message.includes("exercise_not_available")) {
       return { success: false, error: "این تمرین به برنامه فعال حساب شما تعلق ندارد." };
-    }
-    if (message.includes("invalid_timezone")) {
-      return { success: false, error: "منطقه زمانی دستگاه معتبر نیست." };
     }
     return { success: false, error: "ذخیره وضعیت تمرین انجام نشد. دوباره تلاش کنید." };
   }

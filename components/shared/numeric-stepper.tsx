@@ -76,23 +76,17 @@ export default function NumericStepper({
     const centeredTop = (viewportHeight - ROW_HEIGHT) / 2;
     track.style.transform = `translate3d(0, ${centeredTop - index * ROW_HEIGHT + offset}px, 0)`;
 
-    // Only touch the nearby rows. Clearing the previous small window prevents
-    // stale inline styles while keeping per-frame work bounded on mobile.
-    for (const row of styledRowsRef.current) {
-      row.style.removeProperty("transform");
-      row.style.removeProperty("font-size");
-      row.style.removeProperty("font-weight");
-      row.style.removeProperty("opacity");
-      row.style.removeProperty("z-index");
-    }
-    styledRowsRef.current.clear();
-
+    // Keep a rolling nine-row styling window. Only rows leaving that window
+    // are reset; rows that remain nearby are updated in place. This avoids
+    // clearing and reapplying every inline style on every animation frame.
     const rows = track.children;
+    const nextStyledRows = new Set<HTMLElement>();
     const first = Math.max(0, index - 4);
     const last = Math.min(rows.length - 1, index + 4);
     for (let rowIndex = first; rowIndex <= last; rowIndex += 1) {
       const row = rows.item(rowIndex) as HTMLElement | null;
       if (!row || row.classList.contains("is-empty")) continue;
+      nextStyledRows.add(row);
       const distance = Math.abs((rowIndex - index) * ROW_HEIGHT + offset);
       const progress = Math.min(1, distance / (ROW_HEIGHT * 4));
       // Smoothstep keeps the growth gentle at both ends and most visible
@@ -107,8 +101,16 @@ export default function NumericStepper({
       row.style.fontWeight = String(fontWeight);
       row.style.opacity = opacity.toFixed(3);
       row.style.zIndex = progress < 0.5 ? "2" : "0";
-      styledRowsRef.current.add(row);
     }
+    for (const row of styledRowsRef.current) {
+      if (nextStyledRows.has(row)) continue;
+      row.style.removeProperty("transform");
+      row.style.removeProperty("font-size");
+      row.style.removeProperty("font-weight");
+      row.style.removeProperty("opacity");
+      row.style.removeProperty("z-index");
+    }
+    styledRowsRef.current = nextStyledRows;
   }
 
   function normalize(next: number) {

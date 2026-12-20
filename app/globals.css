@@ -3275,10 +3275,10 @@ body[data-theme="dark"] .sports-numeric-popover .numeric-wheel-option.is-current
   height:30px;
   transform:translateY(-50%);
   pointer-events:none;
-  border:1px solid #22d3ee55;
+  border:1px solid color-mix(in srgb,var(--line) 78%,transparent);
   border-radius:8px;
-  background:#22d3ee0a;
-  box-shadow:inset 0 0 12px #22d3ee0b,0 0 12px #22d3ee0b;
+  background:transparent;
+  box-shadow:none;
 }
 .numeric-wheel-track{
   position:absolute;
@@ -3300,7 +3300,7 @@ body[data-theme="dark"] .sports-numeric-popover .numeric-wheel-option.is-current
   box-shadow:none;
 }
 body[data-theme="dark"] .numeric-wheel-list::after{
-  border-color:#22d3ee66;
-  background:#22d3ee0c;
-  box-shadow:inset 0 0 12px #22d3ee10,0 0 14px #22d3ee12;
+  border-color:color-mix(in srgb,var(--line) 85%,transparent);
+  background:transparent;
+  box-shadow:none;
 }

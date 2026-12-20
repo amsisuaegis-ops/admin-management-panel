@@ -230,9 +230,9 @@ export default function NumericStepper({
     if (event.button !== 0) return;
     flushInputDelta();
     cancelInertia();
-    drag.current.remainder = 0;
+    // Keep the current visual position on pointer-down. Re-centering here
+    // moves the rows under the finger before we can tell a tap from a drag.
     drag.current.pendingDelta = 0;
-    setTrackOffset(0);
     pointerActiveRef.current = true;
     setWheelMoving(true);
     const target = event.target instanceof HTMLElement

@@ -3257,3 +3257,50 @@ body[data-theme="dark"] .sports-numeric-popover .numeric-wheel-option.is-current
 @media(prefers-reduced-motion:reduce){
   .numeric-wheel-option,.numeric-wheel-popover{transition:none!important;animation:none!important}
 }
+
+/* Final geometry override: anchor the track to the viewport origin so the
+   live distance calculation and translate offset share the same coordinate system. */
+.numeric-wheel-list{
+  position:relative;
+  display:block!important;
+  isolation:isolate;
+}
+.numeric-wheel-list::after{
+  content:"";
+  position:absolute;
+  z-index:1;
+  top:50%;
+  left:8px;
+  right:8px;
+  height:30px;
+  transform:translateY(-50%);
+  pointer-events:none;
+  border:1px solid #22d3ee55;
+  border-radius:8px;
+  background:#22d3ee0a;
+  box-shadow:inset 0 0 12px #22d3ee0b,0 0 12px #22d3ee0b;
+}
+.numeric-wheel-track{
+  position:absolute;
+  z-index:2;
+  top:0;
+  inset-inline:8px;
+  width:auto;
+}
+.numeric-wheel-option{
+  opacity:.18;
+  transform:scale(.72);
+  font-size:11px;
+  font-weight:550;
+  transition:none!important;
+}
+.numeric-wheel-option.is-current{
+  border-color:transparent;
+  background:transparent;
+  box-shadow:none;
+}
+body[data-theme="dark"] .numeric-wheel-list::after{
+  border-color:#22d3ee66;
+  background:#22d3ee0c;
+  box-shadow:inset 0 0 12px #22d3ee10,0 0 14px #22d3ee12;
+}

@@ -21,8 +21,8 @@ type NumericStepperProps = {
 // Final responsive wheel styles render 28px rows with a 2px gap.
 // Keep the full option column stationary and move it continuously beneath the viewport.
 const ROW_HEIGHT = 30;
-const MAX_FLICK_VELOCITY = 0.48;
-const INERTIA_DECAY = 0.76;
+const MAX_FLICK_VELOCITY = 0.18;
+const INERTIA_DECAY = 0.68;
 
 export default function NumericStepper({
   label, value, min, max, step = 1, required = false, placeholder = "انتخاب عدد", popoverClassName = "", onChange
@@ -480,7 +480,7 @@ export default function NumericStepper({
               ) : (
                 <div
                   id={`numeric-wheel-option-${id}-${index}`}
-                  key={slot}
+                  key={index}
                   data-wheel-value={number}
                   data-wheel-index={index}
                   role="option"

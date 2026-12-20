@@ -20,3 +20,25 @@ export function normalizeWheelDelta(
 
   return Math.sign(scaled) * Math.min(Math.abs(scaled), rowHeight);
 }
+
+/**
+ * Build a fixed nine-slot wheel window with the active value pinned to slot 4.
+ * Empty edge slots preserve the centre row's physical position at range bounds.
+ */
+export function getNumericWheelSlots(
+  activeIndex: number,
+  stepCount: number,
+  minimum: number,
+  max: number,
+  step: number
+): Array<{ value: number | null; index: number | null; slot: number }> {
+  return Array.from({ length: 9 }, (_, slot) => {
+    const index = activeIndex + slot - 4;
+    if (index < 0 || index > stepCount) return { value: null, index: null, slot };
+    return {
+      value: Number((index === stepCount ? max : minimum + index * step).toFixed(4)),
+      index,
+      slot
+    };
+  });
+}

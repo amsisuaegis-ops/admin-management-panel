@@ -29,7 +29,7 @@ export default function NumericStepper({
 }: NumericStepperProps) {
   const [open, setOpen] = useState(false);
   const [wheelMoving, setWheelMoving] = useState(false);
-  const drag = useRef({ startTime: 0, startY: 0, lastY: 0, lastTime: 0, pendingDelta: 0, distance: 0, velocity: 0, remainder: 0, moved: false, tapValue: null as number | null });
+  const drag = useRef({ startTime: 0, startY: 0, lastY: 0, lastTime: 0, pendingDelta: 0, distance: 0, velocity: 0, remainder: 0, startRemainder: 0, moved: false, tapValue: null as number | null });
   const valueRef = useRef(min);
   const frameRef = useRef<number | null>(null);
   const inputFrameRef = useRef<number | null>(null);
@@ -232,6 +232,7 @@ export default function NumericStepper({
     cancelInertia();
     // Keep the current visual position on pointer-down. Re-centering here
     // moves the rows under the finger before we can tell a tap from a drag.
+    const startRemainder = drag.current.remainder;
     drag.current.pendingDelta = 0;
     pointerActiveRef.current = true;
     setWheelMoving(true);
@@ -246,7 +247,8 @@ export default function NumericStepper({
       pendingDelta: 0,
       distance: 0,
       velocity: 0,
-      remainder: 0,
+      remainder: startRemainder,
+      startRemainder,
       moved: false,
       tapValue: target ? Number(target.dataset.wheelValue) : null
     };
@@ -265,7 +267,9 @@ export default function NumericStepper({
       state.pendingDelta += delta;
       state.distance = Math.abs(state.startY - event.clientY);
       if (state.distance < 8) {
-        setTrackOffset(-state.startY + event.clientY);
+        // Preserve the existing fractional wheel position and follow the finger
+        // from its exact down-point; never snap the track to pointer coordinates.
+        setTrackOffset(-(state.startRemainder + state.startY - event.clientY));
         return;
       }
       state.moved = true;

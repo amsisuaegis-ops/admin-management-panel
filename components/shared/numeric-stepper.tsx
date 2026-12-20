@@ -27,10 +27,11 @@ const INERTIA_DECAY = 0.84;
 export default function NumericStepper({
   label, value, min, max, step = 1, required = false, placeholder = "انتخاب عدد", popoverClassName = "", onChange
 }: NumericStepperProps) {
+  const minimum = Math.min(max, Math.max(1, min));
   const [open, setOpen] = useState(false);
   const [wheelMoving, setWheelMoving] = useState(false);
   const drag = useRef({ startTime: 0, startY: 0, lastY: 0, lastTime: 0, pendingDelta: 0, distance: 0, velocity: 0, remainder: 0, startRemainder: 0, moved: false, tapValue: null as number | null });
-  const valueRef = useRef(min);
+  const valueRef = useRef(minimum);
   const frameRef = useRef<number | null>(null);
   const inputFrameRef = useRef<number | null>(null);
   const wheelSettleTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -39,16 +40,16 @@ export default function NumericStepper({
   const pointerActiveRef = useRef(false);
   const onChangeRef = useRef(onChange);
   const id = useId().replace(/:/g, "");
-  const parsed = value === "" ? min : Number(value);
-  const current = Math.min(max, Math.max(min, Number.isFinite(parsed) ? parsed : min));
+  const parsed = value === "" ? minimum : Number(value);
+  const current = Math.min(max, Math.max(minimum, Number.isFinite(parsed) ? parsed : minimum));
 
-  const stepCount = Math.max(0, Math.ceil((max - min) / step - 1e-8));
-  const currentIndex = Math.min(stepCount, Math.max(0, Math.round((current - min) / step)));
+  const stepCount = Math.max(0, Math.ceil((max - minimum) / step - 1e-8));
+  const currentIndex = Math.min(stepCount, Math.max(0, Math.round((current - minimum) / step)));
   // The open wheel owns its live value until it closes. This prevents a delayed
   // controlled-parent render from briefly restoring a stale virtual window.
   const [wheelValue, setWheelValue] = useState(current);
   const activeValue = open ? wheelValue : current;
-  const activeIndex = Math.min(stepCount, Math.max(0, Math.round((activeValue - min) / step)));
+  const activeIndex = Math.min(stepCount, Math.max(0, Math.round((activeValue - minimum) / step)));
   // Render only the nine rows surrounding the current value. The previous
   // implementation mounted the entire range (up to 86,400 DOM nodes for a
   // duration picker), which made the form unresponsive on mobile devices.
@@ -58,12 +59,12 @@ export default function NumericStepper({
     return Array.from({ length: last - first + 1 }, (_, slot) => {
       const index = first + slot;
       return {
-        value: Number((index === stepCount ? max : min + index * step).toFixed(4)),
+        value: Number((index === stepCount ? max : minimum + index * step).toFixed(4)),
         index,
         slot
       };
     });
-  }, [activeIndex, max, min, step, stepCount]);
+  }, [activeIndex, max, minimum, step, stepCount]);
 
   // Keep the imperative wheel position synchronized with the controlled value
   // during render; an effect here leaves one frame where the track uses stale data.
@@ -90,7 +91,7 @@ export default function NumericStepper({
   function setTrackOffset(offset: number) {
     const track = trackRef.current;
     if (!track) return;
-    const index = Math.min(stepCount, Math.max(0, Math.round((valueRef.current - min) / step)));
+    const index = Math.min(stepCount, Math.max(0, Math.round((valueRef.current - minimum) / step)));
     // CSS anchors the track's first row at the exact vertical centre line.
     // Move only by whole row pitches from that stable origin; this avoids
     // viewport-height / portal-measurement drift on mobile browsers.
@@ -136,10 +137,10 @@ export default function NumericStepper({
   }
 
   function normalize(next: number) {
-    if (next <= min) return min;
+    if (next <= minimum) return minimum;
     if (next >= max) return max;
-    const stepped = min + Math.round((next - min) / step) * step;
-    return Number(Math.min(max, Math.max(min, stepped)).toFixed(4));
+    const stepped = minimum + Math.round((next - minimum) / step) * step;
+    return Number(Math.min(max, Math.max(minimum, stepped)).toFixed(4));
   }
 
   function choose(next: number) {
@@ -199,7 +200,7 @@ export default function NumericStepper({
 
     // Clamp only motion that points beyond an actual end of the range. This
     // prevents a rubber-band overshoot followed by a snap at the first edge.
-    if ((currentValue <= min && nextRemainder < 0) || (currentValue >= max && nextRemainder > 0)) {
+    if ((currentValue <= minimum && nextRemainder < 0) || (currentValue >= max && nextRemainder > 0)) {
       state.remainder = 0;
       setTrackOffset(0);
       return;
@@ -245,7 +246,7 @@ export default function NumericStepper({
       const hitBoundary =
         valueRef.current === beforeValue &&
         drag.current.remainder === beforeRemainder &&
-        ((valueRef.current <= min && velocity < 0) || (valueRef.current >= max && velocity > 0));
+        ((valueRef.current <= minimum && velocity < 0) || (valueRef.current >= max && velocity > 0));
 
       velocity *= Math.pow(INERTIA_DECAY, elapsed / 16.67);
       if (!hitBoundary && Math.abs(velocity) > 0.018) {
@@ -402,7 +403,7 @@ export default function NumericStepper({
       choose(current + (event.key === "PageDown" ? 1 : -1) * step * 5);
     } else if (event.key === "Home") {
       event.preventDefault();
-      choose(min);
+      choose(minimum);
     } else if (event.key === "End") {
       event.preventDefault();
       choose(max);

@@ -94,13 +94,11 @@ export default function NumericStepper({
     const track = trackRef.current;
     if (!track) return;
     const index = Math.min(stepCount, Math.max(0, Math.round((valueRef.current - min) / step)));
-    const viewport = track.parentElement;
-    const viewportHeight = viewport?.getBoundingClientRect().height || 184;
-    // Use the rendered viewport geometry (not a stale clientHeight from the
-    // pre-portal layout) and align the selected 28px row to its true centre.
-    const centeredTop = Math.max(0, (viewportHeight - 28) / 2);
+    // CSS anchors the track's first row at the exact vertical centre line.
+    // Move only by whole row pitches from that stable origin; this avoids
+    // viewport-height / portal-measurement drift on mobile browsers.
     const first = Math.max(0, index - 4);
-    track.style.transform = `translate3d(0, ${centeredTop - (index - first) * ROW_HEIGHT + offset}px, 0)`;
+    track.style.transform = `translate3d(0, ${-(index - first) * ROW_HEIGHT + offset}px, 0)`;
 
     // The track contains only the nine visible rows. Their data-index keeps
     // styling tied to the absolute value index, not the small DOM slot index.

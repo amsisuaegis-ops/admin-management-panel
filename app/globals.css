@@ -2119,8 +2119,8 @@ body[data-theme="dark"] .route-state{background:#030406;color:var(--text)}
   align-items:center;
   justify-content:center;
   width:100%;
-  height:216px;
-  max-height:216px;
+  height:220px;
+  max-height:220px;
   padding:4px 8px;
   overflow:hidden;
   border-block:1px solid color-mix(in srgb,var(--line) 82%,#22d3ee);
@@ -2270,7 +2270,7 @@ body[data-theme="dark"] .sports-numeric-popover .numeric-wheel-option.is-current
   .numeric-wheel-popover,.sports-numeric-popover{
     width:min(188px,calc(100vw - 24px));
   }
-  .numeric-wheel-list{height:216px;max-height:216px}
+  .numeric-wheel-list{height:220px;max-height:220px}
   .numeric-wheel-option.is-current{font-size:18px}
 }
 @media(prefers-reduced-motion:reduce){

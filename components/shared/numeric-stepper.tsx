@@ -339,17 +339,12 @@ export default function NumericStepper({
     const state = drag.current;
     flushInputDelta();
 
-    // Pointer capture can retarget pointerup to the list itself. Resolve the
-    // actual release coordinate so the exact visible row under the finger wins.
-    const releaseTarget = document.elementFromPoint(event.clientX, event.clientY);
-    const releaseOption = releaseTarget instanceof HTMLElement
-      ? releaseTarget.closest<HTMLElement>("[data-wheel-value]")
-      : null;
-    const releasedValue = releaseOption && event.currentTarget.contains(releaseOption)
-      ? Number(releaseOption.dataset.wheelValue)
-      : state.tapValue;
+    // A tap selects the row where the pointer-down began. Pointer capture
+    // retargets pointer-up to the list, and tiny finger drift must not select a
+    // neighboring row or turn a tap into an unexpected value jump.
+    const tappedValue = state.tapValue;
 
-    if (!state.moved && releasedValue !== null && Number.isFinite(releasedValue)) choose(releasedValue);
+    if (!state.moved && tappedValue !== null && Number.isFinite(tappedValue)) choose(tappedValue);
     else if (state.moved) startInertia();
     else setWheelMoving(false);
     state.tapValue = null;

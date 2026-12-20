@@ -14,8 +14,8 @@ describe("numeric wheel input normalization", () => {
   });
 
   it("normalizes line-mode input without skipping values", () => {
-    assert.equal(normalizeWheelDelta(3, 1, 30), 14.4);
-    assert.equal(normalizeWheelDelta(-3, 1, 30), -14.4);
+    assert.ok(Math.abs(normalizeWheelDelta(3, 1, 30) - 14.4) < 1e-9);
+    assert.ok(Math.abs(normalizeWheelDelta(-3, 1, 30) + 14.4) < 1e-9);
   });
 
   it("caps large events at one row", () => {

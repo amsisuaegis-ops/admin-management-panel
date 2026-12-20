@@ -212,11 +212,59 @@ export default function NumericStepper({
     setTrackOffset(-state.remainder);
   }
 
+  // Finish every drag or wheel gesture on an exact row boundary. The
+  // previous implementation left sub-row remainders in place when a slow
+  // gesture ended, so the whole number column could remain visibly displaced.
+  // First commit the nearest value while preserving the current visual
+  // position, then ease the remaining few pixels back to the centre.
+  function settleWheel() {
+    const startOffset = drag.current.remainder;
+    if (Math.abs(startOffset) < 0.01) {
+      drag.current.remainder = 0;
+      setTrackOffset(0);
+      setWheelMoving(false);
+      return;
+    }
+
+    const nearestSteps = Math.round(startOffset / ROW_HEIGHT);
+    const nextValue = normalize(valueRef.current + nearestSteps * step);
+    const appliedSteps = Math.round((nextValue - valueRef.current) / step);
+    const targetOffset = startOffset - appliedSteps * ROW_HEIGHT;
+
+    if (nextValue !== valueRef.current) {
+      valueRef.current = nextValue;
+      setWheelValue(nextValue);
+      emitChange(nextValue);
+    }
+
+    const startedAt = performance.now();
+    const duration = 145;
+    const animate = (now: number) => {
+      const progress = Math.min(1, Math.max(0, (now - startedAt) / duration));
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const offset = startOffset + (targetOffset - startOffset) * eased;
+      drag.current.remainder = offset;
+      setTrackOffset(-offset);
+
+      if (progress < 1) {
+        frameRef.current = requestAnimationFrame(animate);
+      } else {
+        frameRef.current = null;
+        drag.current.remainder = 0;
+        setTrackOffset(0);
+        setWheelMoving(false);
+      }
+    };
+
+    setWheelMoving(true);
+    frameRef.current = requestAnimationFrame(animate);
+  }
+
   function startInertia() {
     let velocity = Math.max(-MAX_FLICK_VELOCITY, Math.min(MAX_FLICK_VELOCITY, drag.current.velocity));
     let previous = performance.now();
     if (Math.abs(velocity) < 0.035) {
-      setWheelMoving(false);
+      settleWheel();
       return;
     }
 
@@ -229,8 +277,6 @@ export default function NumericStepper({
 
       applyDelta(velocity * elapsed);
 
-      // If the range boundary rejected this frame's movement, stop immediately
-      // rather than repeatedly pushing against the edge.
       const hitBoundary =
         valueRef.current === beforeValue &&
         drag.current.remainder === beforeRemainder &&
@@ -241,7 +287,7 @@ export default function NumericStepper({
         frameRef.current = requestAnimationFrame(tick);
       } else {
         frameRef.current = null;
-        setWheelMoving(false);
+        settleWheel();
       }
     };
     frameRef.current = requestAnimationFrame(tick);
@@ -366,8 +412,7 @@ export default function NumericStepper({
     wheelSettleTimeoutRef.current = setTimeout(() => {
       wheelSettleTimeoutRef.current = null;
       flushInputDelta();
-      // Keep the exact fractional wheel offset while idle; no snap-to-row.
-      setWheelMoving(false);
+      settleWheel();
     }, 120);
   }
 

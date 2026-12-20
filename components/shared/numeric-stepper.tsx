@@ -21,8 +21,8 @@ type NumericStepperProps = {
 // Final responsive wheel styles render 28px rows with a 2px gap.
 // Keep the full option column stationary and move it continuously beneath the viewport.
 const ROW_HEIGHT = 30;
-const MAX_FLICK_VELOCITY = 0.18;
-const INERTIA_DECAY = 0.68;
+const MAX_FLICK_VELOCITY = 0.16;
+const INERTIA_DECAY = 0.90;
 
 export default function NumericStepper({
   label, value, min, max, step = 1, required = false, placeholder = "انتخاب عدد", popoverClassName = "", onChange
@@ -249,7 +249,7 @@ export default function NumericStepper({
         ((valueRef.current <= minimum && velocity < 0) || (valueRef.current >= max && velocity > 0));
 
       velocity *= Math.pow(INERTIA_DECAY, elapsed / 16.67);
-      if (!hitBoundary && Math.abs(velocity) > 0.018) {
+      if (!hitBoundary && Math.abs(velocity) > 0.004) {
         frameRef.current = requestAnimationFrame(tick);
       } else {
         frameRef.current = null;

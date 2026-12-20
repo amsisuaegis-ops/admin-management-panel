@@ -3336,3 +3336,51 @@ body[data-theme="dark"] .numeric-wheel-list::after{
     max-height:150px!important;
   }
 }
+
+
+/* Precision numeric wheel: taller viewing window, smaller typography, continuous low-jitter motion. */
+.numeric-wheel-popover,
+.sports-numeric-popover{
+  width:min(120px,calc(100vw - 24px))!important;
+}
+.numeric-wheel-panel{
+  padding:6px 5px!important;
+  gap:4px!important;
+}
+.numeric-wheel-caption{
+  font-size:9px!important;
+  line-height:1.25;
+}
+.numeric-wheel-list{
+  height:190px!important;
+  max-height:190px!important;
+  padding-block:0!important;
+  padding-inline:3px!important;
+}
+.numeric-wheel-track{
+  inset-inline:3px!important;
+}
+.numeric-wheel-option{
+  font-size:9px!important;
+  line-height:1!important;
+  transform-origin:center center;
+}
+.numeric-wheel-option.is-current{
+  font-size:16px!important;
+  font-weight:750!important;
+}
+.numeric-wheel-trigger strong{
+  font-size:12px!important;
+  font-weight:700!important;
+}
+@media(max-width:560px){
+  .numeric-wheel-popover,
+  .sports-numeric-popover{
+    width:min(120px,calc(100vw - 24px))!important;
+  }
+  .numeric-wheel-list{
+    height:184px!important;
+    max-height:184px!important;
+  }
+  .numeric-wheel-option.is-current{font-size:15px!important}
+}

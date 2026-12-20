@@ -475,7 +475,7 @@ export default function NumericStepper({
               ) : (
                 <div
                   id={`numeric-wheel-option-${id}-${index}`}
-                  key={index}
+                  key={slot}
                   data-wheel-value={number}
                   data-wheel-index={index}
                   role="option"

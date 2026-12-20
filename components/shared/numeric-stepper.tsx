@@ -87,19 +87,22 @@ export default function NumericStepper({
       const row = rows.item(rowIndex) as HTMLElement | null;
       if (!row || row.classList.contains("is-empty")) continue;
       nextStyledRows.add(row);
+      // Calculate the row's live distance from the fixed centre line.
+      // The fractional drag offset is included, so styling changes on every
+      // animation frame—even before a whole numeric step is committed.
       const distance = Math.abs((rowIndex - index) * ROW_HEIGHT + offset);
       const progress = Math.min(1, distance / (ROW_HEIGHT * 4));
-      // Smoothstep keeps the growth gentle at both ends and most visible
-      // while the number enters the fixed centre window.
+      // Smoothstep provides a continuous, non-linear ramp with no threshold
+      // jump: every visual property is interpolated from the same distance.
       const eased = progress * progress * (3 - 2 * progress);
       const scale = 1.12 - eased * 0.40;
       const fontSize = 19 - eased * 8;
-      const fontWeight = Math.round(850 - eased * 300);
-      const opacity = Math.max(0.14, 1 - eased * 0.82);
-      row.style.transform = `scale(${scale.toFixed(3)})`;
-      row.style.fontSize = `${fontSize.toFixed(2)}px`;
-      row.style.fontWeight = String(fontWeight);
-      row.style.opacity = opacity.toFixed(3);
+      const fontWeight = 850 - eased * 300;
+      const opacity = 1 - eased * 0.82;
+      row.style.transform = `scale(${scale.toFixed(4)})`;
+      row.style.fontSize = `${fontSize.toFixed(3)}px`;
+      row.style.fontWeight = fontWeight.toFixed(1);
+      row.style.opacity = opacity.toFixed(4);
       row.style.zIndex = progress < 0.5 ? "2" : "0";
     }
     for (const row of styledRowsRef.current) {

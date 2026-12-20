@@ -36,6 +36,7 @@ export default function NumericStepper({
   const settleFrameRef = useRef<number | null>(null);
   const wheelSettleTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const styledRowsRef = useRef<Set<HTMLElement>>(new Set());
   const pointerActiveRef = useRef(false);
   const onChangeRef = useRef(onChange);
   const id = useId().replace(/:/g, "");
@@ -75,22 +76,38 @@ export default function NumericStepper({
     const centeredTop = (viewportHeight - ROW_HEIGHT) / 2;
     track.style.transform = `translate3d(0, ${centeredTop - index * ROW_HEIGHT + offset}px, 0)`;
 
-    // Scale every row from its live distance to the centre, not from the
-    // discrete selected-value state. This makes an incoming number visibly
-    // grow continuously as it travels into the selection window.
+    // Only touch the nearby rows. Clearing the previous small window prevents
+    // stale inline styles while keeping per-frame work bounded on mobile.
+    for (const row of styledRowsRef.current) {
+      row.style.removeProperty("transform");
+      row.style.removeProperty("font-size");
+      row.style.removeProperty("font-weight");
+      row.style.removeProperty("opacity");
+      row.style.removeProperty("z-index");
+    }
+    styledRowsRef.current.clear();
+
     const rows = track.children;
-    for (let rowIndex = 0; rowIndex < rows.length; rowIndex += 1) {
+    const first = Math.max(0, index - 4);
+    const last = Math.min(rows.length - 1, index + 4);
+    for (let rowIndex = first; rowIndex <= last; rowIndex += 1) {
       const row = rows.item(rowIndex) as HTMLElement | null;
       if (!row || row.classList.contains("is-empty")) continue;
       const distance = Math.abs((rowIndex - index) * ROW_HEIGHT + offset);
-      const progress = Math.min(1, distance / (ROW_HEIGHT * 3));
-      const scale = 1.08 - progress * 0.36;
-      const fontSize = 18 - progress * 7;
-      const opacity = Math.max(0.16, 1 - progress * 0.78);
+      const progress = Math.min(1, distance / (ROW_HEIGHT * 4));
+      // Smoothstep keeps the growth gentle at both ends and most visible
+      // while the number enters the fixed centre window.
+      const eased = progress * progress * (3 - 2 * progress);
+      const scale = 1.12 - eased * 0.40;
+      const fontSize = 19 - eased * 8;
+      const fontWeight = Math.round(850 - eased * 300);
+      const opacity = Math.max(0.14, 1 - eased * 0.82);
       row.style.transform = `scale(${scale.toFixed(3)})`;
       row.style.fontSize = `${fontSize.toFixed(2)}px`;
+      row.style.fontWeight = String(fontWeight);
       row.style.opacity = opacity.toFixed(3);
-      row.style.zIndex = progress < 0.34 ? "2" : "0";
+      row.style.zIndex = progress < 0.5 ? "2" : "0";
+      styledRowsRef.current.add(row);
     }
   }
 

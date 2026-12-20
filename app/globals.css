@@ -3361,13 +3361,16 @@ body[data-theme="dark"] .numeric-wheel-list::after{
   inset-inline:3px!important;
 }
 .numeric-wheel-option{
-  font-size:9px!important;
+  /* Typography is driven continuously by the live distance calculation in NumericStepper. */
+  font-size:11px;
+  font-weight:550;
   line-height:1!important;
   transform-origin:center center;
 }
 .numeric-wheel-option.is-current{
-  font-size:16px!important;
-  font-weight:750!important;
+  /* Do not pin the active row to a fixed size/weight: that creates a visible step jump. */
+  font-size:11px;
+  font-weight:550;
 }
 .numeric-wheel-trigger strong{
   font-size:12px!important;
@@ -3382,5 +3385,4 @@ body[data-theme="dark"] .numeric-wheel-list::after{
     height:184px!important;
     max-height:184px!important;
   }
-  .numeric-wheel-option.is-current{font-size:15px!important}
 }

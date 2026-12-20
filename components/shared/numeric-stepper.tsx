@@ -351,10 +351,6 @@ export default function NumericStepper({
       cancelAnimationFrame(frameRef.current);
       frameRef.current = null;
     }
-    if (settleFrameRef.current !== null) {
-      cancelAnimationFrame(settleFrameRef.current);
-      settleFrameRef.current = null;
-    }
     if (wheelSettleTimeoutRef.current !== null) clearTimeout(wheelSettleTimeoutRef.current);
     const multiplier = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 120 : 1;
     // Normalize coarse mouse-wheel ticks so a single event never skips several

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, useLayoutEffe
 import { ChevronDown } from "lucide-react";
 import AnchoredPopover from "@/components/shared/anchored-popover";
 import { useDocumentScrollLock } from "@/components/shared/use-document-scroll-lock";
+import { normalizeWheelDelta } from "@/lib/numeric-wheel";
 
 type NumericStepperProps = {
   label: string;
@@ -359,12 +360,10 @@ export default function NumericStepper({
       frameRef.current = null;
     }
     if (wheelSettleTimeoutRef.current !== null) clearTimeout(wheelSettleTimeoutRef.current);
-    const multiplier = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 120 : 1;
-    // Normalize coarse mouse-wheel ticks so a single event never skips several
-    // values. Keep fractional pixel movement visible until a full row passes.
-    const rawDelta = event.deltaY * multiplier;
-    const smoothDelta = Math.sign(rawDelta) * Math.min(Math.abs(rawDelta) * 0.22, 18);
-    queueInputDelta(smoothDelta);
+    // Scale pixel-based trackpad input continuously, while mapping a standard
+    // mouse-wheel notch to one row. A single notch must not leave the picker
+    // stranded between values; larger events are capped to one row per frame.
+    queueInputDelta(normalizeWheelDelta(event.deltaY, event.deltaMode, ROW_HEIGHT));
     setWheelMoving(true);
     wheelSettleTimeoutRef.current = setTimeout(() => {
       wheelSettleTimeoutRef.current = null;

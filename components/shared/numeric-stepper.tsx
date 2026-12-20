@@ -29,9 +29,6 @@ export default function NumericStepper({
 }: NumericStepperProps) {
   const [open, setOpen] = useState(false);
   const [wheelMoving, setWheelMoving] = useState(false);
-  // Keep the virtualized window on the same index as the live drag position.
-  // The controlled parent value may commit one render later than pointer input.
-  const [wheelIndex, setWheelIndex] = useState(currentIndex);
   const drag = useRef({ startTime: 0, startY: 0, lastY: 0, lastTime: 0, pendingDelta: 0, distance: 0, velocity: 0, remainder: 0, startRemainder: 0, moved: false, tapValue: null as number | null });
   const valueRef = useRef(min);
   const frameRef = useRef<number | null>(null);
@@ -47,6 +44,9 @@ export default function NumericStepper({
 
   const stepCount = Math.max(0, Math.ceil((max - min) / step - 1e-8));
   const currentIndex = Math.min(stepCount, Math.max(0, Math.round((current - min) / step)));
+  // Keep the virtualized window on the same index as the live drag position.
+  // The controlled parent value may commit one render later than pointer input.
+  const [wheelIndex, setWheelIndex] = useState(currentIndex);
   // Render only the nine rows surrounding the current value. The previous
   // implementation mounted the entire range (up to 86,400 DOM nodes for a
   // duration picker), which made the form unresponsive on mobile devices.

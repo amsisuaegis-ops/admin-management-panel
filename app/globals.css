@@ -3283,7 +3283,7 @@ body[data-theme="dark"] .sports-numeric-popover .numeric-wheel-option.is-current
 .numeric-wheel-track{
   position:absolute;
   z-index:2;
-  top:0;
+  top:calc(50% - 14px);
   inset-inline:8px;
   width:auto;
 }

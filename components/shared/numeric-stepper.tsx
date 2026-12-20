@@ -32,7 +32,6 @@ export default function NumericStepper({
   const valueRef = useRef(min);
   const frameRef = useRef<number | null>(null);
   const inputFrameRef = useRef<number | null>(null);
-  const settleFrameRef = useRef<number | null>(null);
   const wheelSettleTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const styledRowsRef = useRef<Set<HTMLElement>>(new Set());
@@ -146,10 +145,6 @@ export default function NumericStepper({
       cancelAnimationFrame(inputFrameRef.current);
       inputFrameRef.current = null;
     }
-    if (settleFrameRef.current !== null) {
-      cancelAnimationFrame(settleFrameRef.current);
-      settleFrameRef.current = null;
-    }
     if (wheelSettleTimeoutRef.current !== null) {
       clearTimeout(wheelSettleTimeoutRef.current);
       wheelSettleTimeoutRef.current = null;
@@ -175,16 +170,6 @@ export default function NumericStepper({
       drag.current.pendingDelta = 0;
       if (pending) applyDelta(pending);
     });
-  }
-
-  function settleWheel() {
-    // Deliberately preserve the fractional position when motion ends.
-    // Re-centering here made a half-travelled row visibly jump backwards.
-    if (settleFrameRef.current !== null) {
-      cancelAnimationFrame(settleFrameRef.current);
-      settleFrameRef.current = null;
-    }
-    setWheelMoving(false);
   }
 
   function applyDelta(delta: number) {
@@ -343,7 +328,7 @@ export default function NumericStepper({
 
     if (!state.moved && releasedValue !== null && Number.isFinite(releasedValue)) choose(releasedValue);
     else if (state.moved) startInertia();
-    else settleWheel();
+    else setWheelMoving(false);
     state.tapValue = null;
   }
 

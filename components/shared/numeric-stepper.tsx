@@ -70,10 +70,16 @@ export default function NumericStepper({
   valueRef.current = activeValue;
 
   useLayoutEffect(() => {
-    // While open, wheelValue is authoritative so delayed parent commits cannot
-    // shift the rows underneath. Closed values are refreshed on the next open.
-    if (open) setTrackOffset(-drag.current.remainder);
-  }, [open, current]);
+    if (!open) return;
+    // Radix mounts the popup in a portal. Measure after that portal has been
+    // laid out, otherwise the first measurement can be zero and leave the
+    // selected value at the top while the centre guide sits several rows below.
+    const frame = requestAnimationFrame(() => {
+      valueRef.current = wheelValue;
+      setTrackOffset(-drag.current.remainder);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [open, current, wheelValue, visibleValues.length]);
 
   useEffect(() => {
     onChangeRef.current = onChange;
@@ -87,11 +93,12 @@ export default function NumericStepper({
   function setTrackOffset(offset: number) {
     const track = trackRef.current;
     if (!track) return;
-    const index = Math.round((valueRef.current - min) / step);
-    const viewportHeight = track.parentElement?.clientHeight ?? 220;
-    // Rows are 28px tall with a 2px pitch gap. Align the actual 28px row box,
-    // not the 30px pitch, with the viewport's exact centre.
-    const centeredTop = (viewportHeight - 28) / 2;
+    const index = Math.min(stepCount, Math.max(0, Math.round((valueRef.current - min) / step)));
+    const viewport = track.parentElement;
+    const viewportHeight = viewport?.getBoundingClientRect().height || 184;
+    // Use the rendered viewport geometry (not a stale clientHeight from the
+    // pre-portal layout) and align the selected 28px row to its true centre.
+    const centeredTop = Math.max(0, (viewportHeight - 28) / 2);
     const first = Math.max(0, index - 4);
     track.style.transform = `translate3d(0, ${centeredTop - (index - first) * ROW_HEIGHT + offset}px, 0)`;
 

@@ -392,7 +392,7 @@ export default function NumericStepper({
             aria-expanded={open}
             aria-controls={`numeric-wheel-list-${id}`}
           >
-            <strong>{value === "" ? placeholder : current.toLocaleString("fa-IR", { maximumFractionDigits: 3 })}</strong>
+            <strong key={`${currentIndex}-${value === "" ? "empty" : "value"}`} className="numeric-wheel-value-roll">{value === "" ? placeholder : current.toLocaleString("fa-IR", { maximumFractionDigits: 3 })}</strong>
             <ChevronDown size={15} aria-hidden="true" />
           </button>
         }

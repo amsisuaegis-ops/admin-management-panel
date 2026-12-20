@@ -70,10 +70,9 @@ export default function NumericStepper({
   valueRef.current = activeValue;
 
   useLayoutEffect(() => {
-    // Reconcile external changes only while closed. While open, wheelValue is
-    // authoritative so delayed parent commits cannot shift the rows underneath.
-    if (!open) setWheelValue(current);
-    else setTrackOffset(-drag.current.remainder);
+    // While open, wheelValue is authoritative so delayed parent commits cannot
+    // shift the rows underneath. Closed values are refreshed on the next open.
+    if (open) setTrackOffset(-drag.current.remainder);
   }, [open, current]);
 
   useEffect(() => {

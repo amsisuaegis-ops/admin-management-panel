@@ -184,7 +184,11 @@ export default function NumericStepper({
   function startInertia() {
     let velocity = Math.max(-MAX_FLICK_VELOCITY, Math.min(MAX_FLICK_VELOCITY, drag.current.velocity));
     let previous = performance.now();
-    if (Math.abs(velocity) < 0.075) {
+    // Keep a small velocity-based finish, but never let release inertia cross
+    // the half-row threshold and silently select another number.
+    const maxInertiaDistance = Math.min(8, Math.max(0, ROW_HEIGHT / 2 - Math.abs(drag.current.remainder) - 0.5));
+    let travelled = 0;
+    if (Math.abs(velocity) < 0.075 || maxInertiaDistance <= 0) {
       settleWheel();
       return;
     }
@@ -192,9 +196,12 @@ export default function NumericStepper({
     const tick = (now: number) => {
       const elapsed = Math.min(32, now - previous);
       previous = now;
-      applyDelta(velocity * elapsed);
+      const remaining = maxInertiaDistance - travelled;
+      const delta = Math.sign(velocity) * Math.min(Math.abs(velocity * elapsed), remaining);
+      applyDelta(delta);
+      travelled += Math.abs(delta);
       velocity *= Math.pow(INERTIA_DECAY, elapsed / 16.67);
-      if (Math.abs(velocity) > 0.035 && valueRef.current > min && valueRef.current < max) {
+      if (travelled + 0.01 < maxInertiaDistance && Math.abs(velocity) > 0.035 && valueRef.current > min && valueRef.current < max) {
         frameRef.current = requestAnimationFrame(tick);
       } else {
         frameRef.current = null;

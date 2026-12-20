@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type PointerEvent, type WheelEvent, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, useLayoutEffect, type PointerEvent, type WheelEvent, type KeyboardEvent } from "react";
 import { ChevronDown } from "lucide-react";
 import AnchoredPopover from "@/components/shared/anchored-popover";
 import { useDocumentScrollLock } from "@/components/shared/use-document-scroll-lock";
@@ -17,24 +17,24 @@ type NumericStepperProps = {
   onChange: (value: string) => void;
 };
 
+// Final responsive wheel styles render 28px rows with a 2px gap.
+// Keep the full option column stationary and move it continuously beneath the viewport.
 const ROW_HEIGHT = 30;
-const VISIBLE_ROWS = 7;
 const MAX_FLICK_VELOCITY = 1.15;
-const INERTIA_DECAY = 0.78;
-const SETTLE_DURATION = 280;
+const INERTIA_DECAY = 0.84;
 
 export default function NumericStepper({
   label, value, min, max, step = 1, required = false, placeholder = "انتخاب عدد", popoverClassName = "", onChange
 }: NumericStepperProps) {
   const [open, setOpen] = useState(false);
   const [wheelMoving, setWheelMoving] = useState(false);
-  const drag = useRef({ startTime: 0, startY: 0, lastY: 0, lastTime: 0, pendingDelta: 0, distance: 0, velocity: 0, remainder: 0, moved: false, tapValue: null as number | null });
+  const drag = useRef({ startTime: 0, startY: 0, lastY: 0, lastTime: 0, pendingDelta: 0, distance: 0, velocity: 0, remainder: 0, startRemainder: 0, moved: false, tapValue: null as number | null });
   const valueRef = useRef(min);
   const frameRef = useRef<number | null>(null);
   const inputFrameRef = useRef<number | null>(null);
-  const settleFrameRef = useRef<number | null>(null);
   const wheelSettleTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const styledRowsRef = useRef<Set<HTMLElement>>(new Set());
   const pointerActiveRef = useRef(false);
   const onChangeRef = useRef(onChange);
   const id = useId().replace(/:/g, "");
@@ -43,22 +43,19 @@ export default function NumericStepper({
 
   const stepCount = Math.max(0, Math.ceil((max - min) / step - 1e-8));
   const currentIndex = Math.min(stepCount, Math.max(0, Math.round((current - min) / step)));
-  const visibleValues = useMemo(() => {
-    const start = currentIndex - Math.floor(VISIBLE_ROWS / 2);
-    return Array.from({ length: VISIBLE_ROWS }, (_, slot) => {
-      const index = start + slot;
-      if (index < 0 || index > stepCount) return { value: null, index: null, slot };
-      return {
-        value: Number((index === stepCount ? max : min + index * step).toFixed(4)),
-        index,
-        slot
-      };
-    });
-  }, [currentIndex, max, min, step, stepCount]);
+  const visibleValues = useMemo(() => Array.from({ length: stepCount + 1 }, (_, index) => ({
+    value: Number((index === stepCount ? max : min + index * step).toFixed(4)),
+    index,
+    slot: index
+  })), [max, min, step, stepCount]);
 
-  useEffect(() => {
-    valueRef.current = current;
-  }, [current]);
+  // Keep the imperative wheel position synchronized with the controlled value
+  // during render; an effect here leaves one frame where the track uses stale data.
+  valueRef.current = current;
+
+  useLayoutEffect(() => {
+    if (open) setTrackOffset(-drag.current.remainder);
+  }, [open]);
 
   useEffect(() => {
     onChangeRef.current = onChange;
@@ -70,7 +67,60 @@ export default function NumericStepper({
   }
 
   function setTrackOffset(offset: number) {
-    if (trackRef.current) trackRef.current.style.transform = `translate3d(0, ${offset}px, 0)`;
+    const track = trackRef.current;
+    if (!track) return;
+    const index = Math.round((valueRef.current - min) / step);
+    const viewportHeight = track.parentElement?.clientHeight ?? 220;
+    // Rows are 28px tall with a 2px pitch gap. Align the actual 28px row box,
+    // not the 30px pitch, with the viewport's exact centre.
+    const centeredTop = (viewportHeight - 28) / 2;
+    track.style.transform = `translate3d(0, ${centeredTop - index * ROW_HEIGHT + offset}px, 0)`;
+
+    // Keep a rolling nine-row styling window. Only rows leaving that window
+    // are reset; rows that remain nearby are updated in place. This avoids
+    // clearing and reapplying every inline style on every animation frame.
+    const rows = track.children;
+    const nextStyledRows = new Set<HTMLElement>();
+    const first = Math.max(0, index - 4);
+    const last = Math.min(rows.length - 1, index + 4);
+    for (let rowIndex = first; rowIndex <= last; rowIndex += 1) {
+      const row = rows.item(rowIndex) as HTMLElement | null;
+      if (!row || row.classList.contains("is-empty")) continue;
+      nextStyledRows.add(row);
+      // Calculate the row's live distance from the fixed centre line.
+      // The fractional drag offset is included, so styling changes on every
+      // animation frame—even before a whole numeric step is committed.
+      const distance = Math.abs((rowIndex - index) * ROW_HEIGHT + offset);
+      const progress = Math.min(1, distance / (ROW_HEIGHT * 4));
+      // Smoothstep provides a continuous, non-linear ramp with no threshold
+      // jump: every visual property is interpolated from the same distance.
+      const eased = progress * progress * (3 - 2 * progress);
+      const scale = 1.12 - eased * 0.40;
+      const fontSize = 19 - eased * 8;
+      const fontWeight = 850 - eased * 300;
+      const strokeWidth = (1 - eased) * 0.22;
+      const opacity = 1 - eased * 0.82;
+      row.style.transform = `scale(${scale.toFixed(4)})`;
+      row.style.fontSize = `${fontSize.toFixed(3)}px`;
+      row.style.fontWeight = fontWeight.toFixed(1);
+      // Text stroke provides genuinely continuous perceived thickness even
+      // when the active font only ships static (non-variable) weight files.
+      row.style.setProperty("-webkit-text-stroke-width", `${strokeWidth.toFixed(3)}px`);
+      row.style.setProperty("-webkit-text-stroke-color", "currentColor");
+      row.style.opacity = opacity.toFixed(4);
+      row.style.zIndex = progress < 0.5 ? "2" : "0";
+    }
+    for (const row of styledRowsRef.current) {
+      if (nextStyledRows.has(row)) continue;
+      row.style.removeProperty("transform");
+      row.style.removeProperty("font-size");
+      row.style.removeProperty("font-weight");
+      row.style.removeProperty("-webkit-text-stroke-width");
+      row.style.removeProperty("-webkit-text-stroke-color");
+      row.style.removeProperty("opacity");
+      row.style.removeProperty("z-index");
+    }
+    styledRowsRef.current = nextStyledRows;
   }
 
   function normalize(next: number) {
@@ -102,10 +152,6 @@ export default function NumericStepper({
       cancelAnimationFrame(inputFrameRef.current);
       inputFrameRef.current = null;
     }
-    if (settleFrameRef.current !== null) {
-      cancelAnimationFrame(settleFrameRef.current);
-      settleFrameRef.current = null;
-    }
     if (wheelSettleTimeoutRef.current !== null) {
       clearTimeout(wheelSettleTimeoutRef.current);
       wheelSettleTimeoutRef.current = null;
@@ -133,40 +179,21 @@ export default function NumericStepper({
     });
   }
 
-  function settleWheel() {
-    if (settleFrameRef.current !== null) {
-      cancelAnimationFrame(settleFrameRef.current);
-      settleFrameRef.current = null;
-    }
-    const initialOffset = drag.current.remainder;
-    if (Math.abs(initialOffset) < 0.15) {
-      drag.current.remainder = 0;
-      setTrackOffset(0);
-      setWheelMoving(false);
-      return;
-    }
-    const startedAt = performance.now();
-    setWheelMoving(true);
-    const tick = (now: number) => {
-      const progress = Math.min(1, (now - startedAt) / SETTLE_DURATION);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setTrackOffset(-initialOffset * (1 - eased));
-      if (progress < 1) {
-        settleFrameRef.current = requestAnimationFrame(tick);
-      } else {
-        settleFrameRef.current = null;
-        drag.current.remainder = 0;
-        setTrackOffset(0);
-        setWheelMoving(false);
-      }
-    };
-    settleFrameRef.current = requestAnimationFrame(tick);
-  }
-
   function applyDelta(delta: number) {
     const state = drag.current;
-    state.remainder += delta;
-    const steps = Math.sign(state.remainder) * Math.floor((Math.abs(state.remainder) + ROW_HEIGHT / 2) / ROW_HEIGHT);
+    const nextRemainder = state.remainder + delta;
+    const currentValue = valueRef.current;
+
+    // Clamp only motion that points beyond an actual end of the range. This
+    // prevents a rubber-band overshoot followed by a snap at the first edge.
+    if ((currentValue <= min && nextRemainder < 0) || (currentValue >= max && nextRemainder > 0)) {
+      state.remainder = 0;
+      setTrackOffset(0);
+      return;
+    }
+
+    state.remainder = nextRemainder;
+    const steps = Math.sign(state.remainder) * Math.floor(Math.abs(state.remainder) / ROW_HEIGHT);
     if (steps) {
       const before = valueRef.current;
       const after = normalize(before + steps * step);
@@ -175,6 +202,7 @@ export default function NumericStepper({
         valueRef.current = after;
         emitChange(after);
       } else {
+        // A non-step-aligned maximum can be reached before the nominal index.
         state.remainder = 0;
       }
     }
@@ -184,21 +212,33 @@ export default function NumericStepper({
   function startInertia() {
     let velocity = Math.max(-MAX_FLICK_VELOCITY, Math.min(MAX_FLICK_VELOCITY, drag.current.velocity));
     let previous = performance.now();
-    if (Math.abs(velocity) < 0.075) {
-      settleWheel();
+    if (Math.abs(velocity) < 0.035) {
+      setWheelMoving(false);
       return;
     }
+
     setWheelMoving(true);
     const tick = (now: number) => {
-      const elapsed = Math.min(32, now - previous);
+      const elapsed = Math.min(32, Math.max(1, now - previous));
       previous = now;
+      const beforeValue = valueRef.current;
+      const beforeRemainder = drag.current.remainder;
+
       applyDelta(velocity * elapsed);
+
+      // If the range boundary rejected this frame's movement, stop immediately
+      // rather than repeatedly pushing against the edge.
+      const hitBoundary =
+        valueRef.current === beforeValue &&
+        drag.current.remainder === beforeRemainder &&
+        ((valueRef.current <= min && velocity < 0) || (valueRef.current >= max && velocity > 0));
+
       velocity *= Math.pow(INERTIA_DECAY, elapsed / 16.67);
-      if (Math.abs(velocity) > 0.035 && valueRef.current > min && valueRef.current < max) {
+      if (!hitBoundary && Math.abs(velocity) > 0.018) {
         frameRef.current = requestAnimationFrame(tick);
       } else {
         frameRef.current = null;
-        settleWheel();
+        setWheelMoving(false);
       }
     };
     frameRef.current = requestAnimationFrame(tick);
@@ -221,9 +261,10 @@ export default function NumericStepper({
     if (event.button !== 0) return;
     flushInputDelta();
     cancelInertia();
-    drag.current.remainder = 0;
+    // Keep the current visual position on pointer-down. Re-centering here
+    // moves the rows under the finger before we can tell a tap from a drag.
+    const startRemainder = drag.current.remainder;
     drag.current.pendingDelta = 0;
-    setTrackOffset(0);
     pointerActiveRef.current = true;
     setWheelMoving(true);
     const target = event.target instanceof HTMLElement
@@ -237,7 +278,8 @@ export default function NumericStepper({
       pendingDelta: 0,
       distance: 0,
       velocity: 0,
-      remainder: 0,
+      remainder: startRemainder,
+      startRemainder,
       moved: false,
       tapValue: target ? Number(target.dataset.wheelValue) : null
     };
@@ -256,7 +298,9 @@ export default function NumericStepper({
       state.pendingDelta += delta;
       state.distance = Math.abs(state.startY - event.clientY);
       if (state.distance < 8) {
-        setTrackOffset(-state.startY + event.clientY);
+        // Preserve the existing fractional wheel position and follow the finger
+        // from its exact down-point; never snap the track to pointer coordinates.
+        setTrackOffset(-(state.startRemainder + state.startY - event.clientY));
         return;
       }
       state.moved = true;
@@ -291,7 +335,7 @@ export default function NumericStepper({
 
     if (!state.moved && releasedValue !== null && Number.isFinite(releasedValue)) choose(releasedValue);
     else if (state.moved) startInertia();
-    else settleWheel();
+    else setWheelMoving(false);
     state.tapValue = null;
   }
 
@@ -314,19 +358,19 @@ export default function NumericStepper({
       cancelAnimationFrame(frameRef.current);
       frameRef.current = null;
     }
-    if (settleFrameRef.current !== null) {
-      cancelAnimationFrame(settleFrameRef.current);
-      settleFrameRef.current = null;
-    }
     if (wheelSettleTimeoutRef.current !== null) clearTimeout(wheelSettleTimeoutRef.current);
     const multiplier = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 120 : 1;
-    // Batch high-frequency trackpad events to one visual update per display frame.
-    queueInputDelta(event.deltaY * multiplier);
+    // Normalize coarse mouse-wheel ticks so a single event never skips several
+    // values. Keep fractional pixel movement visible until a full row passes.
+    const rawDelta = event.deltaY * multiplier;
+    const smoothDelta = Math.sign(rawDelta) * Math.min(Math.abs(rawDelta) * 0.22, 18);
+    queueInputDelta(smoothDelta);
     setWheelMoving(true);
     wheelSettleTimeoutRef.current = setTimeout(() => {
       wheelSettleTimeoutRef.current = null;
       flushInputDelta();
-      settleWheel();
+      // Keep the exact fractional wheel offset while idle; no snap-to-row.
+      setWheelMoving(false);
     }, 120);
   }
 
@@ -381,7 +425,7 @@ export default function NumericStepper({
             aria-expanded={open}
             aria-controls={`numeric-wheel-list-${id}`}
           >
-            <strong>{value === "" ? placeholder : current.toLocaleString("fa-IR", { maximumFractionDigits: 3 })}</strong>
+            <strong key={`${currentIndex}-${value === "" ? "empty" : "value"}`} className="numeric-wheel-value-roll">{value === "" ? placeholder : current.toLocaleString("fa-IR", { maximumFractionDigits: 3 })}</strong>
             <ChevronDown size={15} aria-hidden="true" />
           </button>
         }

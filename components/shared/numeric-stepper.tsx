@@ -17,7 +17,8 @@ type NumericStepperProps = {
   onChange: (value: string) => void;
 };
 
-// Each rendered row is 22px high with a 2px CSS gap. Keep physics in sync with layout.\nconst ROW_HEIGHT = 24;
+// Each rendered row is 22px high with a 2px CSS gap. Keep physics in sync with layout.
+const ROW_HEIGHT = 24;
 const VISIBLE_ROWS = 7;
 const MAX_FLICK_VELOCITY = 0.9;
 const INERTIA_DECAY = 0.78;

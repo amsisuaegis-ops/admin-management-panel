@@ -3386,3 +3386,29 @@ body[data-theme="dark"] .numeric-wheel-list::after{
     max-height:184px!important;
   }
 }
+
+ 
+/* Numeric wheel: the JS renderer owns all distance-based motion.
+   CSS transitions on these same properties add latency and create visible stepping. */
+.numeric-wheel-list{
+  touch-action:none;
+  overscroll-behavior:contain;
+  -webkit-user-select:none;
+  user-select:none;
+}
+.numeric-wheel-track{
+  transition:none!important;
+  will-change:transform;
+}
+.numeric-wheel-option,
+.numeric-wheel-option.is-current,
+.numeric-wheel-option.is-edge:not(.is-current){
+  transition:none!important;
+  animation:none!important;
+  will-change:transform,opacity;
+  transform-origin:center center;
+}
+.numeric-wheel-option span{
+  font-size:inherit;
+  line-height:1.1;
+}

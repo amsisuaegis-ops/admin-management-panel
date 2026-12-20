@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, useLayoutEffe
 import { ChevronDown } from "lucide-react";
 import AnchoredPopover from "@/components/shared/anchored-popover";
 import { useDocumentScrollLock } from "@/components/shared/use-document-scroll-lock";
-import { normalizeWheelDelta } from "@/lib/numeric-wheel";
+import { getNumericWheelSlots, normalizeWheelDelta } from "@/lib/numeric-wheel";
 
 type NumericStepperProps = {
   label: string;
@@ -50,20 +50,11 @@ export default function NumericStepper({
   const [wheelValue, setWheelValue] = useState(current);
   const activeValue = open ? wheelValue : current;
   const activeIndex = Math.min(stepCount, Math.max(0, Math.round((activeValue - minimum) / step)));
-  // Keep exactly nine fixed DOM slots and pin the active value to slot 4.
-  // Moving a sliding virtual window changes every row's DOM identity/position
-  // whenever the selected value crosses the window edge, which is perceived as
-  // a jump (especially after the first few values). Fixed slots only update the
-  // displayed values; the centre row never changes physical position.
-  const visibleValues = useMemo(() => Array.from({ length: 9 }, (_, slot) => {
-    const index = activeIndex + slot - 4;
-    if (index < 0 || index > stepCount) return { value: null, index: null, slot };
-    return {
-      value: Number((index === stepCount ? max : minimum + index * step).toFixed(4)),
-      index,
-      slot
-    };
-  }), [activeIndex, max, minimum, step, stepCount]);
+  // The active value remains pinned to the centre DOM slot.
+  const visibleValues = useMemo(
+    () => getNumericWheelSlots(activeIndex, stepCount, minimum, max, step),
+    [activeIndex, max, minimum, step, stepCount]
+  );
 
   // Keep the imperative wheel position synchronized with the controlled value
   // during render; an effect here leaves one frame where the track uses stale data.

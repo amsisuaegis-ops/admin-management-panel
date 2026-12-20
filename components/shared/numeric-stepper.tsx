@@ -17,10 +17,9 @@ type NumericStepperProps = {
   onChange: (value: string) => void;
 };
 
-// The active wheel CSS renders 22px rows with a 2px gap.
+// Final responsive wheel styles render 28px rows with a 2px gap.
 // Keep the full option column stationary and move it continuously beneath the viewport.
-const ROW_HEIGHT = 24;
-const WHEEL_VIEWPORT_HEIGHT = 236;
+const ROW_HEIGHT = 30;
 const MAX_FLICK_VELOCITY = 0.9;
 const INERTIA_DECAY = 0.78;
 const SETTLE_DURATION = 220;
@@ -56,6 +55,10 @@ export default function NumericStepper({
   }, [current]);
 
   useEffect(() => {
+    if (open) setTrackOffset(-drag.current.remainder);
+  }, [open]);
+
+  useEffect(() => {
     onChangeRef.current = onChange;
   }, [onChange]);
 
@@ -67,7 +70,8 @@ export default function NumericStepper({
   function setTrackOffset(offset: number) {
     if (!trackRef.current) return;
     const index = Math.round((valueRef.current - min) / step);
-    const centeredTop = (WHEEL_VIEWPORT_HEIGHT - ROW_HEIGHT) / 2;
+    const viewportHeight = trackRef.current.parentElement?.clientHeight ?? 220;
+    const centeredTop = (viewportHeight - ROW_HEIGHT) / 2;
     trackRef.current.style.transform = `translate3d(0, ${centeredTop - index * ROW_HEIGHT + offset}px, 0)`;
   }
 

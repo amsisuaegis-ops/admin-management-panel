@@ -2119,8 +2119,8 @@ body[data-theme="dark"] .route-state{background:#030406;color:var(--text)}
   align-items:center;
   justify-content:center;
   width:100%;
-  height:216px;
-  max-height:216px;
+  height:220px;
+  max-height:220px;
   padding:4px 8px;
   overflow:hidden;
   border-block:1px solid color-mix(in srgb,var(--line) 82%,#22d3ee);
@@ -2270,7 +2270,7 @@ body[data-theme="dark"] .sports-numeric-popover .numeric-wheel-option.is-current
   .numeric-wheel-popover,.sports-numeric-popover{
     width:min(188px,calc(100vw - 24px));
   }
-  .numeric-wheel-list{height:216px;max-height:216px}
+  .numeric-wheel-list{height:220px;max-height:220px}
   .numeric-wheel-option.is-current{font-size:18px}
 }
 @media(prefers-reduced-motion:reduce){
@@ -3066,4 +3066,109 @@ body[data-theme="dark"] .program-day-counter-visual .program-day-dot:not(.is-com
   .program-day-counter-visual .program-day-progress-beam{animation:none;opacity:.9}
   .program-day-counter-visual .program-day-dot,
   .program-day-counter-visual .program-day-progress{transition:none}
+}
+
+/* Per-exercise schedule rings: compact enough to sit inside each student exercise card. */
+.program-day-counter.is-exercise{
+  grid-template-columns:minmax(0,1fr) 66px auto;
+  gap:7px;
+  margin:7px 0 2px;
+  padding:6px 9px;
+  border-style:dashed;
+  background:color-mix(in srgb,var(--surface) 82%,var(--purple-soft));
+}
+.program-day-counter.is-exercise .program-day-counter-copy{gap:2px}
+.program-day-counter.is-exercise .program-day-counter-kicker{font-size:9px}
+.program-day-counter.is-exercise .program-day-counter-copy>strong{font-size:10px}
+.program-day-counter.is-exercise .program-day-counter-copy p{font-size:9px}
+.program-day-counter.is-exercise .program-day-counter-activity{font-size:8px}
+.program-day-counter.is-exercise .program-day-counter-visual{width:62px;height:62px}
+.program-day-counter.is-exercise .program-day-counter-center strong{font-size:15px}
+.program-day-counter.is-exercise .program-day-counter-center span,
+.program-day-counter.is-exercise .program-day-counter-total span{font-size:8px}
+.program-day-counter.is-exercise .program-day-counter-total{padding-right:7px}
+.program-day-counter.is-exercise .program-day-counter-total strong{font-size:12px}
+.exercise-meta-days{display:inline-flex;align-items:center;gap:4px;color:var(--nova-accent,var(--purple))}
+.exercise-meta-days svg{width:12px;height:12px;flex:none}
+@media(max-width:560px){
+  .program-day-counter.is-exercise{grid-template-columns:minmax(0,1fr) 56px auto;gap:5px;padding:5px 7px}
+  .program-day-counter.is-exercise .program-day-counter-visual{width:54px;height:54px;grid-column:auto;grid-row:auto}
+  .program-day-counter.is-exercise .program-day-counter-total{grid-column:auto;grid-row:auto}
+}
+
+
+/* Smooth vertical roll for the committed value in numeric wheel triggers. */
+.numeric-wheel-value-roll{
+  display:inline-block;
+  animation:numeric-wheel-value-roll-in 180ms cubic-bezier(.22,.75,.25,1) both;
+  will-change:transform,opacity;
+}
+@keyframes numeric-wheel-value-roll-in{
+  from{opacity:.35;transform:translate3d(0,-9px,0);filter:blur(1px)}
+  to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .numeric-wheel-value-roll{animation:none}
+}
+
+
+/* Final numeric-wheel motion model: fixed centre window, continuously scaled rows.
+   The track is absolutely anchored to the viewport so translateY is measured
+   from the list's top edge, not from a flex-centred intrinsic track position. */
+.numeric-wheel-list{
+  position:relative;
+  display:block!important;
+  width:100%;
+  height:220px;
+  max-height:220px;
+  overflow:hidden;
+  isolation:isolate;
+}
+.numeric-wheel-list::after{
+  content:"";
+  position:absolute;
+  z-index:1;
+  inset-inline:8px;
+  top:50%;
+  height:30px;
+  box-sizing:border-box;
+  transform:translateY(-50%);
+  border:1px solid color-mix(in srgb,#22d3ee 72%,var(--line));
+  border-radius:8px;
+  background:color-mix(in srgb,#22d3ee 7%,transparent);
+  box-shadow:inset 0 0 12px #22d3ee0c,0 0 12px #22d3ee12;
+  pointer-events:none;
+}
+.numeric-wheel-track{
+  position:absolute;
+  z-index:2;
+  top:0;
+  inset-inline:8px;
+  width:auto;
+}
+.numeric-wheel-option{
+  /* Match the reset state for rows outside the rolling nine-row window. */
+  opacity:.18;
+  transform:scale(.72);
+  font-size:11px;
+  font-weight:550;
+  transition:none!important;
+  will-change:transform,opacity,font-size;
+}
+.numeric-wheel-option.is-current{
+  border-color:transparent!important;
+  background:transparent!important;
+  color:var(--text)!important;
+  box-shadow:none!important;
+}
+.numeric-wheel-option.is-current,
+.numeric-wheel-option.is-edge:not(.is-current){transition:none!important}
+.numeric-wheel-list.is-moving .numeric-wheel-option{transition:none!important}
+body[data-theme="dark"] .numeric-wheel-list::after{
+  border-color:#22d3ee88;
+  background:#22d3ee0b;
+  box-shadow:inset 0 0 14px #22d3ee10,0 0 14px #22d3ee18;
+}
+@media(prefers-reduced-motion:reduce){
+  .numeric-wheel-option{transition:none!important}
 }

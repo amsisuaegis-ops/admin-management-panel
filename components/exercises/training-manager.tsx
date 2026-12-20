@@ -9,10 +9,10 @@ import FormSelect from "@/components/shared/form-select";
 
 type Student = { id: string; student_code: string; first_name: string; last_name: string; email: string | null; auth_user_id: string | null };
 type Style = { id: string; name: string };
-type Exercise = { name: string; instructions: string; sets: string; reps: string; duration: string; rest: string };
-type Program = { id: string; title: string; status: string; created_at: string; students: { first_name: string; last_name: string; student_code: string } | null; sports_styles: { name: string } | null; training_exercises: { id: string; name: string; instructions: string | null; sets_count: number; reps_count: number | null; duration_seconds: number | null; rest_seconds: number }[] };
+type Exercise = { name: string; instructions: string; sets: string; reps: string; duration: string; rest: string; activeDays: string };
+type Program = { id: string; title: string; status: string; created_at: string; students: { first_name: string; last_name: string; student_code: string } | null; sports_styles: { name: string } | null; training_exercises: { id: string; name: string; instructions: string | null; sets_count: number; reps_count: number | null; duration_seconds: number | null; rest_seconds: number; active_days: number | null }[] };
 
-const emptyExercise = (): Exercise => ({ name: "", instructions: "", sets: "3", reps: "", duration: "", rest: "60" });
+const emptyExercise = (): Exercise => ({ name: "", instructions: "", sets: "3", reps: "", duration: "", rest: "60", activeDays: "30" });
 
 const movementLibraries: Record<string, { name: string; hint: string; instructions: string; mode: "reps" | "time" }[]> = {
   "کلیستنیکس": [
@@ -55,6 +55,7 @@ export default function TrainingManager({ students, styles, programs, loadError 
       form.set(`exercise_${index}_reps`, exercise.reps);
       form.set(`exercise_${index}_duration`, exercise.duration);
       form.set(`exercise_${index}_rest`, exercise.rest);
+      form.set(`exercise_${index}_active_days`, exercise.activeDays);
     });
     startTransition(async () => {
       const result = await createTrainingProgram(form);
@@ -86,7 +87,7 @@ export default function TrainingManager({ students, styles, programs, loadError 
             <NumericStepper label="تعداد ست *" required min={1} max={30} value={exercise.sets} onChange={value => updateExercise(index,"sets",value)}/>
             <NumericStepper label="تکرار در هر ست" min={1} max={500} value={exercise.reps} onChange={value => updateExercise(index,"reps",value)} placeholder="مثلاً ۱۲"/>
             <NumericStepper label="زمان هر ست (ثانیه)" min={1} max={86400} step={5} value={exercise.duration} onChange={value => updateExercise(index,"duration",value)} placeholder="مثلاً ۴۵"/>
-            <NumericStepper label="استراحت بین ست‌ها (ثانیه)" min={0} max={3600} step={5} value={exercise.rest} onChange={value => updateExercise(index,"rest",value)}/>
+            <NumericStepper label="استراحت بین ست‌ها (ثانیه)" min={0} max={3600} step={5} value={exercise.rest} onChange={value => updateExercise(index,"rest",value)}/><NumericStepper label="تعداد روز اجرای حرکت" min={1} max={365} value={exercise.activeDays} onChange={value => updateExercise(index,"activeDays",value)}/>
             <label className="student-form-full">نکات اجرای حرکت<textarea rows={2} maxLength={1500} value={exercise.instructions} onChange={e => updateExercise(index,"instructions",e.target.value)} placeholder="نکات فنی و توضیحات لازم برای هنرجو..."/></label>
           </div>
         </article>)}</div>
@@ -96,7 +97,7 @@ export default function TrainingManager({ students, styles, programs, loadError 
     <div className="section-title-row training-list-heading"><div><h2>برنامه‌های ثبت‌شده</h2><p>وضعیت انتشار و جزئیات هر برنامه</p></div><span className="panel-kicker">{programs.length.toLocaleString("fa-IR")} برنامه</span></div>
     <div className="training-program-list">{programs.map(program => <article className="panel training-program-card" key={program.id}>
       <div className="training-program-top"><div><span className={program.status === "published" ? "status-pill status-done" : "status-pill status-wait"}>{program.status === "published" ? "منتشرشده" : program.status === "archived" ? "بایگانی" : "پیش‌نویس"}</span><h3>{program.title}</h3><p>{program.students ? `${program.students.first_name} ${program.students.last_name} · ${program.students.student_code}` : "هنرجو"} — {program.sports_styles?.name ?? "سبک ورزشی"}</p></div><ClipboardList size={20}/></div>
-      <div className="training-program-exercises">{(program.training_exercises ?? []).map((item, i) => <div key={item.id}><strong>{i + 1}. {item.name}</strong>{item.instructions && <small style={{display:"block",whiteSpace:"pre-line",marginTop:"4px",color:"var(--muted-foreground, #777)"}}>{item.instructions}</small>}<span>{item.sets_count} ست{item.reps_count ? ` × ${item.reps_count} تکرار` : ""}{item.duration_seconds ? ` · ${item.duration_seconds} ثانیه` : ""}{item.rest_seconds ? ` · استراحت ${item.rest_seconds} ثانیه` : ""}</span></div>)}</div>
+      <div className="training-program-exercises">{(program.training_exercises ?? []).map((item, i) => <div key={item.id}><strong>{i + 1}. {item.name}</strong>{item.instructions && <small style={{display:"block",whiteSpace:"pre-line",marginTop:"4px",color:"var(--muted-foreground, #777)"}}>{item.instructions}</small>}<span>{item.sets_count} ست{item.reps_count ? ` × ${item.reps_count} تکرار` : ""}{item.duration_seconds ? ` · ${item.duration_seconds} ثانیه` : ""}{item.rest_seconds ? ` · استراحت ${item.rest_seconds} ثانیه` : ""}{item.active_days ? ` · ${item.active_days} روز` : ""}</span></div>)}</div>
     </article>)}{!programs.length && <div className="panel training-empty">هنوز برنامه تمرینی ثبت نشده است.</div>}</div>
   </div>;
 }

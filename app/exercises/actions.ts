@@ -12,6 +12,7 @@ type ExerciseInput = {
   reps_count: number | null;
   duration_seconds: number | null;
   rest_seconds: number;
+  active_days: number;
 };
 
 export async function createTrainingProgram(formData: FormData): Promise<Result> {
@@ -38,12 +39,6 @@ export async function createTrainingProgram(formData: FormData): Promise<Result>
   if (!validDate(startsOn) || !validDate(endsOn) || (startsOn && endsOn && endsOn < startsOn)) return { error: "بازه زمانی برنامه معتبر نیست." };
   if (durationDays !== null && (!Number.isInteger(durationDays) || durationDays < 1 || durationDays > 365)) return { error: "مدت برنامه باید بین ۱ تا ۳۶۵ روز باشد." };
   let effectiveStartsOn = startsOn;
-  if (durationDays !== null) {
-    if (!effectiveStartsOn) effectiveStartsOn = new Date().toISOString().slice(0, 10);
-    const endDate = new Date(`${effectiveStartsOn}T00:00:00.000Z`);
-    endDate.setUTCDate(endDate.getUTCDate() + durationDays - 1);
-    endsOn = endDate.toISOString().slice(0, 10);
-  }
   if (!Number.isInteger(count) || count < 1 || count > 40) return { error: "برنامه باید حداقل یک و حداکثر ۴۰ حرکت داشته باشد." };
 
   const exercises: ExerciseInput[] = [];
@@ -54,6 +49,8 @@ export async function createTrainingProgram(formData: FormData): Promise<Result>
     const repsRaw = String(formData.get(`exercise_${i}_reps`) ?? "").trim();
     const durationRaw = String(formData.get(`exercise_${i}_duration`) ?? "").trim();
     const rest = Number(formData.get(`exercise_${i}_rest`) ?? 0);
+    const activeDaysRaw = String(formData.get(`exercise_${i}_active_days`) ?? "").trim();
+    const activeDays = activeDaysRaw ? Number(activeDaysRaw) : 30;
     const reps = repsRaw ? Number(repsRaw) : null;
     const duration = durationRaw ? Number(durationRaw) : null;
     if (name.length < 2 || name.length > 160 || instructions.length > 1500) return { error: `نام یا توضیحات حرکت شماره ${i + 1} معتبر نیست.` };
@@ -62,8 +59,21 @@ export async function createTrainingProgram(formData: FormData): Promise<Result>
     if (duration !== null && (!Number.isInteger(duration) || duration < 1 || duration > 86400)) return { error: `زمان حرکت شماره ${i + 1} معتبر نیست.` };
     if (reps === null && duration === null) return { error: `برای حرکت شماره ${i + 1} تعداد تکرار یا زمان را وارد کنید.` };
     if (!Number.isInteger(rest) || rest < 0 || rest > 3600) return { error: `زمان استراحت حرکت شماره ${i + 1} معتبر نیست.` };
-    exercises.push({ name, instructions, sets_count: sets, reps_count: reps, duration_seconds: duration, rest_seconds: rest });
+    if (!Number.isInteger(activeDays) || activeDays < 1 || activeDays > 365) return { error: `مدت حرکت شماره ${i + 1} باید بین ۱ تا ۳۶۵ روز باشد.` };
+    exercises.push({ name, instructions, sets_count: sets, reps_count: reps, duration_seconds: duration, rest_seconds: rest, active_days: activeDays });
   }
+  if (!effectiveStartsOn) effectiveStartsOn = new Date().toISOString().slice(0, 10);
+  if (durationDays !== null) {
+    const endDate = new Date(`${effectiveStartsOn}T00:00:00.000Z`);
+    endDate.setUTCDate(endDate.getUTCDate() + durationDays - 1);
+    endsOn = endDate.toISOString().slice(0, 10);
+  } else if (!endsOn) {
+    const maxActiveDays = Math.max(...exercises.map((exercise) => exercise.active_days));
+    const endDate = new Date(`${effectiveStartsOn}T00:00:00.000Z`);
+    endDate.setUTCDate(endDate.getUTCDate() + maxActiveDays - 1);
+    endsOn = endDate.toISOString().slice(0, 10);
+  }
+  if (endsOn && endsOn < effectiveStartsOn) return { error: "تاریخ پایان برنامه نمی‌تواند قبل از شروع باشد." };
 
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();

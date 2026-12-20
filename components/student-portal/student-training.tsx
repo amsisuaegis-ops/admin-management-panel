@@ -3,7 +3,7 @@ import SignOutButton from "@/components/auth/sign-out-button";
 import ProgramDayCounter from "@/components/student-portal/program-day-counter";
 import StudentActivityGrid from "@/components/student-portal/student-activity-grid";
 import ExerciseCompletionToggle from "@/components/student-portal/exercise-completion-toggle";
-import { StudentPreviewStateProvider } from "@/components/student-portal/student-preview-state";
+import { StudentPreviewStateProvider, useStudentPreviewState } from "@/components/student-portal/student-preview-state";
 
 type Exercise = {
   id: string;
@@ -13,6 +13,7 @@ type Exercise = {
   reps_count: number | null;
   duration_seconds: number | null;
   rest_seconds: number;
+  active_days: number | null;
 };
 
 type Program = {
@@ -21,6 +22,7 @@ type Program = {
   description: string | null;
   starts_on: string | null;
   ends_on: string | null;
+  created_at: string;
   sports_styles: { name: string } | null;
   training_exercises: Exercise[];
 };
@@ -31,6 +33,13 @@ type Completion = {
   completed_on: string;
 };
 
+function addCalendarDays(value: string, amount: number) {
+  const [year, month, day] = value.slice(0, 10).split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  date.setUTCDate(date.getUTCDate() + amount);
+  return date.toISOString().slice(0, 10);
+}
+
 function formatDate(value: string) {
   const [year, month, day] = value.slice(0, 10).split("-").map(Number);
   return new Intl.DateTimeFormat("fa-IR", {
@@ -38,6 +47,29 @@ function formatDate(value: string) {
     month: "short",
     day: "numeric",
   }).format(new Date(year, month - 1, day));
+}
+
+function ExerciseDayCounter({
+  exerciseId,
+  startsOn,
+  endsOn,
+  completedDates,
+}: {
+  exerciseId: string;
+  startsOn: string;
+  endsOn: string;
+  completedDates: string[];
+}) {
+  const { completions: previewCompletions } = useStudentPreviewState();
+  const effectiveDates = new Set(completedDates);
+  const prefix = exerciseId + "|";
+  for (const [key, completed] of Object.entries(previewCompletions)) {
+    if (!key.startsWith(prefix)) continue;
+    const date = key.slice(prefix.length);
+    if (completed) effectiveDates.add(date);
+    else effectiveDates.delete(date);
+  }
+  return <ProgramDayCounter compactView startsOn={startsOn} endsOn={endsOn} completedDates={[...effectiveDates]} />;
 }
 
 export default function StudentTraining({
@@ -119,6 +151,13 @@ export default function StudentTraining({
                       const completedDates = programCompletions
                         .filter((completion) => completion.exercise_id === exercise.id)
                         .map((completion) => completion.completed_on.slice(0, 10));
+                      const exerciseStart = (program.starts_on ?? program.created_at).slice(0, 10);
+                      const configuredExerciseEnd = exercise.active_days
+                        ? addCalendarDays(exerciseStart, exercise.active_days - 1)
+                        : program.ends_on?.slice(0, 10) ?? null;
+                      const exerciseEnd = program.ends_on && configuredExerciseEnd
+                        ? (program.ends_on.slice(0, 10) < configuredExerciseEnd ? program.ends_on.slice(0, 10) : configuredExerciseEnd)
+                        : configuredExerciseEnd ?? program.ends_on?.slice(0, 10) ?? null;
                       return (
                         <article className="student-portal-exercise" key={exercise.id}>
                           <div className="student-portal-exercise-number">{(index + 1).toLocaleString("fa-IR")}</div>
@@ -129,7 +168,9 @@ export default function StudentTraining({
                               {exercise.reps_count ? <span className="exercise-meta-reps">{exercise.reps_count.toLocaleString("fa-IR")} تکرار</span> : null}
                               {exercise.duration_seconds ? <span className="exercise-meta-duration"><Clock3 size={12} />{exercise.duration_seconds.toLocaleString("fa-IR")} ثانیه</span> : null}
                               {exercise.rest_seconds > 0 ? <span className="exercise-meta-rest"><Activity size={12} />استراحت {exercise.rest_seconds.toLocaleString("fa-IR")} ثانیه</span> : null}
+                              {exercise.active_days ? <span className="exercise-meta-days"><CalendarDays size={12} />{exercise.active_days.toLocaleString("fa-IR")} روز برنامه</span> : null}
                             </div>
+                            {exerciseEnd ? <ExerciseDayCounter exerciseId={exercise.id} startsOn={exerciseStart} endsOn={exerciseEnd} completedDates={completedDates} /> : null}
                             {exercise.instructions ? (
                               <details className="student-portal-exercise-details">
                                 <summary aria-label={"نمایش توضیحات " + exercise.name} title="توضیحات تمرین">
@@ -142,8 +183,8 @@ export default function StudentTraining({
                           <ExerciseCompletionToggle
                             exerciseId={exercise.id}
                             completedDates={completedDates}
-                            startsOn={program.starts_on}
-                            endsOn={program.ends_on}
+                            startsOn={exerciseStart}
+                            endsOn={exerciseEnd}
                             interactive={interactive}
                             previewOnly={previewOnly}
                           />

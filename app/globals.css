@@ -3311,7 +3311,7 @@ body[data-theme="dark"] .numeric-wheel-list::after{
 /* Numeric picker proportions: narrower column, taller number window. */
 .numeric-wheel-popover,
 .sports-numeric-popover{
-  width:min(148px,calc(100vw - 24px))!important;
+  width:min(120px,calc(100vw - 24px))!important;
 }
 .numeric-wheel-panel{
   padding:8px!important;
@@ -3328,7 +3328,7 @@ body[data-theme="dark"] .numeric-wheel-list::after{
 @media(max-width:560px){
   .numeric-wheel-popover,
   .sports-numeric-popover{
-    width:min(148px,calc(100vw - 24px))!important;
+    width:min(120px,calc(100vw - 24px))!important;
   }
   .numeric-wheel-list{
     height:236px!important;

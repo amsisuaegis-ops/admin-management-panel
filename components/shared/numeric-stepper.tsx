@@ -20,9 +20,8 @@ type NumericStepperProps = {
 // Final responsive wheel styles render 28px rows with a 2px gap.
 // Keep the full option column stationary and move it continuously beneath the viewport.
 const ROW_HEIGHT = 30;
-const MAX_FLICK_VELOCITY = 0.9;
-const INERTIA_DECAY = 0.78;
-const SETTLE_DURATION = 220;
+const MAX_FLICK_VELOCITY = 1.15;
+const INERTIA_DECAY = 0.84;
 
 export default function NumericStepper({
   label, value, min, max, step = 1, required = false, placeholder = "انتخاب عدد", popoverClassName = "", onChange
@@ -51,9 +50,9 @@ export default function NumericStepper({
     slot: index
   })), [max, min, step, stepCount]);
 
-  useEffect(() => {
-    valueRef.current = current;
-  }, [current]);
+  // Keep the imperative wheel position synchronized with the controlled value
+  // during render; an effect here leaves one frame where the track uses stale data.
+  valueRef.current = current;
 
   useLayoutEffect(() => {
     if (open) setTrackOffset(-drag.current.remainder);
@@ -73,7 +72,9 @@ export default function NumericStepper({
     if (!track) return;
     const index = Math.round((valueRef.current - min) / step);
     const viewportHeight = track.parentElement?.clientHeight ?? 220;
-    const centeredTop = (viewportHeight - ROW_HEIGHT) / 2;
+    // Rows are 28px tall with a 2px pitch gap. Align the actual 28px row box,
+    // not the 30px pitch, with the viewport's exact centre.
+    const centeredTop = (viewportHeight - 28) / 2;
     track.style.transform = `translate3d(0, ${centeredTop - index * ROW_HEIGHT + offset}px, 0)`;
 
     // Keep a rolling nine-row styling window. Only rows leaving that window
@@ -177,38 +178,29 @@ export default function NumericStepper({
   }
 
   function settleWheel() {
+    // Deliberately preserve the fractional position when motion ends.
+    // Re-centering here made a half-travelled row visibly jump backwards.
     if (settleFrameRef.current !== null) {
       cancelAnimationFrame(settleFrameRef.current);
       settleFrameRef.current = null;
     }
-    const initialOffset = drag.current.remainder;
-    if (Math.abs(initialOffset) < 0.15) {
-      drag.current.remainder = 0;
-      setTrackOffset(0);
-      setWheelMoving(false);
-      return;
-    }
-    const startedAt = performance.now();
-    setWheelMoving(true);
-    const tick = (now: number) => {
-      const progress = Math.min(1, (now - startedAt) / SETTLE_DURATION);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setTrackOffset(-initialOffset * (1 - eased));
-      if (progress < 1) {
-        settleFrameRef.current = requestAnimationFrame(tick);
-      } else {
-        settleFrameRef.current = null;
-        drag.current.remainder = 0;
-        setTrackOffset(0);
-        setWheelMoving(false);
-      }
-    };
-    settleFrameRef.current = requestAnimationFrame(tick);
+    setWheelMoving(false);
   }
 
   function applyDelta(delta: number) {
     const state = drag.current;
-    state.remainder += delta;
+    const nextRemainder = state.remainder + delta;
+    const currentValue = valueRef.current;
+
+    // Clamp only motion that points beyond an actual end of the range. This
+    // prevents a rubber-band overshoot followed by a snap at the first edge.
+    if ((currentValue <= min && nextRemainder < 0) || (currentValue >= max && nextRemainder > 0)) {
+      state.remainder = 0;
+      setTrackOffset(0);
+      return;
+    }
+
+    state.remainder = nextRemainder;
     const steps = Math.sign(state.remainder) * Math.floor(Math.abs(state.remainder) / ROW_HEIGHT);
     if (steps) {
       const before = valueRef.current;
@@ -218,6 +210,7 @@ export default function NumericStepper({
         valueRef.current = after;
         emitChange(after);
       } else {
+        // A non-step-aligned maximum can be reached before the nominal index.
         state.remainder = 0;
       }
     }
@@ -227,28 +220,33 @@ export default function NumericStepper({
   function startInertia() {
     let velocity = Math.max(-MAX_FLICK_VELOCITY, Math.min(MAX_FLICK_VELOCITY, drag.current.velocity));
     let previous = performance.now();
-    // Keep a small velocity-based finish, but never let release inertia cross
-    // the half-row threshold and silently select another number.
-    const maxInertiaDistance = Math.max(0, ROW_HEIGHT - Math.abs(drag.current.remainder) - 0.75);
-    let travelled = 0;
-    if (Math.abs(velocity) < 0.075 || maxInertiaDistance <= 0) {
-      settleWheel();
+    if (Math.abs(velocity) < 0.035) {
+      setWheelMoving(false);
       return;
     }
+
     setWheelMoving(true);
     const tick = (now: number) => {
-      const elapsed = Math.min(32, now - previous);
+      const elapsed = Math.min(32, Math.max(1, now - previous));
       previous = now;
-      const remaining = maxInertiaDistance - travelled;
-      const delta = Math.sign(velocity) * Math.min(Math.abs(velocity * elapsed), remaining);
-      applyDelta(delta);
-      travelled += Math.abs(delta);
+      const beforeValue = valueRef.current;
+      const beforeRemainder = drag.current.remainder;
+
+      applyDelta(velocity * elapsed);
+
+      // If the range boundary rejected this frame's movement, stop immediately
+      // rather than repeatedly pushing against the edge.
+      const hitBoundary =
+        valueRef.current === beforeValue &&
+        drag.current.remainder === beforeRemainder &&
+        ((valueRef.current <= min && velocity < 0) || (valueRef.current >= max && velocity > 0));
+
       velocity *= Math.pow(INERTIA_DECAY, elapsed / 16.67);
-      if (travelled + 0.01 < maxInertiaDistance && Math.abs(velocity) > 0.035 && valueRef.current > min && valueRef.current < max) {
+      if (!hitBoundary && Math.abs(velocity) > 0.018) {
         frameRef.current = requestAnimationFrame(tick);
       } else {
         frameRef.current = null;
-        settleWheel();
+        setWheelMoving(false);
       }
     };
     frameRef.current = requestAnimationFrame(tick);
@@ -383,7 +381,8 @@ export default function NumericStepper({
     wheelSettleTimeoutRef.current = setTimeout(() => {
       wheelSettleTimeoutRef.current = null;
       flushInputDelta();
-      settleWheel();
+      // Keep the exact fractional wheel offset while idle; no snap-to-row.
+      setWheelMoving(false);
     }, 120);
   }
 

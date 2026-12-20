@@ -17,9 +17,10 @@ type NumericStepperProps = {
   onChange: (value: string) => void;
 };
 
-// The final CSS rule renders 28px rows with a 2px gap. Keep drag physics in sync.
-const ROW_HEIGHT = 30;
-const VISIBLE_ROWS = 7;
+// The active wheel CSS renders 22px rows with a 2px gap.
+// Keep the full option column stationary and move it continuously beneath the viewport.
+const ROW_HEIGHT = 24;
+const WHEEL_VIEWPORT_HEIGHT = 236;
 const MAX_FLICK_VELOCITY = 0.9;
 const INERTIA_DECAY = 0.78;
 const SETTLE_DURATION = 220;
@@ -44,18 +45,11 @@ export default function NumericStepper({
 
   const stepCount = Math.max(0, Math.ceil((max - min) / step - 1e-8));
   const currentIndex = Math.min(stepCount, Math.max(0, Math.round((current - min) / step)));
-  const visibleValues = useMemo(() => {
-    const start = currentIndex - Math.floor(VISIBLE_ROWS / 2);
-    return Array.from({ length: VISIBLE_ROWS }, (_, slot) => {
-      const index = start + slot;
-      if (index < 0 || index > stepCount) return { value: null, index: null, slot };
-      return {
-        value: Number((index === stepCount ? max : min + index * step).toFixed(4)),
-        index,
-        slot
-      };
-    });
-  }, [currentIndex, max, min, step, stepCount]);
+  const visibleValues = useMemo(() => Array.from({ length: stepCount + 1 }, (_, index) => ({
+    value: Number((index === stepCount ? max : min + index * step).toFixed(4)),
+    index,
+    slot: index
+  })), [max, min, step, stepCount]);
 
   useEffect(() => {
     valueRef.current = current;
@@ -71,7 +65,10 @@ export default function NumericStepper({
   }
 
   function setTrackOffset(offset: number) {
-    if (trackRef.current) trackRef.current.style.transform = `translate3d(0, ${offset}px, 0)`;
+    if (!trackRef.current) return;
+    const index = Math.round((valueRef.current - min) / step);
+    const centeredTop = (WHEEL_VIEWPORT_HEIGHT - ROW_HEIGHT) / 2;
+    trackRef.current.style.transform = `translate3d(0, ${centeredTop - index * ROW_HEIGHT + offset}px, 0)`;
   }
 
   function normalize(next: number) {

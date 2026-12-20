@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type PointerEvent, type WheelEvent, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, useLayoutEffect, type PointerEvent, type WheelEvent, type KeyboardEvent } from "react";
 import { ChevronDown } from "lucide-react";
 import AnchoredPopover from "@/components/shared/anchored-popover";
 import { useDocumentScrollLock } from "@/components/shared/use-document-scroll-lock";
@@ -54,7 +54,7 @@ export default function NumericStepper({
     valueRef.current = current;
   }, [current]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (open) setTrackOffset(-drag.current.remainder);
   }, [open]);
 

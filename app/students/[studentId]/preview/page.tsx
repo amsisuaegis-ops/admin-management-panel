@@ -63,7 +63,7 @@ export default async function AdminStudentLearningPreviewPage({
           <p>اطلاعات این هنرجو در دسترس نیست. دسترسی دیتابیس و مجوز مشاهده مسیرهای یادگیری را بررسی کنید.</p>
         </section>
       ) : (
-        <StudentLearning key={student.id} paths={(paths ?? []) as never[]} readOnly />
+        <StudentLearning key={student.id} studentId={student.id} paths={(paths ?? []) as never[]} readOnly />
       )}
     </main>
   );

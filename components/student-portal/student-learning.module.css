@@ -75,366 +75,71 @@
 @media(max-width:380px){.page{padding-inline-start:23px}.tree{padding-inline-start:16px}.treeNode:before{inset-inline-start:-11px;width:11px}.treeNode:after{inset-inline-start:-15px}.activity{gap:5px;padding:7px}.activityIcon{width:22px;height:22px;flex-basis:22px}.previewState{padding:4px}.activityHeading{gap:5px}.typeLabel{padding:2px 5px}}
 @media(prefers-reduced-motion:reduce){.groupSummary,.activity,.progressTrack i,.countTrack i,.chevron{transition:none}}
 
-
-/* Course root and numbered hierarchy */
-.tree{gap:0}
-.treeRoot{position:relative;z-index:1;display:flex;align-items:center;gap:11px;min-width:0;margin:2px 0 13px;padding:12px 13px;border:1px solid color-mix(in srgb,var(--path-accent) 42%,var(--border));border-radius:14px;background:linear-gradient(110deg,color-mix(in srgb,var(--path-accent) 13%,var(--card)),var(--card) 72%);box-shadow:0 0 22px var(--path-glow),inset 0 1px rgba(255,255,255,.045)}
-.treeRoot:after{content:"";position:absolute;inset-inline-start:-16px;top:50%;width:16px;height:1px;background:var(--rail);box-shadow:0 0 8px var(--path-glow)}
-.rootIcon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:10px;color:var(--path-accent);background:var(--path-glow);border:1px solid color-mix(in srgb,var(--path-accent) 42%,transparent);box-shadow:0 0 13px var(--path-glow)}
-.rootCopy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
-.rootCopy>span{font-size:7px;letter-spacing:1.2px;font-weight:850;color:var(--path-accent)}
-.rootCopy strong{font-size:11px;line-height:1.6;overflow-wrap:anywhere}
+/* Minimal roadmap hierarchy: compact, continuous, and low-noise. */
+.tree{padding-inline-start:22px}
+.tree:before{inset-inline-start:7px;width:1px;background:linear-gradient(180deg,color-mix(in srgb,var(--path-accent) 72%,transparent),color-mix(in srgb,var(--path-accent) 18%,transparent));box-shadow:none}
+.treeRoot{position:relative;display:flex;align-items:center;gap:9px;min-width:0;margin:0 0 8px;padding:9px 11px;border:1px solid color-mix(in srgb,var(--path-accent) 30%,var(--border));border-radius:10px;background:color-mix(in srgb,var(--path-accent) 5%,var(--card));box-shadow:none}
+.treeRoot:after{inset-inline-start:-15px;width:15px;height:1px;background:color-mix(in srgb,var(--path-accent) 55%,var(--border));box-shadow:none}
+.rootIcon{width:27px;height:27px;flex:0 0 27px;border-radius:8px;box-shadow:none}
+.rootCopy{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px}
+.rootCopy>span{font-size:7px;letter-spacing:1px;color:var(--path-accent)}
+.rootCopy strong{font-size:10px;line-height:1.5}
 .rootCopy small{font-size:8px;color:var(--muted-foreground)}
-.rootProgress{display:flex;flex:0 0 auto;flex-direction:column;align-items:center;gap:1px;padding-inline-start:12px;border-inline-start:1px solid var(--border)}
-.rootProgress strong{font-size:15px;line-height:1.4;color:var(--path-accent);font-variant-numeric:tabular-nums}
+.rootProgress{display:flex;flex:0 0 auto;flex-direction:column;align-items:center;padding-inline-start:8px;border-inline-start:1px solid var(--border)}
+.rootProgress strong{font-size:13px;color:var(--path-accent);font-variant-numeric:tabular-nums}
 .rootProgress span{font-size:7px;color:var(--muted-foreground)}
 .treeBranches{position:relative;display:grid;gap:0;min-width:0}
-.groupNumber,.activityNumber{display:grid;place-items:center;flex:0 0 23px;width:23px;height:23px;border-radius:8px;font-size:9px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--path-accent);border:1px solid color-mix(in srgb,var(--path-accent) 38%,transparent);background:var(--path-glow);box-shadow:inset 0 0 9px var(--path-glow)}
-.groupSummary{border-radius:10px}
-.groupGlyph{width:27px;height:27px;flex-basis:27px}
-.activityNumber{width:21px;height:21px;flex-basis:21px;border-radius:7px;font-size:8px;background:color-mix(in srgb,var(--path-accent) 7%,var(--card))}
-.activity{border-radius:10px}
-.activity:hover .activityNumber{background:var(--path-glow);box-shadow:0 0 10px var(--path-glow)}
-.group[open]>.groupSummary{border-bottom-color:color-mix(in srgb,var(--path-accent) 38%,var(--border))}
-.group[open]>.children{animation:treeReveal .22s ease-out both}
-@keyframes treeReveal{from{opacity:.55;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:640px){.treeRoot{gap:8px;padding:10px}.rootIcon{width:30px;height:30px;flex-basis:30px}.rootCopy strong{font-size:10px}.rootProgress{padding-inline-start:8px}.groupNumber{width:21px;height:21px;flex-basis:21px}.activityNumber{width:19px;height:19px;flex-basis:19px}}
+.treeBranches>.treeNode{padding-block:3px}
+.treeBranches>.treeNode:before{inset-inline-start:-15px;top:24px;width:15px;height:1px;background:color-mix(in srgb,var(--path-accent) 55%,var(--border));box-shadow:none}
+.treeBranches>.treeNode:after{inset-inline-start:-18px;top:21px;width:6px;height:6px;border:1px solid var(--path-accent);background:var(--card);box-shadow:none}
+.groupSummary{min-height:40px;gap:8px;padding:6px 9px;border-radius:9px;background:color-mix(in srgb,var(--path-accent) 4%,var(--card));box-shadow:none}
+.groupSummary:hover{transform:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--path-accent) 22%,transparent)}
+.groupSummary:after{display:none}
+.groupNumber,.activityNumber{width:20px;height:20px;flex:0 0 20px;border-radius:6px;font-size:8px;box-shadow:none}
+.groupGlyph{width:23px;height:23px;flex-basis:23px;border-radius:7px;box-shadow:none}
+.groupTitle{font-size:10px}
+.groupCount{padding:3px 6px;font-size:8px}
+.children{margin:3px 8px 2px 0;padding:2px 13px 3px 0;border-inline-start:1px solid color-mix(in srgb,var(--path-accent) 35%,var(--border));}
+.children:before{display:none}
+.children>.treeNode{padding-block:2px}
+.children>.treeNode:before{inset-inline-start:-14px;top:50%;width:14px;height:1px;transform:none;border:0;border-radius:0;background:color-mix(in srgb,var(--path-accent) 48%,var(--border));box-shadow:none}
+.children>.treeNode:after{inset-inline-start:-17px;top:calc(50% - 2px);width:5px;height:5px;border:1px solid color-mix(in srgb,var(--path-accent) 75%,var(--border));background:var(--card);box-shadow:none}
+.children .children{margin-inline-end:7px;padding-inline-end:11px;border-color:color-mix(in srgb,var(--tree-cyan) 38%,var(--border))}
+.children .children>.treeNode:before{background:color-mix(in srgb,var(--tree-cyan) 52%,var(--border))}
+.children .children>.treeNode:after{border-color:var(--tree-cyan)}
+.children .children .children{border-color:color-mix(in srgb,var(--tree-green) 40%,var(--border))}
+.children .children .children>.treeNode:before{background:color-mix(in srgb,var(--tree-green) 52%,var(--border))}
+.children .children .children>.treeNode:after{border-color:var(--tree-green)}
+.activity{min-height:40px;gap:8px;padding:7px 9px;border-radius:8px;box-shadow:none;background:var(--card)}
+.activity:hover{transform:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--path-accent) 22%,transparent)}
+.activityNumber{width:18px;height:18px;flex-basis:18px}
+.activityIcon{width:23px;height:23px;flex-basis:23px;border-radius:7px}
+.activityHeading strong{font-size:10px}
+.activityMain p{margin:2px 0;line-height:1.55}
+.activityMeta{margin-top:3px}
+.group[open]>.groupSummary{box-shadow:inset 2px 0 var(--path-accent)}
+.group[open]>.children{animation:treeReveal .14s ease-out both}
+@media(max-width:640px){
+ .tree{padding-inline-start:18px}
+ .tree:before{inset-inline-start:6px}
+ .treeBranches>.treeNode:before{inset-inline-start:-12px;width:12px}
+ .treeBranches>.treeNode:after{inset-inline-start:-15px}
+ .treeRoot{gap:7px;margin-bottom:6px;padding:8px}
+ .rootIcon{width:24px;height:24px;flex-basis:24px}
+ .groupSummary{min-height:37px;padding:5px 7px}
+ .children{margin-inline-start:5px;padding-inline-start:11px}
+ .children>.treeNode:before{inset-inline-start:-12px;width:12px}
+ .children>.treeNode:after{inset-inline-start:-15px}
+ .activity{gap:6px;padding:6px 7px}
+}
+@media(max-width:380px){
+ .tree{padding-inline-start:16px}
+ .treeBranches>.treeNode:before{inset-inline-start:-10px;width:10px}
+ .treeBranches>.treeNode:after{inset-inline-start:-13px}
+ .children{padding-inline-start:9px}
+ .children>.treeNode:before{inset-inline-start:-10px;width:10px}
+ .children>.treeNode:after{inset-inline-start:-13px}
+ .activity{gap:5px;padding:5px}
+ .activityIcon{width:21px;height:21px;flex-basis:21px}
+}
 @media(prefers-reduced-motion:reduce){.group[open]>.children{animation:none}}
-
-
-/* Refined roadmap: clearer hierarchy, calmer surfaces, and precise branch geometry. */
-.tree{
-  gap:0;
-  padding-inline-start:26px;
-}
-.treeRoot{
-  min-height:66px;
-  margin:0 0 15px;
-  padding:13px 15px;
-  border-radius:15px;
-  background:
-    radial-gradient(ellipse at 8% 50%,var(--path-glow),transparent 58%),
-    linear-gradient(115deg,color-mix(in srgb,var(--path-accent) 9%,var(--card)),var(--card) 76%);
-  box-shadow:0 8px 24px rgba(0,0,0,.08),inset 0 1px rgba(255,255,255,.055);
-}
-.treeRoot:after{
-  inset-inline-start:-18px;
-  width:18px;
-  height:2px;
-  border-radius:2px;
-}
-.rootIcon{
-  width:37px;
-  height:37px;
-  flex-basis:37px;
-  border-radius:11px;
-}
-.rootCopy>span{font-size:8px;letter-spacing:1.35px}
-.rootCopy strong{font-size:12px;letter-spacing:-.15px}
-.rootCopy small{font-size:9px}
-.rootProgress strong{font-size:17px}
-.treeBranches{
-  padding-block:1px 5px;
-}
-.treeBranches>.treeNode{
-  padding-block:6px;
-}
-.treeBranches>.treeNode:before{
-  height:2px;
-  border-radius:2px;
-}
-.treeBranches>.treeNode:after{
-  width:8px;
-  height:8px;
-  inset-inline-start:-21px;
-  top:22px;
-  border-width:2px;
-}
-.groupSummary{
-  min-height:51px;
-  gap:11px;
-  padding:10px 13px;
-  border-radius:12px;
-  background:
-    linear-gradient(100deg,color-mix(in srgb,var(--path-accent) 10%,var(--card)),var(--card) 72%);
-  box-shadow:0 3px 12px rgba(0,0,0,.045),inset 0 1px rgba(255,255,255,.035);
-}
-.groupSummary:hover{
-  transform:translateX(-1px);
-  box-shadow:0 5px 16px var(--path-glow);
-}
-.groupNumber{
-  width:25px;
-  height:25px;
-  flex-basis:25px;
-  border-radius:8px;
-  background:color-mix(in srgb,var(--path-accent) 12%,var(--card));
-}
-.groupGlyph{
-  width:30px;
-  height:30px;
-  flex-basis:30px;
-  border-radius:9px;
-}
-.groupTitle{font-size:12px;letter-spacing:-.1px}
-.groupCount{
-  padding:5px 8px;
-  border:1px solid color-mix(in srgb,var(--path-accent) 16%,transparent);
-  font-size:9px;
-}
-.children{
-  gap:2px;
-  margin:8px 15px 5px 0;
-  padding:5px 20px 7px 0;
-  border-inline-start:1px solid color-mix(in srgb,var(--path-accent) 32%,var(--border));
-}
-.children>.treeNode{
-  padding-block:5px;
-}
-.children>.treeNode:before{
-  height:1px;
-  background:color-mix(in srgb,var(--path-accent) 52%,var(--border));
-}
-.children>.treeNode:after{
-  width:6px;
-  height:6px;
-  top:22px;
-  inset-inline-start:-23px;
-  border-width:1.5px;
-}
-.activity{
-  min-height:54px;
-  gap:11px;
-  padding:10px 12px;
-  border-radius:11px;
-  background:linear-gradient(105deg,color-mix(in srgb,var(--path-accent) 3%,var(--card)),var(--card) 52%);
-  box-shadow:0 2px 8px rgba(0,0,0,.035),inset 0 1px rgba(255,255,255,.025);
-}
-.activity:hover{
-  transform:translateX(-1px);
-  box-shadow:0 5px 14px var(--path-glow);
-}
-.activityNumber{
-  width:23px;
-  height:23px;
-  flex-basis:23px;
-  border-radius:7px;
-  background:color-mix(in srgb,var(--path-accent) 9%,var(--card));
-}
-.activityIcon{
-  width:29px;
-  height:29px;
-  flex-basis:29px;
-  border-radius:9px;
-}
-.activityHeading strong{font-size:11.5px}
-.typeLabel{font-size:8px;letter-spacing:.05px}
-.previewState{
-  border-color:color-mix(in srgb,var(--path-accent) 20%,var(--border));
-  background:color-mix(in srgb,var(--path-accent) 5%,var(--surface-secondary));
-}
-.completed{
-  border-color:rgba(77,224,165,.24);
-  background:linear-gradient(105deg,rgba(77,224,165,.055),var(--card) 60%);
-}
-.completed .activityNumber{
-  color:var(--tree-green);
-  border-color:rgba(77,224,165,.28);
-  background:rgba(77,224,165,.09);
-}
-.group[open]>.children{animation:treeReveal .18s ease-out both}
-@media(max-width:640px){
-  .tree{padding-inline-start:20px}
-  .treeRoot{min-height:60px;margin-bottom:12px;padding:10px 11px}
-  .rootIcon{width:32px;height:32px;flex-basis:32px}
-  .rootCopy strong{font-size:10.5px}
-  .rootCopy small{font-size:8px}
-  .groupSummary{min-height:46px;gap:8px;padding:8px}
-  .groupTitle{font-size:10.5px}
-  .groupGlyph{width:26px;height:26px;flex-basis:26px}
-  .children{margin-inline-start:7px;padding-inline-start:15px}
-  .activity{min-height:49px;gap:7px;padding:8px}
-  .activityIcon{width:25px;height:25px;flex-basis:25px}
-  .activityHeading strong{font-size:10px}
-}
-@media(max-width:380px){
-  .tree{padding-inline-start:17px}
-  .treeRoot{gap:7px;padding:9px}
-  .rootProgress{padding-inline-start:7px}
-  .rootProgress strong{font-size:14px}
-  .groupSummary{gap:6px}
-  .groupCount{padding:4px 5px;font-size:8px}
-  .activity{gap:5px;padding:7px}
-}
-@media(prefers-reduced-motion:reduce){
-  .group[open]>.children{animation:none}
-}
-
-
-/* Architectural branch system: continuous trunks, rounded elbows, and depth-aware nodes. */
-.tree{
-  --branch-main:color-mix(in srgb,var(--path-accent) 82%,var(--tree-cyan));
-  --branch-soft:color-mix(in srgb,var(--path-accent) 34%,transparent);
-  padding-inline-start:29px;
-}
-.tree:before{
-  inset-inline-start:9px;
-  width:2px;
-  background:linear-gradient(180deg,var(--path-accent) 0%,var(--tree-cyan) 46%,color-mix(in srgb,var(--tree-green) 65%,var(--path-accent)) 100%);
-  box-shadow:0 0 7px color-mix(in srgb,var(--path-accent) 36%,transparent),0 0 17px color-mix(in srgb,var(--tree-cyan) 13%,transparent);
-}
-.treeRoot{
-  border-color:color-mix(in srgb,var(--path-accent) 48%,var(--border));
-  background:
-    radial-gradient(ellipse at 0% 50%,color-mix(in srgb,var(--path-accent) 15%,transparent),transparent 68%),
-    linear-gradient(105deg,color-mix(in srgb,var(--path-accent) 8%,var(--card)),var(--card) 74%);
-}
-.treeRoot:before{
-  content:"";
-  position:absolute;
-  inset-inline-start:-21px;
-  top:50%;
-  width:12px;
-  height:12px;
-  transform:translateY(-50%);
-  border:2px solid var(--path-accent);
-  border-radius:50%;
-  background:var(--card);
-  box-shadow:0 0 0 4px color-mix(in srgb,var(--path-accent) 10%,transparent),0 0 13px var(--path-glow);
-}
-.treeRoot:after{
-  inset-inline-start:-18px;
-  width:18px;
-  height:2px;
-  background:linear-gradient(90deg,var(--path-accent),var(--tree-cyan));
-}
-.treeBranches{
-  isolation:isolate;
-}
-.treeBranches>.treeNode:before{
-  inset-inline-start:-20px;
-  width:20px;
-  height:2px;
-  background:linear-gradient(90deg,var(--path-accent),color-mix(in srgb,var(--tree-cyan) 72%,var(--path-accent)));
-}
-.treeBranches>.treeNode:after{
-  inset-inline-start:-24px;
-  width:9px;
-  height:9px;
-  border:2px solid var(--tree-cyan);
-  background:var(--card);
-  box-shadow:0 0 0 3px color-mix(in srgb,var(--tree-cyan) 9%,transparent),0 0 12px color-mix(in srgb,var(--tree-cyan) 48%,transparent);
-}
-.children{
-  position:relative;
-  margin:9px 18px 6px 0;
-  padding:7px 22px 9px 0;
-  border-inline-start:0;
-}
-.children:before{
-  content:"";
-  position:absolute;
-  inset-block:2px 17px;
-  inset-inline-start:0;
-  width:2px;
-  border-radius:4px;
-  background:linear-gradient(180deg,var(--branch-main),var(--branch-soft) 82%,transparent);
-  box-shadow:0 0 8px color-mix(in srgb,var(--path-accent) 18%,transparent);
-}
-.children>.treeNode{
-  padding-block:6px;
-}
-.children>.treeNode:before{
-  inset-inline-start:-22px;
-  top:50%;
-  width:22px;
-  height:12px;
-  transform:translateY(-100%);
-  border-inline-start:1.5px solid color-mix(in srgb,var(--path-accent) 66%,var(--tree-cyan));
-  border-block-end:1.5px solid color-mix(in srgb,var(--path-accent) 66%,var(--tree-cyan));
-  border-end-start-radius:10px;
-  background:none;
-  box-shadow:none;
-}
-.children>.treeNode:after{
-  inset-inline-start:-26px;
-  top:calc(50% - 4px);
-  width:7px;
-  height:7px;
-  border:1.5px solid var(--path-accent);
-  background:var(--card);
-  box-shadow:0 0 0 3px color-mix(in srgb,var(--path-accent) 8%,transparent),0 0 9px var(--path-glow);
-}
-.children .groupSummary{
-  border-inline-start:2px solid color-mix(in srgb,var(--path-accent) 58%,transparent);
-}
-.children .children{
-  margin-inline-end:14px;
-  padding-inline-end:19px;
-}
-.children .children:before{
-  background:linear-gradient(180deg,var(--tree-cyan),color-mix(in srgb,var(--tree-violet) 48%,transparent) 82%,transparent);
-}
-.children .children>.treeNode:before{
-  border-color:color-mix(in srgb,var(--tree-cyan) 62%,var(--path-accent));
-}
-.children .children>.treeNode:after{
-  border-color:var(--tree-cyan);
-}
-.children .children .children:before{
-  background:linear-gradient(180deg,var(--tree-green),color-mix(in srgb,var(--tree-cyan) 45%,transparent) 82%,transparent);
-}
-.children .children .children>.treeNode:before{
-  border-color:color-mix(in srgb,var(--tree-green) 65%,var(--tree-cyan));
-}
-.children .children .children>.treeNode:after{
-  border-color:var(--tree-green);
-}
-.groupSummary{
-  position:relative;
-  overflow:hidden;
-}
-.groupSummary:after{
-  content:"";
-  position:absolute;
-  inset-block:8px;
-  inset-inline-end:0;
-  width:2px;
-  border-radius:2px;
-  background:linear-gradient(180deg,transparent,var(--path-accent),transparent);
-  opacity:.55;
-}
-.group[open]>.groupSummary{
-  box-shadow:0 5px 17px var(--path-glow),inset 0 0 0 1px color-mix(in srgb,var(--path-accent) 8%,transparent);
-}
-.treeNode:focus-within:after{
-  box-shadow:0 0 0 4px color-mix(in srgb,var(--path-accent) 13%,transparent),0 0 13px var(--path-accent);
-}
-.groupSummary:focus-visible,.checkButton:focus-visible,.countControls button:focus-visible{
-  outline:2px solid var(--tree-cyan);
-  outline-offset:3px;
-}
-@media(max-width:640px){
-  .tree{padding-inline-start:22px}
-  .tree:before{inset-inline-start:7px}
-  .treeRoot:before{inset-inline-start:-17px;width:10px;height:10px}
-  .treeRoot:after{inset-inline-start:-15px;width:15px}
-  .treeBranches>.treeNode:before{inset-inline-start:-16px;width:16px}
-  .treeBranches>.treeNode:after{inset-inline-start:-20px}
-  .children{margin-inline-end:12px;padding-inline-end:17px}
-  .children>.treeNode:before{inset-inline-start:-17px;width:17px}
-  .children>.treeNode:after{inset-inline-start:-21px}
-  .children .children{margin-inline-end:9px;padding-inline-end:14px}
-}
-@media(max-width:380px){
-  .tree{padding-inline-start:19px}
-  .treeBranches>.treeNode:before{inset-inline-start:-14px;width:14px}
-  .treeBranches>.treeNode:after{inset-inline-start:-18px}
-  .children{margin-inline-end:9px;padding-inline-end:14px}
-  .children>.treeNode:before{inset-inline-start:-14px;width:14px}
-  .children>.treeNode:after{inset-inline-start:-18px}
-  .children .children{margin-inline-end:6px;padding-inline-end:11px}
-}
-@media(prefers-reduced-motion:reduce){
-  .groupSummary,.activity,.treeNode:after{transition:none}
-}

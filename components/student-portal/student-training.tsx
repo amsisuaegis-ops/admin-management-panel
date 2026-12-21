@@ -70,7 +70,7 @@ export default function StudentTraining({
         <div className="student-portal-account">
           <span className="student-portal-student-name">{student.first_name} {student.last_name}</span>
           <span className="student-portal-student-code">{student.student_code}</span>
-          <Link className="button button-light" href="/my-learning">اهداف و مسیر یادگیری</Link>
+          <Link className="button button-light" href={previewOnly ? "/student-preview/learning" : "/my-learning"}>اهداف و مسیر یادگیری</Link>
           {showSignOut ? <SignOutButton /> : null}
         </div>
       </header>

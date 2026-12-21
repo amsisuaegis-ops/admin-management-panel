@@ -1,4 +1,5 @@
-import { Activity, CalendarDays, Clock3, Dumbbell, Info, ListChecks, Repeat2 } from "lucide-react";\nimport Link from "next/link";
+import { Activity, CalendarDays, Clock3, Dumbbell, Info, ListChecks, Repeat2 } from "lucide-react";
+import Link from "next/link";
 import SignOutButton from "@/components/auth/sign-out-button";
 import ProgramDayCounter from "@/components/student-portal/program-day-counter";
 import StudentActivityGrid from "@/components/student-portal/student-activity-grid";
@@ -68,7 +69,8 @@ export default function StudentTraining({
         </div>
         <div className="student-portal-account">
           <span className="student-portal-student-name">{student.first_name} {student.last_name}</span>
-          <span className="student-portal-student-code">{student.student_code}</span>\n          <Link className="button button-light" href="/my-learning">اهداف و مسیر یادگیری</Link>
+          <span className="student-portal-student-code">{student.student_code}</span>
+          <Link className="button button-light" href="/my-learning">اهداف و مسیر یادگیری</Link>
           {showSignOut ? <SignOutButton /> : null}
         </div>
       </header>

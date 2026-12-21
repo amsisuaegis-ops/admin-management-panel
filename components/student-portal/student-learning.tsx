@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpen, Check, ChevronDown, Circle, Clock3, Minus, Plus, Target } from "lucide-react";
 import { setLearningPathProgress } from "@/app/my-learning/actions";
@@ -54,7 +54,7 @@ export default function StudentLearning({ paths }: { paths: Path[]; studentId: s
     });
   }
 
-  function renderNode(path:Path,parentId:string|null,depth=0):React.ReactNode {
+  function renderNode(path:Path,parentId:string|null,depth=0):ReactNode {
     const children=(path.learning_path_nodes ?? []).filter(node=>node.parent_id===parentId).sort((a,b)=>a.position-b.position);
     if(!children.length)return null;
     return children.map(node=>{

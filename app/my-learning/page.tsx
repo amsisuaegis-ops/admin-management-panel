@@ -39,7 +39,7 @@ export default async function MyLearningPage() {
       {error ? (
         <section className="panel student-portal-empty"><h2>بارگذاری مسیر یادگیری انجام نشد</h2><p>اطلاعات مسیرها در دسترس نیست. لطفاً کمی بعد دوباره تلاش کنید.</p></section>
       ) : (
-        <StudentLearning paths={(paths ?? []) as never[]} studentId={student.id} />
+        <StudentLearning paths={(paths ?? []) as never[]} />
       )}
     </main>
   );

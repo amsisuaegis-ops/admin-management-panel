@@ -1296,8 +1296,6 @@ body[data-theme="dark"] .sports-presets-popover .anchored-popover-arrow{fill:#20
   .numeric-wheel-trigger{height:38px;padding-inline:9px}
   .numeric-wheel-list{height:184px;max-height:184px;padding-block:77px}
   .numeric-wheel-trigger strong{font-size:13px}
-  .numeric-wheel-popover{width:min(194px,calc(100vw - 24px))}
-  .numeric-wheel-list{height:226px;max-height:226px}
   .sports-presets-popover{width:min(320px,calc(100vw - 24px));max-height:min(56dvh,400px)}
   .sports-presets-popover-scroll{max-height:min(46dvh,340px)}
 }

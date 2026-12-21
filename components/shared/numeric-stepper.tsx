@@ -1,14 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { ChevronDown } from "lucide-react";
 import AnchoredPopover from "@/components/shared/anchored-popover";
 import {
   NUMERIC_ROW_HEIGHT,
   NUMERIC_WINDOW_OVERSCAN,
   NUMERIC_WINDOW_SIZE,
-  createNumericStepValues,
+  getNumericStepCount,
   getNumericStepIndex,
+  getNumericStepValue,
   getNumericWindowStart
 } from "@/lib/numeric-stepper";
 
@@ -38,12 +39,8 @@ export default function NumericStepper({
   const minimum = Math.min(max, Math.max(0, min));
   const parsed = value === "" ? minimum : Number(value);
   const current = Math.min(max, Math.max(minimum, Number.isFinite(parsed) ? parsed : minimum));
-
-  const values = useMemo(
-    () => createNumericStepValues(minimum, max, step),
-    [minimum, max, step]
-  );
-  const stepCount = Math.max(0, values.length - 1);
+  const stepCount = getNumericStepCount(minimum, max, step);
+  const itemCount = stepCount === null ? 0 : stepCount + 1;
 
   const [open, setOpen] = useState(false);
   const [wheelValue, setWheelValue] = useState(current);
@@ -61,61 +58,66 @@ export default function NumericStepper({
   const setWindowForIndex = useCallback((index: number) => {
     const nextStart = getNumericWindowStart(
       index,
-      values.length,
+      itemCount,
       NUMERIC_WINDOW_SIZE,
       NUMERIC_WINDOW_OVERSCAN
     );
     if (nextStart === windowStartRef.current) return;
     windowStartRef.current = nextStart;
     setWindowStart(nextStart);
-  }, [values.length]);
+  }, [itemCount]);
 
   const activeValue = open ? wheelValue : current;
-  const activeIndex = values.length
-    ? Math.min(stepCount, Math.max(0, Math.round((activeValue - minimum) / step)))
+  const activeIndex = itemCount
+    ? Math.min(itemCount - 1, Math.max(0, Math.round((activeValue - minimum) / step)))
     : 0;
-  const windowEnd = Math.min(values.length, windowStart + NUMERIC_WINDOW_SIZE);
-  const visibleValues = values.slice(windowStart, windowEnd);
+  const windowEnd = Math.min(itemCount, windowStart + NUMERIC_WINDOW_SIZE);
+  const visibleIndices = Array.from(
+    { length: Math.max(0, windowEnd - windowStart) },
+    (_, offset) => windowStart + offset
+  );
   const topSpacerHeight = windowStart * NUMERIC_ROW_HEIGHT;
-  const bottomSpacerHeight = (values.length - windowEnd) * NUMERIC_ROW_HEIGHT;
+  const bottomSpacerHeight = (itemCount - windowEnd) * NUMERIC_ROW_HEIGHT;
 
   useLayoutEffect(() => {
-    if (!open) return;
+    if (!open || stepCount === null) return;
     const index = getNumericStepIndex(
       Math.round((valueRef.current - minimum) / step) * NUMERIC_ROW_HEIGHT,
       NUMERIC_ROW_HEIGHT,
-      values.length
+      itemCount
     );
     setWindowForIndex(index);
     if (listRef.current) listRef.current.scrollTop = index * NUMERIC_ROW_HEIGHT;
-  }, [open, minimum, step, values.length, setWindowForIndex]);
+  }, [open, minimum, step, stepCount, itemCount, setWindowForIndex]);
 
   const commitIndex = useCallback((index: number) => {
-    if (!values.length) return;
+    if (stepCount === null) return;
     const safeIndex = Math.min(stepCount, Math.max(0, index));
-    const next = values[safeIndex] ?? minimum;
+    const next = getNumericStepValue(safeIndex, stepCount, minimum, max, step);
+    if (next === null) return;
+
     valueRef.current = next;
     setWheelValue(next);
     setWindowForIndex(safeIndex);
-    onChangeRef.current(String(Number(next.toFixed(4))));
-  }, [minimum, stepCount, values, setWindowForIndex]);
+    onChangeRef.current(String(next));
+  }, [minimum, max, step, stepCount, setWindowForIndex]);
 
   function handleScroll() {
     const list = listRef.current;
-    if (!list || !values.length) return;
+    if (!list || stepCount === null) return;
 
-    const index = getNumericStepIndex(list.scrollTop, NUMERIC_ROW_HEIGHT, values.length);
+    const index = getNumericStepIndex(list.scrollTop, NUMERIC_ROW_HEIGHT, itemCount);
     setWindowForIndex(index);
 
-    const next = values[index] ?? minimum;
-    if (next === valueRef.current) return;
+    const next = getNumericStepValue(index, stepCount, minimum, max, step);
+    if (next === null || next === valueRef.current) return;
     valueRef.current = next;
     setWheelValue(next);
-    onChangeRef.current(String(Number(next.toFixed(4))));
+    onChangeRef.current(String(next));
   }
 
   function handleOpenChange(next: boolean) {
-    if (next) {
+    if (next && stepCount !== null) {
       valueRef.current = current;
       setWheelValue(current);
       setWindowForIndex(Math.round((current - minimum) / step));
@@ -124,6 +126,8 @@ export default function NumericStepper({
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (stepCount === null) return;
+
     let nextIndex: number | null = null;
     if (event.key === "ArrowDown") nextIndex = activeIndex + 1;
     else if (event.key === "ArrowUp") nextIndex = activeIndex - 1;
@@ -185,7 +189,7 @@ export default function NumericStepper({
             className="numeric-wheel-list"
             role="listbox"
             aria-label={label}
-            aria-activedescendant={values.length ? `numeric-wheel-option-${id}-${activeIndex}` : undefined}
+            aria-activedescendant={itemCount ? `numeric-wheel-option-${id}-${activeIndex}` : undefined}
             tabIndex={0}
             onScroll={handleScroll}
             onKeyDown={handleKeyDown}
@@ -194,8 +198,10 @@ export default function NumericStepper({
               {topSpacerHeight > 0 && (
                 <div aria-hidden="true" className="numeric-wheel-spacer" style={{ height: topSpacerHeight }} />
               )}
-              {visibleValues.map((number, offset) => {
-                const index = windowStart + offset;
+              {visibleIndices.map(index => {
+                const number = getNumericStepValue(index, stepCount ?? 0, minimum, max, step);
+                if (number === null) return null;
+
                 return (
                   <div
                     id={`numeric-wheel-option-${id}-${index}`}
@@ -203,7 +209,7 @@ export default function NumericStepper({
                     role="option"
                     aria-selected={index === activeIndex}
                     aria-posinset={index + 1}
-                    aria-setsize={values.length}
+                    aria-setsize={itemCount}
                     className={`numeric-wheel-option ${index === activeIndex ? "is-current" : ""}`}
                     onClick={() => {
                       commitIndex(index);

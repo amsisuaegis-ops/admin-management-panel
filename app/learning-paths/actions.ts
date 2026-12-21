@@ -99,7 +99,8 @@ export async function updateLearningPathStatus(pathId: string, status: "publishe
   const supabase = await createClient();
   const { data: auth, error: authError } = await supabase.auth.getUser();
   if (authError || !auth.user) return { error: "ابتدا وارد حساب کاربری شوید." };
-  const { data, error } = await supabase.rpc("update_learning_path_status", {
+  const db = supabase as unknown as SupabaseClient;
+  const { data, error } = await db.rpc("update_learning_path_status", {
     p_path_id: pathId,
     p_status: status
   });

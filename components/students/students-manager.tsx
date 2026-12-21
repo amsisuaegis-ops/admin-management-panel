@@ -91,7 +91,7 @@ export default function StudentsManager({ initialStudents, loadError }: { initia
           
         </div>
         <div className="welcome-actions">
-          <Link className="button button-light" href="/student-preview"><Eye size={15}/> پیش‌نمایش پنل هنرجو</Link>
+          <Link className="button button-light" href="/student-preview"><Eye size={15}/> پیش‌نمایش برنامه ورزشی آزمایشی</Link>
           <button className="button button-primary" type="button" onClick={openCreate}><UserPlus size={16}/> افزودن هنرجو</button>
         </div>
       </div>

@@ -89,7 +89,7 @@ export default function StudentLearning({ paths, readOnly = false }: { paths: Pa
           <div className={styles.activityMeta}>{node.estimated_minutes ? <span><Clock3 size={11}/>{fa(node.estimated_minutes)} دقیقه</span>:null}{isCount?<span>{fa(state.completed_count)} از {fa(node.target_count ?? 0)} {node.unit_label}</span>:null}</div>
           {isCount && <div className={styles.countTrack}><i style={{width:`${Math.min(100,(state.completed_count/(node.target_count||1))*100)}%`}}/></div>}
         </div>
-        {readOnly ? <span className={styles.previewState}>{state.is_completed ? "تکمیل‌شده" : "در انتظار"}</span> : isCount ? <div className={styles.countControls}>
+        {readOnly ? <span className={styles.previewState}>{isCount ? (state.completed_count >= (node.target_count ?? 0) ? "تکمیل‌شده" : state.completed_count > 0 ? "در حال انجام" : "شروع‌نشده") : state.is_completed ? "تکمیل‌شده" : "شروع‌نشده"}</span> : isCount ? <div className={styles.countControls}>
           <button type="button" disabled={busy||state.completed_count<=0} onClick={()=>update(path.id,node,{completed_count:Math.max(0,state.completed_count-1),is_completed:false})} aria-label="کاهش پیشرفت"><Minus size={14}/></button>
           <span>{fa(state.completed_count)}</span>
           <button type="button" disabled={busy||state.completed_count>=(node.target_count??0)} onClick={()=>update(path.id,node,{completed_count:Math.min(node.target_count??0,state.completed_count+1),is_completed:state.completed_count+1>=(node.target_count??0)})} aria-label="افزایش پیشرفت"><Plus size={14}/></button>

@@ -157,6 +157,7 @@ export default function NumericStepper({
                   onClick={() => {
                     commitIndex(index);
                     if (listRef.current) listRef.current.scrollTop = index * ROW_HEIGHT;
+                    setOpen(false);
                   }}
                 >
                   <span>{number.toLocaleString("fa-IR", { maximumFractionDigits: 3 })}</span>

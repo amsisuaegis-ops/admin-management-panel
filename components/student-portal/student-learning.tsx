@@ -68,33 +68,37 @@ export default function StudentLearning({ paths, readOnly = false }: { paths: Pa
         collect(node.id);
         const leafNodes=(path.learning_path_nodes ?? []).filter(item=>childIds.has(item.id)&&!groups.includes(item.node_type)&&!(path.learning_path_nodes ?? []).some(child=>child.parent_id===item.id));
         const finished=leafNodes.reduce((sum,item)=>sum+(progressByPath[path.id]?.[item.id]?.is_completed?1:0),0);
-        return <details className={styles.group} key={node.id} open={depth===0}>
-          <summary className={styles.groupSummary} style={{paddingInlineStart:depth*14}}>
-            <span className={styles.groupGlyph}><BookOpen size={15}/></span>
-            <span className={styles.groupTitle}>{node.title}</span>
-            <span className={styles.groupCount}>{fa(finished)} / {fa(leafNodes.length)}</span>
-            <ChevronDown size={15} className={styles.chevron}/>
-          </summary>
-          <div className={styles.children}>{renderNode(path,node.id,depth+1)}</div>
-        </details>;
+        return <div className={styles.treeNode} key={node.id}>
+          <details className={styles.group} open={depth===0}>
+            <summary className={styles.groupSummary} style={{paddingInlineStart:depth*14}}>
+              <span className={styles.groupGlyph}><BookOpen size={15}/></span>
+              <span className={styles.groupTitle}>{node.title}</span>
+              <span className={styles.groupCount}>{fa(finished)} / {fa(leafNodes.length)}</span>
+              <ChevronDown size={15} className={styles.chevron}/>
+            </summary>
+            <div className={styles.children}>{renderNode(path,node.id,depth+1)}</div>
+          </details>
+        </div>;
       }
 
       const isCount=node.completion_mode==="count";
       const busy=pending && pendingId===node.id;
-      return <article className={`${styles.activity} ${state.is_completed?styles.completed:""}`} key={node.id} style={{marginInlineStart:depth*14}}>
-        <div className={styles.activityIcon}>{state.is_completed?<Check size={15}/>:<Circle size={14}/>}</div>
-        <div className={styles.activityMain}>
-          <div className={styles.activityHeading}><span className={styles.typeLabel}>{labels[node.node_type] ?? "فعالیت"}</span><strong>{node.title}</strong></div>
-          {node.description && <p>{node.description}</p>}
-          <div className={styles.activityMeta}>{node.estimated_minutes ? <span><Clock3 size={11}/>{fa(node.estimated_minutes)} دقیقه</span>:null}{isCount?<span>{fa(state.completed_count)} از {fa(node.target_count ?? 0)} {node.unit_label}</span>:null}</div>
-          {isCount && <div className={styles.countTrack}><i style={{width:`${Math.min(100,(state.completed_count/(node.target_count||1))*100)}%`}}/></div>}
-        </div>
-        {readOnly ? <span className={styles.previewState}>{isCount ? (state.completed_count >= (node.target_count ?? 0) ? "تکمیل‌شده" : state.completed_count > 0 ? "در حال انجام" : "شروع‌نشده") : state.is_completed ? "تکمیل‌شده" : "شروع‌نشده"}</span> : isCount ? <div className={styles.countControls}>
-          <button type="button" disabled={busy||state.completed_count<=0} onClick={()=>update(path.id,node,{completed_count:Math.max(0,state.completed_count-1),is_completed:false})} aria-label="کاهش پیشرفت"><Minus size={14}/></button>
-          <span>{fa(state.completed_count)}</span>
-          <button type="button" disabled={busy||state.completed_count>=(node.target_count??0)} onClick={()=>update(path.id,node,{completed_count:Math.min(node.target_count??0,state.completed_count+1),is_completed:state.completed_count+1>=(node.target_count??0)})} aria-label="افزایش پیشرفت"><Plus size={14}/></button>
-        </div> : <button type="button" className={styles.checkButton} aria-pressed={state.is_completed} disabled={busy} onClick={()=>update(path.id,node,{is_completed:!state.is_completed,completed_count:state.is_completed?0:1})}>{busy?"...":state.is_completed?"تکمیل شد":"انجام شد"}</button>}
-      </article>;
+      return <div className={styles.treeNode} key={node.id}>
+        <article className={`${styles.activity} ${state.is_completed?styles.completed:""}`}>
+          <div className={styles.activityIcon}>{state.is_completed?<Check size={15}/>:<Circle size={14}/>}</div>
+          <div className={styles.activityMain}>
+            <div className={styles.activityHeading}><span className={styles.typeLabel}>{labels[node.node_type] ?? "فعالیت"}</span><strong>{node.title}</strong></div>
+            {node.description && <p>{node.description}</p>}
+            <div className={styles.activityMeta}>{node.estimated_minutes ? <span><Clock3 size={11}/>{fa(node.estimated_minutes)} دقیقه</span>:null}{isCount?<span>{fa(state.completed_count)} از {fa(node.target_count ?? 0)} {node.unit_label}</span>:null}</div>
+            {isCount && <div className={styles.countTrack}><i style={{width:`${Math.min(100,(state.completed_count/(node.target_count||1))*100)}%`}}/></div>}
+          </div>
+          {readOnly ? <span className={styles.previewState}>{isCount ? (state.completed_count >= (node.target_count ?? 0) ? "تکمیل‌شده" : state.completed_count > 0 ? "در حال انجام" : "شروع‌نشده") : state.is_completed ? "تکمیل‌شده" : "شروع‌نشده"}</span> : isCount ? <div className={styles.countControls}>
+            <button type="button" disabled={busy||state.completed_count<=0} onClick={()=>update(path.id,node,{completed_count:Math.max(0,state.completed_count-1),is_completed:false})} aria-label="کاهش پیشرفت"><Minus size={14}/></button>
+            <span>{fa(state.completed_count)}</span>
+            <button type="button" disabled={busy||state.completed_count>=(node.target_count??0)} onClick={()=>update(path.id,node,{completed_count:Math.min(node.target_count??0,state.completed_count+1),is_completed:state.completed_count+1>=(node.target_count??0)})} aria-label="افزایش پیشرفت"><Plus size={14}/></button>
+          </div> : <button type="button" className={styles.checkButton} aria-pressed={state.is_completed} disabled={busy} onClick={()=>update(path.id,node,{is_completed:!state.is_completed,completed_count:state.is_completed?0:1})}>{busy?"...":state.is_completed?"تکمیل شد":"انجام شد"}</button>}
+        </article>
+      </div>;
     });
   }
 
@@ -111,9 +115,9 @@ export default function StudentLearning({ paths, readOnly = false }: { paths: Pa
       <BookOpen size={21}/>
     </div>
     {error && <div className={styles.error} role="alert">{error}</div>}
-    {paths.length ? paths.map(path=>{
+    {paths.length ? paths.map((path,index)=>{
       const stats=pathStats[path.id]??{total:0,done:0,percent:0,activities:0};
-      return <section className={styles.pathCard} key={path.id}>
+      return <section className={styles.pathCard} key={path.id} data-path-index={index}>
         <div className={styles.pathHeader}>
           <div className={styles.pathIcon}><Target size={18}/></div>
           <div className={styles.pathTitle}><span>{({academic:"هدف درسی",skill:"کسب مهارت",professional:"مهارت شغلی",personal:"هدف شخصی"} as Record<string,string>)[path.category]??"مسیر یادگیری"}</span><h2>{path.title}</h2>{path.description&&<p>{path.description}</p>}</div>
@@ -123,9 +127,9 @@ export default function StudentLearning({ paths, readOnly = false }: { paths: Pa
           <div><strong>{fa(stats.done)} / {fa(stats.total)}</strong><span>واحد تکمیل‌شده</span></div>
           <div><strong>{fa(stats.activities)}</strong><span>فعالیت</span></div>
         </div>
-        <div className={styles.progressTrack}><i style={{width:`${stats.percent}%`}}/></div>
+        <div className={styles.progressTrack} role="progressbar" aria-label={`پیشرفت ${path.title}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={stats.percent}><i style={{width:`${stats.percent}%`}}/></div>
         {(path.starts_on||path.ends_on)&&<div className={styles.dates}>{path.starts_on&&<span>شروع: {dateLabel(path.starts_on)}</span>}{path.ends_on&&<span className={styles.deadline}>پایان دوره: <strong>{dateLabel(path.ends_on)}</strong></span>}</div>}
-        <div className={styles.treeHeading}><h3>مسیر انجام کار</h3><span>{readOnly ? "پیش‌نمایش مدیریتی · فقط مشاهده" : "برای هر فعالیت، وضعیت را ثبت کن"}</span></div>
+        <div className={styles.treeHeading}><div><span className={styles.treeKicker}>ROADMAP STRUCTURE</span><h3>نقشه درختی مسیر</h3></div><span>{readOnly ? "پیش‌نمایش مدیریتی · فقط مشاهده" : "هر گره، یک فعالیت مستقل"}</span></div>
         <div className={styles.tree}>{renderNode(path,null)}</div>
       </section>;
     }):<section className={styles.empty}><BookOpen size={30}/><h2>هنوز هدفی برای شما تعریف نشده است</h2><p>پس از اختصاص و انتشار هدف توسط مدیریت، مسیر یادگیری شما در این صفحه نمایش داده می‌شود.</p></section>}

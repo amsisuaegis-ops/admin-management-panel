@@ -143,3 +143,18 @@
  .activityIcon{width:21px;height:21px;flex-basis:21px}
 }
 @media(prefers-reduced-motion:reduce){.group[open]>.children{animation:none}}
+
+
+/* Kali-inspired shell prompt for the learning route root. */
+.treeRoot{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:9px 11px 10px}
+.terminalPrompt{display:flex;align-items:center;gap:5px;min-width:0;direction:ltr;white-space:nowrap;overflow:hidden;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:9px;line-height:1.6;letter-spacing:.1px}
+.promptBranch{color:var(--path-accent);font-weight:800}
+.promptIdentity{color:var(--tree-cyan);font-weight:750}
+.promptPath{min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--muted-foreground)}
+.rootBody{display:flex;align-items:center;gap:9px;min-width:0}
+.treeRoot:after{top:calc(50% + 7px)}
+@media(max-width:640px){
+ .treeRoot{gap:5px;padding:8px}
+ .terminalPrompt{font-size:8px;gap:4px}
+ .rootBody{gap:7px}
+}

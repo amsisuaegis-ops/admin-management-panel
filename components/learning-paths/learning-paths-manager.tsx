@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { BookOpenCheck, Plus, Trash2, FolderTree, Video, ClipboardCheck, Archive, Send, ChevronDown, Target } from "lucide-react";
+import { BookOpenCheck, Plus, Trash2, FolderTree, Archive, Send, ChevronDown, Target } from "lucide-react";
 import { createLearningPath, updateLearningPathStatus } from "@/app/learning-paths/actions";
 import styles from "./learning-paths-manager.module.css";
 

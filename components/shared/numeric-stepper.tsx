@@ -27,7 +27,6 @@ export default function NumericStepper({
   const parsed = value === "" ? minimum : Number(value);
   const current = Math.min(max, Math.max(minimum, Number.isFinite(parsed) ? parsed : minimum));
   const stepCount = Math.max(0, Math.ceil((max - minimum) / step - 1e-8));
-  const currentIndex = Math.min(stepCount, Math.max(0, Math.round((current - minimum) / step)));
 
   const [open, setOpen] = useState(false);
   const [wheelValue, setWheelValue] = useState(current);

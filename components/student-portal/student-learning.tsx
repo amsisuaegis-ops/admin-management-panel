@@ -106,6 +106,10 @@ export default function StudentLearning({ paths }: { paths: Path[] }) {
   })),[paths,progressByPath]);
 
   return <div className={styles.page}>
+    <div className={styles.roadmapHeading}>
+      <div><span>LEARNING PLAN</span><h2>Course Roadmap</h2><p>مسیر دوره‌ها و زمان‌بندی پیشرفت شما</p></div>
+      <BookOpen size={21}/>
+    </div>
     {error && <div className={styles.error} role="alert">{error}</div>}
     {paths.length ? paths.map(path=>{
       const stats=pathStats[path.id]??{total:0,done:0,percent:0,activities:0};
@@ -120,7 +124,7 @@ export default function StudentLearning({ paths }: { paths: Path[] }) {
           <div><strong>{fa(stats.activities)}</strong><span>فعالیت</span></div>
         </div>
         <div className={styles.progressTrack}><i style={{width:`${stats.percent}%`}}/></div>
-        {(path.starts_on||path.ends_on)&&<div className={styles.dates}>{path.starts_on&&<span>شروع: {dateLabel(path.starts_on)}</span>}{path.ends_on&&<span>مهلت: {dateLabel(path.ends_on)}</span>}</div>}
+        {(path.starts_on||path.ends_on)&&<div className={styles.dates}>{path.starts_on&&<span>شروع: {dateLabel(path.starts_on)}</span>}{path.ends_on&&<span className={styles.deadline}>پایان دوره: <strong>{dateLabel(path.ends_on)}</strong></span>}</div>}
         <div className={styles.treeHeading}><h3>مسیر انجام کار</h3><span>برای هر فعالیت، وضعیت را ثبت کن</span></div>
         <div className={styles.tree}>{renderNode(path,null)}</div>
       </section>;

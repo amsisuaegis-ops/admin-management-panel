@@ -264,7 +264,6 @@ function StudentLearningContent({ paths, readOnly = false }: { paths: Path[]; re
             <div className={styles.stats}>
               <div><strong>{fa(stats.percent)}٪</strong><span>پیشرفت کل</span></div>
               <div><strong>{fa(stats.done)} / {fa(stats.total)}</strong><span>واحد تکمیل‌شده</span></div>
-              <div><strong>{fa(stats.activities)}</strong><span>فعالیت</span></div>
             </div>
             <div className={styles.progressTrack} role="progressbar" aria-label={`پیشرفت ${path.title}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={stats.percent}>
               <i style={{ width: `${stats.percent}%` }} />
@@ -276,8 +275,7 @@ function StudentLearningContent({ paths, readOnly = false }: { paths: Path[]; re
               </div>
             )}
             <div className={styles.treeHeading}>
-              <div><span className={styles.treeKicker}>ROADMAP STRUCTURE</span><h3>نقشه درختی مسیر</h3></div>
-              <span>{readOnly ? "پیش‌نمایش مدیریتی · فقط مشاهده" : "هر گره، یک فعالیت مستقل"}</span>
+              <h3>نقشه مسیر</h3>
             </div>
             <div className={styles.tree}>
               <div className={styles.treeRoot}>
@@ -285,18 +283,6 @@ function StudentLearningContent({ paths, readOnly = false }: { paths: Path[]; re
                   <span className={styles.promptBranch}>┌──</span>
                   <span className={styles.promptIdentity}>(NOVA㉿LEARNING)</span>
                   <span className={styles.promptPath}>-[{path.title}]</span>
-                </div>
-                <div className={styles.rootBody}>
-                  <span className={styles.rootIcon}><Target size={17} /></span>
-                  <div className={styles.rootCopy}>
-                    <span>LEARNING ROUTE / مسیر اصلی</span>
-                    <strong>{path.title}</strong>
-                    <small>{fa(stats.activities)} گام آموزشی در این مسیر</small>
-                  </div>
-                  <div className={styles.rootProgress}>
-                    <strong>{fa(stats.percent)}٪</strong>
-                    <span>تکمیل مسیر</span>
-                  </div>
                 </div>
               </div>
               <div className={styles.treeBranches}>{renderNode(path, null)}</div>

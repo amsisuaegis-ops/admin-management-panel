@@ -62,7 +62,7 @@ export default function ResetStudentPasswordForm({ token }: { token: string }) {
           <input id="student-reset-password" type="password" dir="ltr" autoComplete="new-password" minLength={8} maxLength={128} required value={password} onChange={e => setPassword(e.target.value)} placeholder="حداقل ۸ نویسه"/>
           <label htmlFor="student-reset-password-confirm">تکرار گذرواژه</label>
           <input id="student-reset-password-confirm" type="password" dir="ltr" autoComplete="new-password" minLength={8} maxLength={128} required value={confirmation} onChange={e => setConfirmation(e.target.value)} placeholder="گذرواژه را دوباره وارد کنید"/>
-          {message && <p className={success ? "auth-success" : "auth-error"} role={success ? "status" : "alert"}>{message}</p>}
+          {message && <p className={success ? "auth-notice" : "auth-error"} role={success ? "status" : "alert"}>{message}</p>}
           <button type="submit" className="button button-primary auth-submit" disabled={pending || success || !token}>
             {pending ? "در حال بازنشانی..." : success ? "گذرواژه تغییر کرد" : "ثبت گذرواژه جدید"}
           </button>

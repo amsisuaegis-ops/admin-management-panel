@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition, type ReactNode } from "react";
+import { useMemo, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpen, Check, ChevronDown, Circle, Clock3, Minus, Plus, Target } from "lucide-react";
 import { setLearningPathProgress } from "@/app/my-learning/actions";
@@ -40,17 +40,12 @@ function buildProgress(paths: Path[]) {
   return Object.fromEntries(paths.map(path => [path.id, buildInitial(path.learning_path_nodes ?? [])]));
 }
 
-export default function StudentLearning({ paths, readOnly = false }: { paths: Path[]; readOnly?: boolean }) {
+function StudentLearningContent({ paths, readOnly = false }: { paths: Path[]; readOnly?: boolean }) {
   const router = useRouter();
   const [progressByPath, setProgressByPath] = useState<Record<string, Record<string, Progress>>>(() => buildProgress(paths));
   const [pendingId, setPendingId] = useState("");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
-
-  // Server refreshes can deliver updated progress while this component remains mounted.
-  useEffect(() => {
-    setProgressByPath(buildProgress(paths));
-  }, [paths]);
 
   function update(pathId: string, node: Node, next: Progress) {
     if (pending || readOnly) return;
@@ -310,4 +305,17 @@ export default function StudentLearning({ paths, readOnly = false }: { paths: Pa
       )}
     </div>
   );
+}
+
+
+export default function StudentLearning(props: { paths: Path[]; readOnly?: boolean }) {
+  const progressKey = JSON.stringify((props.paths ?? []).map(path => [
+    path.id,
+    (path.learning_path_nodes ?? []).map(node => [
+      node.id,
+      (node.learning_path_progress ?? []).map(row => [row.student_id, row.is_completed, row.completed_count])
+    ])
+  ]));
+
+  return <StudentLearningContent key={progressKey} paths={props.paths} readOnly={props.readOnly} />;
 }

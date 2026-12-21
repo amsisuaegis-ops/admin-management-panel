@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpenCheck, Plus, Trash2, FolderTree, Video, ClipboardCheck, Archive, Send, ChevronDown, Target } from "lucide-react";
 import { createLearningPath, updateLearningPathStatus } from "@/app/learning-paths/actions";
@@ -87,17 +87,17 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     estimated_minutes: node.estimated_minutes ? Number(node.estimated_minutes) : null, position
   })), [nodes]);
 
-  function submit(event: React.FormEvent<HTMLFormElement>) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage(""); setError("");
-    const formData = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;\n    const formData = new FormData(formElement);
     formData.set("nodes_json", JSON.stringify(serializedNodes));
     startTransition(async () => {
       const result = await createLearningPath(formData);
       if (result.error) { setError(result.error); return; }
       setMessage(result.success ?? "مسیر ذخیره شد.");
       setNodes([]);
-      event.currentTarget?.reset?.();
+      formElement.reset();
       router.refresh();
     });
   }

@@ -3412,3 +3412,17 @@ body[data-theme="dark"] .numeric-wheel-list::after{
   font-size:inherit;
   line-height:1.1;
 }
+
+/* Cylindrical roller surface for numeric pickers. */
+.numeric-wheel-list{
+  perspective:260px;
+  perspective-origin:50% 50%;
+}
+.numeric-wheel-track{
+  transform-style:preserve-3d;
+}
+.numeric-wheel-option{
+  transform-origin:50% 50%;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+}

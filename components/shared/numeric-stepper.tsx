@@ -105,22 +105,16 @@ export default function NumericStepper({
       // a flat list. The centre remains face-on and perfectly readable.
       const eased = progress * progress * (3 - 2 * progress);
       const rotation = Math.max(-66, Math.min(66, -signedDistance * 0.58));
-      const scale = 1.10 - eased * 0.34;
-      const fontSize = 17 - eased * 6;
-      const fontWeight = 800 - eased * 260;
       const opacity = 1 - eased * 0.76;
-      row.style.transform = `perspective(260px) rotateX(${rotation.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
-      row.style.fontSize = `${fontSize.toFixed(3)}px`;
-      row.style.fontWeight = fontWeight.toFixed(1);
-
+      // Keep every row at the exact same physical and typographic size.
+      // Only its cylindrical angle and opacity change while the wheel moves.
+      row.style.transform = `perspective(260px) rotateX(${rotation.toFixed(2)}deg)`;
       row.style.opacity = opacity.toFixed(4);
       row.style.zIndex = progress < 0.5 ? "2" : "0";
     }
     for (const row of styledRowsRef.current) {
       if (nextStyledRows.has(row)) continue;
       row.style.removeProperty("transform");
-      row.style.removeProperty("font-size");
-      row.style.removeProperty("font-weight");
       row.style.removeProperty("opacity");
       row.style.removeProperty("z-index");
     }

@@ -102,6 +102,12 @@ export async function updateLearningPathStatus(pathId: string, status: "publishe
   const { data: allowed, error: permissionError } = await supabase.rpc("has_permission", { required_permission: "learning_paths.update" });
   if (permissionError || allowed !== true) return { error: "دسترسی ویرایش مسیر را ندارید." };
   const db = supabase as unknown as SupabaseClient;
+  const { data: path, error: pathError } = await db.from("learning_paths").select("id,student_id").eq("id", pathId).maybeSingle();
+  if (pathError || !path) return { error: "مسیر یادگیری پیدا نشد یا دسترسی لازم را ندارید." };
+  if (status === "published") {
+    const { data: student, error: studentError } = await db.from("students").select("auth_user_id,status").eq("id", path.student_id).maybeSingle();
+    if (studentError || !student || student.status !== "active" || !student.auth_user_id) return { error: "برای انتشار مسیر، هنرجو باید حساب فعال داشته باشد." };
+  }
   const { data, error } = await db.from("learning_paths").update({ status }).eq("id", pathId).select("id").maybeSingle();
   if (error || !data) return { error: "به‌روزرسانی وضعیت مسیر انجام نشد." };
   revalidatePath("/learning-paths");

@@ -57,7 +57,7 @@ export default async function StudentPortalLearningPreviewPage() {
           <p>اطلاعات مسیرهای یادگیری در دسترس نیست. لطفاً دسترسی دیتابیس را بررسی کنید.</p>
         </section>
       ) : (
-        <StudentLearning key={student.id} paths={(paths ?? []) as never[]} readOnly />
+        <StudentLearning key={student.id} paths={(paths ?? []) as never[]} studentId={student.id} readOnly />
       )}
     </main>
   );

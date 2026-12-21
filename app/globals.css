@@ -3426,3 +3426,82 @@ body[data-theme="dark"] .numeric-wheel-list::after{
   backface-visibility:hidden;
   -webkit-backface-visibility:hidden;
 }
+
+
+/* NumericStepper: native scroll only. No custom inertia, transforms, scaling or animated settling. */
+.numeric-wheel-list{
+  display:block!important;
+  position:relative!important;
+  height:190px!important;
+  max-height:190px!important;
+  padding:80px 3px!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y!important;
+  scroll-behavior:auto!important;
+  scroll-snap-type:y mandatory;
+  scrollbar-width:none;
+  cursor:ns-resize;
+}
+.numeric-wheel-list::-webkit-scrollbar{display:none}
+.numeric-wheel-track{
+  position:static!important;
+  display:flex!important;
+  flex-direction:column!important;
+  gap:0!important;
+  width:100%!important;
+  min-height:0!important;
+  transform:none!important;
+  transition:none!important;
+  will-change:auto!important;
+  perspective:none!important;
+}
+.numeric-wheel-option,
+.numeric-wheel-option.is-current,
+.numeric-wheel-option.is-edge:not(.is-current){
+  display:flex!important;
+  flex:0 0 30px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  height:30px!important;
+  min-height:30px!important;
+  padding:0 5px!important;
+  border:0!important;
+  border-radius:6px!important;
+  background:transparent!important;
+  color:var(--muted)!important;
+  font-size:12px!important;
+  font-weight:550!important;
+  line-height:1!important;
+  opacity:.72!important;
+  transform:none!important;
+  transition:none!important;
+  animation:none!important;
+  scroll-snap-align:center;
+  cursor:pointer;
+}
+.numeric-wheel-option span{
+  display:block!important;
+  font-size:inherit!important;
+  font-weight:inherit!important;
+  line-height:inherit!important;
+}
+.numeric-wheel-option.is-current{
+  color:var(--text)!important;
+  opacity:1!important;
+  background:color-mix(in srgb,var(--surface) 88%,var(--line))!important;
+}
+body[data-theme="dark"] .numeric-wheel-option.is-current{
+  color:var(--text)!important;
+  background:color-mix(in srgb,var(--surface) 88%,var(--line))!important;
+}
+@media(max-width:560px){
+  .numeric-wheel-list{
+    height:184px!important;
+    max-height:184px!important;
+    padding-block:77px!important;
+  }
+}

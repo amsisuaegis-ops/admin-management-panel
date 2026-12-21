@@ -5,3 +5,9 @@ verify_jwt = false
 
 [functions.student-invitation-redeem]
 verify_jwt = false
+
+[functions.student-password-reset-create]
+verify_jwt = false
+
+[functions.student-password-reset-redeem]
+verify_jwt = false

@@ -33,7 +33,7 @@ function buildInitial(nodes: Node[]) {
   return state;
 }
 
-export default function StudentLearning({ paths }: { paths: Path[]; studentId: string }) {
+export default function StudentLearning({ paths }: { paths: Path[] }) {
   const router = useRouter();
   const [progressByPath,setProgressByPath] = useState<Record<string,Record<string,Progress>>>(() =>
     Object.fromEntries(paths.map(path=>[path.id,buildInitial(path.learning_path_nodes ?? [])]))

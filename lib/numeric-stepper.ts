@@ -2,7 +2,7 @@ export const NUMERIC_ROW_HEIGHT = 30;
 export const NUMERIC_WINDOW_SIZE = 13;
 export const NUMERIC_WINDOW_OVERSCAN = 4;
 
-export function createNumericStepValues(minimum: number, maximum: number, step = 1): number[] {
+export function getNumericStepCount(minimum: number, maximum: number, step = 1): number | null {
   if (
     !Number.isFinite(minimum) ||
     !Number.isFinite(maximum) ||
@@ -10,13 +10,34 @@ export function createNumericStepValues(minimum: number, maximum: number, step =
     step <= 0 ||
     maximum < minimum
   ) {
-    return [];
+    return null;
   }
 
-  const stepCount = Math.max(0, Math.ceil((maximum - minimum) / step - 1e-8));
-  return Array.from({ length: stepCount + 1 }, (_, index) =>
-    Number((index === stepCount ? maximum : minimum + index * step).toFixed(4))
-  );
+  return Math.max(0, Math.ceil((maximum - minimum) / step - 1e-8));
+}
+
+export function getNumericStepValue(
+  index: number,
+  stepCount: number,
+  minimum: number,
+  maximum: number,
+  step: number
+): number | null {
+  if (
+    !Number.isInteger(index) ||
+    !Number.isInteger(stepCount) ||
+    stepCount < 0 ||
+    index < 0 ||
+    index > stepCount ||
+    !Number.isFinite(minimum) ||
+    !Number.isFinite(maximum) ||
+    !Number.isFinite(step) ||
+    step <= 0
+  ) {
+    return null;
+  }
+
+  return Number((index === stepCount ? maximum : minimum + index * step).toFixed(4));
 }
 
 export function getNumericStepIndex(scrollTop: number, rowHeight: number, itemCount: number): number {

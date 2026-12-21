@@ -309,13 +309,13 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
 
 
 export default function StudentLearning(props: { paths: Path[]; studentId: string; readOnly?: boolean }) {
-  const progressKey = JSON.stringify((props.paths ?? []).map(path => [
+  const progressKey = JSON.stringify([props.studentId, (props.paths ?? []).map(path => [
     path.id,
     (path.learning_path_nodes ?? []).map(node => [
       node.id,
       (node.learning_path_progress ?? []).map(row => [row.student_id, row.is_completed, row.completed_count])
     ])
-  ]));
+  ])]);
 
   return <StudentLearningContent key={progressKey} paths={props.paths} studentId={props.studentId} readOnly={props.readOnly} />;
 }

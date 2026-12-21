@@ -39,6 +39,8 @@
 .activityGrid i.activeCell { background: #ff4eae; box-shadow: 0 0 5px rgba(255,78,174,.65); }
 .cardActions { min-width: 0; gap: 5px; }
 .linked { color: #6ee7b7; font-size: 9px; white-space: nowrap; }
+.previewButton { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 25px; min-width: 25px; height: 24px; border: 1px solid rgba(167,139,250,.25); border-radius: 7px; color: #c4b5fd; background: rgba(139,92,246,.08); text-decoration: none; }
+.previewButton:hover { border-color: rgba(167,139,250,.55); background: rgba(139,92,246,.16); }
 .editButton { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 25px; min-width: 25px; height: 24px; min-height: 24px; padding: 0 !important; border-radius: 7px !important; font-size: 0 !important; }
 .cardActions :global(.student-link-cell) { display: inline-flex; min-width: 0; }
 .cardActions :global(.student-link-cell > button) { display: inline-flex; align-items: center; justify-content: center; width: 25px; min-width: 25px; height: 24px; min-height: 24px; padding: 0 !important; border-radius: 7px !important; font-size: 0 !important; }

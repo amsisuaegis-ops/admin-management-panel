@@ -91,7 +91,7 @@ export default function StudentsManager({ initialStudents, loadError }: { initia
           
         </div>
         <div className="welcome-actions">
-          <Link className="button button-light" href="/student-preview"><Eye size={15}/> پیش‌نمایش پنل هنرجو</Link>
+          <Link className="button button-light" href="/student-preview"><Eye size={15}/> پیش‌نمایش برنامه ورزشی آزمایشی</Link>
           <button className="button button-primary" type="button" onClick={openCreate}><UserPlus size={16}/> افزودن هنرجو</button>
         </div>
       </div>
@@ -133,6 +133,7 @@ export default function StudentsManager({ initialStudents, loadError }: { initia
                   {Array.from({ length: 28 }, (_, cell) => <i key={cell} className={cell === (index % 7) || cell === 13 + (index % 5) ? styles.activeCell : ""} />)}
                 </div>
                 <div className={styles.cardActions}>
+                  <Link href={`/students/${student.id}/preview`} className={styles.previewButton} aria-label={`مشاهده پنل ${student.first_name} ${student.last_name}`} title="مشاهده پنل هنرجو"><Eye size={13}/></Link>
                   {student.auth_user_id ? <><span className={styles.linked}>حساب فعال</span>{student.status === "active" && <StudentPasswordResetButton studentId={student.id}/>}</> : student.status === "active" ? <StudentInviteButton studentId={student.id}/> : null}
                   <button className={`student-edit-button ${styles.editButton}`} type="button" onClick={() => openEdit(student)} aria-label={`ویرایش پرونده ${student.first_name} ${student.last_name}`}><Pencil size={12}/></button>
                 </div>

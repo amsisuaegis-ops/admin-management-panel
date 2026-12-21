@@ -20,7 +20,7 @@ const labels: Record<string, string> = { chapter: "فصل", section: "بخش", v
 const fa = (n: number) => (Number.isFinite(n) ? Math.max(0, n) : 0).toLocaleString("fa-IR");
 
 function dateLabel(value: string) {
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return "تاریخ نامعتبر";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return "تاریخ نامعتبر";
   const date = new Date(`${value}T00:00:00.000Z`);
   if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) return "تاریخ نامعتبر";
   return new Intl.DateTimeFormat("fa-IR", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(date);

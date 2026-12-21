@@ -26,23 +26,23 @@ function dateLabel(value: string) {
   return new Intl.DateTimeFormat("fa-IR", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(date);
 }
 
-function buildInitial(nodes: Node[]) {
+function buildInitial(nodes: Node[], studentId: string) {
   const state: Record<string, Progress> = {};
   for (const node of nodes) {
-    const row = node.learning_path_progress?.[0];
+    const row = node.learning_path_progress?.find(item => item.student_id === studentId);
     const completedCount = Number.isFinite(row?.completed_count) ? Math.max(0, Math.trunc(row?.completed_count ?? 0)) : 0;
     state[node.id] = { is_completed: Boolean(row?.is_completed), completed_count: completedCount };
   }
   return state;
 }
 
-function buildProgress(paths: Path[]) {
-  return Object.fromEntries(paths.map(path => [path.id, buildInitial(path.learning_path_nodes ?? [])]));
+function buildProgress(paths: Path[], studentId: string) {
+  return Object.fromEntries(paths.map(path => [path.id, buildInitial(path.learning_path_nodes ?? [], studentId)]));
 }
 
-function StudentLearningContent({ paths, readOnly = false }: { paths: Path[]; readOnly?: boolean }) {
+function StudentLearningContent({ paths, studentId, readOnly = false }: { paths: Path[]; studentId: string; readOnly?: boolean }) {
   const router = useRouter();
-  const [progressByPath, setProgressByPath] = useState<Record<string, Record<string, Progress>>>(() => buildProgress(paths));
+  const [progressByPath, setProgressByPath] = useState<Record<string, Record<string, Progress>>>(() => buildProgress(paths, studentId));
   const [pendingId, setPendingId] = useState("");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
@@ -90,6 +90,7 @@ function StudentLearningContent({ paths, readOnly = false }: { paths: Path[]; re
     if (!children.length) return null;
 
     return children.map((node, nodeIndex) => {
+      const isLast = nodeIndex === children.length - 1;
       const nextAncestors = new Set(ancestors);
       nextAncestors.add(node.id);
       const descendants = (path.learning_path_nodes ?? []).some(item => item.parent_id === node.id);
@@ -97,6 +98,7 @@ function StudentLearningContent({ paths, readOnly = false }: { paths: Path[]; re
       const isGroup = groups.includes(node.node_type) || descendants;
 
       if (isGroup) {
+        const childCount = (path.learning_path_nodes ?? []).filter(item => item.parent_id === node.id).length;
         const descendantIds = new Set<string>();
         const collect = (id: string, visited: Set<string>) => {
           for (const item of path.learning_path_nodes ?? []) {
@@ -117,7 +119,7 @@ function StudentLearningContent({ paths, readOnly = false }: { paths: Path[]; re
         );
 
         return (
-          <div className={styles.treeNode} key={node.id}>
+          <div className={styles.treeNode} key={node.id} data-last={isLast ? "true" : "false"}>
             <details className={styles.group} open={depth === 0}>
               <summary className={styles.groupSummary} style={{ paddingInlineStart: depth * 14 }}>
                 <span className={styles.groupNumber}>{fa(nodeIndex + 1)}</span>
@@ -126,7 +128,7 @@ function StudentLearningContent({ paths, readOnly = false }: { paths: Path[]; re
                 <span className={styles.groupCount}>{fa(finished)} / {fa(leafNodes.length)}</span>
                 <ChevronDown size={15} className={styles.chevron} />
               </summary>
-              <div className={styles.children}>{renderNode(path, node.id, depth + 1, nextAncestors)}</div>
+              <div className={styles.children} data-multiple={childCount > 1 ? "true" : "false"}>{renderNode(path, node.id, depth + 1, nextAncestors)}</div>
             </details>
           </div>
         );
@@ -140,7 +142,7 @@ function StudentLearningContent({ paths, readOnly = false }: { paths: Path[]; re
       const busy = pending && pendingId === node.id;
 
       return (
-        <div className={styles.treeNode} key={node.id}>
+        <div className={styles.treeNode} key={node.id} data-last={isLast ? "true" : "false"}>
           <article className={`${styles.activity} ${activityCompleted ? styles.completed : ""}`}>
             <span className={styles.activityNumber}>{fa(nodeIndex + 1)}</span>
             <div className={styles.activityIcon}>{activityCompleted ? <Check size={15} /> : <Circle size={14} />}</div>
@@ -285,7 +287,12 @@ function StudentLearningContent({ paths, readOnly = false }: { paths: Path[]; re
                   <span className={styles.promptPath}>-[{path.title}]</span>
                 </div>
               </div>
-              <div className={styles.treeBranches}>{renderNode(path, null)}</div>
+              <div
+                className={styles.treeBranches}
+                data-multiple={(path.learning_path_nodes ?? []).filter(node => node.parent_id === null).length > 1 ? "true" : "false"}
+              >
+                {renderNode(path, null)}
+              </div>
             </div>
           </section>
         );
@@ -301,7 +308,7 @@ function StudentLearningContent({ paths, readOnly = false }: { paths: Path[]; re
 }
 
 
-export default function StudentLearning(props: { paths: Path[]; readOnly?: boolean }) {
+export default function StudentLearning(props: { paths: Path[]; studentId: string; readOnly?: boolean }) {
   const progressKey = JSON.stringify((props.paths ?? []).map(path => [
     path.id,
     (path.learning_path_nodes ?? []).map(node => [
@@ -310,5 +317,5 @@ export default function StudentLearning(props: { paths: Path[]; readOnly?: boole
     ])
   ]));
 
-  return <StudentLearningContent key={progressKey} paths={props.paths} readOnly={props.readOnly} />;
+  return <StudentLearningContent key={progressKey} paths={props.paths} studentId={props.studentId} readOnly={props.readOnly} />;
 }

@@ -20,7 +20,9 @@ describe("route authorization mapping", () => {
   }
 
   for (const [path, permission] of [
-    ["/students/123", "students.read"],\n    ["/my-learning", "student_portal.read"],\n    ["/learning-paths", "learning_paths.read"],
+    ["/students/123", "students.read"],
+    ["/my-learning", "student_portal.read"],
+    ["/learning-paths", "learning_paths.read"],
     ["/students/123/edit", "students.read"],
     ["/api/students/123/invite", "students.update"],
     ["/announcements/new", "announcements.read"],

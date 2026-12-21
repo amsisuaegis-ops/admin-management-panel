@@ -1,7 +1,7 @@
 export const routePermissions = [
   { path: "/students", permission: "students.read" },
   { path: "/api/students", permission: "students.update" },
-  { path: "/my-training", permission: "student_portal.read" },
+  { path: "/my-training", permission: "student_portal.read" },\n  { path: "/my-learning", permission: "student_portal.read" },
   { path: "/set-password", permission: "student_portal.read" },
   { path: "/student-preview", permission: "dashboard.read" },
   { path: "/setup", permission: "roles.read" },
@@ -10,7 +10,7 @@ export const routePermissions = [
   { path: "/sports", permission: "sports.read" },
   { path: "/pricing", permission: "pricing.read" },
   { path: "/enrollment-requests", permission: "enrollment_requests.read" },
-  { path: "/exercises", permission: "exercises.read" },\n  { path: "/learning-paths", permission: "learning_paths.read" },
+  { path: "/exercises", permission: "exercises.read" },\n  { path: "/learning-paths", permission: "learning_paths.read" },\n  { path: "/learning-paths", permission: "learning_paths.read" },
   { path: "/announcements", permission: "announcements.read" },
   { path: "/reminders", permission: "reminders.read" },
   { path: "/banners", permission: "banners.read" },

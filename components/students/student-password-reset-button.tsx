@@ -21,7 +21,16 @@ export default function StudentPasswordResetButton({ studentId }: { studentId: s
         });
         const result = await response.json() as { message?: string; resetUrl?: string };
         setMessage(result.message ?? "پاسخی از سرور دریافت نشد.");
-        if (response.ok && result.resetUrl) setResetUrl(result.resetUrl);
+        if (response.ok && result.resetUrl) {
+          setResetUrl(result.resetUrl);
+          try {
+            await navigator.clipboard.writeText(result.resetUrl);
+            setCopied(true);
+            setMessage("لینک بازنشانی کپی شد؛ آن را فقط در اختیار صاحب حساب قرار دهید.");
+          } catch {
+            window.prompt("لینک بازنشانی را کپی و فقط در اختیار صاحب حساب قرار دهید:", result.resetUrl);
+          }
+        }
       } catch {
         setMessage("ارتباط با سرور برقرار نشد. دوباره تلاش کنید.");
       }

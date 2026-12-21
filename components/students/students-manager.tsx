@@ -7,6 +7,7 @@ import { Search, UserPlus, Users, UserCheck, PauseCircle, GraduationCap, Pencil,
 import type { Tables } from "@/lib/supabase/database.types";
 import { saveStudent } from "@/app/students/actions";
 import StudentInviteButton from "@/components/students/student-invite-button";
+import StudentPasswordResetButton from "@/components/students/student-password-reset-button";
 import FormSelect from "@/components/shared/form-select";
 import styles from "./students-manager.module.css";
 
@@ -132,7 +133,7 @@ export default function StudentsManager({ initialStudents, loadError }: { initia
                   {Array.from({ length: 28 }, (_, cell) => <i key={cell} className={cell === (index % 7) || cell === 13 + (index % 5) ? styles.activeCell : ""} />)}
                 </div>
                 <div className={styles.cardActions}>
-                  {student.auth_user_id ? <span className={styles.linked}>حساب فعال</span> : student.status === "active" ? <StudentInviteButton studentId={student.id}/> : null}
+                  {student.auth_user_id ? <><span className={styles.linked}>حساب فعال</span>{student.status === "active" && <StudentPasswordResetButton studentId={student.id}/>}</> : student.status === "active" ? <StudentInviteButton studentId={student.id}/> : null}
                   <button className={`student-edit-button ${styles.editButton}`} type="button" onClick={() => openEdit(student)} aria-label={`ویرایش پرونده ${student.first_name} ${student.last_name}`}><Pencil size={12}/></button>
                 </div>
               </div>

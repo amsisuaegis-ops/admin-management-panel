@@ -375,6 +375,9 @@
 .children .children .children > .treeNode::before {
   color: var(--tree-violet);
 }
+.completed {
+  --activity-state: var(--tree-green);
+}
 .activity {
   display: flex;
   min-width: 0;

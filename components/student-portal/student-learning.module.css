@@ -269,3 +269,172 @@
 @media(prefers-reduced-motion:reduce){
   .group[open]>.children{animation:none}
 }
+
+
+/* Architectural branch system: continuous trunks, rounded elbows, and depth-aware nodes. */
+.tree{
+  --branch-main:color-mix(in srgb,var(--path-accent) 82%,var(--tree-cyan));
+  --branch-soft:color-mix(in srgb,var(--path-accent) 34%,transparent);
+  padding-inline-start:29px;
+}
+.tree:before{
+  inset-inline-start:9px;
+  width:2px;
+  background:linear-gradient(180deg,var(--path-accent) 0%,var(--tree-cyan) 46%,color-mix(in srgb,var(--tree-green) 65%,var(--path-accent)) 100%);
+  box-shadow:0 0 7px color-mix(in srgb,var(--path-accent) 36%,transparent),0 0 17px color-mix(in srgb,var(--tree-cyan) 13%,transparent);
+}
+.treeRoot{
+  border-color:color-mix(in srgb,var(--path-accent) 48%,var(--border));
+  background:
+    radial-gradient(ellipse at 0% 50%,color-mix(in srgb,var(--path-accent) 15%,transparent),transparent 68%),
+    linear-gradient(105deg,color-mix(in srgb,var(--path-accent) 8%,var(--card)),var(--card) 74%);
+}
+.treeRoot:before{
+  content:"";
+  position:absolute;
+  inset-inline-start:-21px;
+  top:50%;
+  width:12px;
+  height:12px;
+  transform:translateY(-50%);
+  border:2px solid var(--path-accent);
+  border-radius:50%;
+  background:var(--card);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--path-accent) 10%,transparent),0 0 13px var(--path-glow);
+}
+.treeRoot:after{
+  inset-inline-start:-18px;
+  width:18px;
+  height:2px;
+  background:linear-gradient(90deg,var(--path-accent),var(--tree-cyan));
+}
+.treeBranches{
+  isolation:isolate;
+}
+.treeBranches>.treeNode:before{
+  inset-inline-start:-20px;
+  width:20px;
+  height:2px;
+  background:linear-gradient(90deg,var(--path-accent),color-mix(in srgb,var(--tree-cyan) 72%,var(--path-accent)));
+}
+.treeBranches>.treeNode:after{
+  inset-inline-start:-24px;
+  width:9px;
+  height:9px;
+  border:2px solid var(--tree-cyan);
+  background:var(--card);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--tree-cyan) 9%,transparent),0 0 12px color-mix(in srgb,var(--tree-cyan) 48%,transparent);
+}
+.children{
+  position:relative;
+  margin:9px 18px 6px 0;
+  padding:7px 22px 9px 0;
+  border-inline-start:0;
+}
+.children:before{
+  content:"";
+  position:absolute;
+  inset-block:2px 17px;
+  inset-inline-start:0;
+  width:2px;
+  border-radius:4px;
+  background:linear-gradient(180deg,var(--branch-main),var(--branch-soft) 82%,transparent);
+  box-shadow:0 0 8px color-mix(in srgb,var(--path-accent) 18%,transparent);
+}
+.children>.treeNode{
+  padding-block:6px;
+}
+.children>.treeNode:before{
+  inset-inline-start:-22px;
+  top:50%;
+  width:22px;
+  height:12px;
+  transform:translateY(-100%);
+  border-inline-start:1.5px solid color-mix(in srgb,var(--path-accent) 66%,var(--tree-cyan));
+  border-block-end:1.5px solid color-mix(in srgb,var(--path-accent) 66%,var(--tree-cyan));
+  border-end-start-radius:10px;
+  background:none;
+  box-shadow:none;
+}
+.children>.treeNode:after{
+  inset-inline-start:-26px;
+  top:calc(50% - 4px);
+  width:7px;
+  height:7px;
+  border:1.5px solid var(--path-accent);
+  background:var(--card);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--path-accent) 8%,transparent),0 0 9px var(--path-glow);
+}
+.children .groupSummary{
+  border-inline-start:2px solid color-mix(in srgb,var(--path-accent) 58%,transparent);
+}
+.children .children{
+  margin-inline-end:14px;
+  padding-inline-end:19px;
+}
+.children .children:before{
+  background:linear-gradient(180deg,var(--tree-cyan),color-mix(in srgb,var(--tree-violet) 48%,transparent) 82%,transparent);
+}
+.children .children>.treeNode:before{
+  border-color:color-mix(in srgb,var(--tree-cyan) 62%,var(--path-accent));
+}
+.children .children>.treeNode:after{
+  border-color:var(--tree-cyan);
+}
+.children .children .children:before{
+  background:linear-gradient(180deg,var(--tree-green),color-mix(in srgb,var(--tree-cyan) 45%,transparent) 82%,transparent);
+}
+.children .children .children>.treeNode:before{
+  border-color:color-mix(in srgb,var(--tree-green) 65%,var(--tree-cyan));
+}
+.children .children .children>.treeNode:after{
+  border-color:var(--tree-green);
+}
+.groupSummary{
+  position:relative;
+  overflow:hidden;
+}
+.groupSummary:after{
+  content:"";
+  position:absolute;
+  inset-block:8px;
+  inset-inline-end:0;
+  width:2px;
+  border-radius:2px;
+  background:linear-gradient(180deg,transparent,var(--path-accent),transparent);
+  opacity:.55;
+}
+.group[open]>.groupSummary{
+  box-shadow:0 5px 17px var(--path-glow),inset 0 0 0 1px color-mix(in srgb,var(--path-accent) 8%,transparent);
+}
+.treeNode:focus-within:after{
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--path-accent) 13%,transparent),0 0 13px var(--path-accent);
+}
+.groupSummary:focus-visible,.checkButton:focus-visible,.countControls button:focus-visible{
+  outline:2px solid var(--tree-cyan);
+  outline-offset:3px;
+}
+@media(max-width:640px){
+  .tree{padding-inline-start:22px}
+  .tree:before{inset-inline-start:7px}
+  .treeRoot:before{inset-inline-start:-17px;width:10px;height:10px}
+  .treeRoot:after{inset-inline-start:-15px;width:15px}
+  .treeBranches>.treeNode:before{inset-inline-start:-16px;width:16px}
+  .treeBranches>.treeNode:after{inset-inline-start:-20px}
+  .children{margin-inline-end:12px;padding-inline-end:17px}
+  .children>.treeNode:before{inset-inline-start:-17px;width:17px}
+  .children>.treeNode:after{inset-inline-start:-21px}
+  .children .children{margin-inline-end:9px;padding-inline-end:14px}
+}
+@media(max-width:380px){
+  .tree{padding-inline-start:19px}
+  .treeBranches>.treeNode:before{inset-inline-start:-14px;width:14px}
+  .treeBranches>.treeNode:after{inset-inline-start:-18px}
+  .children{margin-inline-end:9px;padding-inline-end:14px}
+  .children>.treeNode:before{inset-inline-start:-14px;width:14px}
+  .children>.treeNode:after{inset-inline-start:-18px}
+  .children .children{margin-inline-end:6px;padding-inline-end:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  .groupSummary,.activity,.treeNode:after{transition:none}
+}

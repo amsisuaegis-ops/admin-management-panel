@@ -10,7 +10,8 @@ import { createClient } from "@/lib/supabase/client";
 
 type NavigationLabel =
   | "داشبورد"
-  | "هنرجویان"\n  | "اهداف و مسیر یادگیری"
+  | "هنرجویان"
+  | "اهداف و مسیر یادگیری"
   | "ترم‌ها"
   | "کلاس‌ها و جلسات"
   | "سبک‌های ورزشی"
@@ -33,7 +34,8 @@ type NavigationLabel =
 
 const routeByLabel: Record<NavigationLabel, string> = {
   "داشبورد": "/",
-  "هنرجویان": "/students",\n  "اهداف و مسیر یادگیری": "/learning-paths",
+  "هنرجویان": "/students",
+  "اهداف و مسیر یادگیری": "/learning-paths",
   "ترم‌ها": "/terms",
   "کلاس‌ها و جلسات": "/classes",
   "سبک‌های ورزشی": "/sports",

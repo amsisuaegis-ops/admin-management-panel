@@ -83,7 +83,7 @@ export default function NumericStepper({
     if (!open) return;
     valueRef.current = wheelValue;
     const index = getNumericStepIndex(
-      Math.round((wheelValue - minimum) / step) * NUMERIC_ROW_HEIGHT,
+      Math.round((valueRef.current - minimum) / step) * NUMERIC_ROW_HEIGHT,
       NUMERIC_ROW_HEIGHT,
       values.length
     );

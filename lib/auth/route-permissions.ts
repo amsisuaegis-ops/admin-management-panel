@@ -13,7 +13,6 @@ export const routePermissions = [
   { path: "/enrollment-requests", permission: "enrollment_requests.read" },
   { path: "/exercises", permission: "exercises.read" },
   { path: "/learning-paths", permission: "learning_paths.read" },
-  { path: "/learning-paths", permission: "learning_paths.read" },
   { path: "/announcements", permission: "announcements.read" },
   { path: "/reminders", permission: "reminders.read" },
   { path: "/banners", permission: "banners.read" },

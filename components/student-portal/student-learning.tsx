@@ -281,15 +281,22 @@ function StudentLearningContent({ paths, readOnly = false }: { paths: Path[]; re
             </div>
             <div className={styles.tree}>
               <div className={styles.treeRoot}>
-                <span className={styles.rootIcon}><Target size={17} /></span>
-                <div className={styles.rootCopy}>
-                  <span>LEARNING ROUTE / مسیر اصلی</span>
-                  <strong>{path.title}</strong>
-                  <small>{fa(stats.activities)} گام آموزشی در این مسیر</small>
+                <div className={styles.terminalPrompt} dir="ltr" aria-label={`مسیر اصلی یادگیری ${path.title}`}>
+                  <span className={styles.promptBranch}>┌──</span>
+                  <span className={styles.promptIdentity}>(NOVA㉿LEARNING)</span>
+                  <span className={styles.promptPath}>-[{path.title}]</span>
                 </div>
-                <div className={styles.rootProgress}>
-                  <strong>{fa(stats.percent)}٪</strong>
-                  <span>تکمیل مسیر</span>
+                <div className={styles.rootBody}>
+                  <span className={styles.rootIcon}><Target size={17} /></span>
+                  <div className={styles.rootCopy}>
+                    <span>LEARNING ROUTE / مسیر اصلی</span>
+                    <strong>{path.title}</strong>
+                    <small>{fa(stats.activities)} گام آموزشی در این مسیر</small>
+                  </div>
+                  <div className={styles.rootProgress}>
+                    <strong>{fa(stats.percent)}٪</strong>
+                    <span>تکمیل مسیر</span>
+                  </div>
                 </div>
               </div>
               <div className={styles.treeBranches}>{renderNode(path, null)}</div>

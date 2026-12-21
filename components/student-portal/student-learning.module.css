@@ -79,7 +79,7 @@
 .tree{padding-inline-start:22px}
 .tree:before{inset-inline-start:7px;width:1px;background:linear-gradient(180deg,color-mix(in srgb,var(--path-accent) 72%,transparent),color-mix(in srgb,var(--path-accent) 18%,transparent));box-shadow:none}
 .treeRoot{position:relative;display:flex;align-items:center;gap:9px;min-width:0;margin:0 0 8px;padding:9px 11px;border:1px solid color-mix(in srgb,var(--path-accent) 30%,var(--border));border-radius:10px;background:color-mix(in srgb,var(--path-accent) 5%,var(--card));box-shadow:none}
-.treeRoot:after{inset-inline-start:-15px;width:15px;height:1px;background:color-mix(in srgb,var(--path-accent) 55%,var(--border));box-shadow:none}
+.treeRoot:after{content:"";position:absolute;top:50%;inset-inline-start:-15px;width:15px;height:1px;background:color-mix(in srgb,var(--path-accent) 55%,var(--border));box-shadow:none}
 .rootIcon{width:27px;height:27px;flex:0 0 27px;border-radius:8px;box-shadow:none}
 .rootCopy{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px}
 .rootCopy>span{font-size:7px;letter-spacing:1px;color:var(--path-accent)}

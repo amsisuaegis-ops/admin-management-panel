@@ -182,19 +182,6 @@
   min-width: 0;
   padding-inline-start: 25px;
 }
-.tree::before {
-  position: absolute;
-  inset-block: 10px 12px;
-  inset-inline-start: 8px;
-  width: 1px;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--path-accent) 75%, transparent),
-    color-mix(in srgb, var(--tree-cyan) 35%, transparent) 70%,
-    transparent
-  );
-  content: "";
-}
 .treeRoot {
   position: relative;
   min-width: 0;
@@ -238,12 +225,12 @@
   min-width: 0;
   gap: 2px;
 }
-.treeBranches::before {
+.treeBranches[data-multiple="true"]::before {
   position: absolute;
   inset-block: 8px 12px;
-  inset-inline-start: -12px;
+  inset-inline-start: -22px;
   width: 1px;
-  background: color-mix(in srgb, var(--path-accent) 48%, transparent);
+  background: color-mix(in srgb, var(--path-accent) 58%, transparent);
   content: "";
   pointer-events: none;
 }
@@ -269,10 +256,19 @@
   transform: translateY(-50%);
   white-space: nowrap;
 }
-.treeBranches > .treeNode:last-child::before,
-.children > .treeNode:last-child::before {
+.treeNode[data-last="true"]::before {
   color: var(--tree-cyan);
   content: "└──";
+}
+.treeNode[data-last="false"]::after {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-block-end: 0;
+  inset-inline-start: -22px;
+  width: 1px;
+  background: color-mix(in srgb, var(--path-accent) 58%, transparent);
+  content: "";
+  pointer-events: none;
 }
 .group {
   min-width: 0;
@@ -350,30 +346,24 @@
   margin: 3px 7px 2px 0;
   padding: 3px 18px 3px 0;
 }
-.children::before {
+.children[data-multiple="true"]::before {
   position: absolute;
   inset-block: 2px 8px;
-  inset-inline-start: 0;
+  inset-inline-start: -18px;
   width: 1px;
-  background: color-mix(in srgb, var(--tree-cyan) 48%, transparent);
+  background: color-mix(in srgb, var(--path-accent) 52%, transparent);
   content: "";
 }
 .children > .treeNode::before {
   inset-inline-start: -18px;
   width: 16px;
+  color: color-mix(in srgb, var(--path-accent) 88%, var(--tree-cyan));
+}
+.children > .treeNode[data-last="true"]::before {
   color: var(--tree-cyan);
 }
-.children .children::before {
-  background: color-mix(in srgb, var(--tree-green) 48%, transparent);
-}
-.children .children > .treeNode::before {
-  color: var(--tree-green);
-}
-.children .children .children::before {
-  background: color-mix(in srgb, var(--tree-violet) 48%, transparent);
-}
-.children .children .children > .treeNode::before {
-  color: var(--tree-violet);
+.children > .treeNode[data-last="false"]::after {
+  inset-inline-start: -18px;
 }
 .completed {
   --activity-state: var(--tree-green);
@@ -557,16 +547,16 @@
   .tree {
     padding-inline-start: 21px;
   }
-  .tree::before {
-    inset-inline-start: 7px;
-  }
-  .treeBranches::before {
-    inset-inline-start: -10px;
-  }
   .treeBranches > .treeNode::before {
     inset-inline-start: -20px;
     width: 18px;
     font-size: 8px;
+  }
+  .treeBranches[data-multiple="true"]::before {
+    inset-inline-start: -20px;
+  }
+  .treeBranches > .treeNode[data-last="false"]::after {
+    inset-inline-start: -20px;
   }
   .children {
     padding-inline-end: 14px;
@@ -575,6 +565,10 @@
     inset-inline-start: -14px;
     width: 13px;
     font-size: 8px;
+  }
+  .children[data-multiple="true"]::before,
+  .children > .treeNode[data-last="false"]::after {
+    inset-inline-start: -14px;
   }
   .activity {
     gap: 6px;
@@ -608,6 +602,10 @@
     width: 15px;
     font-size: 7px;
   }
+  .treeBranches[data-multiple="true"]::before,
+  .treeBranches > .treeNode[data-last="false"]::after {
+    inset-inline-start: -17px;
+  }
   .children {
     padding-inline-end: 11px;
   }
@@ -615,6 +613,10 @@
     inset-inline-start: -12px;
     width: 10px;
     font-size: 7px;
+  }
+  .children[data-multiple="true"]::before,
+  .children > .treeNode[data-last="false"]::after {
+    inset-inline-start: -12px;
   }
   .activity {
     gap: 5px;

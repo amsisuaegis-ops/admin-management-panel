@@ -97,19 +97,17 @@ export async function createLearningPath(formData: FormData): Promise<Result> {
 export async function updateLearningPathStatus(pathId: string, status: "published" | "archived"): Promise<Result> {
   if (!uuid.test(pathId) || !["published", "archived"].includes(status)) return { error: "اطلاعات مسیر معتبر نیست." };
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return { error: "ابتدا وارد حساب کاربری شوید." };
-  const { data: allowed, error: permissionError } = await supabase.rpc("has_permission", { required_permission: "learning_paths.update" });
-  if (permissionError || allowed !== true) return { error: "دسترسی ویرایش مسیر را ندارید." };
-  const db = supabase as unknown as SupabaseClient;
-  const { data: path, error: pathError } = await db.from("learning_paths").select("id,student_id").eq("id", pathId).maybeSingle();
-  if (pathError || !path) return { error: "مسیر یادگیری پیدا نشد یا دسترسی لازم را ندارید." };
-  if (status === "published") {
-    const { data: student, error: studentError } = await db.from("students").select("auth_user_id,status").eq("id", path.student_id).maybeSingle();
-    if (studentError || !student || student.status !== "active" || !student.auth_user_id) return { error: "برای انتشار مسیر، هنرجو باید حساب فعال داشته باشد." };
+  const { data: auth, error: authError } = await supabase.auth.getUser();
+  if (authError || !auth.user) return { error: "ابتدا وارد حساب کاربری شوید." };
+  const { data, error } = await supabase.rpc("update_learning_path_status", {
+    p_path_id: pathId,
+    p_status: status
+  });
+  if (error || data !== true) {
+    if (error?.message.includes("student_not_ready")) return { error: "برای انتشار مسیر، حساب هنرجو باید فعال باشد." };
+    if (error?.message.includes("not_authorized")) return { error: "دسترسی ویرایش مسیر را ندارید." };
+    return { error: "به‌روزرسانی وضعیت مسیر انجام نشد." };
   }
-  const { data, error } = await db.from("learning_paths").update({ status }).eq("id", pathId).select("id").maybeSingle();
-  if (error || !data) return { error: "به‌روزرسانی وضعیت مسیر انجام نشد." };
   revalidatePath("/learning-paths");
   revalidatePath("/my-learning");
   return { success: status === "published" ? "مسیر منتشر شد." : "مسیر بایگانی شد." };

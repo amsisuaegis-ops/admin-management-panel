@@ -34,6 +34,10 @@ describe("route authorization mapping", () => {
     });
   }
 
+  it("keeps nested demo student preview pages under dashboard.read", () => {
+    assert.equal(getRequiredPermission("/student-preview/learning"), "dashboard.read");
+  });
+
   for (const path of [
     "/unknown",
     "/students-archive",

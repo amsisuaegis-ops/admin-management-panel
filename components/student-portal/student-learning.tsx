@@ -46,7 +46,8 @@ export default function StudentLearning({ paths }: { paths: Path[] }) {
     setError("");
     setPendingId(node.id);
     startTransition(async()=>{
-      const result=await setLearningPathProgress({nodeId:node.id,completed:next.is_completed,completedCount:next.completed_count});
+      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+      const result=await setLearningPathProgress({nodeId:node.id,completed:next.is_completed,completedCount:next.completed_count,timezone});
       setPendingId("");
       if(!result.success){setError(result.error ?? "ذخیره پیشرفت انجام نشد.");return;}
       setProgressByPath(current=>({...current,[pathId]:{...current[pathId],[node.id]:next}}));

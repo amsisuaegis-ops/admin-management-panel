@@ -47,12 +47,15 @@ export default function NumericStepper({
     onChangeRef.current = onChange;
   }, [onChange]);
 
+  const activeValue = open ? wheelValue : current;
+  const activeIndex = Math.min(stepCount, Math.max(0, Math.round((activeValue - minimum) / step)));
+
   useLayoutEffect(() => {
     if (!open) return;
     valueRef.current = wheelValue;
     const list = listRef.current;
     if (list) list.scrollTop = Math.round((wheelValue - minimum) / step) * ROW_HEIGHT;
-  }, [open, minimum, step, wheelValue]);
+  }, [open, minimum, step]);
 
   const commitIndex = useCallback((index: number) => {
     const safeIndex = Math.min(stepCount, Math.max(0, index));
@@ -83,10 +86,10 @@ export default function NumericStepper({
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     let nextIndex: number | null = null;
-    if (event.key === "ArrowDown") nextIndex = currentIndex + 1;
-    else if (event.key === "ArrowUp") nextIndex = currentIndex - 1;
-    else if (event.key === "PageDown") nextIndex = currentIndex + 5;
-    else if (event.key === "PageUp") nextIndex = currentIndex - 5;
+    if (event.key === "ArrowDown") nextIndex = activeIndex + 1;
+    else if (event.key === "ArrowUp") nextIndex = activeIndex - 1;
+    else if (event.key === "PageDown") nextIndex = activeIndex + 5;
+    else if (event.key === "PageUp") nextIndex = activeIndex - 5;
     else if (event.key === "Home") nextIndex = 0;
     else if (event.key === "End") nextIndex = stepCount;
     else if (event.key === "Enter" || event.key === "Escape") {
@@ -139,7 +142,7 @@ export default function NumericStepper({
             className="numeric-wheel-list"
             role="listbox"
             aria-label={label}
-            aria-activedescendant={`numeric-wheel-option-${id}-${currentIndex}`}
+            aria-activedescendant={`numeric-wheel-option-${id}-${activeIndex}`}
             tabIndex={0}
             onScroll={handleScroll}
             onKeyDown={handleKeyDown}
@@ -150,8 +153,8 @@ export default function NumericStepper({
                   id={`numeric-wheel-option-${id}-${index}`}
                   key={index}
                   role="option"
-                  aria-selected={index === currentIndex}
-                  className={`numeric-wheel-option ${index === currentIndex ? "is-current" : ""}`}
+                  aria-selected={index === activeIndex}
+                  className={`numeric-wheel-option ${index === activeIndex ? "is-current" : ""}`}
                   onClick={() => {
                     commitIndex(index);
                     if (listRef.current) listRef.current.scrollTop = index * ROW_HEIGHT;

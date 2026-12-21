@@ -1,4 +1,4 @@
-import { Activity, Bell, Blocks, BookOpen, Calendar, ClipboardList, Clock, Dumbbell, FileBarChart, FolderKanban, Image, LayoutDashboard, Megaphone, Send, Settings, ShieldCheck, ShoppingBag, Tag, Users, UserCog, Wallet } from "lucide-react";
+import { Activity, Bell, Blocks, BookOpen, BookOpenCheck, Calendar, ClipboardList, Clock, Dumbbell, FileBarChart, FolderKanban, Image, LayoutDashboard, Megaphone, Send, Settings, ShieldCheck, ShoppingBag, Tag, Users, UserCog, Wallet } from "lucide-react";
 
 export const navGroups = [
   { title: "نمای کلی", items: [{ label: "داشبورد", icon: LayoutDashboard }] },
@@ -7,7 +7,8 @@ export const navGroups = [
     { label: "ترم‌ها", icon: Calendar },
     { label: "کلاس‌ها و جلسات", icon: ClipboardList },
     { label: "سبک‌های ورزشی", icon: Dumbbell },
-    { label: "تمرین‌ها", icon: BookOpen }
+    { label: "تمرین‌ها", icon: BookOpen },
+    { label: "اهداف و مسیر یادگیری", icon: BookOpenCheck }
   ] },
   { title: "ثبت‌نام و مالی", items: [
     { label: "درخواست‌های ثبت‌نام", icon: FileBarChart },

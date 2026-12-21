@@ -158,3 +158,121 @@
  .terminalPrompt{font-size:8px;gap:4px}
  .rootBody{gap:7px}
 }
+
+
+/* Kali/ZSH tree connectors: terminal-style branch glyphs at every depth. */
+.treeBranches,
+.children{
+  position:relative;
+}
+.treeBranches:before{
+  content:"";
+  position:absolute;
+  inset-block:10px 12px;
+  inset-inline-start:-12px;
+  width:1px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--path-accent) 75%,transparent),color-mix(in srgb,var(--tree-cyan) 48%,transparent) 72%,color-mix(in srgb,var(--tree-green) 28%,transparent));
+  opacity:.8;
+  pointer-events:none;
+}
+.treeBranches>.treeNode:before,
+.children>.treeNode:before{
+  content:"├──";
+  position:absolute;
+  inset-inline-start:-23px;
+  top:13px;
+  width:22px;
+  height:16px;
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  direction:ltr;
+  white-space:nowrap;
+  overflow:visible;
+  color:color-mix(in srgb,var(--path-accent) 88%,var(--tree-cyan));
+  background:none;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  font:700 9px/1 ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  letter-spacing:-1.1px;
+  text-shadow:0 0 8px color-mix(in srgb,var(--path-accent) 38%,transparent);
+}
+.treeBranches>.treeNode:last-child:before,
+.children>.treeNode:last-child:before{
+  content:"└──";
+  color:var(--tree-cyan);
+}
+.treeBranches>.treeNode:after,
+.children>.treeNode:after{
+  display:none;
+}
+.children{
+  border-inline-start:0;
+  padding-inline-end:19px;
+}
+.children:before{
+  content:"";
+  display:block;
+  position:absolute;
+  inset-block:2px 10px;
+  inset-inline-start:0;
+  width:1px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--tree-cyan) 65%,transparent),color-mix(in srgb,var(--path-accent) 26%,transparent));
+  box-shadow:0 0 7px color-mix(in srgb,var(--tree-cyan) 16%,transparent);
+}
+.children>.treeNode:before{
+  inset-inline-start:-19px;
+  width:18px;
+  top:50%;
+  height:15px;
+  transform:translateY(-50%);
+}
+.children .children:before{
+  background:linear-gradient(180deg,color-mix(in srgb,var(--tree-green) 62%,transparent),color-mix(in srgb,var(--tree-cyan) 24%,transparent));
+}
+.children .children>.treeNode:before{
+  color:var(--tree-green);
+}
+.children .children .children:before{
+  background:linear-gradient(180deg,color-mix(in srgb,var(--tree-violet) 62%,transparent),color-mix(in srgb,var(--tree-green) 24%,transparent));
+}
+.children .children .children>.treeNode:before{
+  color:var(--tree-violet);
+}
+.treeRoot{
+  border-color:color-mix(in srgb,var(--path-accent) 42%,var(--border));
+  background:linear-gradient(105deg,color-mix(in srgb,var(--path-accent) 8%,var(--card)),var(--card) 68%);
+}
+.treeRoot:after{
+  content:"┌──";
+  top:calc(50% + 7px);
+  inset-inline-start:-22px;
+  width:21px;
+  height:16px;
+  display:flex;
+  align-items:center;
+  direction:ltr;
+  color:var(--path-accent);
+  background:none;
+  font:700 9px/1 ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  letter-spacing:-1px;
+  text-shadow:0 0 8px color-mix(in srgb,var(--path-accent) 35%,transparent);
+}
+.group[open]>.groupSummary{
+  border-inline-start:2px solid var(--path-accent);
+  background:linear-gradient(100deg,color-mix(in srgb,var(--path-accent) 9%,var(--card)),var(--card) 72%);
+}
+@media(max-width:640px){
+  .treeBranches:before{inset-inline-start:-10px}
+  .treeBranches>.treeNode:before{inset-inline-start:-19px;width:18px;font-size:8px}
+  .children{padding-inline-end:15px}
+  .children:before{inset-inline-start:0}
+  .children>.treeNode:before{inset-inline-start:-15px;width:14px;font-size:8px}
+  .treeRoot:after{inset-inline-start:-19px;width:18px;font-size:8px}
+}
+@media(max-width:380px){
+  .treeBranches>.treeNode:before{inset-inline-start:-17px;width:16px;font-size:7px}
+  .children>.treeNode:before{inset-inline-start:-13px;width:12px;font-size:7px}
+  .children{padding-inline-end:12px}
+}

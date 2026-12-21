@@ -11,11 +11,12 @@ export async function setLearningPathProgress(input: {
   completed: boolean;
   completedCount: number;
   note?: string;
+  timezone?: string;
 }): Promise<Result> {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(input.nodeId)) {
     return { success: false, error: "شناسه فعالیت معتبر نیست." };
   }
-  if (typeof input.completed !== "boolean" || !Number.isInteger(input.completedCount) || input.completedCount < 0 || input.completedCount > 10000 || (input.note?.length ?? 0) > 500) {
+  if (typeof input.completed !== "boolean" || !Number.isInteger(input.completedCount) || input.completedCount < 0 || input.completedCount > 10000 || (input.note?.length ?? 0) > 500 || (input.timezone?.length ?? 0) > 100) {
     return { success: false, error: "مقدار پیشرفت معتبر نیست." };
   }
 
@@ -28,12 +29,14 @@ export async function setLearningPathProgress(input: {
     p_node_id: input.nodeId,
     p_is_completed: input.completed,
     p_completed_count: input.completedCount,
-    p_student_note: input.note?.trim() || null
+    p_student_note: input.note?.trim() || null,
+    p_timezone: input.timezone || "UTC"
   });
   if (error) {
     if (error.message.includes("learning_activity_not_available")) return { success: false, error: "این فعالیت در مسیر فعال حساب شما وجود ندارد." };
     if (error.message.includes("learning_path_not_active_today")) return { success: false, error: "این مسیر خارج از بازه زمانی تعیین‌شده است." };
     if (error.message.includes("progress_exceeds_target")) return { success: false, error: "مقدار واردشده از هدف فعالیت بیشتر است." };
+    if (error.message.includes("invalid_timezone")) return { success: false, error: "منطقه زمانی دستگاه معتبر نیست." };
     return { success: false, error: "ذخیره پیشرفت انجام نشد. دوباره تلاش کنید." };
   }
 

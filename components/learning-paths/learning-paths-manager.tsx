@@ -90,7 +90,8 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage(""); setError("");
-    const formElement = event.currentTarget;\n    const formData = new FormData(formElement);
+    const formElement = event.currentTarget;
+    const formData = new FormData(formElement);
     formData.set("nodes_json", JSON.stringify(serializedNodes));
     startTransition(async () => {
       const result = await createLearningPath(formData);

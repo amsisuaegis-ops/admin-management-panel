@@ -44,19 +44,14 @@ Deno.serve(withSupabase({ auth: "none" }, async (request, ctx) => {
   const tokenHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
   const expiresAt = new Date(Date.now() + 30 * 60 * 1000).toISOString();
 
-  const { error: revokeError } = await ctx.supabaseAdmin.from("student_password_resets")
-    .update({ revoked_at: new Date().toISOString() })
-    .eq("student_id", studentId).is("consumed_at", null).is("revoked_at", null);
-  if (revokeError) return reply("ابطال لینک‌های قبلی انجام نشد؛ لینک جدید ساخته نشد.", 409);
-
-  const { error: insertError } = await ctx.supabaseAdmin.from("student_password_resets").insert({
-    student_id: studentId,
-    auth_user_id: student.auth_user_id,
-    token_hash: tokenHash,
-    created_by: authData.user.id,
-    expires_at: expiresAt
+  const { error: resetError } = await ctx.supabaseAdmin.rpc("create_student_password_reset", {
+    p_student_id: studentId,
+    p_auth_user_id: student.auth_user_id,
+    p_token_hash: tokenHash,
+    p_expires_at: expiresAt,
+    p_created_by: authData.user.id
   });
-  if (insertError) return reply("ثبت درخواست بازنشانی انجام نشد.", 409);
+  if (resetError) return reply("ثبت درخواست بازنشانی انجام نشد؛ وضعیت حساب را بررسی کنید.", 409);
 
   return reply("لینک بازنشانی ۳۰ دقیقه‌ای ساخته شد. لینک‌های قبلی باطل شدند.", 200, { token, expiresAt });
 }));

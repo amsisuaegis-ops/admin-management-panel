@@ -74,3 +74,29 @@
 @media(max-width:640px){.page{padding-inline-start:27px;gap:14px}.page:before{inset-inline-start:10px}.pathCard,.empty{padding:14px;border-radius:15px}.pathHeader{gap:10px}.pathIcon{width:36px;height:36px;flex-basis:36px}.stats{gap:6px}.stats>div{padding:9px 8px}.treeHeading{align-items:flex-start;flex-direction:column;gap:5px;margin-top:20px}.treeHeading>span{text-align:start}.tree{padding-inline-start:19px}.tree:before{inset-inline-start:6px}.treeNode:before{inset-inline-start:-13px;width:13px}.treeNode:after{inset-inline-start:-17px;width:6px;height:6px}.groupSummary{min-height:44px;padding:8px}.children{margin-inline-start:8px;padding-inline-start:15px}.children>.treeNode:before{inset-inline-start:-16px;width:16px}.children>.treeNode:after{inset-inline-start:-20px}.activity{gap:7px;padding:8px}.activityIcon{width:25px;height:25px;flex-basis:25px}.activityHeading strong{font-size:10px}.previewState{font-size:8px;padding:5px 6px}.checkButton{min-width:62px;padding:7px 5px;font-size:8px}.countControls{gap:3px}.countControls button{width:24px;height:24px}}
 @media(max-width:380px){.page{padding-inline-start:23px}.tree{padding-inline-start:16px}.treeNode:before{inset-inline-start:-11px;width:11px}.treeNode:after{inset-inline-start:-15px}.activity{gap:5px;padding:7px}.activityIcon{width:22px;height:22px;flex-basis:22px}.previewState{padding:4px}.activityHeading{gap:5px}.typeLabel{padding:2px 5px}}
 @media(prefers-reduced-motion:reduce){.groupSummary,.activity,.progressTrack i,.countTrack i,.chevron{transition:none}}
+
+
+/* Course root and numbered hierarchy */
+.tree{gap:0}
+.treeRoot{position:relative;z-index:1;display:flex;align-items:center;gap:11px;min-width:0;margin:2px 0 13px;padding:12px 13px;border:1px solid color-mix(in srgb,var(--path-accent) 42%,var(--border));border-radius:14px;background:linear-gradient(110deg,color-mix(in srgb,var(--path-accent) 13%,var(--card)),var(--card) 72%);box-shadow:0 0 22px var(--path-glow),inset 0 1px rgba(255,255,255,.045)}
+.treeRoot:after{content:"";position:absolute;inset-inline-start:-16px;top:50%;width:16px;height:1px;background:var(--rail);box-shadow:0 0 8px var(--path-glow)}
+.rootIcon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:10px;color:var(--path-accent);background:var(--path-glow);border:1px solid color-mix(in srgb,var(--path-accent) 42%,transparent);box-shadow:0 0 13px var(--path-glow)}
+.rootCopy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.rootCopy>span{font-size:7px;letter-spacing:1.2px;font-weight:850;color:var(--path-accent)}
+.rootCopy strong{font-size:11px;line-height:1.6;overflow-wrap:anywhere}
+.rootCopy small{font-size:8px;color:var(--muted-foreground)}
+.rootProgress{display:flex;flex:0 0 auto;flex-direction:column;align-items:center;gap:1px;padding-inline-start:12px;border-inline-start:1px solid var(--border)}
+.rootProgress strong{font-size:15px;line-height:1.4;color:var(--path-accent);font-variant-numeric:tabular-nums}
+.rootProgress span{font-size:7px;color:var(--muted-foreground)}
+.treeBranches{position:relative;display:grid;gap:0;min-width:0}
+.groupNumber,.activityNumber{display:grid;place-items:center;flex:0 0 23px;width:23px;height:23px;border-radius:8px;font-size:9px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--path-accent);border:1px solid color-mix(in srgb,var(--path-accent) 38%,transparent);background:var(--path-glow);box-shadow:inset 0 0 9px var(--path-glow)}
+.groupSummary{border-radius:10px}
+.groupGlyph{width:27px;height:27px;flex-basis:27px}
+.activityNumber{width:21px;height:21px;flex-basis:21px;border-radius:7px;font-size:8px;background:color-mix(in srgb,var(--path-accent) 7%,var(--card))}
+.activity{border-radius:10px}
+.activity:hover .activityNumber{background:var(--path-glow);box-shadow:0 0 10px var(--path-glow)}
+.group[open]>.groupSummary{border-bottom-color:color-mix(in srgb,var(--path-accent) 38%,var(--border))}
+.group[open]>.children{animation:treeReveal .22s ease-out both}
+@keyframes treeReveal{from{opacity:.55;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:640px){.treeRoot{gap:8px;padding:10px}.rootIcon{width:30px;height:30px;flex-basis:30px}.rootCopy strong{font-size:10px}.rootProgress{padding-inline-start:8px}.groupNumber{width:21px;height:21px;flex-basis:21px}.activityNumber{width:19px;height:19px;flex-basis:19px}}
+@media(prefers-reduced-motion:reduce){.group[open]>.children{animation:none}}

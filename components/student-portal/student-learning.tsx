@@ -58,7 +58,7 @@ export default function StudentLearning({ paths, readOnly = false }: { paths: Pa
   function renderNode(path:Path,parentId:string|null,depth=0):ReactNode {
     const children=(path.learning_path_nodes ?? []).filter(node=>node.parent_id===parentId).sort((a,b)=>a.position-b.position);
     if(!children.length)return null;
-    return children.map(node=>{
+    return children.map((node,nodeIndex)=>{
       const descendants=(path.learning_path_nodes ?? []).filter(item=>item.parent_id===node.id);
       const state=progressByPath[path.id]?.[node.id] ?? {is_completed:false,completed_count:0};
       const isGroup=groups.includes(node.node_type) || descendants.length>0;
@@ -71,6 +71,7 @@ export default function StudentLearning({ paths, readOnly = false }: { paths: Pa
         return <div className={styles.treeNode} key={node.id}>
           <details className={styles.group} open={depth===0}>
             <summary className={styles.groupSummary} style={{paddingInlineStart:depth*14}}>
+              <span className={styles.groupNumber}>{fa(nodeIndex + 1)}</span>
               <span className={styles.groupGlyph}><BookOpen size={15}/></span>
               <span className={styles.groupTitle}>{node.title}</span>
               <span className={styles.groupCount}>{fa(finished)} / {fa(leafNodes.length)}</span>
@@ -85,6 +86,7 @@ export default function StudentLearning({ paths, readOnly = false }: { paths: Pa
       const busy=pending && pendingId===node.id;
       return <div className={styles.treeNode} key={node.id}>
         <article className={`${styles.activity} ${state.is_completed?styles.completed:""}`}>
+          <span className={styles.activityNumber}>{fa(nodeIndex + 1)}</span>
           <div className={styles.activityIcon}>{state.is_completed?<Check size={15}/>:<Circle size={14}/>}</div>
           <div className={styles.activityMain}>
             <div className={styles.activityHeading}><span className={styles.typeLabel}>{labels[node.node_type] ?? "فعالیت"}</span><strong>{node.title}</strong></div>
@@ -130,7 +132,21 @@ export default function StudentLearning({ paths, readOnly = false }: { paths: Pa
         <div className={styles.progressTrack} role="progressbar" aria-label={`پیشرفت ${path.title}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={stats.percent}><i style={{width:`${stats.percent}%`}}/></div>
         {(path.starts_on||path.ends_on)&&<div className={styles.dates}>{path.starts_on&&<span>شروع: {dateLabel(path.starts_on)}</span>}{path.ends_on&&<span className={styles.deadline}>پایان دوره: <strong>{dateLabel(path.ends_on)}</strong></span>}</div>}
         <div className={styles.treeHeading}><div><span className={styles.treeKicker}>ROADMAP STRUCTURE</span><h3>نقشه درختی مسیر</h3></div><span>{readOnly ? "پیش‌نمایش مدیریتی · فقط مشاهده" : "هر گره، یک فعالیت مستقل"}</span></div>
-        <div className={styles.tree}>{renderNode(path,null)}</div>
+        <div className={styles.tree}>
+          <div className={styles.treeRoot}>
+            <span className={styles.rootIcon}><Target size={17}/></span>
+            <div className={styles.rootCopy}>
+              <span>LEARNING ROUTE / مسیر اصلی</span>
+              <strong>{path.title}</strong>
+              <small>{fa(stats.activities)} گام آموزشی در این مسیر</small>
+            </div>
+            <div className={styles.rootProgress}>
+              <strong>{fa(stats.percent)}٪</strong>
+              <span>تکمیل مسیر</span>
+            </div>
+          </div>
+          <div className={styles.treeBranches}>{renderNode(path,null)}</div>
+        </div>
       </section>;
     }):<section className={styles.empty}><BookOpen size={30}/><h2>هنوز هدفی برای شما تعریف نشده است</h2><p>پس از اختصاص و انتشار هدف توسط مدیریت، مسیر یادگیری شما در این صفحه نمایش داده می‌شود.</p></section>}
   </div>;

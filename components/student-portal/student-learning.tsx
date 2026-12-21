@@ -33,7 +33,7 @@ function buildInitial(nodes: Node[]) {
   return state;
 }
 
-export default function StudentLearning({ paths }: { paths: Path[] }) {
+export default function StudentLearning({ paths, readOnly = false }: { paths: Path[]; readOnly?: boolean }) {
   const router = useRouter();
   const [progressByPath,setProgressByPath] = useState<Record<string,Record<string,Progress>>>(() =>
     Object.fromEntries(paths.map(path=>[path.id,buildInitial(path.learning_path_nodes ?? [])]))
@@ -89,7 +89,7 @@ export default function StudentLearning({ paths }: { paths: Path[] }) {
           <div className={styles.activityMeta}>{node.estimated_minutes ? <span><Clock3 size={11}/>{fa(node.estimated_minutes)} دقیقه</span>:null}{isCount?<span>{fa(state.completed_count)} از {fa(node.target_count ?? 0)} {node.unit_label}</span>:null}</div>
           {isCount && <div className={styles.countTrack}><i style={{width:`${Math.min(100,(state.completed_count/(node.target_count||1))*100)}%`}}/></div>}
         </div>
-        {isCount ? <div className={styles.countControls}>
+        {readOnly ? <span className={styles.previewState}>{state.is_completed ? "تکمیل‌شده" : "در انتظار"}</span> : isCount ? <div className={styles.countControls}>
           <button type="button" disabled={busy||state.completed_count<=0} onClick={()=>update(path.id,node,{completed_count:Math.max(0,state.completed_count-1),is_completed:false})} aria-label="کاهش پیشرفت"><Minus size={14}/></button>
           <span>{fa(state.completed_count)}</span>
           <button type="button" disabled={busy||state.completed_count>=(node.target_count??0)} onClick={()=>update(path.id,node,{completed_count:Math.min(node.target_count??0,state.completed_count+1),is_completed:state.completed_count+1>=(node.target_count??0)})} aria-label="افزایش پیشرفت"><Plus size={14}/></button>
@@ -125,7 +125,7 @@ export default function StudentLearning({ paths }: { paths: Path[] }) {
         </div>
         <div className={styles.progressTrack}><i style={{width:`${stats.percent}%`}}/></div>
         {(path.starts_on||path.ends_on)&&<div className={styles.dates}>{path.starts_on&&<span>شروع: {dateLabel(path.starts_on)}</span>}{path.ends_on&&<span className={styles.deadline}>پایان دوره: <strong>{dateLabel(path.ends_on)}</strong></span>}</div>}
-        <div className={styles.treeHeading}><h3>مسیر انجام کار</h3><span>برای هر فعالیت، وضعیت را ثبت کن</span></div>
+        <div className={styles.treeHeading}><h3>مسیر انجام کار</h3><span>{readOnly ? "پیش‌نمایش مدیریتی · فقط مشاهده" : "برای هر فعالیت، وضعیت را ثبت کن"}</span></div>
         <div className={styles.tree}>{renderNode(path,null)}</div>
       </section>;
     }):<section className={styles.empty}><BookOpen size={30}/><h2>هنوز هدفی برای شما تعریف نشده است</h2><p>پس از اختصاص و انتشار هدف توسط مدیریت، مسیر یادگیری شما در این صفحه نمایش داده می‌شود.</p></section>}

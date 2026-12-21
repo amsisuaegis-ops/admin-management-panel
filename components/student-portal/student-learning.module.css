@@ -7,8 +7,8 @@
 .roadmapHeading>svg{width:42px;height:42px;padding:10px;border:1px solid rgba(155,123,255,.28);border-radius:13px;background:linear-gradient(145deg,rgba(155,123,255,.15),rgba(82,217,244,.07));filter:drop-shadow(0 0 9px rgba(155,123,255,.22))}
 .pathCard,.empty{--path-accent:var(--tree-violet);--path-glow:rgba(155,123,255,.12);position:relative;min-width:0;padding:clamp(15px,2.5vw,24px);border:1px solid var(--border);border-radius:19px;background:linear-gradient(145deg,color-mix(in srgb,var(--card) 96%,var(--path-accent) 4%),var(--card) 65%);box-shadow:0 12px 34px rgba(0,0,0,.09),inset 0 1px rgba(255,255,255,.025);overflow:hidden}
 .pathCard:before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:2px;background:linear-gradient(180deg,var(--path-accent),transparent 82%);opacity:.8}
-.pathCard:nth-of-type(3){--path-accent:var(--tree-cyan);--path-glow:rgba(82,217,244,.12)}
-.pathCard:nth-of-type(4){--path-accent:var(--tree-green);--path-glow:rgba(77,224,165,.12)}
+.pathCard[data-path-index="1"]{--path-accent:var(--tree-cyan);--path-glow:rgba(82,217,244,.12)}
+.pathCard[data-path-index="2"]{--path-accent:var(--tree-green);--path-glow:rgba(77,224,165,.12)}
 .pathHeader{display:flex;align-items:flex-start;gap:13px}
 .pathIcon{width:42px;height:42px;flex:0 0 42px;border:1px solid color-mix(in srgb,var(--path-accent) 35%,transparent);border-radius:13px;background:var(--path-glow);color:var(--path-accent);display:grid;place-items:center;box-shadow:0 0 18px var(--path-glow)}
 .pathTitle{min-width:0}

@@ -97,16 +97,19 @@ export default function NumericStepper({
       if (!Number.isFinite(rowIndex)) continue;
       nextStyledRows.add(row);
       // Include fractional drag offset for truly continuous styling.
-      const distance = Math.abs((rowIndex - index) * ROW_HEIGHT + offset);
+      const signedDistance = (rowIndex - index) * ROW_HEIGHT + offset;
+      const distance = Math.abs(signedDistance);
       const progress = Math.min(1, distance / (ROW_HEIGHT * 4));
-      // Smoothstep provides a continuous, non-linear ramp with no threshold
-      // jump: every visual property is interpolated from the same distance.
+      // Smoothstep drives a continuous cylindrical roller profile: rows above
+      // and below the centre rotate away from the viewer instead of moving as
+      // a flat list. The centre remains face-on and perfectly readable.
       const eased = progress * progress * (3 - 2 * progress);
-      const scale = 1.12 - eased * 0.40;
-      const fontSize = 19 - eased * 8;
-      const fontWeight = 850 - eased * 300;
-      const opacity = 1 - eased * 0.82;
-      row.style.transform = `scale(${scale.toFixed(4)})`;
+      const rotation = Math.max(-66, Math.min(66, -signedDistance * 0.58));
+      const scale = 1.10 - eased * 0.34;
+      const fontSize = 17 - eased * 6;
+      const fontWeight = 800 - eased * 260;
+      const opacity = 1 - eased * 0.76;
+      row.style.transform = `perspective(260px) rotateX(${rotation.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
       row.style.fontSize = `${fontSize.toFixed(3)}px`;
       row.style.fontWeight = fontWeight.toFixed(1);
 

@@ -222,7 +222,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       {loadError && <div className="student-alert student-alert-error" role="alert">{loadError}</div>}
 
       {showBuilder && <section className={`panel ${styles.builder}`}>
-        <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><Target size={17}/></span><div><h2>ساخت مسیر یادگیری</h2><p>هنرجو و نام مسیر را وارد کنید؛ سپس ساختار را از ریشه تا فصل‌ها بسازید.</p></div></div><span className={styles.step}>مرحله ۱ از ۲</span></div>
+        <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><Target size={17}/></span><div><h2>ساخت مسیر یادگیری</h2><p>هنرجو و نام مسیر را وارد کنید؛ سپس ساختار را از ریشه تا فصل‌ها بسازید.</p></div></div></div>
         <form onSubmit={submit}>
           <div className={`${styles.formGrid} ${styles.basicFields}`}>
             <label>هنرجو<select name="student_id" required defaultValue=""><option value="" disabled>انتخاب هنرجو</option>{students.map(student => <option key={student.id} value={student.id}>{student.first_name} {student.last_name} — {student.student_code}{!student.auth_user_id ? " · بدون حساب فعال" : ""}</option>)}</select></label>

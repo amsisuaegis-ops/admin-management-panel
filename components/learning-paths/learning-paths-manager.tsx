@@ -242,7 +242,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
 
 
             {nodes.length ? (
-              <details className={styles.nodeEditor}><summary>ویرایش ساختار درختی <span>{fa(nodes.length)} مورد</span></summary><div className={styles.nodeList}>{renderDraftNodes()}</div></details>
+              <details open className={styles.nodeEditor}><summary>ساختار شما <span>{fa(nodes.length)} مورد</span></summary><div className={styles.nodeList}>{renderDraftNodes()}</div></details>
             ) : (
               <div className={styles.treeEmpty}><FolderTree size={20}/><strong>هنوز ساختاری نساخته‌اید</strong><span>از «ریشه» شروع کنید.</span></div>
             )}

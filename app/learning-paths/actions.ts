@@ -25,7 +25,7 @@ export async function createLearningPath(formData: FormData): Promise<Result> {
 
   if (!uuid.test(studentId)) return { error: "هنرجوی انتخاب‌شده معتبر نیست." };
   if (title.length < 2 || title.length > 160 || description.length > 2000) return { error: "عنوان یا توضیحات هدف معتبر نیست." };
-  if (!["academic", "skill", "personal", "professional"].includes(category)) return { error: "دسته‌بندی هدف معتبر نیست." };
+  if (!["academic", "skill", "personal", "professional", "language", "other"].includes(category)) return { error: "دسته‌بندی هدف معتبر نیست." };
   if (!["draft", "published"].includes(status)) return { error: "وضعیت انتشار معتبر نیست." };
   if (!validDate(startsOn) || !validDate(endsOn) || (startsOn && endsOn && endsOn < startsOn)) return { error: "بازه زمانی هدف معتبر نیست." };
   if (!Array.isArray(nodes) || nodes.length < 1 || nodes.length > 200) return { error: "مسیر باید حداقل یک و حداکثر ۲۰۰ سرفصل یا فعالیت داشته باشد." };

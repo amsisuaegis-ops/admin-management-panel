@@ -120,7 +120,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
 
         return (
           <div className={styles.treeNode} key={node.id} data-last={isLast ? "true" : "false"} data-depth={depth}>
-            <details className={styles.group} open={depth === 0}>
+            <details className={styles.group} open={depth <= 3}>
               <summary className={styles.groupSummary} style={{ paddingInlineStart: depth * 14 }}>
                 <span className={styles.groupNumber}>{fa(nodeIndex + 1)}</span>
                 <span className={styles.groupGlyph}><BookOpen size={15} /></span>

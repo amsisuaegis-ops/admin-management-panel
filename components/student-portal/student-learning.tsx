@@ -49,7 +49,7 @@ function renderPreviewTree(
         const isRoot = level === 1;
         const BranchIcon = isRoot ? GraduationCap : node.id === "network" ? Network : Terminal;
         return (
-          <li className={styles.previewNode} key={node.id} role="treeitem" aria-level={level} aria-expanded={hasChildren ? expanded : undefined}>
+          <li className={styles.previewNode} key={node.id} data-branch={node.id} role="treeitem" aria-level={level} aria-expanded={hasChildren ? expanded : undefined}>
             {hasChildren ? (
               <button
                 type="button"

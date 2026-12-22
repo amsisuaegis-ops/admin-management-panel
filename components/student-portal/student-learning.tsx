@@ -37,6 +37,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
   const router = useRouter();
   const [progressByPath, setProgressByPath] = useState<Record<string, Record<string, Progress>>>(() => buildProgress(paths, studentId));
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(() => new Set());
+  const rootNodeIds = useMemo(() => paths.flatMap(path => (path.learning_path_nodes ?? []).filter(node => node.parent_id === null).map(node => node.id)), [paths]);
   const [pendingId, setPendingId] = useState("");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
@@ -256,65 +257,36 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
 
   return (
     <div className={styles.page}>
+      <div className={styles.roadmapHeading}>
+        <div>
+          <span>LEARNING PLAN</span>
+          <h2>Course Roadmap</h2>
+          <p>دوره‌ها و قسمت‌های ویدیویی در یک ساختار درختی یکپارچه</p>
+        </div>
+        <BookOpen size={21} />
+      </div>
       {error && <div className={styles.error} role="alert">{error}</div>}
       {paths.length ? (
         <section className={styles.pathCard} data-unified-roadmap="true">
-          <div className={styles.mapOrigin}>
-            <strong>مسیر یادگیری</strong>
-            <span>{fa(roadmapStats.done)} از {fa(roadmapStats.total)} واحد</span>
-            <div className={styles.mapProgress} role="progressbar" aria-label="پیشرفت مسیر یادگیری" aria-valuemin={0} aria-valuemax={100} aria-valuenow={roadmapPercent}>
-              <i style={{ width: `${roadmapPercent}%` }} />
-            </div>
+          <div className={styles.stats}>
+            <div><strong>{fa(roadmapPercent)}٪</strong><span>پیشرفت کل</span></div>
+            <div><strong>{fa(roadmapStats.done)} / {fa(roadmapStats.total)}</strong><span>واحد تکمیل‌شده</span></div>
+          </div>
+          <div className={styles.progressTrack} role="progressbar" aria-label="پیشرفت کل مسیر یادگیری" aria-valuemin={0} aria-valuemax={100} aria-valuenow={roadmapPercent}>
+            <i style={{ width: `${roadmapPercent}%` }} />
+          </div>
+          <div className={styles.treeHeading}>
+            <h3>دوره‌ها</h3>
+            <span>{fa(paths.reduce((sum, path) => sum + (path.learning_path_nodes ?? []).filter(node => node.parent_id === null).length, 0))} دوره اصلی</span>
+          </div>
+          <div className={styles.treeTools}>
+            <span>{fa(roadmapStats.activities)} واحد آموزشی</span>
+            <button type="button" onClick={() => setExpandedNodes(new Set())} disabled={expandedNodes.size === 0}>جمع‌کردن همه</button>
+            <button type="button" onClick={() => setExpandedNodes(new Set(rootNodeIds))} disabled={rootNodeIds.length === 0 || rootNodeIds.every(id => expandedNodes.has(id))}>نمایش دوره‌ها</button>
           </div>
           <div className={styles.tree}>
-            <div className={styles.treeBranches} data-multiple={paths.length > 1 ? "true" : "false"}>
-              {paths.map((path, pathIndex) => {
-                const pathKey = `path:${path.id}`;
-                const expanded = expandedNodes.has(pathKey);
-                const stats = pathStats[path.id] ?? { total: 0, done: 0, activities: 0 };
-                const unitLabel = (path.learning_path_nodes ?? []).some(node => node.node_type === "video") ? "ویدئو" : "واحد";
-                const rootCount = (path.learning_path_nodes ?? []).filter(node => node.parent_id === null).length;
-
-                return (
-                  <div
-                    className={styles.treeNode}
-                    key={path.id}
-                    data-last={pathIndex === paths.length - 1 ? "true" : "false"}
-                    data-depth="0"
-                    data-path-index={pathIndex}
-                  >
-                    <div className={styles.group} data-open={expanded ? "true" : "false"}>
-                      <button
-                        type="button"
-                        className={`${styles.groupSummary} ${styles.courseSummary}`}
-                        aria-expanded={expanded}
-                        onClick={() => setExpandedNodes(current => {
-                          const next = new Set(current);
-                          if (next.has(pathKey)) next.delete(pathKey);
-                          else next.add(pathKey);
-                          return next;
-                        })}
-                      >
-                        <span className={styles.groupGlyph}><BookOpen size={17} /></span>
-                        <span className={styles.courseIdentity}>
-                          <span>دوره آموزشی</span>
-                          <strong>{path.title}</strong>
-                        </span>
-                        <span className={styles.courseProgress}>
-                          <strong>{fa(stats.done)} / {fa(stats.total)}</strong>
-                          <span>{unitLabel}</span>
-                        </span>
-                        <ChevronDown size={16} className={styles.chevron} />
-                      </button>
-                      {expanded && (
-                        <div className={styles.children} data-multiple={rootCount > 1 ? "true" : "false"}>
-                          {renderNode(path, null, 1)}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
+            <div className={styles.treeBranches} data-multiple="true">
+              {paths.map(path => renderNode(path, null, 0))}
             </div>
           </div>
         </section>

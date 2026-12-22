@@ -542,7 +542,7 @@
   .treeBranches[data-multiple="true"]::before {
     inset-inline-start: -20px;
   }
-  .treeBranches > .children {
+  .children {
     padding-inline-end: 14px;
   }
   .children > .treeNode::before {
@@ -551,7 +551,9 @@
     font-size: 8px;
   }
   .children[data-multiple="true"]::before {
-.children > .activity {
+    inset-inline-start: -14px;
+  }
+  .activity {
     gap: 6px;
     padding: 6px;
   }
@@ -583,8 +585,10 @@
     width: 15px;
     font-size: 7px;
   }
-  .treeBranches[data-multiple="true"]::before,
-  .treeBranches > .children {
+  .treeBranches[data-multiple="true"]::before {
+    inset-inline-start: -17px;
+  }
+  .children {
     padding-inline-end: 11px;
   }
   .children > .treeNode::before {
@@ -593,7 +597,9 @@
     font-size: 7px;
   }
   .children[data-multiple="true"]::before {
-.children > .activity {
+    inset-inline-start: -12px;
+  }
+  .activity {
     gap: 5px;
     padding: 5px;
   }

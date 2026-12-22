@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { BookOpenCheck, Plus, Trash2, FolderTree, Archive, Send, ChevronDown, Target } from "lucide-react";
+import { BookOpenCheck, Plus, Trash2, FolderTree, Archive, Send, ChevronDown, Target, Search, Layers3 } from "lucide-react";
 import { createLearningPath, updateLearningPathStatus } from "@/app/learning-paths/actions";
 import styles from "./learning-paths-manager.module.css";
 
@@ -59,6 +59,8 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
   const [generatedLabel, setGeneratedLabel] = useState("Chapter");
   const [generatedCount, setGeneratedCount] = useState("5");
   const [patternMessage, setPatternMessage] = useState("");
+  const [pathQuery, setPathQuery] = useState("");
+  const [pathStatusFilter, setPathStatusFilter] = useState("all");
 
   const groups = nodes.filter(node => groupTypes.includes(node.node_type));
   const selectedTypeIsGroup = groupTypes.includes(nodeType);
@@ -306,6 +308,16 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     });
   }
 
+  const filteredPaths = useMemo(() => paths.filter(path => {
+    const query = pathQuery.trim().toLocaleLowerCase();
+    const student = path.students ? `${path.students.first_name} ${path.students.last_name} ${path.students.student_code}` : "";
+    const matchesQuery = !query || `${path.title} ${student}`.toLocaleLowerCase().includes(query);
+    return matchesQuery && (pathStatusFilter === "all" || path.status === pathStatusFilter);
+  }), [paths, pathQuery, pathStatusFilter]);
+  const publishedCount = paths.filter(path => path.status === "published").length;
+  const draftCount = paths.filter(path => path.status === "draft").length;
+  const archivedCount = paths.filter(path => path.status === "archived").length;
+
   return (
     <div className="content">
       <div className="module-heading">
@@ -366,8 +378,19 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       </section>
 
       <div className={styles.listHeading}><div><h2>مسیرهای تعریف‌شده</h2><p>پیشرفت هنرجویان و وضعیت انتشار</p></div><span>{fa(paths.length)} مسیر</span></div>
+      <div className={styles.overviewStrip}>
+        <div className={styles.overviewTile}><span>همه مسیرها</span><strong>{fa(paths.length)}</strong><small>تعریف‌شده در سامانه</small></div>
+        <div className={styles.overviewTile}><span>منتشرشده</span><strong>{fa(publishedCount)}</strong><small>قابل مشاهده برای هنرجو</small></div>
+        <div className={styles.overviewTile}><span>پیش‌نویس</span><strong>{fa(draftCount)}</strong><small>در انتظار انتشار</small></div>
+        <div className={styles.overviewTile}><span>بایگانی</span><strong>{fa(archivedCount)}</strong><small>مسیرهای غیرفعال</small></div>
+      </div>
+      <div className={styles.libraryToolbar}>
+        <label className={styles.searchBox}><Search size={16}/><input value={pathQuery} onChange={e=>setPathQuery(e.target.value)} placeholder="جست‌وجوی عنوان مسیر یا هنرجو..." aria-label="جست‌وجوی مسیرها"/></label>
+        <label className={styles.filterBox}><Layers3 size={15}/><select value={pathStatusFilter} onChange={e=>setPathStatusFilter(e.target.value)} aria-label="فیلتر وضعیت مسیر"><option value="all">همه وضعیت‌ها</option><option value="published">منتشرشده</option><option value="draft">پیش‌نویس</option><option value="archived">بایگانی‌شده</option></select></label>
+        <span className={styles.resultCount}>{fa(filteredPaths.length)} نتیجه</span>
+      </div>
       <div className={styles.pathGrid}>
-        {paths.map(path => {
+        {filteredPaths.map(path => {
           const progress = pathProgress(path.learning_path_nodes ?? [], path.student_id);
           return <article className={`panel ${styles.pathCard}`} key={path.id}>
             <div className={styles.pathTop}><span className={`${styles.status} ${path.status === "published" ? styles.published : path.status === "archived" ? styles.archived : styles.draft}`}>{path.status === "published" ? "منتشرشده" : path.status === "archived" ? "بایگانی‌شده" : "پیش‌نویس"}</span><span className={styles.category}>{({academic:"درسی",language:"زبان",skill:"مهارتی",professional:"شغلی",personal:"شخصی",other:"عمومی"} as Record<string,string>)[path.category] ?? "عمومی"}</span></div>
@@ -380,7 +403,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
             <div className={styles.pathActions}>{path.status === "draft" && <button type="button" className="button button-primary" disabled={pending} onClick={()=>changeStatus(path.id,"published")}><Send size={14}/> انتشار</button>}{path.status !== "archived" && <button type="button" className="button button-light" disabled={pending} onClick={()=>changeStatus(path.id,"archived")}><Archive size={14}/> بایگانی</button>}</div>
           </article>;
         })}
-        {!paths.length && <div className={`panel ${styles.emptyList}`}><BookOpenCheck size={25}/><strong>هنوز مسیری تعریف نشده است</strong><span>اولین هدف آموزشی یا مهارتی را از فرم بالا بسازید.</span></div>}
+        {!filteredPaths.length && <div className={`panel ${styles.emptyList}`}><BookOpenCheck size={25}/><strong>{paths.length ? "نتیجه‌ای پیدا نشد" : "هنوز مسیری تعریف نشده است"}</strong><span>{paths.length ? "عبارت جست‌وجو یا فیلتر وضعیت را تغییر دهید." : "اولین هدف آموزشی یا مهارتی را از فرم بالا بسازید."}</span></div>}
       </div>
     </div>
   );

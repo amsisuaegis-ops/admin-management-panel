@@ -20,20 +20,41 @@ type PreviewTreeNode = {
   title: string;
   eyebrow?: string;
   code?: string;
+  branch?: string;
   children?: PreviewTreeNode[];
 };
 
-const previewTree: PreviewTreeNode[] = [
-  {
-    id: "study",
-    title: "STUDY",
-    eyebrow: "LEARNING HUB",
-    children: [
-      { id: "network", title: "Network", eyebrow: "NETWORKING", children: [{ id: "e1", title: "e1", code: "E1" }] },
-      { id: "linux", title: "Linux", eyebrow: "SYSTEMS", children: [{ id: "cha1", title: "cha1", code: "CHA1" }] }
-    ]
-  }
-];
+function buildPreviewTree(paths: Path[]): PreviewTreeNode[] {
+  return paths.map(path => {
+    const nodes = path.learning_path_nodes ?? [];
+    const buildChildren = (parentId: string | null, branch: string, ancestors = new Set<string>()): PreviewTreeNode[] =>
+      nodes
+        .filter(node => node.parent_id === parentId && !ancestors.has(node.id))
+        .sort((a, b) => a.position - b.position || a.title.localeCompare(b.title, "fa"))
+        .map((node, index) => {
+          const nextAncestors = new Set(ancestors);
+          nextAncestors.add(node.id);
+          const nodeBranch = parentId === null
+            ? (index === 0 ? "network" : index === 1 ? "linux" : branch)
+            : branch;
+          return {
+            id: node.id,
+            title: node.title,
+            eyebrow: node.node_type === "section" ? "LEARNING TRACK" : node.node_type === "chapter" ? "SUBJECT" : undefined,
+            branch: nodeBranch,
+            children: buildChildren(node.id, nodeBranch, nextAncestors)
+          };
+        });
+
+    return {
+      id: path.id,
+      title: path.title,
+      eyebrow: "LEARNING HUB",
+      branch: "study",
+      children: buildChildren(null, "network")
+    };
+  });
+}
 
 function renderPreviewTree(
   nodes: PreviewTreeNode[],
@@ -49,9 +70,9 @@ function renderPreviewTree(
         const hasChildren = Boolean(node.children?.length);
         const expanded = expandedNodes.has(node.id);
         const isRoot = level === 1;
-        const BranchIcon = isRoot ? GraduationCap : node.id === "network" ? Network : Terminal;
+        const BranchIcon = isRoot ? GraduationCap : node.branch === "network" ? Network : Terminal;
         return (
-          <li className={styles.previewNode} key={node.id} data-branch={node.id} role="treeitem" aria-level={level} aria-expanded={hasChildren ? expanded : undefined}>
+          <li className={styles.previewNode} key={node.id} data-branch={node.branch ?? node.id} role="treeitem" aria-level={level} aria-expanded={hasChildren ? expanded : undefined}>
             {hasChildren ? (
               <button
                 type="button"
@@ -117,9 +138,9 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
   const router = useRouter();
   const [progressByPath, setProgressByPath] = useState<Record<string, Record<string, Progress>>>(() => buildProgress(paths, studentId));
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(() => new Set());
-  const [expandedPreviewNodes, setExpandedPreviewNodes] = useState<Set<string>>(() => new Set(["study"]));
+  const [expandedPreviewNodes, setExpandedPreviewNodes] = useState<Set<string>>(() => new Set(paths.map(path => path.id)));
   const [checkedPreviewNodes, setCheckedPreviewNodes] = useState<Set<string>>(() => new Set());
-  const rootNodeIds = useMemo(() => paths.flatMap(path => (path.learning_path_nodes ?? []).filter(node => node.parent_id === null).map(node => node.id)), [paths]);
+  const rootNodeIds = useMemo(() => paths.flatMap(path => [path.id, ...(path.learning_path_nodes ?? []).filter(node => node.parent_id === null).map(node => node.id)]), [paths]);
   const [pendingId, setPendingId] = useState("");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
@@ -308,6 +329,34 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
     });
   }
 
+  function renderPathRoot(path: Path): ReactNode {
+    const expanded = expandedNodes.has(path.id);
+    const directChildren = (path.learning_path_nodes ?? []).filter(node => node.parent_id === null).length;
+    return (
+      <div className={styles.treeNode} key={path.id} data-last="true" data-depth={0}>
+        <div className={styles.group} data-open={expanded ? "true" : "false"} data-path-root="true">
+          <button
+            type="button"
+            className={styles.groupSummary}
+            aria-expanded={expanded}
+            onClick={() => setExpandedNodes(current => {
+              const next = new Set(current);
+              if (next.has(path.id)) next.delete(path.id);
+              else next.add(path.id);
+              return next;
+            })}
+          >
+            <span className={styles.groupGlyph}><GraduationCap size={16} /></span>
+            <span className={styles.groupTitle}>{path.title}</span>
+            <span className={styles.groupCount}>{fa(directChildren)} عنوان اصلی</span>
+            <ChevronDown size={15} className={styles.chevron} />
+          </button>
+          {expanded && <div className={styles.children}>{renderNode(path, null, 1)}</div>}
+        </div>
+      </div>
+    );
+  }
+
   const pathStats = useMemo(() => Object.fromEntries(paths.map(path => {
     const nodes = path.learning_path_nodes ?? [];
     const leaves = nodes.filter(node =>
@@ -342,7 +391,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
       <div className={styles.previewOnly}>
         <div className={styles.previewTree} role="tree" aria-label="مسیر یادگیری">
           {renderPreviewTree(
-            previewTree,
+            buildPreviewTree(paths),
             expandedPreviewNodes,
             id => setExpandedPreviewNodes(current => {
               const next = new Set(current);
@@ -368,7 +417,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
       <div className={styles.roadmapHeading}>
         <div>
           <span>LEARNING PLAN</span>
-          <h2>Course Roadmap</h2>
+          <h2>{paths.length === 1 ? paths[0].title : "مسیرهای یادگیری"}</h2>
           <p>دوره‌ها و قسمت‌های ویدیویی در یک ساختار درختی یکپارچه</p>
         </div>
         <BookOpen size={21} />
@@ -384,7 +433,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
             <i style={{ width: `${roadmapPercent}%` }} />
           </div>
           <div className={styles.treeHeading}>
-            <h3>دوره‌ها</h3>
+            <h3>ساختار مسیر</h3>
             <span>{fa(paths.reduce((sum, path) => sum + (path.learning_path_nodes ?? []).filter(node => node.parent_id === null).length, 0))} دوره اصلی</span>
           </div>
           <div className={styles.treeTools}>
@@ -394,7 +443,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
           </div>
           <div className={styles.tree}>
             <div className={styles.treeBranches} data-multiple="true">
-              {paths.map(path => renderNode(path, null, 0))}
+              {paths.map(path => renderPathRoot(path))}
             </div>
           </div>
         </section>

@@ -53,6 +53,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
   const [error, setError] = useState("");
   const [pathTitle, setPathTitle] = useState("");
   const [pathCategory, setPathCategory] = useState("academic");
+  const [templateType, setTemplateType] = useState<"study" | "language" | "blank">("study");
 
   const groups = nodes.filter(node => groupTypes.includes(node.node_type));
   const selectedTypeIsGroup = groupTypes.includes(nodeType);
@@ -65,7 +66,8 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     setParentId("");
   }
 
-  function loadCourseRoadmapTemplate() {
+  function loadSelectedTemplate() {
+    if (nodes.length > 0 && !window.confirm("بارگذاری الگو، ساختار فعلیِ ذخیره‌نشده را جایگزین می‌کند. ادامه می‌دهید؟")) return;
     const next: NodeDraft[] = [];
     const add = (title: string, node_type: string, parent_id: string | null = null, description = "") => {
       const group = groupTypes.includes(node_type);
@@ -78,21 +80,42 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       return item.id;
     };
 
-    const networking = add("NETWORKING", "section");
-    const network = add("Network", "chapter", networking);
-    add("e1", "video", network, "قسمت آموزشی Network");
-
-    const systems = add("SYSTEMS", "section");
-    const linux = add("Linux", "chapter", systems);
-    add("cha1", "video", linux, "قسمت آموزشی Linux");
+    let title = "مسیر جدید";
+    let category = "other";
+    if (templateType === "study") {
+      title = "STUDY";
+      category = "academic";
+      const networking = add("NETWORKING", "section");
+      const network = add("Network", "chapter", networking);
+      add("e1", "video", network, "قسمت آموزشی Network");
+      const systems = add("SYSTEMS", "section");
+      const linux = add("Linux", "chapter", systems);
+      add("cha1", "video", linux, "قسمت آموزشی Linux");
+    } else if (templateType === "language") {
+      title = "LANGUAGE";
+      category = "language";
+      const english = add("ENGLISH", "section");
+      const grammar = add("Grammar", "chapter", english);
+      add("Unit 1", "lesson", grammar, "درس اول؛ عنوان و توضیحات قابل ویرایش است.");
+      const vocabulary = add("Vocabulary", "chapter", english);
+      add("Unit 1", "lesson", vocabulary, "واژگان درس اول");
+      const speaking = add("SPEAKING", "section");
+      add("Daily Practice", "practice", speaking, "تمرین مکالمه روزانه");
+    } else {
+      add("موضوع اصلی", "section");
+    }
 
     setNodes(next);
-    setPathTitle("STUDY");
-    setPathCategory("academic");
+    setPathTitle(title);
+    setPathCategory(category);
     setNodeType("section");
     setParentId("");
     setCompletionMode("checkbox");
-    setMessage("ساختار پایه STUDY بارگذاری شد؛ عنوان‌ها و زیرعنوان‌ها قابل ویرایش و گسترش هستند.");
+    setMessage(templateType === "study"
+      ? "الگوی STUDY بارگذاری شد. عنوان مسیر، شاخه‌ها و قسمت‌ها را می‌توانید تغییر دهید."
+      : templateType === "language"
+        ? "الگوی زبان بارگذاری شد. نام زبان، دوره، فصل‌ها و فعالیت‌ها کاملاً قابل ویرایش‌اند."
+        : "ساختار خالی آماده شد. نام مسیر و عنوان اصلی را مطابق نیاز خود تغییر دهید.");
     setError("");
   }
 
@@ -115,10 +138,27 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     setNodes(current => current.map(node => node.id === id ? { ...node, ...patch } : node));
   }
 
+  function isDescendantOf(candidateId: string, ancestorId: string) {
+    let current = nodes.find(item => item.id === candidateId);
+    const visited = new Set<string>();
+    while (current?.parent_id) {
+      if (current.parent_id === ancestorId) return true;
+      if (visited.has(current.parent_id)) return false;
+      visited.add(current.parent_id);
+      current = nodes.find(item => item.id === current?.parent_id);
+    }
+    return false;
+  }
+
   function renderDraftNodes(parentId: string | null = null, ancestors = new Set<string>()): ReactNode {
     const children = nodes.filter(node => node.parent_id === parentId && !ancestors.has(node.id));
     return children.map((node, index) => {
-      const parent = nodes.find(item => item.id === node.parent_id);
+      const eligibleParents = nodes.filter(candidate =>
+        groupTypes.includes(candidate.node_type)
+        && nodes.indexOf(candidate) < nodes.indexOf(node)
+        && candidate.id !== node.id
+        && !isDescendantOf(candidate.id, node.id)
+      );
       const nextAncestors = new Set(ancestors);
       nextAncestors.add(node.id);
       return (
@@ -129,7 +169,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
             <span className={styles.nodeType}>{nodeTypes.find(t=>t.value===node.node_type)?.label}</span>
             <div className={styles.nodeFields}>
               <input aria-label="عنوان سرفصل یا فعالیت" value={node.title} onChange={e => updateNode(node.id,{title:e.target.value})} placeholder={node.node_type === "chapter" ? "مثلاً فصل اول: مبانی" : node.node_type === "video" ? "مثلاً قسمت ۱: معرفی شبکه" : "عنوان مورد"}/>
-              {parent && <small>زیرمجموعه: {parent.title || "فصل بدون عنوان"}</small>}
+              <label className={styles.nodeParent}>والد / محل اتصال<select aria-label={`والد مورد ${fa(nodes.indexOf(node)+1)}`} value={node.parent_id ?? ""} onChange={e=>updateNode(node.id,{parent_id:e.target.value || null})}><option value="" disabled={node.node_type !== "section"}>بدون والد — فقط عنوان اصلی</option>{eligibleParents.map(group=><option key={group.id} value={group.id}>{group.title || nodeTypes.find(t=>t.value===group.node_type)?.label}</option>)}</select></label>
               {!groupTypes.includes(node.node_type) && <div className={styles.nodeMeta}>
                 {node.completion_mode === "count" ? <><input type="number" min="1" max="10000" value={node.target_count} onChange={e=>updateNode(node.id,{target_count:e.target.value})} aria-label="تعداد هدف" placeholder="تعداد هدف"/><input value={node.unit_label} maxLength={40} onChange={e=>updateNode(node.id,{unit_label:e.target.value})} aria-label="واحد شمارش" placeholder="واحد؛ مثلاً ویدئو"/></> : <span>قابل تکمیل با تیک</span>}
                 <input type="number" min="1" max="100000" value={node.estimated_minutes} onChange={e=>updateNode(node.id,{estimated_minutes:e.target.value})} aria-label="زمان تخمینی به دقیقه" placeholder="دقیقه (اختیاری)"/>
@@ -224,12 +264,12 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       {loadError && <div className="student-alert student-alert-error" role="alert">{loadError}</div>}
 
       <section className={`panel ${styles.builder}`}>
-        <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><Target size={17}/></span><div><h2>تعریف مسیر جدید</h2><p>ابتدا هدف و بازه زمانی را مشخص کنید؛ سپس فصل‌ها و فعالیت‌ها را به ترتیب بسازید.</p></div></div><span className={styles.step}>۰۱ / تعریف</span></div>
+        <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><Target size={17}/></span><div><h2>تعریف مسیر جدید</h2><p>عنوان مسیر را آزادانه انتخاب کنید؛ سپس از الگوها شروع کنید یا ساختار اختصاصی خودتان را بسازید.</p></div></div><span className={styles.step}>۰۱ / تعریف</span></div>
         <form onSubmit={submit}>
           <div className={styles.formGrid}>
             <label>هنرجو *<select name="student_id" required defaultValue=""><option value="" disabled>انتخاب هنرجو</option>{students.map(student => <option key={student.id} value={student.id}>{student.first_name} {student.last_name} — {student.student_code}{!student.auth_user_id ? " · بدون حساب فعال" : ""}</option>)}</select></label>
-            <label>عنوان هدف *<input name="title" required minLength={2} maxLength={160} value={pathTitle} onChange={e => setPathTitle(e.target.value)} placeholder="مثلاً Course Roadmap"/></label>
-            <label>دسته‌بندی<select name="category" value={pathCategory} onChange={e => setPathCategory(e.target.value)}><option value="academic">هدف درسی</option><option value="skill">کسب مهارت</option><option value="professional">مهارت شغلی</option><option value="personal">دوره آموزشی</option></select></label>
+            <label>عنوان مسیر / ریشه درخت *<input name="title" required minLength={2} maxLength={160} value={pathTitle} onChange={e => setPathTitle(e.target.value)} placeholder="مثلاً STUDY، LANGUAGE، CAREER یا هر عنوان دلخواه"/></label>
+            <label>دسته‌بندی مسیر<select name="category" value={pathCategory} onChange={e => setPathCategory(e.target.value)}><option value="academic">آموزشی / درسی</option><option value="language">زبان</option><option value="skill">کسب مهارت</option><option value="professional">مهارت شغلی</option><option value="personal">شخصی</option><option value="other">عمومی / سایر</option></select></label>
             <label>وضعیت اولیه<select name="status" defaultValue="draft"><option value="draft">پیش‌نویس</option><option value="published">انتشار برای هنرجو</option></select></label>
             <label>تاریخ شروع<input type="date" name="starts_on"/></label>
             <label>مهلت نهایی<input type="date" name="ends_on"/></label>
@@ -237,12 +277,12 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
           </div>
 
           <div className={styles.nodeBuilder}>
-            <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>ساختار درختی مسیر</h2><p>عنوان اصلی، عنوان فرعی و قسمت‌ها را تعریف کنید و هر مورد را به والد درست متصل کنید.</p></div></div><div className={styles.builderActions}><span className={styles.nodeCount}>{fa(nodes.length)} مورد</span><button type="button" className={styles.templateButton} onClick={loadCourseRoadmapTemplate}>بارگذاری الگوی دوره‌ها</button></div></div>
+            <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>ساختار درختی مسیر</h2><p>عنوان اصلی، عنوان فرعی و قسمت‌ها را تعریف کنید و هر مورد را به والد درست متصل کنید.</p></div></div><div className={styles.builderActions}><span className={styles.nodeCount}>{fa(nodes.length)} مورد</span><select className={styles.templateSelect} aria-label="الگوی شروع مسیر" value={templateType} onChange={e => setTemplateType(e.target.value as "study" | "language" | "blank")}><option value="study">الگوی STUDY</option><option value="language">الگوی زبان</option><option value="blank">شروع از ساختار خالی</option></select><button type="button" className={styles.templateButton} onClick={loadSelectedTemplate}>بارگذاری الگو</button></div></div>
             <div className={styles.nodeControls}>
               <label>نوع مورد<select value={nodeType} onChange={e => { const value=e.target.value; setNodeType(value); if (groupTypes.includes(value)) setCompletionMode("checkbox"); }} >{nodeTypes.map(type => <option key={type.value} value={type.value}>{type.label}</option>)}</select></label>
-              <label>والد / محل اتصال<select value={parentId} onChange={e => setParentId(e.target.value)}><option value="">بدون والد — عنوان اصلی</option>{groups.map(group => <option key={group.id} value={group.id}>{"　".repeat(nodeDepth(group))}{group.title || nodeTypes.find(t=>t.value===group.node_type)?.label}</option>)}</select></label>
+              <label>والد / محل اتصال<select value={parentId} onChange={e => setParentId(e.target.value)}><option value="">بدون والد — فقط عنوان اصلی</option>{groups.map(group => <option key={group.id} value={group.id}>{"　".repeat(nodeDepth(group))}{group.title || nodeTypes.find(t=>t.value===group.node_type)?.label}</option>)}</select>{nodeType !== "section" && <small>برای افزودن این مورد، انتخاب والد الزامی است.</small>}</label>
               {!selectedTypeIsGroup && <label>روش ثبت<select value={completionMode} onChange={e => setCompletionMode(e.target.value as "checkbox" | "count")}><option value="checkbox">تیک تکمیل فعالیت</option><option value="count">شمارنده هدف‌دار</option></select></label>}
-              <button type="button" className="button button-primary" onClick={addNode}><Plus size={15}/> افزودن به درخت</button>
+              <button type="button" className="button button-primary" onClick={addNode} disabled={nodeType !== "section" && !parentId}><Plus size={15}/> افزودن به درخت</button>
             </div>
 
             {nodes.length ? (
@@ -260,7 +300,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
         {paths.map(path => {
           const progress = pathProgress(path.learning_path_nodes ?? [], path.student_id);
           return <article className={`panel ${styles.pathCard}`} key={path.id}>
-            <div className={styles.pathTop}><span className={`${styles.status} ${path.status === "published" ? styles.published : path.status === "archived" ? styles.archived : styles.draft}`}>{path.status === "published" ? "منتشرشده" : path.status === "archived" ? "بایگانی‌شده" : "پیش‌نویس"}</span><span className={styles.category}>{({academic:"درسی",skill:"مهارتی",professional:"شغلی",personal:"آموزشی"} as Record<string,string>)[path.category] ?? "آموزشی"}</span></div>
+            <div className={styles.pathTop}><span className={`${styles.status} ${path.status === "published" ? styles.published : path.status === "archived" ? styles.archived : styles.draft}`}>{path.status === "published" ? "منتشرشده" : path.status === "archived" ? "بایگانی‌شده" : "پیش‌نویس"}</span><span className={styles.category}>{({academic:"درسی",language:"زبان",skill:"مهارتی",professional:"شغلی",personal:"شخصی",other:"عمومی"} as Record<string,string>)[path.category] ?? "عمومی"}</span></div>
             <h3>{path.title}</h3>
             <p className={styles.studentName}>{path.students ? `${path.students.first_name} ${path.students.last_name} · ${path.students.student_code}` : "هنرجو"}</p>
             <div className={styles.progressMeta}><span>پیشرفت ثبت‌شده</span><strong>{fa(progress.percent)}٪</strong></div>

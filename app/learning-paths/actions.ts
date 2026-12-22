@@ -25,7 +25,7 @@ export async function createLearningPath(formData: FormData): Promise<Result> {
 
   if (!uuid.test(studentId)) return { error: "هنرجوی انتخاب‌شده معتبر نیست." };
   if (title.length < 2 || title.length > 160 || description.length > 2000) return { error: "عنوان یا توضیحات هدف معتبر نیست." };
-  if (!["academic", "skill", "personal", "professional"].includes(category)) return { error: "دسته‌بندی هدف معتبر نیست." };
+  if (!["academic", "skill", "personal", "professional", "language", "other"].includes(category)) return { error: "دسته‌بندی هدف معتبر نیست." };
   if (!["draft", "published"].includes(status)) return { error: "وضعیت انتشار معتبر نیست." };
   if (!validDate(startsOn) || !validDate(endsOn) || (startsOn && endsOn && endsOn < startsOn)) return { error: "بازه زمانی هدف معتبر نیست." };
   if (!Array.isArray(nodes) || nodes.length < 1 || nodes.length > 200) return { error: "مسیر باید حداقل یک و حداکثر ۲۰۰ سرفصل یا فعالیت داشته باشد." };
@@ -56,6 +56,7 @@ export async function createLearningPath(formData: FormData): Promise<Result> {
     ids.add(node.id);
     if (!node.title || node.title.length > 180 || node.description.length > 1500) return { error: "عنوان یا توضیحات یکی از موارد معتبر نیست." };
     if (!["chapter", "section", "video", "lesson", "task", "practice", "reading", "project", "milestone"].includes(node.node_type)) return { error: "نوع یکی از سرفصل‌ها معتبر نیست." };
+    if (!node.parent_id && node.node_type !== "section") return { error: "فصل و فعالیت باید به یک عنوان والد متصل باشند؛ فقط عنوان اصلی می‌تواند ریشه باشد." };
     if (node.parent_id && !ids.has(node.parent_id)) return { error: "ابتدا باید فصل یا بخش والد را تعریف کنید." };
     if (node.parent_id) {
       const parent = normalized.find(item => item.id === node.parent_id);

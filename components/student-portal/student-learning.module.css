@@ -756,3 +756,15 @@
   color: var(--tree-cyan);
   content: "";
 }
+
+.treeRoot::after {
+  position: absolute;
+  inset-inline-start: 8px;
+  bottom: -8px;
+  width: 2px;
+  height: 8px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, var(--path-accent), var(--tree-cyan));
+  box-shadow: 0 0 6px color-mix(in srgb, var(--path-accent) 55%, transparent);
+  content: "";
+}

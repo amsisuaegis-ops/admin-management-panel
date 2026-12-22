@@ -1043,7 +1043,8 @@
   display: flex;
   width: 100%;
   flex-direction: column;
-  align-items: flex-end;
+  /* In an RTL column, flex-start is the physical right edge. */
+  align-items: flex-start;
   direction: rtl;
   gap: 0;
 }
@@ -1067,7 +1068,7 @@
 .previewChild::before {
   position: absolute;
   top: -29px;
-  right: calc(100% + 12px);
+  left: calc(100% + 12px);
   width: 1px;
   height: 44px;
   background: linear-gradient(180deg, var(--tree-violet), var(--tree-cyan));
@@ -1077,7 +1078,7 @@
 .previewChild::after {
   position: absolute;
   top: 50%;
-  right: calc(100% + 12px);
+  left: calc(100% + 12px);
   width: 12px;
   height: 1px;
   background: var(--tree-cyan);

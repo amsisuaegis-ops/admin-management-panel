@@ -8,7 +8,15 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 export default async function LearningPathsPage() {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return null;
+  if (!auth.user) {
+    return (
+      <main className="route-state" role="alert">
+        <h1>نشست ورود تأیید نشد</h1>
+        <p>برای نمایش اهداف و مسیر یادگیری، نشست مدیریتی معتبر لازم است. لطفاً دوباره وارد پنل شوید.</p>
+        <a className="button button-primary" href="/login?next=%2Flearning-paths">ورود دوباره به پنل</a>
+      </main>
+    );
+  }
   const db = supabase as unknown as SupabaseClient;
 
   const [studentsResult, pathsResult] = await Promise.all([

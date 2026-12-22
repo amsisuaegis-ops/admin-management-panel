@@ -153,7 +153,6 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
   function renderDraftNodes(parentId: string | null = null, ancestors = new Set<string>()): ReactNode {
     const children = nodes.filter(node => node.parent_id === parentId && !ancestors.has(node.id));
     return children.map((node, index) => {
-      const parent = nodes.find(item => item.id === node.parent_id);
       const eligibleParents = nodes.filter(candidate =>
         groupTypes.includes(candidate.node_type)
         && nodes.indexOf(candidate) < nodes.indexOf(node)

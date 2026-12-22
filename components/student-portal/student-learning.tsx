@@ -272,6 +272,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
                 const pathKey = `path:${path.id}`;
                 const expanded = expandedNodes.has(pathKey);
                 const stats = pathStats[path.id] ?? { total: 0, done: 0, activities: 0 };
+                const unitLabel = (path.learning_path_nodes ?? []).some(node => node.node_type === "video") ? "ویدئو" : "واحد";
                 const rootCount = (path.learning_path_nodes ?? []).filter(node => node.parent_id === null).length;
 
                 return (
@@ -301,7 +302,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
                         </span>
                         <span className={styles.courseProgress}>
                           <strong>{fa(stats.done)} / {fa(stats.total)}</strong>
-                          <span>واحد</span>
+                          <span>{unitLabel}</span>
                         </span>
                         <ChevronDown size={16} className={styles.chevron} />
                       </button>

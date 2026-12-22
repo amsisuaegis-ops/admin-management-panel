@@ -13,7 +13,7 @@ type Path = { id: string; student_id: string; title: string; description: string
 
 const nodeTypes = [
   { value: "chapter", label: "عنوان فرعی / فصل" }, { value: "section", label: "عنوان اصلی / شاخه" },
-  { value: "video", label: "فصل / قسمت" }, { value: "lesson", label: "درس" },
+  { value: "video", label: "زیرشاخه / فصل" }, { value: "lesson", label: "درس" },
   { value: "task", label: "فعالیت" }, { value: "practice", label: "تمرین" },
   { value: "reading", label: "مطالعه" }, { value: "project", label: "پروژه" },
   { value: "milestone", label: "مرحله" }
@@ -55,20 +55,20 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
   const [pathStatusFilter, setPathStatusFilter] = useState("active");
   const [showBuilder, setShowBuilder] = useState(false);
 
-  function createStandardStructure() {
+  function createStandardStructure(networkTotal = Number(networkCount), linuxTotal = Number(linuxCount)) {
     const network = emptyNode("section");
     network.title = "Network+";
     const linux = emptyNode("section");
     linux.title = "Linux";
     const next: NodeDraft[] = [network];
-    for (let index = 1; index <= Number(networkCount); index += 1) {
+    for (let index = 1; index <= networkTotal; index += 1) {
       const item = emptyNode("video");
       item.title = `فصل ${fa(index)}`;
       item.parent_id = network.id;
       next.push(item);
     }
     next.push(linux);
-    for (let index = 1; index <= Number(linuxCount); index += 1) {
+    for (let index = 1; index <= linuxTotal; index += 1) {
       const item = emptyNode("video");
       item.title = `فصل ${fa(index)}`;
       item.parent_id = linux.id;
@@ -122,7 +122,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     setPathTitle("LEARNING HUB");
     setNetworkCount("20");
     setLinuxCount("15");
-    createStandardStructure();
+    createStandardStructure(20, 15);
     setShowBuilder(true);
   }
 

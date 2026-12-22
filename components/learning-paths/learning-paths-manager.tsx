@@ -48,7 +48,6 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
   const [nodeType, setNodeType] = useState("section");
   const [nodeTitle, setNodeTitle] = useState("");
   const [parentId, setParentId] = useState("");
-  const [completionMode, setCompletionMode] = useState<"checkbox" | "count">("checkbox");
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -73,7 +72,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     const item = emptyNode(nodeType);
     item.title = title;
     item.parent_id = parentId || null;
-    item.completion_mode = selectedTypeIsGroup ? null : completionMode;
+    item.completion_mode = selectedTypeIsGroup ? null : "checkbox";
     setNodes(current => [...current, item]);
     setNodeTitle("");
     if (nodeType === "section") {
@@ -107,27 +106,9 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     setNodes(current => current.map(node => node.id === id ? { ...node, ...patch } : node));
   }
 
-  function isDescendantOf(candidateId: string, ancestorId: string) {
-    let current = nodes.find(item => item.id === candidateId);
-    const visited = new Set<string>();
-    while (current?.parent_id) {
-      if (current.parent_id === ancestorId) return true;
-      if (visited.has(current.parent_id)) return false;
-      visited.add(current.parent_id);
-      current = nodes.find(item => item.id === current?.parent_id);
-    }
-    return false;
-  }
-
   function renderDraftNodes(parentId: string | null = null, ancestors = new Set<string>()): ReactNode {
     const children = nodes.filter(node => node.parent_id === parentId && !ancestors.has(node.id));
     return children.map((node, index) => {
-      const eligibleParents = nodes.filter(candidate =>
-        (node.node_type === "chapter" ? candidate.node_type === "section" : candidate.node_type === "chapter")
-        && nodes.indexOf(candidate) < nodes.indexOf(node)
-        && candidate.id !== node.id
-        && !isDescendantOf(candidate.id, node.id)
-      );
       const nextAncestors = new Set(ancestors);
       nextAncestors.add(node.id);
       return (
@@ -137,12 +118,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
             <span className={styles.nodeIndex}>{fa(nodes.indexOf(node) + 1)}</span>
             <span className={styles.nodeType}>{nodeTypes.find(t=>t.value===node.node_type)?.label}</span>
             <div className={styles.nodeFields}>
-              <input aria-label="عنوان سرفصل یا فعالیت" value={node.title} onChange={e => updateNode(node.id,{title:e.target.value})} placeholder={node.node_type === "chapter" ? "مثلاً فصل اول: مبانی" : node.node_type === "video" ? "مثلاً قسمت ۱: معرفی شبکه" : "عنوان مورد"}/>
-              <label className={styles.nodeParent}>والد / محل اتصال<select aria-label={`والد مورد ${fa(nodes.indexOf(node)+1)}`} value={node.parent_id ?? ""} onChange={e=>updateNode(node.id,{parent_id:e.target.value || null})}><option value="" disabled={node.node_type !== "section"}>بدون والد — فقط عنوان اصلی</option>{eligibleParents.map(group=><option key={group.id} value={group.id}>{group.title || nodeTypes.find(t=>t.value===group.node_type)?.label}</option>)}</select></label>
-              {!groupTypes.includes(node.node_type) && <div className={styles.nodeMeta}>
-                {node.completion_mode === "count" ? <><input type="number" min="1" max="10000" value={node.target_count} onChange={e=>updateNode(node.id,{target_count:e.target.value})} aria-label="تعداد هدف" placeholder="تعداد هدف"/><input value={node.unit_label} maxLength={40} onChange={e=>updateNode(node.id,{unit_label:e.target.value})} aria-label="واحد شمارش" placeholder="واحد؛ مثلاً ویدئو"/></> : <span>قابل تکمیل با تیک</span>}
-                <input type="number" min="1" max="100000" value={node.estimated_minutes} onChange={e=>updateNode(node.id,{estimated_minutes:e.target.value})} aria-label="زمان تخمینی به دقیقه" placeholder="دقیقه (اختیاری)"/>
-              </div>}
+              <input aria-label="عنوان مورد" value={node.title} onChange={e => updateNode(node.id,{title:e.target.value})} placeholder="عنوان مورد"/>
             </div>
             <button type="button" className={styles.removeNode} onClick={()=>removeNode(node.id)} aria-label="حذف مورد و زیرمجموعه‌ها"><Trash2 size={15}/></button>
           </article>
@@ -257,7 +233,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
             <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>ساخت درخت مسیر</h2><p>ابتدا ریشه را بسازید، سپس عنوان‌ها و در پایان فصل‌ها یا قسمت‌ها را به آن‌ها متصل کنید.</p></div></div><span className={styles.nodeCount}>{fa(nodes.length)} / ۲۰۰ مورد</span></div>
             <div className={styles.quickGuide}><ol><li><strong>ریشه:</strong> شاخه اصلی مسیر را اضافه کنید.</li><li><strong>عنوان:</strong> عنوان را انتخاب و به ریشه وصل کنید.</li><li><strong>فصل / قسمت:</strong> مورد را به عنوان مربوط متصل کنید.</li></ol></div>
             <div className={`${styles.nodeControls} ${styles.groupControls}`}>
-              <label>سطح درخت<select value={nodeType} onChange={e => { const value=e.target.value; setNodeType(value); setParentId(""); setCompletionMode("checkbox"); }}><option value="section">۱. ریشه مسیر</option><option value="chapter">۲. عنوان</option><option value="video">۳. فصل / قسمت</option></select></label>
+              <label>سطح درخت<select value={nodeType} onChange={e => { const value=e.target.value; setNodeType(value); setParentId(""); }}><option value="section">۱. ریشه مسیر</option><option value="chapter">۲. عنوان</option><option value="video">۳. فصل / قسمت</option></select></label>
               <label>نام مورد<input className={styles.nodeTitleInput} value={nodeTitle} maxLength={180} onChange={e=>setNodeTitle(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();addNode();}}} placeholder={nodeType === "section" ? "مثلاً NETWORKING یا Linux" : nodeType === "chapter" ? "مثلاً مبانی شبکه" : "مثلاً قسمت ۱ یا فصل اول"}/></label>
               <label>{nodeType === "section" ? "اتصال" : "والد این مورد"}<select value={parentId} onChange={e => setParentId(e.target.value)} disabled={nodeType === "section"}><option value=""> {nodeType === "section" ? "ریشه بدون والد" : "انتخاب والد"} </option>{eligibleGroups.map(group => <option key={group.id} value={group.id}>{"　".repeat(nodeDepth(group))}{group.title || nodeTypes.find(t=>t.value===group.node_type)?.label}</option>)}</select></label>
               <button type="button" className="button button-primary" onClick={addNode} disabled={!nodeTitle.trim() || (nodeType !== "section" && !parentId)}><Plus size={15}/> افزودن</button>

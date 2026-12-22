@@ -1068,7 +1068,7 @@
 .previewChild::before {
   position: absolute;
   top: -29px;
-  left: calc(100% + 12px);
+  right: calc(100% + 12px);
   width: 1px;
   height: 44px;
   background: linear-gradient(180deg, var(--tree-violet), var(--tree-cyan));
@@ -1078,7 +1078,7 @@
 .previewChild::after {
   position: absolute;
   top: 50%;
-  left: calc(100% + 12px);
+  right: calc(100% + 12px);
   width: 12px;
   height: 1px;
   background: var(--tree-cyan);

@@ -25,12 +25,12 @@ const emptyNode = (type = "chapter"): NodeDraft => ({
 });
 const fa = (n: number) => n.toLocaleString("fa-IR");
 
-function pathProgress(nodes: ExistingNode[]) {
+function pathProgress(nodes: ExistingNode[], studentId: string) {
   const activities = nodes.filter(node => !groupTypes.includes(node.node_type));
   if (!activities.length) return { done: 0, total: 0, percent: 0 };
   let total = 0, done = 0;
   for (const node of activities) {
-    const state = node.learning_path_progress?.[0];
+    const state = node.learning_path_progress?.find(item => item.student_id === studentId);
     if (node.completion_mode === "count") {
       total += node.target_count ?? 0;
       done += Math.min(state?.completed_count ?? 0, node.target_count ?? 0);
@@ -275,7 +275,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       <div className={styles.listHeading}><div><h2>مسیرهای تعریف‌شده</h2><p>پیشرفت هنرجویان و وضعیت انتشار</p></div><span>{fa(paths.length)} مسیر</span></div>
       <div className={styles.pathGrid}>
         {paths.map(path => {
-          const progress = pathProgress(path.learning_path_nodes ?? []);
+          const progress = pathProgress(path.learning_path_nodes ?? [], path.student_id);
           return <article className={`panel ${styles.pathCard}`} key={path.id}>
             <div className={styles.pathTop}><span className={`${styles.status} ${path.status === "published" ? styles.published : path.status === "archived" ? styles.archived : styles.draft}`}>{path.status === "published" ? "منتشرشده" : path.status === "archived" ? "بایگانی‌شده" : "پیش‌نویس"}</span><span className={styles.category}>{({academic:"درسی",skill:"مهارتی",professional:"شغلی",personal:"شخصی"} as Record<string,string>)[path.category] ?? "آموزشی"}</span></div>
             <h3>{path.title}</h3>

@@ -617,3 +617,126 @@
     transition: none;
   }
 }
+
+
+/* Neon roadmap connectors: continuous rails, branch elbows and arrow tips. */
+.treeBranches,
+.children {
+  position: relative;
+  isolation: isolate;
+}
+.treeBranches::before {
+  position: absolute;
+  inset-block: 18px 18px;
+  inset-inline-start: -17px;
+  width: 2px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, var(--path-accent), var(--tree-cyan) 58%, var(--tree-green));
+  box-shadow: 0 0 5px color-mix(in srgb, var(--path-accent) 65%, transparent),
+    0 0 11px color-mix(in srgb, var(--tree-cyan) 32%, transparent);
+  content: "";
+  pointer-events: none;
+}
+.children::before {
+  position: absolute;
+  inset-block: 17px 17px;
+  inset-inline-start: 0;
+  width: 2px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, var(--tree-cyan), var(--tree-green));
+  box-shadow: 0 0 5px color-mix(in srgb, var(--tree-cyan) 60%, transparent),
+    0 0 10px color-mix(in srgb, var(--tree-green) 25%, transparent);
+  content: "";
+  pointer-events: none;
+}
+.treeBranches > .treeNode::before,
+.children > .treeNode::before {
+  position: absolute;
+  inset-inline-start: -17px;
+  top: 50%;
+  width: 17px;
+  height: 2px;
+  border: 0;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--tree-cyan), var(--path-accent));
+  box-shadow: 0 0 5px color-mix(in srgb, var(--path-accent) 58%, transparent);
+  content: "";
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.treeBranches > .treeNode::after,
+.children > .treeNode::after {
+  position: absolute;
+  inset-inline-start: -4px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-top: 2px solid var(--tree-cyan);
+  border-inline-end: 2px solid var(--tree-cyan);
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--tree-cyan) 70%, transparent));
+  content: "";
+  transform: translateY(-50%) rotate(45deg);
+  pointer-events: none;
+}
+.treeNode[data-depth="1"] {
+  --branch-tone: var(--tree-cyan);
+}
+.treeNode[data-depth="2"],
+.treeNode[data-depth="3"] {
+  --branch-tone: var(--tree-green);
+}
+.treeNode[data-depth="1"] > .group > .groupSummary,
+.treeNode[data-depth="2"] > .group > .groupSummary {
+  border-color: color-mix(in srgb, var(--branch-tone) 30%, var(--border));
+}
+.treeNode[data-depth="1"] > .group > .groupSummary .groupGlyph,
+.treeNode[data-depth="2"] > .group > .groupSummary .groupGlyph {
+  color: var(--branch-tone);
+  background: color-mix(in srgb, var(--branch-tone) 10%, var(--card));
+}
+.treeNode[data-depth="1"] > .activity,
+.treeNode[data-depth="2"] > .activity,
+.treeNode[data-depth="3"] > .activity {
+  border-color: color-mix(in srgb, var(--branch-tone) 22%, var(--border));
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--branch-tone) 72%, transparent);
+}
+.groupSummary,
+.activity {
+  transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease;
+}
+.groupSummary:hover,
+.activity:hover {
+  border-color: color-mix(in srgb, var(--path-accent) 48%, var(--border));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--path-accent) 10%, transparent);
+}
+.treeRoot {
+  border-color: color-mix(in srgb, var(--path-accent) 48%, var(--border));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--path-accent) 8%, transparent),
+    0 0 14px color-mix(in srgb, var(--path-accent) 12%, transparent);
+}
+.promptBranch {
+  text-shadow: 0 0 7px color-mix(in srgb, var(--path-accent) 75%, transparent);
+}
+.promptIdentity {
+  text-shadow: 0 0 7px color-mix(in srgb, var(--tree-cyan) 65%, transparent);
+}
+@media (max-width: 640px) {
+  .treeBranches::before {
+    inset-inline-start: -14px;
+  }
+  .treeBranches > .treeNode::before,
+  .children > .treeNode::before {
+    inset-inline-start: -14px;
+    width: 14px;
+  }
+  .treeBranches > .treeNode::after,
+  .children > .treeNode::after {
+    inset-inline-start: -3px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .groupSummary,
+  .activity {
+    transition: none;
+  }
+}

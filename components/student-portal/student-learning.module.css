@@ -841,3 +841,75 @@
     padding-inline: 6px;
   }
 }
+
+
+/* Compact student roadmap: one title, quiet hierarchy, collapsed branches. */
+.pathCard[data-unified-roadmap="true"] .tree {
+  padding-inline-start: 0;
+}
+.pathCard[data-unified-roadmap="true"] .treeBranches {
+  gap: 5px;
+}
+.pathCard[data-unified-roadmap="true"] .treeBranches::before {
+  inset-inline-start: -10px;
+  inset-block: 17px;
+  opacity: .75;
+}
+.pathCard[data-unified-roadmap="true"] .treeBranches > .treeNode::before,
+.pathCard[data-unified-roadmap="true"] .treeBranches > .treeNode::after {
+  display: none;
+}
+.pathCard[data-unified-roadmap="true"] .groupSummary {
+  min-height: 43px;
+  gap: 9px;
+  padding: 7px 10px;
+  border-radius: 9px;
+}
+.pathCard[data-unified-roadmap="true"] .groupTitle {
+  font-size: 13px;
+}
+.pathCard[data-unified-roadmap="true"] .groupCount {
+  margin-inline-start: auto;
+  padding: 4px 8px;
+  font-size: 10px;
+}
+.pathCard[data-unified-roadmap="true"] .children {
+  margin-block: 5px 3px;
+  padding-inline-end: 17px;
+}
+.pathCard[data-unified-roadmap="true"] .children > .treeNode {
+  padding-block: 2px;
+}
+.pathCard[data-unified-roadmap="true"] .activity {
+  min-height: 34px;
+  padding: 5px 8px;
+  background: color-mix(in srgb, var(--surface-secondary) 45%, var(--card));
+}
+.pathCard[data-unified-roadmap="true"] .activityHeading {
+  gap: 5px;
+}
+.pathCard[data-unified-roadmap="true"] .activityHeading strong {
+  font-size: 11px;
+}
+.pathCard[data-unified-roadmap="true"] .typeLabel {
+  padding: 1px 5px;
+  font-size: 8px;
+}
+.pathCard[data-unified-roadmap="true"] .stats {
+  margin-block: 10px 8px;
+}
+.pathCard[data-unified-roadmap="true"] .treeHeading {
+  margin-top: 14px;
+}
+@media (max-width: 640px) {
+  .pathCard[data-unified-roadmap="true"] .treeBranches::before {
+    inset-inline-start: -8px;
+  }
+  .pathCard[data-unified-roadmap="true"] .children {
+    padding-inline-end: 12px;
+  }
+  .pathCard[data-unified-roadmap="true"] .groupSummary {
+    min-height: 40px;
+    padding-inline: 8px;
+  }
+}

@@ -257,32 +257,16 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
 
   return (
     <div className={styles.page}>
-      <div className={styles.roadmapHeading}>
-        <div>
-          <span>LEARNING PLAN</span>
-          <h2>Course Roadmap</h2>
-          <p>دوره‌ها و قسمت‌های ویدیویی در یک ساختار درختی یکپارچه</p>
-        </div>
-        <BookOpen size={21} />
-      </div>
       {error && <div className={styles.error} role="alert">{error}</div>}
       {paths.length ? (
         <section className={styles.pathCard} data-unified-roadmap="true">
-          <div className={styles.stats}>
-            <div><strong>{fa(roadmapPercent)}٪</strong><span>پیشرفت کل</span></div>
-            <div><strong>{fa(roadmapStats.done)} / {fa(roadmapStats.total)}</strong><span>واحد تکمیل‌شده</span></div>
-          </div>
-          <div className={styles.progressTrack} role="progressbar" aria-label="پیشرفت کل مسیر یادگیری" aria-valuemin={0} aria-valuemax={100} aria-valuenow={roadmapPercent}>
-            <i style={{ width: `${roadmapPercent}%` }} />
-          </div>
-          <div className={styles.treeHeading}>
-            <h3>دوره‌ها</h3>
-            <span>{fa(paths.reduce((sum, path) => sum + (path.learning_path_nodes ?? []).filter(node => node.parent_id === null).length, 0))} دوره اصلی</span>
-          </div>
-          <div className={styles.treeTools}>
-            <span>{fa(roadmapStats.activities)} واحد آموزشی</span>
-            <button type="button" onClick={() => setExpandedNodes(new Set())} disabled={expandedNodes.size === 0}>جمع‌کردن همه</button>
-            <button type="button" onClick={() => setExpandedNodes(new Set(rootNodeIds))} disabled={rootNodeIds.length === 0 || rootNodeIds.every(id => expandedNodes.has(id))}>نمایش دوره‌ها</button>
+          <div className={styles.mapOrigin}>
+            <span className={styles.mapOriginLine} />
+            <strong>مسیر یادگیری</strong>
+            <span>{fa(roadmapStats.done)} از {fa(roadmapStats.total)} واحد</span>
+            <div className={styles.mapProgress} role="progressbar" aria-label="پیشرفت مسیر یادگیری" aria-valuemin={0} aria-valuemax={100} aria-valuenow={roadmapPercent}>
+              <i style={{ width: `${roadmapPercent}%` }} />
+            </div>
           </div>
           <div className={styles.tree}>
             <div className={styles.treeBranches} data-multiple="true">

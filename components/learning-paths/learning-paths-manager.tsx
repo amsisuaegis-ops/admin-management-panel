@@ -119,7 +119,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       setShowBuilder(false);
       return;
     }
-    setPathTitle("LEARNING HUB");
+    setPathTitle("Course Roadmap");
     setNetworkCount("20");
     setLinuxCount("15");
     createStandardStructure(20, 15);
@@ -249,7 +249,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
         <form onSubmit={submit}>
           <div className={`${styles.formGrid} ${styles.basicFields}`}>
             <label>هنرجو<select name="student_id" required defaultValue=""><option value="" disabled>انتخاب هنرجو</option>{students.map(student => <option key={student.id} value={student.id}>{student.first_name} {student.last_name} — {student.student_code}{!student.auth_user_id ? " · بدون حساب فعال" : ""}</option>)}</select></label>
-            <label>نام مجموعه<input name="title" required minLength={2} maxLength={160} value={pathTitle} onChange={e => setPathTitle(e.target.value)} placeholder="LEARNING HUB"/></label>
+            <label>نام مسیر اصلی<input name="title" required minLength={2} maxLength={160} value={pathTitle} onChange={e => setPathTitle(e.target.value)} placeholder="Course Roadmap"/></label>
           </div>
 
           <div className={styles.trackSetup}>
@@ -264,7 +264,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
           <div className={styles.nodeBuilder}>
             <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>درخت مسیر یادگیری</h2><p>نام مسیرها و فصل‌ها را مستقیماً از داخل درخت تغییر دهید.</p></div></div><span className={styles.nodeCount}>{fa(nodes.length)} گره</span></div>
             {nodes.length ? (
-              <details open className={styles.nodeEditor}><summary>LEARNING HUB <span>۲ مسیر · {fa(nodes.length - 2)} زیرشاخه</span></summary><div className={styles.nodeList}>{renderDraftNodes()}</div></details>
+              <details open className={styles.nodeEditor}><summary>Course Roadmap <span>۲ مسیر · {fa(nodes.length - 2)} زیرشاخه</span></summary><div className={styles.nodeList}>{renderDraftNodes()}</div></details>
             ) : (
               <div className={styles.treeEmpty}><FolderTree size={20}/><strong>ساختار آماده نیست</strong><span>تعداد فصل‌ها را وارد و ساختار را به‌روزرسانی کنید.</span></div>
             )}

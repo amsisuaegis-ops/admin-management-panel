@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { BookOpen, Check, ChevronDown, Circle, Clock3, Minus, Plus, Target } from "lucide-react";
+import { BookOpen, Check, ChevronDown, Circle, Clock3, Minus, Plus } from "lucide-react";
 import { setLearningPathProgress } from "@/app/my-learning/actions";
 import styles from "./student-learning.module.css";
 
@@ -18,13 +18,6 @@ type Progress = { is_completed: boolean; completed_count: number };
 const groups = ["chapter", "section"];
 const labels: Record<string, string> = { chapter: "فصل", section: "بخش", video: "ویدئو", lesson: "درس", task: "فعالیت", practice: "تمرین", reading: "مطالعه", project: "پروژه", milestone: "مرحله" };
 const fa = (n: number) => (Number.isFinite(n) ? Math.max(0, n) : 0).toLocaleString("fa-IR");
-
-function dateLabel(value: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return "تاریخ نامعتبر";
-  const date = new Date(`${value}T00:00:00.000Z`);
-  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) return "تاریخ نامعتبر";
-  return new Intl.DateTimeFormat("fa-IR", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(date);
-}
 
 function buildInitial(nodes: Node[], studentId: string) {
   const state: Record<string, Progress> = {};

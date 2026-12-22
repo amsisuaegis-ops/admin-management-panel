@@ -1453,3 +1453,71 @@
     transition: none;
   }
 }
+
+
+/* Neon signal flow for the read-only STUDY roadmap connectors. */
+.previewTree::before {
+  background-size: 100% 220%;
+  animation: studyNeonRail 5s linear infinite;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--preview-root) 38%, transparent);
+}
+
+.previewChildren::before {
+  background: linear-gradient(
+    180deg,
+    var(--branch-color, var(--preview-network)) 0%,
+    color-mix(in srgb, var(--branch-color, var(--preview-network)) 30%, white) 48%,
+    var(--branch-color, var(--preview-network)) 100%
+  );
+  background-size: 100% 220%;
+  animation: studyNeonRail 3.8s linear infinite;
+  box-shadow:
+    0 0 7px color-mix(in srgb, var(--branch-color, var(--preview-network)) 48%, transparent),
+    0 0 15px color-mix(in srgb, var(--branch-color, var(--preview-network)) 22%, transparent);
+}
+
+.previewNode[data-branch="network"] > .previewBranchContent .previewChildren {
+  --branch-color: var(--preview-network);
+}
+
+.previewNode[data-branch="linux"] > .previewBranchContent .previewChildren {
+  --branch-color: var(--preview-linux);
+}
+
+.previewChildren > .previewNode::before {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--branch-color, var(--preview-network)) 30%, transparent),
+    var(--branch-color, var(--preview-network)),
+    color-mix(in srgb, var(--branch-color, var(--preview-network)) 30%, transparent)
+  );
+  background-size: 220% 100%;
+  animation: studyNeonBranch 3s ease-in-out infinite;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--branch-color, var(--preview-network)) 52%, transparent);
+}
+
+.previewChildren > .previewNode[data-branch="network"] {
+  --branch-color: var(--preview-network);
+}
+
+.previewChildren > .previewNode[data-branch="linux"] {
+  --branch-color: var(--preview-linux);
+}
+
+@keyframes studyNeonRail {
+  from { background-position: 0 0; }
+  to { background-position: 0 220%; }
+}
+
+@keyframes studyNeonBranch {
+  0%, 100% { background-position: 100% 0; opacity: .72; }
+  50% { background-position: 0 0; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .previewTree::before,
+  .previewChildren::before,
+  .previewChildren > .previewNode::before {
+    animation: none;
+  }
+}

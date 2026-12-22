@@ -39,6 +39,9 @@ begin
     v_node_id := nullif(v_item->>'id', '')::uuid;
     v_parent_id := nullif(v_item->>'parent_id', '')::uuid;
     if v_node_id is null then raise exception 'invalid_learning_node_id'; end if;
+    if v_parent_id is null and v_item->>'node_type' <> 'section' then
+      raise exception 'invalid_learning_node_parent';
+    end if;
     if v_parent_id is not null and not exists (
       select 1 from public.learning_path_nodes where id = v_parent_id and path_id = v_path_id
         and node_type in ('chapter', 'section')

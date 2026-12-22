@@ -260,16 +260,6 @@
   color: var(--tree-cyan);
   content: "└──";
 }
-.treeNode[data-last="false"]::after {
-  position: absolute;
-  inset-block-start: 50%;
-  inset-block-end: 0;
-  inset-inline-start: -22px;
-  width: 1px;
-  background: color-mix(in srgb, var(--path-accent) 58%, transparent);
-  content: "";
-  pointer-events: none;
-}
 .group {
   min-width: 0;
 }
@@ -362,10 +352,7 @@
 .children > .treeNode[data-last="true"]::before {
   color: var(--tree-cyan);
 }
-.children > .treeNode[data-last="false"]::after {
-  inset-inline-start: -18px;
-}
-.completed {
+.children > .completed {
   --activity-state: var(--tree-green);
 }
 .activity {
@@ -555,10 +542,7 @@
   .treeBranches[data-multiple="true"]::before {
     inset-inline-start: -20px;
   }
-  .treeBranches > .treeNode[data-last="false"]::after {
-    inset-inline-start: -20px;
-  }
-  .children {
+  .treeBranches > .children {
     padding-inline-end: 14px;
   }
   .children > .treeNode::before {
@@ -566,11 +550,8 @@
     width: 13px;
     font-size: 8px;
   }
-  .children[data-multiple="true"]::before,
-  .children > .treeNode[data-last="false"]::after {
-    inset-inline-start: -14px;
-  }
-  .activity {
+  .children[data-multiple="true"]::before {
+.children > .activity {
     gap: 6px;
     padding: 6px;
   }
@@ -603,10 +584,7 @@
     font-size: 7px;
   }
   .treeBranches[data-multiple="true"]::before,
-  .treeBranches > .treeNode[data-last="false"]::after {
-    inset-inline-start: -17px;
-  }
-  .children {
+  .treeBranches > .children {
     padding-inline-end: 11px;
   }
   .children > .treeNode::before {
@@ -614,11 +592,8 @@
     width: 10px;
     font-size: 7px;
   }
-  .children[data-multiple="true"]::before,
-  .children > .treeNode[data-last="false"]::after {
-    inset-inline-start: -12px;
-  }
-  .activity {
+  .children[data-multiple="true"]::before {
+.children > .activity {
     gap: 5px;
     padding: 5px;
   }

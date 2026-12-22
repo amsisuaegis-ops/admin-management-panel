@@ -1016,9 +1016,9 @@
 
 /* Read-only learning tree: roots on the right, descendants branch left. */
 .previewOnly {
-  --preview-root: #a78bfa;
-  --preview-network: #59cbe8;
-  --preview-linux: #65d6a4;
+  --preview-root: #b69cff;
+  --preview-network: #38bdf8;
+  --preview-linux: #34d399;
   --preview-muted: var(--muted-foreground);
   box-sizing: border-box;
   width: 100%;
@@ -1474,6 +1474,18 @@
   box-shadow:
     0 0 7px color-mix(in srgb, var(--branch-color, var(--preview-network)) 48%, transparent),
     0 0 15px color-mix(in srgb, var(--branch-color, var(--preview-network)) 22%, transparent);
+}
+
+.previewNode[data-branch="study"] > .previewBranchContent > .previewChildren::before {
+  background: linear-gradient(
+    180deg,
+    var(--preview-root) 0%,
+    var(--preview-network) 52%,
+    var(--preview-linux) 100%
+  );
+  box-shadow:
+    0 0 8px color-mix(in srgb, var(--preview-root) 42%, transparent),
+    0 0 16px color-mix(in srgb, var(--preview-network) 24%, transparent);
 }
 
 .previewNode[data-branch="network"] > .previewBranchContent .previewChildren {

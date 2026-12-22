@@ -1017,49 +1017,154 @@
 /* Read-only learning tree: roots on the right, descendants branch left. */
 .previewOnly {
   --preview-root: #a78bfa;
-  --preview-branch: #67c8df;
+  --preview-network: #59cbe8;
+  --preview-linux: #65d6a4;
+  --preview-muted: var(--muted-foreground);
   box-sizing: border-box;
-  display: flex;
-  justify-content: flex-start;
   width: 100%;
   min-width: 0;
   margin: 12px auto 0;
-  padding: 0 20px 28px;
+  padding: 0 20px 30px;
   direction: rtl;
 }
 
 .previewTree {
-  width: 100%;
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 880px);
   min-width: 0;
+  margin-inline: auto;
+  padding: clamp(16px, 3vw, 28px);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--preview-root) 22%, var(--border));
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 95% 0%, color-mix(in srgb, var(--preview-root) 11%, transparent), transparent 48%),
+    radial-gradient(ellipse at 5% 100%, color-mix(in srgb, var(--preview-network) 7%, transparent), transparent 42%),
+    var(--card);
+  box-shadow: 0 12px 34px color-mix(in srgb, #000 12%, transparent);
   color: var(--foreground);
-  font-size: 14px;
-  line-height: 1.7;
   direction: rtl;
+}
+
+.previewTree::before {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 3px;
+  background: linear-gradient(180deg, var(--preview-root), var(--preview-network) 55%, var(--preview-linux));
+  content: "";
+  opacity: .9;
 }
 
 .previewRootList,
 .previewChildren {
   display: grid;
   justify-items: end;
-  width: max-content;
-  max-width: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .previewRootList {
-  row-gap: 12px;
-  margin-inline-start: auto;
+  width: 100%;
+  row-gap: 0;
 }
 
 .previewNode {
   position: relative;
   display: grid;
   justify-items: end;
-  width: max-content;
-  max-width: 100%;
+  width: 100%;
+  min-width: 0;
   direction: rtl;
+  text-align: right;
+}
+
+.previewRootToggle,
+.previewChildToggle {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  gap: 11px;
+  border: 1px solid var(--border);
+  color: var(--foreground);
+  font: inherit;
+  text-align: right;
+  direction: rtl;
+  cursor: pointer;
+  transition: border-color .2s ease, background .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+
+.previewRootToggle {
+  width: min(100%, 430px);
+  min-height: 76px;
+  padding: 12px 14px;
+  border-color: color-mix(in srgb, var(--preview-root) 45%, var(--border));
+  border-radius: 14px;
+  background: linear-gradient(115deg, color-mix(in srgb, var(--preview-root) 12%, var(--card)), var(--card));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 5%, transparent), 0 5px 18px color-mix(in srgb, var(--preview-root) 8%, transparent);
+}
+
+.previewRootToggle:hover,
+.previewChildToggle:hover {
+  transform: translateY(-1px);
+}
+
+.previewRootToggle:hover {
+  border-color: var(--preview-root);
+  box-shadow: 0 7px 22px color-mix(in srgb, var(--preview-root) 15%, transparent);
+}
+
+.previewRootToggle[aria-expanded="true"] {
+  border-color: color-mix(in srgb, var(--preview-root) 78%, var(--border));
+  background: linear-gradient(115deg, color-mix(in srgb, var(--preview-root) 17%, var(--card)), var(--card));
+}
+
+.previewChildToggle {
+  width: min(100%, 340px);
+  min-height: 60px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--preview-branch, var(--preview-network)) 5%, var(--card));
+}
+
+.previewNodeIcon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--preview-root) 40%, transparent);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--preview-root) 13%, var(--card));
+  color: var(--preview-root);
+}
+
+.previewChildToggle .previewNodeIcon {
+  width: 35px;
+  height: 35px;
+  flex-basis: 35px;
+  border-color: color-mix(in srgb, var(--branch-color, var(--preview-network)) 38%, transparent);
+  background: color-mix(in srgb, var(--branch-color, var(--preview-network)) 11%, var(--card));
+  color: var(--branch-color, var(--preview-network));
+}
+
+.previewNodeInfo {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+
+.previewNodeEyebrow {
+  color: var(--preview-muted);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1.45px;
+  line-height: 1.4;
   text-align: right;
 }
 
@@ -1068,155 +1173,240 @@
   display: block;
   width: max-content;
   max-width: 100%;
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.5;
   white-space: nowrap;
   text-align: right;
-  direction: rtl;
+  direction: ltr;
 }
 
 .previewRootLabel {
   color: var(--preview-root);
-  font-size: 15px;
-  font-weight: 750;
+  font-size: 19px;
+  letter-spacing: .35px;
 }
 
 .previewChildLabel {
-  color: var(--foreground);
   font-size: 14px;
-  font-weight: 600;
 }
 
-/* In RTL, inline-end is the physical left: child branches extend leftward. */
+.previewNodeCount {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  border: 1px solid color-mix(in srgb, var(--preview-root) 24%, transparent);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--preview-root) 8%, var(--card));
+  color: var(--preview-root);
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.previewChildToggle .previewNodeCount {
+  border-color: color-mix(in srgb, var(--branch-color, var(--preview-network)) 25%, transparent);
+  background: color-mix(in srgb, var(--branch-color, var(--preview-network)) 8%, var(--card));
+  color: var(--branch-color, var(--preview-network));
+}
+
+.previewChevron {
+  flex: 0 0 auto;
+  color: var(--preview-muted);
+  transition: transform .22s ease, color .22s ease;
+}
+
+.previewRootToggle[aria-expanded="true"] .previewChevron,
+.previewChildToggle[aria-expanded="true"] .previewChevron {
+  transform: rotate(180deg);
+  color: var(--preview-root);
+}
+
+.previewRootToggle:focus-visible,
+.previewChildToggle:focus-visible {
+  outline: 2px solid var(--preview-network);
+  outline-offset: 4px;
+}
+
+.previewRootToggle:active,
+.previewChildToggle:active {
+  transform: translateY(0);
+}
+
+.previewBranchContent {
+  width: max-content;
+  max-width: calc(100% - 12px);
+  animation: previewBranchIn .24s cubic-bezier(.2,.75,.25,1) both;
+}
+
 .previewChildren {
   position: relative;
-  row-gap: 4px;
-  margin-block-start: 7px;
-  margin-inline-end: 30px;
-  padding-inline-end: 19px;
+  width: max-content;
+  max-width: 100%;
+  row-gap: 9px;
+  margin-block-start: 10px;
+  margin-inline-end: 34px;
+  padding-inline-end: 25px;
 }
 
 .previewChildren::before {
   position: absolute;
-  inset-block: -7px 50%;
+  inset-block: 0 50%;
   inset-inline-end: 0;
-  width: 1px;
-  background: color-mix(in srgb, var(--preview-branch) 72%, transparent);
+  width: 2px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, var(--preview-network), var(--preview-linux));
+  box-shadow: 0 0 9px color-mix(in srgb, var(--preview-network) 35%, transparent);
   content: "";
+}
+
+.previewChildren > .previewNode {
+  width: max-content;
+  max-width: 100%;
 }
 
 .previewChildren > .previewNode::before {
   position: absolute;
   inset-block-start: 50%;
-  inset-inline-end: -19px;
-  width: 19px;
-  height: 1px;
-  background: color-mix(in srgb, var(--preview-branch) 78%, transparent);
+  inset-inline-end: -25px;
+  width: 25px;
+  height: 2px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--preview-network), var(--branch-color, var(--preview-network)));
   content: "";
   transform: translateY(-50%);
 }
 
-@media (max-width: 640px) {
-  .previewOnly {
-    margin-top: 10px;
-    padding: 0 14px 22px;
-  }
-  .previewTree {
-    font-size: 13px;
-  }
-  .previewRootLabel {
-    font-size: 14px;
-  }
-  .previewChildLabel {
-    font-size: 13px;
-  }
-  .previewChildren {
-    margin-inline-end: 25px;
-    padding-inline-end: 16px;
-  }
-  .previewChildren > .previewNode::before {
-    inset-inline-end: -16px;
-    width: 16px;
-  }
+.previewChildren > .previewNode[data-branch="linux"] {
+  --branch-color: var(--preview-linux);
 }
 
+.previewChildren > .previewNode[data-branch="network"] {
+  --branch-color: var(--preview-network);
+}
 
-/* Read-only roadmap accordion: each branch title owns its descendants. */
-.previewRootToggle,
-.previewChildToggle {
+.previewLeaf {
   display: inline-flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 9px;
+  min-height: 39px;
   max-width: 100%;
+  align-items: center;
+  gap: 9px;
   padding: 7px 10px;
-  border: 1px solid color-mix(in srgb, var(--preview-root) 28%, var(--border));
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--preview-root) 7%, var(--card));
-  color: inherit;
-  font: inherit;
-  text-align: right;
-  direction: rtl;
-  cursor: pointer;
-  transition: background .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+  border: 1px solid color-mix(in srgb, var(--branch-color, var(--preview-network)) 28%, var(--border));
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--branch-color, var(--preview-network)) 5%, var(--card));
 }
-.previewRootToggle:hover,
-.previewChildToggle:hover {
-  border-color: color-mix(in srgb, var(--preview-root) 65%, var(--border));
-  background: color-mix(in srgb, var(--preview-root) 12%, var(--card));
-  box-shadow: 0 3px 14px color-mix(in srgb, var(--preview-root) 12%, transparent);
+
+.previewLeafDot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: var(--branch-color, var(--preview-network));
+  box-shadow: 0 0 8px color-mix(in srgb, var(--branch-color, var(--preview-network)) 55%, transparent);
 }
-.previewRootToggle:focus-visible,
-.previewChildToggle:focus-visible {
-  outline: 2px solid var(--preview-branch);
-  outline-offset: 3px;
+
+.previewLeafCode {
+  padding: 3px 6px;
+  border: 1px solid color-mix(in srgb, var(--branch-color, var(--preview-network)) 25%, transparent);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--branch-color, var(--preview-network)) 9%, var(--card));
+  color: var(--branch-color, var(--preview-network));
+  direction: ltr;
+  font: 750 8px/1.4 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  letter-spacing: .6px;
 }
-.previewRootToggle[aria-expanded="true"],
-.previewChildToggle[aria-expanded="true"] {
-  border-color: color-mix(in srgb, var(--preview-root) 65%, var(--border));
-  background: color-mix(in srgb, var(--preview-root) 13%, var(--card));
-}
-.previewRootToggle .previewRootLabel,
-.previewChildToggle .previewChildLabel {
-  width: auto;
-}
-.previewToggleMeta {
-  color: var(--muted-foreground);
+
+.previewLeafType {
+  color: var(--preview-muted);
   font-size: 9px;
-  font-weight: 500;
   white-space: nowrap;
 }
-.previewChevron {
-  flex: 0 0 auto;
-  color: var(--preview-root);
-  transition: transform .2s ease;
-}
-.previewRootToggle[aria-expanded="true"] .previewChevron,
-.previewChildToggle[aria-expanded="true"] .previewChevron {
-  transform: rotate(180deg);
-}
-.previewRootLabel {
-  color: var(--preview-root);
-  font-size: 15px;
-  font-weight: 750;
-}
-.previewChildToggle {
-  gap: 7px;
-  padding: 5px 8px;
-  border-color: color-mix(in srgb, var(--preview-branch) 35%, var(--border));
-  background: color-mix(in srgb, var(--preview-branch) 6%, var(--card));
-}
-.previewChildToggle .previewChildLabel,
-.previewChildToggle .previewChevron {
-  color: var(--preview-branch);
-}
-.previewBranchContent {
-  width: max-content;
-  max-width: 100%;
-  animation: previewBranchIn .2s ease both;
-}
+
 @keyframes previewBranchIn {
-  from { opacity: 0; transform: translateX(7px); }
+  from { opacity: 0; transform: translateX(8px); }
   to { opacity: 1; transform: translateX(0); }
 }
+
+@media (max-width: 640px) {
+  .previewOnly {
+    margin-top: 8px;
+    padding: 0 10px 22px;
+  }
+  .previewTree {
+    padding: 14px 12px;
+    border-radius: 14px;
+  }
+  .previewRootToggle {
+    min-height: 68px;
+    gap: 8px;
+    padding: 10px;
+  }
+  .previewRootToggle .previewNodeIcon {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
+  .previewRootLabel {
+    font-size: 17px;
+  }
+  .previewNodeCount {
+    padding: 4px 6px;
+    font-size: 8px;
+  }
+  .previewChildToggle {
+    min-height: 54px;
+    gap: 7px;
+    padding: 8px;
+  }
+  .previewChildren {
+    margin-inline-end: 23px;
+    padding-inline-end: 18px;
+  }
+  .previewChildren > .previewNode::before {
+    inset-inline-end: -18px;
+    width: 18px;
+  }
+  .previewLeaf {
+    gap: 6px;
+    padding: 6px 8px;
+  }
+  .previewLeafType {
+    font-size: 8px;
+  }
+}
+
+@media (max-width: 380px) {
+  .previewOnly {
+    padding-inline: 6px;
+  }
+  .previewTree {
+    padding: 11px 9px;
+  }
+  .previewRootToggle {
+    gap: 6px;
+    padding: 8px;
+  }
+  .previewRootLabel {
+    font-size: 15px;
+  }
+  .previewNodeEyebrow {
+    font-size: 7px;
+    letter-spacing: 1px;
+  }
+  .previewChildren {
+    margin-inline-end: 17px;
+    padding-inline-end: 14px;
+  }
+  .previewChildren > .previewNode::before {
+    inset-inline-end: -14px;
+    width: 14px;
+  }
+  .previewLeafType {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .previewRootToggle,
   .previewChildToggle,
@@ -1225,8 +1415,4 @@
     animation: none;
     transition: none;
   }
-}
-@media (max-width: 640px) {
-  .previewRootToggle { gap: 7px; padding: 6px 8px; }
-  .previewToggleMeta { font-size: 8px; }
 }

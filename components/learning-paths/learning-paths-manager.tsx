@@ -12,8 +12,8 @@ type ExistingNode = { id: string; parent_id: string | null; title: string; node_
 type Path = { id: string; student_id: string; title: string; description: string | null; category: string; status: string; starts_on: string | null; ends_on: string | null; students: { first_name: string; last_name: string; student_code: string } | null; learning_path_nodes: ExistingNode[] };
 
 const nodeTypes = [
-  { value: "chapter", label: "فصل" }, { value: "section", label: "بخش" },
-  { value: "video", label: "ویدئو" }, { value: "lesson", label: "درس" },
+  { value: "chapter", label: "فصل" }, { value: "section", label: "دوره / شاخه" },
+  { value: "video", label: "قسمت ویدیویی" }, { value: "lesson", label: "درس" },
   { value: "task", label: "فعالیت" }, { value: "practice", label: "تمرین" },
   { value: "reading", label: "مطالعه" }, { value: "project", label: "پروژه" },
   { value: "milestone", label: "مرحله" }
@@ -65,7 +65,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     setParentId("");
   }
 
-  function loadPersonalGrowthTemplate() {
+  function loadCourseRoadmapTemplate() {
     const next: NodeDraft[] = [];
     const add = (title: string, node_type: string, parent_id: string | null = null, description = "") => {
       const group = groupTypes.includes(node_type);
@@ -77,45 +77,24 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       return next[next.length - 1].id;
     };
 
-    const learning = add("Learning", "chapter");
-    const networking = add("Networking", "section", learning);
-    const network = add("Network+", "section", networking);
+    const network = add("Network+", "section");
     for (let i = 1; i <= 20; i++) {
-      add(`قسمت ${i.toLocaleString("fa-IR")}`, "video", network, "فعالیت مستقل؛ با پایان این قسمت، آن را تکمیل کنید.");
+      add(`قسمت ${i.toLocaleString("fa-IR")}`, "video", network, "قسمت ویدیویی مستقل؛ پس از مشاهده، وضعیت تکمیل را ثبت کنید.");
     }
-    add("تکمیل دوره Network+", "milestone", network, "مهلت هدف: ۱۴ دی ۱۴۰۵");
-    const linux = add("Linux", "section", learning);
+
+    const linux = add("Linux", "section");
     for (let i = 1; i <= 15; i++) {
-      add(`فصل ${i.toLocaleString("fa-IR")}`, "lesson", linux, "فعالیت مستقل؛ با پایان این فصل، آن را تکمیل کنید.");
+      const chapter = add(`فصل ${i.toLocaleString("fa-IR")}`, "chapter", linux);
+      add(`مطالعه و تمرین فصل ${i.toLocaleString("fa-IR")}`, "task", chapter, "پس از مطالعه و انجام تمرین‌های این فصل، فعالیت را تکمیل کنید.");
     }
-    add("تکمیل دوره Linux", "milestone", linux, "مهلت هدف: ۱۷ دی ۱۴۰۵");
-    const english = add("English", "section", learning);
-    add("Arash Nia", "milestone", english, "مهلت هدف: ۱۶ فروردین ۱۴۰۶");
-    add("Basic Grammar in Use", "milestone", english, "مهلت هدف: ۱۲ اردیبهشت ۱۴۰۶");
-    const automation = add("Automation", "section", learning);
-    add("n8n", "milestone", automation, "مهلت هدف: ۳۱ فروردین ۱۴۰۶");
-
-    const fitness = add("Fitness", "chapter");
-    const calisthenics = add("Calisthenics", "section", fitness);
-    const skills = add("Skills", "section", calisthenics);
-    add("Handstand", "milestone", skills);
-    add("Planche", "milestone", skills);
-    add("Manna", "milestone", skills);
-    add("Mobility", "section", fitness);
-    add("ارزیابی Mobility", "milestone", next[next.length - 1].id, "تاریخ ارزیابی: ۳۱ فروردین ۱۴۰۶");
-
-    const development = add("Personal Development", "chapter");
-    add("Career", "milestone", development);
-    add("Practical Projects", "milestone", development);
-    add("Portfolio", "milestone", development);
 
     setNodes(next);
-    setPathTitle("Personal Growth Roadmap");
+    setPathTitle("Course Roadmap");
     setPathCategory("personal");
-    setNodeType("chapter");
+    setNodeType("section");
     setParentId("");
     setCompletionMode("checkbox");
-    setMessage("الگوی رشد شخصی بارگذاری شد؛ هنرجو را انتخاب و ساختار را در صورت نیاز ویرایش کنید.");
+    setMessage("الگوی دوره‌ها بارگذاری شد؛ Network+ و Linux به‌صورت شاخه‌های مستقل آماده ویرایش هستند.");
     setError("");
   }
 
@@ -252,7 +231,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
           <div className={styles.formGrid}>
             <label>هنرجو *<select name="student_id" required defaultValue=""><option value="" disabled>انتخاب هنرجو</option>{students.map(student => <option key={student.id} value={student.id}>{student.first_name} {student.last_name} — {student.student_code}{!student.auth_user_id ? " · بدون حساب فعال" : ""}</option>)}</select></label>
             <label>عنوان هدف *<input name="title" required minLength={2} maxLength={160} value={pathTitle} onChange={e => setPathTitle(e.target.value)} placeholder="مثلاً Personal Growth Roadmap"/></label>
-            <label>دسته‌بندی<select name="category" value={pathCategory} onChange={e => setPathCategory(e.target.value)}><option value="academic">هدف درسی</option><option value="skill">کسب مهارت</option><option value="professional">مهارت شغلی</option><option value="personal">هدف شخصی</option></select></label>
+            <label>دسته‌بندی<select name="category" value={pathCategory} onChange={e => setPathCategory(e.target.value)}><option value="academic">هدف درسی</option><option value="skill">کسب مهارت</option><option value="professional">مهارت شغلی</option><option value="personal">دوره آموزشی</option></select></label>
             <label>وضعیت اولیه<select name="status" defaultValue="draft"><option value="draft">پیش‌نویس</option><option value="published">انتشار برای هنرجو</option></select></label>
             <label>تاریخ شروع<input type="date" name="starts_on"/></label>
             <label>مهلت نهایی<input type="date" name="ends_on"/></label>
@@ -260,7 +239,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
           </div>
 
           <div className={styles.nodeBuilder}>
-            <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>ساختار درختی مسیر</h2><p>شاخه‌ها و زیرشاخه‌ها را آزادانه بسازید؛ عمق درخت به چند سطح محدود نیست.</p></div></div><div className={styles.builderActions}><span className={styles.nodeCount}>{fa(nodes.length)} مورد</span><button type="button" className={styles.templateButton} onClick={loadPersonalGrowthTemplate}>بارگذاری الگوی رشد شخصی</button></div></div>
+            <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>ساختار درختی مسیر</h2><p>شاخه‌ها و زیرشاخه‌ها را آزادانه بسازید؛ عمق درخت به چند سطح محدود نیست.</p></div></div><div className={styles.builderActions}><span className={styles.nodeCount}>{fa(nodes.length)} مورد</span><button type="button" className={styles.templateButton} onClick={loadCourseRoadmapTemplate}>بارگذاری الگوی دوره‌ها</button></div></div>
             <div className={styles.nodeControls}>
               <label>نوع مورد<select value={nodeType} onChange={e => { const value=e.target.value; setNodeType(value); if (groupTypes.includes(value)) setCompletionMode("checkbox"); }} >{nodeTypes.map(type => <option key={type.value} value={type.value}>{type.label}</option>)}</select></label>
               <label>زیرمجموعه<select value={parentId} onChange={e => setParentId(e.target.value)}><option value="">ریشه مسیر</option>{groups.map(group => <option key={group.id} value={group.id}>{"　".repeat(nodeDepth(group))}{group.title || nodeTypes.find(t=>t.value===group.node_type)?.label}</option>)}</select></label>
@@ -283,7 +262,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
         {paths.map(path => {
           const progress = pathProgress(path.learning_path_nodes ?? [], path.student_id);
           return <article className={`panel ${styles.pathCard}`} key={path.id}>
-            <div className={styles.pathTop}><span className={`${styles.status} ${path.status === "published" ? styles.published : path.status === "archived" ? styles.archived : styles.draft}`}>{path.status === "published" ? "منتشرشده" : path.status === "archived" ? "بایگانی‌شده" : "پیش‌نویس"}</span><span className={styles.category}>{({academic:"درسی",skill:"مهارتی",professional:"شغلی",personal:"شخصی"} as Record<string,string>)[path.category] ?? "آموزشی"}</span></div>
+            <div className={styles.pathTop}><span className={`${styles.status} ${path.status === "published" ? styles.published : path.status === "archived" ? styles.archived : styles.draft}`}>{path.status === "published" ? "منتشرشده" : path.status === "archived" ? "بایگانی‌شده" : "پیش‌نویس"}</span><span className={styles.category}>{({academic:"درسی",skill:"مهارتی",professional:"شغلی",personal:"آموزشی"} as Record<string,string>)[path.category] ?? "آموزشی"}</span></div>
             <h3>{path.title}</h3>
             <p className={styles.studentName}>{path.students ? `${path.students.first_name} ${path.students.last_name} · ${path.students.student_code}` : "هنرجو"}</p>
             <div className={styles.progressMeta}><span>پیشرفت ثبت‌شده</span><strong>{fa(progress.percent)}٪</strong></div>

@@ -117,7 +117,7 @@ function renderPreviewTree(
 }
 
 const groups = ["chapter", "section"];
-const labels: Record<string, string> = { chapter: "فصل", section: "بخش", video: "ویدئو", lesson: "درس", task: "فعالیت", practice: "تمرین", reading: "مطالعه", project: "پروژه", milestone: "مرحله" };
+const labels: Record<string, string> = { chapter: "فصل", section: "LEARNING TRACK", video: "فصل / قسمت", lesson: "درس", task: "فعالیت", practice: "تمرین", reading: "مطالعه", project: "پروژه", milestone: "مرحله" };
 const fa = (n: number) => (Number.isFinite(n) ? Math.max(0, n) : 0).toLocaleString("fa-IR");
 
 function buildInitial(nodes: Node[], studentId: string) {

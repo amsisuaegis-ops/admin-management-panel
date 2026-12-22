@@ -81,7 +81,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
 
     const next = [...nodes];
     const addOrReuseGroup = (title: string, type: string, parent_id: string | null) => {
-      const existing = next.find(node => node.parent_id === parent_id && node.title.trim().toLocaleLowerCase() === title.toLocaleLowerCase() && groupTypes.includes(node.node_type));
+      const existing = next.find(node => node.parent_id === parent_id && node.title.trim().toLocaleLowerCase() === title.toLocaleLowerCase() && (parent_id === null ? node.node_type === "section" : groupTypes.includes(node.node_type)));
       if (existing) return existing.id;
       const item = emptyNode(type);
       item.title = title;

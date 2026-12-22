@@ -140,7 +140,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(() => new Set());
   const [expandedPreviewNodes, setExpandedPreviewNodes] = useState<Set<string>>(() => new Set(paths.map(path => path.id)));
   const [checkedPreviewNodes, setCheckedPreviewNodes] = useState<Set<string>>(() => new Set());
-  const rootNodeIds = useMemo(() => paths.flatMap(path => (path.learning_path_nodes ?? []).filter(node => node.parent_id === null).map(node => node.id)), [paths]);
+  const rootNodeIds = useMemo(() => paths.flatMap(path => [path.id, ...(path.learning_path_nodes ?? []).filter(node => node.parent_id === null).map(node => node.id)]), [paths]);
   const [pendingId, setPendingId] = useState("");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
@@ -329,6 +329,34 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
     });
   }
 
+  function renderPathRoot(path: Path): ReactNode {
+    const expanded = expandedNodes.has(path.id);
+    const directChildren = (path.learning_path_nodes ?? []).filter(node => node.parent_id === null).length;
+    return (
+      <div className={styles.treeNode} key={path.id} data-last="true" data-depth={0}>
+        <div className={styles.group} data-open={expanded ? "true" : "false"} data-path-root="true">
+          <button
+            type="button"
+            className={styles.groupSummary}
+            aria-expanded={expanded}
+            onClick={() => setExpandedNodes(current => {
+              const next = new Set(current);
+              if (next.has(path.id)) next.delete(path.id);
+              else next.add(path.id);
+              return next;
+            })}
+          >
+            <span className={styles.groupGlyph}><GraduationCap size={16} /></span>
+            <span className={styles.groupTitle}>{path.title}</span>
+            <span className={styles.groupCount}>{fa(directChildren)} عنوان اصلی</span>
+            <ChevronDown size={15} className={styles.chevron} />
+          </button>
+          {expanded && <div className={styles.children}>{renderNode(path, null, 1)}</div>}
+        </div>
+      </div>
+    );
+  }
+
   const pathStats = useMemo(() => Object.fromEntries(paths.map(path => {
     const nodes = path.learning_path_nodes ?? [];
     const leaves = nodes.filter(node =>
@@ -389,7 +417,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
       <div className={styles.roadmapHeading}>
         <div>
           <span>LEARNING PLAN</span>
-          <h2>Course Roadmap</h2>
+          <h2>{paths.length === 1 ? paths[0].title : "مسیرهای یادگیری"}</h2>
           <p>دوره‌ها و قسمت‌های ویدیویی در یک ساختار درختی یکپارچه</p>
         </div>
         <BookOpen size={21} />
@@ -405,7 +433,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
             <i style={{ width: `${roadmapPercent}%` }} />
           </div>
           <div className={styles.treeHeading}>
-            <h3>دوره‌ها</h3>
+            <h3>ساختار مسیر</h3>
             <span>{fa(paths.reduce((sum, path) => sum + (path.learning_path_nodes ?? []).filter(node => node.parent_id === null).length, 0))} دوره اصلی</span>
           </div>
           <div className={styles.treeTools}>
@@ -415,7 +443,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
           </div>
           <div className={styles.tree}>
             <div className={styles.treeBranches} data-multiple="true">
-              {paths.map(path => renderNode(path, null, 0))}
+              {paths.map(path => renderPathRoot(path))}
             </div>
           </div>
         </section>

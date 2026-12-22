@@ -855,9 +855,27 @@
   inset-block: 17px;
   opacity: .75;
 }
-.pathCard[data-unified-roadmap="true"] .treeBranches > .treeNode::before,
+.pathCard[data-unified-roadmap="true"] .treeBranches > .treeNode::before {
+  inset-inline-start: -10px;
+  width: 10px;
+  height: 1px;
+  border: 0;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--tree-cyan) 68%, var(--path-accent));
+  box-shadow: none;
+  content: "";
+  transform: translateY(-50%);
+}
 .pathCard[data-unified-roadmap="true"] .treeBranches > .treeNode::after {
-  display: none;
+  inset-inline-start: -3px;
+  width: 5px;
+  height: 5px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--tree-cyan);
+  box-shadow: 0 0 5px color-mix(in srgb, var(--tree-cyan) 55%, transparent);
+  content: "";
+  transform: translateY(-50%);
 }
 .pathCard[data-unified-roadmap="true"] .groupSummary {
   min-height: 43px;
@@ -875,7 +893,8 @@
 }
 .pathCard[data-unified-roadmap="true"] .children {
   margin-block: 5px 3px;
-  padding-inline-end: 17px;
+  padding-inline-start: 17px;
+  padding-inline-end: 0;
 }
 .pathCard[data-unified-roadmap="true"] .children > .treeNode {
   padding-block: 2px;
@@ -906,7 +925,8 @@
     inset-inline-start: -8px;
   }
   .pathCard[data-unified-roadmap="true"] .children {
-    padding-inline-end: 12px;
+    padding-inline-start: 12px;
+    padding-inline-end: 0;
   }
   .pathCard[data-unified-roadmap="true"] .groupSummary {
     min-height: 40px;

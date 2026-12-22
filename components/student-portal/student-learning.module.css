@@ -1012,3 +1012,25 @@
   .pathCard[data-unified-roadmap="true"] .treeTools button { min-height: 25px; padding-inline: 7px; }
   .pathCard[data-unified-roadmap="true"] .groupSummary { min-height: 37px; }
 }
+
+
+/* Minimal read-only preview: exactly one root branch. */
+.previewOnly {
+  width: min(100%, 1080px);
+  margin: 0 auto;
+  padding: 0 0 32px;
+}
+.previewBranch {
+  position: relative;
+  width: fit-content;
+  min-width: 150px;
+  padding: 10px 18px;
+  border: 1px solid color-mix(in srgb, var(--tree-violet) 48%, var(--border));
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--tree-violet) 7%, var(--card));
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--tree-violet) 10%, transparent);
+}

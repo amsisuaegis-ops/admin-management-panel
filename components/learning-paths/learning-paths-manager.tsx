@@ -45,7 +45,7 @@ function pathProgress(nodes: ExistingNode[], studentId: string) {
 export default function LearningPathsManager({ students, paths, loadError }: { students: Student[]; paths: Path[]; loadError: string | null }) {
   const router = useRouter();
   const [nodes, setNodes] = useState<NodeDraft[]>([]);
-  const [nodeType, setNodeType] = useState("chapter");
+  const [nodeType, setNodeType] = useState("section");
   const [parentId, setParentId] = useState("");
   const [completionMode, setCompletionMode] = useState<"checkbox" | "count">("checkbox");
   const [pending, startTransition] = useTransition();

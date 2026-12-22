@@ -740,3 +740,19 @@
     transition: none;
   }
 }
+
+.treeBranches[data-multiple="true"]::before {
+  inset-block: 18px 18px;
+  inset-inline-start: -17px;
+  width: 2px;
+}
+.children[data-multiple="true"]::before {
+  inset-block: 17px 17px;
+  inset-inline-start: 0;
+  width: 2px;
+}
+.treeBranches > .treeNode[data-last="true"]::before,
+.children > .treeNode[data-last="true"]::before {
+  color: var(--tree-cyan);
+  content: "";
+}

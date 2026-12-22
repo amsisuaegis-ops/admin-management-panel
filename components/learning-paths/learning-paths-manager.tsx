@@ -12,7 +12,7 @@ type ExistingNode = { id: string; parent_id: string | null; title: string; node_
 type Path = { id: string; student_id: string; title: string; description: string | null; category: string; status: string; starts_on: string | null; ends_on: string | null; students: { first_name: string; last_name: string; student_code: string } | null; learning_path_nodes: ExistingNode[] };
 
 const nodeTypes = [
-  { value: "chapter", label: "عنوان فرعی / فصل" }, { value: "section", label: "عنوان اصلی / شاخه" },
+  { value: "chapter", label: "SUBJECT" }, { value: "section", label: "LEARNING TRACK" },
   { value: "video", label: "زیرشاخه / فصل" }, { value: "lesson", label: "درس" },
   { value: "task", label: "فعالیت" }, { value: "practice", label: "تمرین" },
   { value: "reading", label: "مطالعه" }, { value: "project", label: "پروژه" },

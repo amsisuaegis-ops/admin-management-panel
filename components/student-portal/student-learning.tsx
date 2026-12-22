@@ -258,7 +258,10 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
   if (readOnly) {
     return (
       <div className={styles.previewOnly}>
-        <div className={styles.previewBranch}>Network</div>
+        <div className={styles.previewTree}>
+          <div className={styles.previewBranch}>Network</div>
+          <div className={styles.previewChild}>e1</div>
+        </div>
       </div>
     );
   }

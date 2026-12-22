@@ -1042,6 +1042,7 @@
   height: 24px;
   background: linear-gradient(var(--tree-violet), var(--tree-cyan));
   content: "";
+  transform: translateX(-50%);
 }
 .pathCard[data-unified-roadmap="true"] .mapOrigin strong {
   color: var(--foreground);
@@ -1078,11 +1079,21 @@
   padding-inline-start: 18px;
 }
 .pathCard[data-unified-roadmap="true"] .treeBranches::before {
-  inset-block: 20px 20px;
+  inset-block: 0 20px;
   inset-inline-start: 5px;
   width: 2px;
   background: linear-gradient(180deg, var(--tree-violet), var(--tree-cyan) 52%, var(--tree-green));
   box-shadow: 0 0 9px color-mix(in srgb, var(--tree-cyan) 22%, transparent);
+}
+.pathCard[data-unified-roadmap="true"] .treeBranches::after {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 5px;
+  inset-inline-end: 50%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--tree-cyan), var(--tree-violet));
+  content: "";
+  pointer-events: none;
 }
 .pathCard[data-unified-roadmap="true"] .treeBranches > .treeNode::before {
   inset-inline-start: -13px;
@@ -1152,6 +1163,9 @@
     gap: 7px;
   }
   .pathCard[data-unified-roadmap="true"] .treeBranches::before {
+    inset-inline-start: 3px;
+  }
+  .pathCard[data-unified-roadmap="true"] .treeBranches::after {
     inset-inline-start: 3px;
   }
   .pathCard[data-unified-roadmap="true"] .treeBranches > .treeNode::before {

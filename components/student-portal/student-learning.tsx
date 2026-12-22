@@ -50,7 +50,7 @@ function renderPreviewTree(
                 onClick={() => onToggle(node.id)}
               >
                 <span className={level === 1 ? styles.previewRootLabel : styles.previewChildLabel}>{node.title}</span>
-                <span className={styles.previewToggleMeta}>{expanded ? "بستن" : "نمایش زیرشاخه"}</span>
+                
                 <ChevronDown size={15} className={styles.previewChevron} aria-hidden="true" />
               </button>
             ) : (

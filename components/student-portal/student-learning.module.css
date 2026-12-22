@@ -1014,89 +1014,93 @@
 }
 
 
-/* Read-only preview styled as a classic file-system tree. */
+/* Read-only learning preview: recursive, right-aligned file-system tree. */
 .previewOnly {
-  --tree-violet: #9b7bff;
-  --tree-cyan: #52d9f4;
-  --tree-green: #4de0a5;
-  width: min(100%, 1080px);
-  margin: 0 auto;
-  padding: 0 0 32px;
+  --preview-root: #a78bfa;
+  --preview-branch: #67c8df;
+  width: 100%;
   min-width: 0;
+  margin: 12px auto 0;
+  padding: 0 0 28px;
 }
-
 .previewTree {
-  position: relative;
   display: flex;
   width: 100%;
-  flex-direction: column;
-  align-items: flex-start;
-  direction: rtl;
-  gap: 0;
-  color: var(--foreground);
-  font-size: 13px;
-  line-height: 1.8;
-}
-
-.previewBranch {
-  position: relative;
-  width: fit-content;
   min-width: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--tree-violet);
-  font-weight: 700;
-  text-align: right;
-  text-shadow: 0 0 7px color-mix(in srgb, var(--tree-violet) 24%, transparent);
+  justify-content: flex-start;
+  direction: rtl;
+  color: var(--foreground);
+  font-size: 14px;
+  line-height: 1.7;
 }
-
+.previewRootList,
+.previewChildren {
+  width: max-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.previewNode {
+  position: relative;
+  width: max-content;
+  max-width: 100%;
+  padding: 0;
+  text-align: right;
+}
+.previewRootLabel,
+.previewChildLabel {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  white-space: nowrap;
+  text-align: right;
+}
+.previewRootLabel {
+  color: var(--preview-root);
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: .01em;
+  text-shadow: 0 0 12px color-mix(in srgb, var(--preview-root) 18%, transparent);
+}
+.previewChildLabel {
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 600;
+}
 .previewChildren {
   position: relative;
-  align-self: flex-start;
-  width: fit-content;
-  margin-top: 8px;
-  margin-inline-start: 34px;
-  padding-inline-end: 19px;
+  margin-top: 7px;
+  margin-left: 30px;
+  padding-left: 19px;
 }
-
 .previewChildren::before {
   position: absolute;
-  top: -8px;
-  bottom: 13px;
+  top: -7px;
+  bottom: 14px;
   left: 0;
   width: 1px;
-  background: color-mix(in srgb, var(--tree-cyan) 72%, var(--tree-violet));
+  background: color-mix(in srgb, var(--preview-branch) 72%, transparent);
   content: "";
 }
-
-.previewChild {
-  position: relative;
-  min-width: 0;
+.previewChildren > .previewNode {
   padding: 2px 0;
-  color: var(--foreground);
-  font-weight: 600;
-  text-align: right;
-  white-space: nowrap;
 }
-
-.previewChild::before {
+.previewChildren > .previewNode::before {
   position: absolute;
   top: 50%;
   left: -19px;
   width: 19px;
   height: 1px;
-  background: color-mix(in srgb, var(--tree-cyan) 82%, var(--tree-violet));
+  background: color-mix(in srgb, var(--preview-branch) 78%, transparent);
   content: "";
   transform: translateY(-50%);
 }
-
 @media (max-width: 640px) {
-  .previewTree {
-    font-size: 12px;
-  }
-  .previewChildren {
-    margin-inline-start: 28px;
-  }
+  .previewOnly { margin-top: 10px; padding-bottom: 22px; }
+  .previewTree { font-size: 13px; }
+  .previewRootLabel { font-size: 14px; }
+  .previewChildLabel { font-size: 13px; }
+  .previewChildren { margin-left: 26px; padding-left: 17px; }
+  .previewChildren > .previewNode::before { left: -17px; width: 17px; }
 }

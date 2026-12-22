@@ -768,3 +768,72 @@
   box-shadow: 0 0 6px color-mix(in srgb, var(--path-accent) 55%, transparent);
   content: "";
 }
+
+
+/* Unified roadmap branches: keep every assigned path inside one connected tree. */
+.pathCard[data-unified-roadmap="true"] {
+  padding: clamp(13px, 2vw, 19px);
+}
+.pathCard[data-unified-roadmap="true"] .treeHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pathCard[data-unified-roadmap="true"] .treeHeading > span {
+  color: var(--muted-foreground);
+  font-size: 9px;
+  white-space: nowrap;
+}
+.pathBranchHeading {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+.pathBranchCategory {
+  color: var(--path-accent);
+  font-size: 8px;
+  font-weight: 700;
+}
+.pathBranchPercent {
+  flex: 0 0 auto;
+  color: var(--path-accent);
+  font-size: 9px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.pathBranchMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 10px;
+  margin: 3px 8px 3px 0;
+  padding: 5px 9px;
+  border-inline-start: 1px solid color-mix(in srgb, var(--path-accent) 55%, transparent);
+  color: var(--muted-foreground);
+  font-size: 9px;
+}
+.pathBranchMeta p {
+  flex-basis: 100%;
+  margin: 0;
+  line-height: 1.7;
+}
+.pathBranchMeta > span {
+  white-space: nowrap;
+}
+@media (max-width: 520px) {
+  .pathCard[data-unified-roadmap="true"] {
+    padding: 11px 9px;
+  }
+  .pathCard[data-unified-roadmap="true"] .tree {
+    padding-inline-start: 20px;
+  }
+  .pathBranchPercent {
+    font-size: 8px;
+  }
+  .pathCard[data-unified-roadmap="true"] .groupSummary {
+    gap: 6px;
+    padding-inline: 6px;
+  }
+}

@@ -1453,3 +1453,165 @@
     transition: none;
   }
 }
+
+
+/* Minimal STUDU preview: typography and connector lines take priority. */
+.previewOnly {
+  --preview-root: #b6a3f5;
+  --preview-network: #65c9df;
+  --preview-linux: #79cda8;
+  margin-block-start: 4px;
+  padding: 0 12px 18px;
+}
+.previewTree {
+  width: min(100%, 760px);
+  padding: 8px 4px 12px;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.previewTree::before,
+.previewNodeIcon,
+.previewNodeEyebrow,
+.previewNodeCount,
+.previewLeafDot,
+.previewLeafType {
+  display: none;
+}
+.previewRootList {
+  row-gap: 4px;
+}
+.previewRootToggle,
+.previewChildToggle {
+  width: auto;
+  min-height: 0;
+  max-width: 100%;
+  gap: 8px;
+  padding: 7px 9px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+}
+.previewRootToggle {
+  min-width: 160px;
+  padding-inline: 10px;
+}
+.previewRootToggle:hover,
+.previewChildToggle:hover {
+  transform: none;
+  background: color-mix(in srgb, var(--preview-root) 6%, transparent);
+  box-shadow: none;
+}
+.previewRootToggle[aria-expanded="true"] {
+  border-color: color-mix(in srgb, var(--preview-root) 22%, transparent);
+  background: color-mix(in srgb, var(--preview-root) 6%, transparent);
+}
+.previewRootLabel {
+  color: var(--foreground);
+  font-size: 17px;
+  font-weight: 750;
+  letter-spacing: .2px;
+}
+.previewChildToggle {
+  min-width: 150px;
+  border-color: transparent;
+}
+.previewChildToggle[aria-expanded="true"] {
+  border-color: color-mix(in srgb, var(--branch-color, var(--preview-network)) 24%, transparent);
+  background: color-mix(in srgb, var(--branch-color, var(--preview-network)) 5%, transparent);
+}
+.previewChildLabel {
+  font-size: 13px;
+  font-weight: 650;
+}
+.previewChevron {
+  width: 14px;
+  height: 14px;
+  opacity: .55;
+}
+.previewRootToggle[aria-expanded="true"] .previewChevron,
+.previewChildToggle[aria-expanded="true"] .previewChevron {
+  color: var(--preview-muted);
+}
+.previewBranchContent {
+  width: max-content;
+  max-width: 100%;
+  animation: previewBranchIn .16s ease-out both;
+}
+.previewChildren {
+  row-gap: 5px;
+  margin-block-start: 4px;
+  margin-inline-end: 25px;
+  padding-inline-end: 17px;
+}
+.previewChildren::before {
+  inset-block: 17px 17px;
+  width: 1px;
+  background: color-mix(in srgb, var(--preview-muted) 35%, transparent);
+  box-shadow: none;
+}
+.previewChildren > .previewNode::before {
+  inset-inline-end: -17px;
+  width: 17px;
+  height: 1px;
+  background: color-mix(in srgb, var(--branch-color, var(--preview-network)) 55%, transparent);
+}
+.previewLeaf {
+  min-height: 34px;
+  gap: 8px;
+  padding: 5px 8px;
+  border-color: color-mix(in srgb, var(--branch-color, var(--preview-network)) 20%, var(--border));
+  border-radius: 7px;
+  background: transparent;
+}
+.previewLeaf:hover {
+  border-color: color-mix(in srgb, var(--branch-color, var(--preview-network)) 48%, var(--border));
+  background: color-mix(in srgb, var(--branch-color, var(--preview-network)) 4%, transparent);
+}
+.previewLeafChecked {
+  background: color-mix(in srgb, var(--branch-color, var(--preview-network)) 7%, transparent);
+}
+.previewLeafCheckbox {
+  width: 15px;
+  height: 15px;
+  flex-basis: 15px;
+}
+.previewLeafCode {
+  padding: 2px 5px;
+  border: 0;
+  background: transparent;
+  color: var(--preview-muted);
+  font-size: 8px;
+}
+@media (max-width: 640px) {
+  .previewOnly { padding-inline: 5px; }
+  .previewTree { padding: 5px 0 10px; }
+  .previewRootToggle { min-height: 38px; padding: 6px 8px; }
+  .previewRootLabel { font-size: 16px; }
+  .previewChildToggle { min-height: 34px; padding: 5px 7px; }
+  .previewChildren {
+    margin-inline-end: 20px;
+    padding-inline-end: 14px;
+  }
+  .previewChildren > .previewNode::before {
+    inset-inline-end: -14px;
+    width: 14px;
+  }
+  .previewLeaf { min-height: 32px; padding: 4px 7px; }
+}
+@media (max-width: 380px) {
+  .previewChildren {
+    margin-inline-end: 15px;
+    padding-inline-end: 11px;
+  }
+  .previewChildren > .previewNode::before {
+    inset-inline-end: -11px;
+    width: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .previewBranchContent { animation: none; }
+}

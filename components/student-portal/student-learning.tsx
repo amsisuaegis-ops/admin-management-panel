@@ -258,9 +258,11 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
   if (readOnly) {
     return (
       <div className={styles.previewOnly}>
-        <div className={styles.previewTree}>
-          <div className={styles.previewBranch}>Network</div>
-          <div className={styles.previewChild}>e1</div>
+        <div className={styles.previewTree} role="tree" aria-label="مسیر یادگیری">
+          <div className={styles.previewBranch} role="treeitem" aria-level={1}>Network</div>
+          <div className={styles.previewChildren} role="group">
+            <div className={styles.previewChild} role="treeitem" aria-level={2}>e1</div>
+          </div>
         </div>
       </div>
     );

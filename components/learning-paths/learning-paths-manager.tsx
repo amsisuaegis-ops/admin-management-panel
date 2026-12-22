@@ -13,7 +13,7 @@ type Path = { id: string; student_id: string; title: string; description: string
 
 const nodeTypes = [
   { value: "chapter", label: "عنوان فرعی / فصل" }, { value: "section", label: "عنوان اصلی / شاخه" },
-  { value: "video", label: "قسمت / ویدئو" }, { value: "lesson", label: "درس" },
+  { value: "video", label: "فصل / قسمت" }, { value: "lesson", label: "درس" },
   { value: "task", label: "فعالیت" }, { value: "practice", label: "تمرین" },
   { value: "reading", label: "مطالعه" }, { value: "project", label: "پروژه" },
   { value: "milestone", label: "مرحله" }

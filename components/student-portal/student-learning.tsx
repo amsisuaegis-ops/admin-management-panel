@@ -39,6 +39,8 @@ function renderPreviewTree(
   nodes: PreviewTreeNode[],
   expandedNodes: Set<string>,
   onToggle: (id: string) => void,
+  checkedNodes: Set<string>,
+  onCheck: (id: string, checked: boolean) => void,
   level = 1
 ): ReactNode {
   return (
@@ -67,16 +69,23 @@ function renderPreviewTree(
                 <ChevronDown size={16} className={styles.previewChevron} aria-hidden="true" />
               </button>
             ) : (
-              <div className={styles.previewLeaf}>
+              <label className={`${styles.previewLeaf} ${checkedNodes.has(node.id) ? styles.previewLeafChecked : ""}`}>
+                <input
+                  className={styles.previewLeafCheckbox}
+                  type="checkbox"
+                  checked={checkedNodes.has(node.id)}
+                  onChange={event => onCheck(node.id, event.target.checked)}
+                  aria-label={`علامت‌گذاری ${node.title} به‌عنوان انجام‌شده`}
+                />
                 <span className={styles.previewLeafDot} aria-hidden="true" />
                 <span className={styles.previewChildLabel}>{node.title}</span>
                 {node.code ? <span className={styles.previewLeafCode}>{node.code}</span> : null}
-                <span className={styles.previewLeafType}>واحد آموزشی</span>
-              </div>
+                <span className={styles.previewLeafType}>{checkedNodes.has(node.id) ? "انجام‌شده" : "واحد آموزشی"}</span>
+              </label>
             )}
             {hasChildren && expanded ? (
               <div id={`preview-branch-${node.id}`} className={styles.previewBranchContent}>
-                {renderPreviewTree(node.children ?? [], expandedNodes, onToggle, level + 1)}
+                {renderPreviewTree(node.children ?? [], expandedNodes, onToggle, checkedNodes, onCheck, level + 1)}
               </div>
             ) : null}
           </li>
@@ -109,6 +118,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
   const [progressByPath, setProgressByPath] = useState<Record<string, Record<string, Progress>>>(() => buildProgress(paths, studentId));
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(() => new Set());
   const [expandedPreviewNodes, setExpandedPreviewNodes] = useState<Set<string>>(() => new Set(["studu"]));
+  const [checkedPreviewNodes, setCheckedPreviewNodes] = useState<Set<string>>(() => new Set());
   const rootNodeIds = useMemo(() => paths.flatMap(path => (path.learning_path_nodes ?? []).filter(node => node.parent_id === null).map(node => node.id)), [paths]);
   const [pendingId, setPendingId] = useState("");
   const [error, setError] = useState("");
@@ -331,12 +341,23 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
     return (
       <div className={styles.previewOnly}>
         <div className={styles.previewTree} role="tree" aria-label="مسیر یادگیری">
-          {renderPreviewTree(previewTree, expandedPreviewNodes, id => setExpandedPreviewNodes(current => {
-            const next = new Set(current);
-            if (next.has(id)) next.delete(id);
-            else next.add(id);
-            return next;
-          }))}
+          {renderPreviewTree(
+            previewTree,
+            expandedPreviewNodes,
+            id => setExpandedPreviewNodes(current => {
+              const next = new Set(current);
+              if (next.has(id)) next.delete(id);
+              else next.add(id);
+              return next;
+            }),
+            checkedPreviewNodes,
+            (id, checked) => setCheckedPreviewNodes(current => {
+              const next = new Set(current);
+              if (checked) next.add(id);
+              else next.delete(id);
+              return next;
+            })
+          )}
         </div>
       </div>
     );

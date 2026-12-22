@@ -267,8 +267,54 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
             </div>
           </div>
           <div className={styles.tree}>
-            <div className={styles.treeBranches} data-multiple="true">
-              {paths.map(path => renderNode(path, null, 0))}
+            <div className={styles.treeBranches} data-multiple={paths.length > 1 ? "true" : "false"}>
+              {paths.map((path, pathIndex) => {
+                const pathKey = `path:${path.id}`;
+                const expanded = expandedNodes.has(pathKey);
+                const stats = pathStats[path.id] ?? { total: 0, done: 0, activities: 0 };
+                const unitLabel = (path.learning_path_nodes ?? []).some(node => node.node_type === "video") ? "ویدئو" : "واحد";
+                const rootCount = (path.learning_path_nodes ?? []).filter(node => node.parent_id === null).length;
+
+                return (
+                  <div
+                    className={styles.treeNode}
+                    key={path.id}
+                    data-last={pathIndex === paths.length - 1 ? "true" : "false"}
+                    data-depth="0"
+                    data-path-index={pathIndex}
+                  >
+                    <div className={styles.group} data-open={expanded ? "true" : "false"}>
+                      <button
+                        type="button"
+                        className={`${styles.groupSummary} ${styles.courseSummary}`}
+                        aria-expanded={expanded}
+                        onClick={() => setExpandedNodes(current => {
+                          const next = new Set(current);
+                          if (next.has(pathKey)) next.delete(pathKey);
+                          else next.add(pathKey);
+                          return next;
+                        })}
+                      >
+                        <span className={styles.groupGlyph}><BookOpen size={17} /></span>
+                        <span className={styles.courseIdentity}>
+                          <span>دوره آموزشی</span>
+                          <strong>{path.title}</strong>
+                        </span>
+                        <span className={styles.courseProgress}>
+                          <strong>{fa(stats.done)} / {fa(stats.total)}</strong>
+                          <span>{unitLabel}</span>
+                        </span>
+                        <ChevronDown size={16} className={styles.chevron} />
+                      </button>
+                      {expanded && (
+                        <div className={styles.children} data-multiple={rootCount > 1 ? "true" : "false"}>
+                          {renderNode(path, null, 1)}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </section>

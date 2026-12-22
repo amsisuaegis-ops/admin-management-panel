@@ -217,17 +217,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       );
       const nextAncestors = new Set(ancestors);
       nextAncestors.add(node.id);
-      const filteredPaths = useMemo(() => paths.filter(path => {
-    const query = pathQuery.trim().toLocaleLowerCase();
-    const student = path.students ? `${path.students.first_name} ${path.students.last_name} ${path.students.student_code}` : "";
-    const matchesQuery = !query || `${path.title} ${student}`.toLocaleLowerCase().includes(query);
-    return matchesQuery && (pathStatusFilter === "all" || path.status === pathStatusFilter);
-  }), [paths, pathQuery, pathStatusFilter]);
-  const publishedCount = paths.filter(path => path.status === "published").length;
-  const draftCount = paths.filter(path => path.status === "draft").length;
-  const archivedCount = paths.filter(path => path.status === "archived").length;
-
-  return (
+      return (
         <div className={styles.draftTreeItem} key={node.id} data-last={index === children.length - 1 ? "true" : "false"}>
           <article className={styles.nodeRow}>
             <span className={styles.nodeBranch} aria-hidden="true">{index === children.length - 1 ? "└──" : "├──"}</span>
@@ -317,6 +307,16 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       );
     });
   }
+
+  const filteredPaths = useMemo(() => paths.filter(path => {
+    const query = pathQuery.trim().toLocaleLowerCase();
+    const student = path.students ? `${path.students.first_name} ${path.students.last_name} ${path.students.student_code}` : "";
+    const matchesQuery = !query || `${path.title} ${student}`.toLocaleLowerCase().includes(query);
+    return matchesQuery && (pathStatusFilter === "all" || path.status === pathStatusFilter);
+  }), [paths, pathQuery, pathStatusFilter]);
+  const publishedCount = paths.filter(path => path.status === "published").length;
+  const draftCount = paths.filter(path => path.status === "draft").length;
+  const archivedCount = paths.filter(path => path.status === "archived").length;
 
   return (
     <div className="content">

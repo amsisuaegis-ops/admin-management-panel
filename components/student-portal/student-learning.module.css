@@ -1176,3 +1176,122 @@
     inset-inline-start: -14px;
   }
 }
+
+
+/* Course-level branches: keep the roadmap compact until a course is opened. */
+.pathCard[data-unified-roadmap="true"] .treeBranches > .treeNode[data-path-index="0"] {
+  --path-accent: var(--tree-violet);
+}
+.pathCard[data-unified-roadmap="true"] .treeBranches > .treeNode[data-path-index="1"] {
+  --path-accent: var(--tree-cyan);
+}
+.pathCard[data-unified-roadmap="true"] .treeBranches > .treeNode[data-path-index="2"] {
+  --path-accent: var(--tree-green);
+}
+.pathCard[data-unified-roadmap="true"] .courseSummary {
+  min-height: 58px;
+  gap: 11px;
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--path-accent) 34%, var(--border));
+  border-inline-start: 3px solid var(--path-accent);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--path-accent) 6%, var(--card));
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--path-accent) 5%, transparent);
+}
+.pathCard[data-unified-roadmap="true"] .courseSummary .groupGlyph {
+  width: 31px;
+  height: 31px;
+  flex: 0 0 31px;
+  border: 1px solid color-mix(in srgb, var(--path-accent) 27%, var(--border));
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--path-accent) 10%, var(--card));
+  color: var(--path-accent);
+}
+.pathCard[data-unified-roadmap="true"] .courseIdentity {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+  text-align: start;
+}
+.pathCard[data-unified-roadmap="true"] .courseIdentity > span {
+  color: var(--muted-foreground);
+  font-size: 8px;
+  font-weight: 650;
+}
+.pathCard[data-unified-roadmap="true"] .courseIdentity > strong {
+  overflow: hidden;
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 780;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pathCard[data-unified-roadmap="true"] .courseProgress {
+  display: grid;
+  flex: 0 0 auto;
+  justify-items: end;
+  gap: 1px;
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
+.pathCard[data-unified-roadmap="true"] .courseProgress > strong {
+  color: var(--path-accent);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.pathCard[data-unified-roadmap="true"] .courseProgress > span {
+  color: var(--muted-foreground);
+  font-size: 8px;
+}
+.pathCard[data-unified-roadmap="true"] .treeBranches > .treeNode > .group > .children {
+  margin-block: 7px 5px;
+  padding-inline-start: 17px;
+  padding-inline-end: 0;
+}
+.pathCard[data-unified-roadmap="true"] .treeBranches > .treeNode > .group > .children::before {
+  inset-block: 8px 10px;
+  inset-inline-start: 0;
+  background: linear-gradient(180deg, var(--path-accent), var(--tree-green));
+  opacity: .7;
+}
+.pathCard[data-unified-roadmap="true"] .treeBranches > .treeNode > .group > .children > .treeNode::before {
+  inset-inline-start: 0;
+  width: 12px;
+  background: color-mix(in srgb, var(--path-accent) 68%, var(--tree-cyan));
+}
+.pathCard[data-unified-roadmap="true"] .treeBranches > .treeNode > .group > .children > .treeNode::after {
+  inset-inline-start: 9px;
+  border-color: var(--path-accent);
+}
+.pathCard[data-unified-roadmap="true"] .treeBranches > .treeNode[data-path-index="1"] .courseSummary .groupGlyph,
+.pathCard[data-unified-roadmap="true"] .treeBranches > .treeNode[data-path-index="2"] .courseSummary .groupGlyph {
+  color: var(--path-accent);
+}
+.pathCard[data-unified-roadmap="true"] .courseSummary:hover {
+  border-color: color-mix(in srgb, var(--path-accent) 58%, var(--border));
+  background: color-mix(in srgb, var(--path-accent) 9%, var(--card));
+}
+.pathCard[data-unified-roadmap="true"] .courseSummary:focus-visible {
+  outline: 2px solid var(--path-accent);
+  outline-offset: 3px;
+}
+.pathCard[data-unified-roadmap="true"] .group[data-open="true"] > .courseSummary .chevron {
+  transform: rotate(180deg);
+}
+@media (max-width: 640px) {
+  .pathCard[data-unified-roadmap="true"] .courseSummary {
+    min-height: 53px;
+    gap: 8px;
+    padding: 7px 8px;
+  }
+  .pathCard[data-unified-roadmap="true"] .courseIdentity > strong {
+    font-size: 12px;
+  }
+  .pathCard[data-unified-roadmap="true"] .courseProgress > strong {
+    font-size: 10px;
+  }
+  .pathCard[data-unified-roadmap="true"] .treeBranches > .treeNode > .group > .children {
+    padding-inline-start: 12px;
+  }
+}

@@ -67,6 +67,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
   }
 
   function loadSelectedTemplate() {
+    if (nodes.length > 0 && !window.confirm("بارگذاری الگو، ساختار فعلیِ ذخیره‌نشده را جایگزین می‌کند. ادامه می‌دهید؟")) return;
     const next: NodeDraft[] = [];
     const add = (title: string, node_type: string, parent_id: string | null = null, description = "") => {
       const group = groupTypes.includes(node_type);

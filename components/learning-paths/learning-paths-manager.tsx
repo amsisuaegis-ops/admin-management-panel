@@ -138,10 +138,28 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     setNodes(current => current.map(node => node.id === id ? { ...node, ...patch } : node));
   }
 
+  function isDescendantOf(candidateId: string, ancestorId: string) {
+    let current = nodes.find(item => item.id === candidateId);
+    const visited = new Set<string>();
+    while (current?.parent_id) {
+      if (current.parent_id === ancestorId) return true;
+      if (visited.has(current.parent_id)) return false;
+      visited.add(current.parent_id);
+      current = nodes.find(item => item.id === current?.parent_id);
+    }
+    return false;
+  }
+
   function renderDraftNodes(parentId: string | null = null, ancestors = new Set<string>()): ReactNode {
     const children = nodes.filter(node => node.parent_id === parentId && !ancestors.has(node.id));
     return children.map((node, index) => {
       const parent = nodes.find(item => item.id === node.parent_id);
+      const eligibleParents = nodes.filter(candidate =>
+        groupTypes.includes(candidate.node_type)
+        && nodes.indexOf(candidate) < nodes.indexOf(node)
+        && candidate.id !== node.id
+        && !isDescendantOf(candidate.id, node.id)
+      );
       const nextAncestors = new Set(ancestors);
       nextAncestors.add(node.id);
       return (
@@ -152,7 +170,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
             <span className={styles.nodeType}>{nodeTypes.find(t=>t.value===node.node_type)?.label}</span>
             <div className={styles.nodeFields}>
               <input aria-label="عنوان سرفصل یا فعالیت" value={node.title} onChange={e => updateNode(node.id,{title:e.target.value})} placeholder={node.node_type === "chapter" ? "مثلاً فصل اول: مبانی" : node.node_type === "video" ? "مثلاً قسمت ۱: معرفی شبکه" : "عنوان مورد"}/>
-              {parent && <small>زیرمجموعه: {parent.title || "فصل بدون عنوان"}</small>}
+              <label className={styles.nodeParent}>والد / محل اتصال<select aria-label={`والد مورد ${fa(nodes.indexOf(node)+1)}`} value={node.parent_id ?? ""} onChange={e=>updateNode(node.id,{parent_id:e.target.value || null})}><option value="" disabled={node.node_type !== "section"}>بدون والد — فقط عنوان اصلی</option>{eligibleParents.map(group=><option key={group.id} value={group.id}>{group.title || nodeTypes.find(t=>t.value===group.node_type)?.label}</option>)}</select></label>
               {!groupTypes.includes(node.node_type) && <div className={styles.nodeMeta}>
                 {node.completion_mode === "count" ? <><input type="number" min="1" max="10000" value={node.target_count} onChange={e=>updateNode(node.id,{target_count:e.target.value})} aria-label="تعداد هدف" placeholder="تعداد هدف"/><input value={node.unit_label} maxLength={40} onChange={e=>updateNode(node.id,{unit_label:e.target.value})} aria-label="واحد شمارش" placeholder="واحد؛ مثلاً ویدئو"/></> : <span>قابل تکمیل با تیک</span>}
                 <input type="number" min="1" max="100000" value={node.estimated_minutes} onChange={e=>updateNode(node.id,{estimated_minutes:e.target.value})} aria-label="زمان تخمینی به دقیقه" placeholder="دقیقه (اختیاری)"/>

@@ -195,6 +195,7 @@
 
 /* Minimal neon learning-path builder */
 .builder{
+  position:relative;
   border:1px solid color-mix(in srgb,#8b5cf6 34%,var(--border));
   background:
     radial-gradient(ellipse at 8% 0%,rgba(139,92,246,.11),transparent 38%),

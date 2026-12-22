@@ -222,20 +222,20 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       {loadError && <div className="student-alert student-alert-error" role="alert">{loadError}</div>}
 
       {showBuilder && <section className={`panel ${styles.builder}`}>
-        <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><Target size={17}/></span><div><h2>تعریف مسیر جدید</h2><p>هنرجو و نام مسیر را مشخص کنید؛ سپس ریشه، عنوان‌ها و فصل‌ها یا قسمت‌ها را به‌ترتیب بسازید.</p></div></div><span className={styles.step}>۰۱ / تعریف</span></div>
+        <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><Target size={17}/></span><div><h2>ساخت مسیر یادگیری</h2><p>هنرجو و نام مسیر را وارد کنید؛ سپس ساختار را از ریشه تا فصل‌ها بسازید.</p></div></div><span className={styles.step}>مرحله ۱ از ۲</span></div>
         <form onSubmit={submit}>
           <div className={`${styles.formGrid} ${styles.basicFields}`}>
-            <label>هنرجو *<select name="student_id" required defaultValue=""><option value="" disabled>انتخاب هنرجو</option>{students.map(student => <option key={student.id} value={student.id}>{student.first_name} {student.last_name} — {student.student_code}{!student.auth_user_id ? " · بدون حساب فعال" : ""}</option>)}</select></label>
-            <label>عنوان مسیر *<input name="title" required minLength={2} maxLength={160} value={pathTitle} onChange={e => setPathTitle(e.target.value)} placeholder="مثلاً Network+، Linux یا برنامه زبان"/></label>
+            <label>هنرجو<select name="student_id" required defaultValue=""><option value="" disabled>انتخاب هنرجو</option>{students.map(student => <option key={student.id} value={student.id}>{student.first_name} {student.last_name} — {student.student_code}{!student.auth_user_id ? " · بدون حساب فعال" : ""}</option>)}</select></label>
+            <label>نام مسیر<input name="title" required minLength={2} maxLength={160} value={pathTitle} onChange={e => setPathTitle(e.target.value)} placeholder="مثلاً Course Roadmap"/></label>
           </div>
 
           <div className={styles.nodeBuilder}>
-            <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>ساخت درخت مسیر</h2><p>ابتدا ریشه را بسازید، سپس عنوان‌ها و در پایان فصل‌ها یا قسمت‌ها را به آن‌ها متصل کنید.</p></div></div><span className={styles.nodeCount}>{fa(nodes.length)} / ۲۰۰ مورد</span></div>
-            <div className={styles.quickGuide}><ol><li><strong>ریشه:</strong> شاخه اصلی مسیر را اضافه کنید.</li><li><strong>عنوان:</strong> عنوان را انتخاب و به ریشه وصل کنید.</li><li><strong>فصل / قسمت:</strong> مورد را به عنوان مربوط متصل کنید.</li></ol></div>
+            <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>ساختار آموزشی</h2><p>سه سطح ساده: ریشه، عنوان و فصل / قسمت.</p></div></div><span className={styles.nodeCount}>{fa(nodes.length)} مورد</span></div>
+            <div className={styles.levelGuide}><span data-active={nodeType === "section"}>۱ <b>ریشه</b></span><i/><span data-active={nodeType === "chapter"}>۲ <b>عنوان</b></span><i/><span data-active={nodeType === "video"}>۳ <b>فصل / قسمت</b></span></div>
             <div className={`${styles.nodeControls} ${styles.groupControls}`}>
-              <label>سطح درخت<select value={nodeType} onChange={e => { const value=e.target.value; setNodeType(value); setParentId(""); }}><option value="section">۱. ریشه مسیر</option><option value="chapter">۲. عنوان</option><option value="video">۳. فصل / قسمت</option></select></label>
-              <label>نام مورد<input className={styles.nodeTitleInput} value={nodeTitle} maxLength={180} onChange={e=>setNodeTitle(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();addNode();}}} placeholder={nodeType === "section" ? "مثلاً NETWORKING یا Linux" : nodeType === "chapter" ? "مثلاً مبانی شبکه" : "مثلاً قسمت ۱ یا فصل اول"}/></label>
-              <label>{nodeType === "section" ? "اتصال" : "والد این مورد"}<select value={parentId} onChange={e => setParentId(e.target.value)} disabled={nodeType === "section"}><option value=""> {nodeType === "section" ? "ریشه بدون والد" : "انتخاب والد"} </option>{eligibleGroups.map(group => <option key={group.id} value={group.id}>{"　".repeat(nodeDepth(group))}{group.title || nodeTypes.find(t=>t.value===group.node_type)?.label}</option>)}</select></label>
+              <label>نوع<select value={nodeType} onChange={e => { const value=e.target.value; setNodeType(value); setParentId(value === "section" ? "" : value === "chapter" ? nodes.find(n => n.node_type === "section")?.id ?? "" : nodes.find(n => n.node_type === "chapter")?.id ?? ""); }}><option value="section">ریشه</option><option value="chapter">عنوان</option><option value="video">فصل / قسمت</option></select></label>
+              <label>عنوان<input className={styles.nodeTitleInput} value={nodeTitle} maxLength={180} onChange={e=>setNodeTitle(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();addNode();}}} placeholder={nodeType === "section" ? "مثلاً Network+ یا Linux" : nodeType === "chapter" ? "مثلاً مبانی شبکه" : "مثلاً فصل ۱ یا قسمت ۱"}/></label>
+              <label>{nodeType === "section" ? "اتصال" : "زیرمجموعهٔ"}<select value={parentId} onChange={e => setParentId(e.target.value)} disabled={nodeType === "section"}><option value=""> {nodeType === "section" ? "ریشه بدون والد" : "انتخاب والد"} </option>{eligibleGroups.map(group => <option key={group.id} value={group.id}>{"　".repeat(nodeDepth(group))}{group.title || nodeTypes.find(t=>t.value===group.node_type)?.label}</option>)}</select></label>
               <button type="button" className="button button-primary" onClick={addNode} disabled={!nodeTitle.trim() || (nodeType !== "section" && !parentId)}><Plus size={15}/> افزودن</button>
             </div>
 
@@ -244,10 +244,10 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
             {nodes.length ? (
               <details className={styles.nodeEditor}><summary>ویرایش ساختار درختی <span>{fa(nodes.length)} مورد</span></summary><div className={styles.nodeList}>{renderDraftNodes()}</div></details>
             ) : (
-              <div className={styles.treeEmpty}><FolderTree size={22}/><strong>درخت مسیر خالی است</strong><span>از سطح «ریشه مسیر» شروع کنید و سپس عنوان‌ها و فصل‌ها یا قسمت‌ها را به‌ترتیب اضافه کنید.</span></div>
+              <div className={styles.treeEmpty}><FolderTree size={20}/><strong>هنوز ساختاری نساخته‌اید</strong><span>از «ریشه» شروع کنید.</span></div>
             )}
           </div>
-          <div className={styles.formFooter}><span>مسیر به‌صورت پیش‌نویس ذخیره می‌شود و پس از بررسی می‌توانید آن را منتشر کنید.</span><button className="button button-primary" type="submit" disabled={pending || !nodes.length}><Send size={15}/>{pending ? "در حال ذخیره..." : "ذخیره مسیر"}</button></div>
+          <div className={styles.formFooter}><span>ابتدا پیش‌نویس ذخیره می‌شود.</span><button className="button button-primary" type="submit" disabled={pending || !nodes.length}><Send size={15}/>{pending ? "در حال ذخیره..." : "ذخیره مسیر"}</button></div>
         </form>
       </section>}
 

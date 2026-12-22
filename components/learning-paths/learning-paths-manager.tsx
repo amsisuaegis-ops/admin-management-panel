@@ -80,8 +80,14 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     const learning = add("Learning", "chapter");
     const networking = add("Networking", "section", learning);
     const network = add("Network+", "section", networking);
+    for (let i = 1; i <= 20; i++) {
+      add(`قسمت ${i.toLocaleString("fa-IR")}`, "video", network, "فعالیت مستقل؛ با پایان این قسمت، آن را تکمیل کنید.");
+    }
     add("تکمیل دوره Network+", "milestone", network, "مهلت هدف: ۱۴ دی ۱۴۰۵");
     const linux = add("Linux", "section", learning);
+    for (let i = 1; i <= 15; i++) {
+      add(`فصل ${i.toLocaleString("fa-IR")}`, "lesson", linux, "فعالیت مستقل؛ با پایان این فصل، آن را تکمیل کنید.");
+    }
     add("تکمیل دوره Linux", "milestone", linux, "مهلت هدف: ۱۷ دی ۱۴۰۵");
     const english = add("English", "section", learning);
     add("Arash Nia", "milestone", english, "مهلت هدف: ۱۶ فروردین ۱۴۰۶");

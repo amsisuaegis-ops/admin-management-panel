@@ -348,7 +348,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
           >
             <span className={styles.groupGlyph}><GraduationCap size={16} /></span>
             <span className={styles.groupTitle}>{path.title}</span>
-            <span className={styles.groupCount}>{fa(directChildren)} عنوان اصلی</span>
+            <span className={styles.groupCount}>{fa(directChildren)} مسیر</span>
             <ChevronDown size={15} className={styles.chevron} />
           </button>
           {expanded && <div className={styles.children}>{renderNode(path, null, 1)}</div>}
@@ -434,7 +434,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
           </div>
           <div className={styles.treeHeading}>
             <h3>ساختار مسیر</h3>
-            <span>{fa(paths.reduce((sum, path) => sum + (path.learning_path_nodes ?? []).filter(node => node.parent_id === null).length, 0))} دوره اصلی</span>
+            <span>{fa(paths.reduce((sum, path) => sum + (path.learning_path_nodes ?? []).filter(node => node.parent_id === null).length, 0))} مسیر اصلی</span>
           </div>
           <div className={styles.treeTools}>
             <span>{fa(roadmapStats.activities)} واحد آموزشی</span>

@@ -1287,7 +1287,7 @@
 
 .previewLeaf {
   display: inline-flex;
-  min-height: 39px;
+  min-height: 42px;
   max-width: 100%;
   align-items: center;
   gap: 9px;
@@ -1295,6 +1295,37 @@
   border: 1px solid color-mix(in srgb, var(--branch-color, var(--preview-network)) 28%, var(--border));
   border-radius: 9px;
   background: color-mix(in srgb, var(--branch-color, var(--preview-network)) 5%, var(--card));
+  cursor: pointer;
+  transition: border-color .18s ease, background .18s ease, opacity .18s ease;
+}
+
+.previewLeaf:hover {
+  border-color: color-mix(in srgb, var(--branch-color, var(--preview-network)) 58%, var(--border));
+}
+
+.previewLeafChecked {
+  border-color: color-mix(in srgb, var(--branch-color, var(--preview-network)) 62%, var(--border));
+  background: color-mix(in srgb, var(--branch-color, var(--preview-network)) 12%, var(--card));
+}
+
+.previewLeafChecked .previewChildLabel {
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--branch-color, var(--preview-network)) 70%, transparent);
+  opacity: .78;
+}
+
+.previewLeafCheckbox {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  margin: 0;
+  accent-color: var(--branch-color, var(--preview-network));
+  cursor: pointer;
+}
+
+.previewLeafCheckbox:focus-visible {
+  outline: 2px solid var(--branch-color, var(--preview-network));
+  outline-offset: 3px;
 }
 
 .previewLeafDot {

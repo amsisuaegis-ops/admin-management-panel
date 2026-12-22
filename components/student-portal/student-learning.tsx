@@ -15,6 +15,26 @@ type Node = {
 type Path = { id: string; title: string; description: string | null; category: string; starts_on: string | null; ends_on: string | null; learning_path_nodes: Node[] };
 type Progress = { is_completed: boolean; completed_count: number };
 
+type PreviewTreeNode = { id: string; title: string; children?: PreviewTreeNode[] };
+
+const previewTree: PreviewTreeNode[] = [
+  { id: "network", title: "Network", children: [{ id: "e1", title: "e1" }] }
+];
+
+function renderPreviewTree(nodes: PreviewTreeNode[], level = 1): ReactNode {
+  return (
+    <ul className={level === 1 ? styles.previewRootList : styles.previewChildren} role={level === 1 ? undefined : "group"}>
+      {nodes.map(node => (
+        <li className={styles.previewNode} key={node.id} role="treeitem" aria-level={level}>
+          <span className={level === 1 ? styles.previewRootLabel : styles.previewChildLabel}>{node.title}</span>
+          {node.children?.length ? renderPreviewTree(node.children, level + 1) : null}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+
 const groups = ["chapter", "section"];
 const labels: Record<string, string> = { chapter: "فصل", section: "بخش", video: "ویدئو", lesson: "درس", task: "فعالیت", practice: "تمرین", reading: "مطالعه", project: "پروژه", milestone: "مرحله" };
 const fa = (n: number) => (Number.isFinite(n) ? Math.max(0, n) : 0).toLocaleString("fa-IR");
@@ -259,10 +279,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
     return (
       <div className={styles.previewOnly}>
         <div className={styles.previewTree} role="tree" aria-label="مسیر یادگیری">
-          <div className={styles.previewBranch} role="treeitem" aria-level={1}>Network</div>
-          <div className={styles.previewChildren} role="group">
-            <div className={styles.previewChild} role="treeitem" aria-level={2}>e1</div>
-          </div>
+          {renderPreviewTree(previewTree)}
         </div>
       </div>
     );

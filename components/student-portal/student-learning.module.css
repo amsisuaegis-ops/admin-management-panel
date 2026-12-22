@@ -1251,7 +1251,7 @@
 
 .previewChildren::before {
   position: absolute;
-  inset-block: 0 50%;
+  inset-block: 27px 27px;
   inset-inline-end: 0;
   width: 2px;
   border-radius: 99px;
@@ -1358,6 +1358,9 @@
     min-height: 54px;
     gap: 7px;
     padding: 8px;
+  }
+  .previewChildren::before {
+    inset-block: 25px 25px;
   }
   .previewChildren {
     margin-inline-end: 23px;

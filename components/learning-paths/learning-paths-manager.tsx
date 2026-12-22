@@ -116,7 +116,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
           <article className={styles.nodeRow}>
             <span className={styles.nodeBranch} aria-hidden="true">{index === children.length - 1 ? "└──" : "├──"}</span>
             <span className={styles.nodeIndex}>{fa(nodes.indexOf(node) + 1)}</span>
-            <span className={styles.nodeType}>{nodeTypes.find(t=>t.value===node.node_type)?.label}</span>
+            <span className={styles.nodeType}>{node.node_type === "section" ? "ریشه" : node.node_type === "chapter" ? "عنوان" : "فصل / قسمت"}</span>
             <div className={styles.nodeFields}>
               <input aria-label="عنوان مورد" value={node.title} onChange={e => updateNode(node.id,{title:e.target.value})} placeholder="عنوان مورد"/>
             </div>

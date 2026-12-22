@@ -230,7 +230,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
         <form onSubmit={submit}>
           <div className={styles.formGrid}>
             <label>هنرجو *<select name="student_id" required defaultValue=""><option value="" disabled>انتخاب هنرجو</option>{students.map(student => <option key={student.id} value={student.id}>{student.first_name} {student.last_name} — {student.student_code}{!student.auth_user_id ? " · بدون حساب فعال" : ""}</option>)}</select></label>
-            <label>عنوان هدف *<input name="title" required minLength={2} maxLength={160} value={pathTitle} onChange={e => setPathTitle(e.target.value)} placeholder="مثلاً Personal Growth Roadmap"/></label>
+            <label>عنوان هدف *<input name="title" required minLength={2} maxLength={160} value={pathTitle} onChange={e => setPathTitle(e.target.value)} placeholder="مثلاً Course Roadmap"/></label>
             <label>دسته‌بندی<select name="category" value={pathCategory} onChange={e => setPathCategory(e.target.value)}><option value="academic">هدف درسی</option><option value="skill">کسب مهارت</option><option value="professional">مهارت شغلی</option><option value="personal">دوره آموزشی</option></select></label>
             <label>وضعیت اولیه<select name="status" defaultValue="draft"><option value="draft">پیش‌نویس</option><option value="published">انتشار برای هنرجو</option></select></label>
             <label>تاریخ شروع<input type="date" name="starts_on"/></label>

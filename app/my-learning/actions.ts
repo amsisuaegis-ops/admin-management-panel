@@ -21,9 +21,6 @@ export async function setLearningPathProgress(input: {
   }
 
   const supabase = await createClient();
-  const { data: auth, error: authError } = await supabase.auth.getUser();
-  if (authError || !auth.user) return { success: false, error: "برای ثبت پیشرفت ابتدا وارد حساب هنرجویی شوید." };
-
   const db = supabase as unknown as SupabaseClient;
   const { data, error } = await db.rpc("set_learning_path_progress", {
     p_node_id: input.nodeId,
@@ -33,6 +30,7 @@ export async function setLearningPathProgress(input: {
     p_timezone: input.timezone || "UTC"
   });
   if (error) {
+    if (error.message.includes("not_authenticated")) return { success: false, error: "برای ثبت پیشرفت ابتدا وارد حساب هنرجویی شوید." };
     if (error.message.includes("learning_activity_not_available")) return { success: false, error: "این فعالیت در مسیر فعال حساب شما وجود ندارد." };
     if (error.message.includes("learning_path_not_active_today")) return { success: false, error: "این مسیر خارج از بازه زمانی تعیین‌شده است." };
     if (error.message.includes("progress_exceeds_target")) return { success: false, error: "مقدار واردشده از هدف فعالیت بیشتر است." };

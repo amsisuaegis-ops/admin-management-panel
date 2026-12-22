@@ -156,3 +156,27 @@
   .pathCard{padding:12px}
   .builder{padding:13px}
 }
+
+
+/* Streamlined path creation */
+.basicFields{grid-template-columns:1fr 1.35fr;gap:12px;margin-bottom:10px}
+.basicFields input,.basicFields select{min-height:39px}
+.advancedSettings{margin:0 0 14px;border:1px solid var(--border);border-radius:10px;background:color-mix(in srgb,var(--surface-secondary) 28%,var(--card));padding:0 12px}
+.advancedSettings>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px;cursor:pointer;list-style:none;color:var(--muted-foreground);font-size:11px;font-weight:650}
+.advancedSettings>summary::-webkit-details-marker{display:none}
+.advancedSettings>summary span{font-size:10px;font-weight:450;color:var(--muted-foreground)}
+.advancedSettings[open]{padding-bottom:12px}
+.advancedSettings[open]>summary{margin-bottom:10px;border-bottom:1px solid var(--border)}
+.advancedSettings .formGrid{gap:9px}
+.nodeControls{grid-template-columns:.9fr 1.35fr 1fr .9fr auto;gap:9px;padding:11px}
+.nodeControls label{min-width:0}
+.nodeControls select,.nodeTitleInput{min-height:37px!important;padding:7px 9px!important;font-size:11px!important}
+.nodeControls .button{min-height:37px;padding-inline:12px;font-size:11px}
+.treeEmpty{padding:20px 12px;gap:6px;border:1px dashed var(--border);border-radius:10px;background:color-mix(in srgb,var(--surface-secondary) 25%,transparent)}
+.treeEmpty strong{font-size:12px}
+.treeEmpty span{max-width:520px;line-height:1.7}
+.nodeEditor{margin-top:10px}
+.patternBuilder{margin-top:10px}
+.formFooter{margin-top:14px;padding-top:12px}
+@media(max-width:980px){.nodeControls{grid-template-columns:repeat(2,minmax(0,1fr))}.nodeControls .button{width:100%}}
+@media(max-width:600px){.basicFields{grid-template-columns:1fr}.advancedSettings>summary{align-items:flex-start;flex-direction:column;justify-content:center;padding:8px 0;gap:2px}.nodeControls{grid-template-columns:1fr}.nodeControls .button{width:100%}}

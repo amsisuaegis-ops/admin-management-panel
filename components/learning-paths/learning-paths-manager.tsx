@@ -12,8 +12,8 @@ type ExistingNode = { id: string; parent_id: string | null; title: string; node_
 type Path = { id: string; student_id: string; title: string; description: string | null; category: string; status: string; starts_on: string | null; ends_on: string | null; students: { first_name: string; last_name: string; student_code: string } | null; learning_path_nodes: ExistingNode[] };
 
 const nodeTypes = [
-  { value: "chapter", label: "فصل" }, { value: "section", label: "دوره / شاخه" },
-  { value: "video", label: "قسمت ویدیویی" }, { value: "lesson", label: "درس" },
+  { value: "chapter", label: "عنوان فرعی / فصل" }, { value: "section", label: "عنوان اصلی / شاخه" },
+  { value: "video", label: "قسمت / ویدئو" }, { value: "lesson", label: "درس" },
   { value: "task", label: "فعالیت" }, { value: "practice", label: "تمرین" },
   { value: "reading", label: "مطالعه" }, { value: "project", label: "پروژه" },
   { value: "milestone", label: "مرحله" }
@@ -69,32 +69,30 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     const next: NodeDraft[] = [];
     const add = (title: string, node_type: string, parent_id: string | null = null, description = "") => {
       const group = groupTypes.includes(node_type);
-      next.push({
+      const item: NodeDraft = {
         id: crypto.randomUUID(), parent_id, title, description, node_type,
         completion_mode: group ? null : "checkbox",
         target_count: "", unit_label: "", estimated_minutes: ""
-      });
-      return next[next.length - 1].id;
+      };
+      next.push(item);
+      return item.id;
     };
 
-    const network = add("Network+", "section");
-    for (let i = 1; i <= 20; i++) {
-      add(`قسمت ${i.toLocaleString("fa-IR")}`, "video", network, "قسمت ویدیویی مستقل؛ پس از مشاهده، وضعیت تکمیل را ثبت کنید.");
-    }
+    const networking = add("NETWORKING", "section");
+    const network = add("Network", "chapter", networking);
+    add("e1", "video", network, "قسمت آموزشی Network");
 
-    const linux = add("Linux", "section");
-    for (let i = 1; i <= 15; i++) {
-      const chapter = add(`فصل ${i.toLocaleString("fa-IR")}`, "chapter", linux);
-      add(`مطالعه و تمرین فصل ${i.toLocaleString("fa-IR")}`, "task", chapter, "پس از مطالعه و انجام تمرین‌های این فصل، فعالیت را تکمیل کنید.");
-    }
+    const systems = add("SYSTEMS", "section");
+    const linux = add("Linux", "chapter", systems);
+    add("cha1", "video", linux, "قسمت آموزشی Linux");
 
     setNodes(next);
-    setPathTitle("Course Roadmap");
-    setPathCategory("personal");
+    setPathTitle("STUDY");
+    setPathCategory("academic");
     setNodeType("section");
     setParentId("");
     setCompletionMode("checkbox");
-    setMessage("الگوی دوره‌ها بارگذاری شد؛ Network+ و Linux به‌صورت شاخه‌های مستقل آماده ویرایش هستند.");
+    setMessage("ساختار پایه STUDY بارگذاری شد؛ عنوان‌ها و زیرعنوان‌ها قابل ویرایش و گسترش هستند.");
     setError("");
   }
 
@@ -239,10 +237,10 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
           </div>
 
           <div className={styles.nodeBuilder}>
-            <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>ساختار درختی مسیر</h2><p>شاخه‌ها و زیرشاخه‌ها را آزادانه بسازید؛ عمق درخت به چند سطح محدود نیست.</p></div></div><div className={styles.builderActions}><span className={styles.nodeCount}>{fa(nodes.length)} مورد</span><button type="button" className={styles.templateButton} onClick={loadCourseRoadmapTemplate}>بارگذاری الگوی دوره‌ها</button></div></div>
+            <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>ساختار درختی مسیر</h2><p>عنوان اصلی، عنوان فرعی و قسمت‌ها را تعریف کنید و هر مورد را به والد درست متصل کنید.</p></div></div><div className={styles.builderActions}><span className={styles.nodeCount}>{fa(nodes.length)} مورد</span><button type="button" className={styles.templateButton} onClick={loadCourseRoadmapTemplate}>بارگذاری الگوی دوره‌ها</button></div></div>
             <div className={styles.nodeControls}>
               <label>نوع مورد<select value={nodeType} onChange={e => { const value=e.target.value; setNodeType(value); if (groupTypes.includes(value)) setCompletionMode("checkbox"); }} >{nodeTypes.map(type => <option key={type.value} value={type.value}>{type.label}</option>)}</select></label>
-              <label>زیرمجموعه<select value={parentId} onChange={e => setParentId(e.target.value)}><option value="">ریشه مسیر</option>{groups.map(group => <option key={group.id} value={group.id}>{"　".repeat(nodeDepth(group))}{group.title || nodeTypes.find(t=>t.value===group.node_type)?.label}</option>)}</select></label>
+              <label>والد / محل اتصال<select value={parentId} onChange={e => setParentId(e.target.value)}><option value="">بدون والد — عنوان اصلی</option>{groups.map(group => <option key={group.id} value={group.id}>{"　".repeat(nodeDepth(group))}{group.title || nodeTypes.find(t=>t.value===group.node_type)?.label}</option>)}</select></label>
               {!selectedTypeIsGroup && <label>روش ثبت<select value={completionMode} onChange={e => setCompletionMode(e.target.value as "checkbox" | "count")}><option value="checkbox">تیک تکمیل فعالیت</option><option value="count">شمارنده هدف‌دار</option></select></label>}
               <button type="button" className="button button-primary" onClick={addNode}><Plus size={15}/> افزودن به درخت</button>
             </div>
@@ -250,7 +248,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
             {nodes.length ? (
               <div className={styles.nodeList}>{renderDraftNodes()}</div>
             ) : (
-              <div className={styles.treeEmpty}><FolderTree size={25}/><strong>درخت مسیر هنوز خالی است</strong><span>ابتدا یک فصل یا فعالیت ریشه اضافه کنید.</span></div>
+              <div className={styles.treeEmpty}><FolderTree size={25}/><strong>درخت مسیر هنوز خالی است</strong><span>ابتدا یک عنوان اصلی بسازید؛ سپس عنوان‌های فرعی و قسمت‌ها را به آن متصل کنید.</span></div>
             )}
           </div>
           <div className={styles.formFooter}><span>حداکثر ۲۰۰ فصل، بخش و فعالیت در هر مسیر</span><button className="button button-primary" type="submit" disabled={pending || !nodes.length}><Send size={15}/>{pending ? "در حال ذخیره..." : "ذخیره و اختصاص مسیر"}</button></div>

@@ -1014,29 +1014,27 @@
 }
 
 
-/* Read-only learning preview: explicit RTL labels on the right, connectors on the left. */
+/* Read-only learning tree: roots on the right, descendants branch left. */
 .previewOnly {
   --preview-root: #a78bfa;
   --preview-branch: #67c8df;
-  display: flex;
   box-sizing: border-box;
+  display: flex;
+  justify-content: flex-start;
   width: 100%;
   min-width: 0;
-  justify-content: flex-end;
-  direction: ltr;
   margin: 12px auto 0;
-  padding: 0 24px 28px 0;
+  padding: 0 20px 28px;
+  direction: rtl;
 }
 
 .previewTree {
-  display: flex;
   width: 100%;
   min-width: 0;
-  justify-content: flex-end;
-  direction: ltr;
   color: var(--foreground);
   font-size: 14px;
   line-height: 1.7;
+  direction: rtl;
 }
 
 .previewRootList,
@@ -1051,17 +1049,16 @@
 }
 
 .previewRootList {
-  direction: rtl;
-  margin-right: 0;
-  margin-left: auto;
-  row-gap: 10px;
+  row-gap: 12px;
+  margin-inline-start: auto;
 }
 
 .previewNode {
   position: relative;
+  display: grid;
+  justify-items: end;
   width: max-content;
   max-width: 100%;
-  padding: 0;
   direction: rtl;
   text-align: right;
 }
@@ -1080,8 +1077,6 @@
   color: var(--preview-root);
   font-size: 15px;
   font-weight: 750;
-  letter-spacing: .01em;
-  text-shadow: 0 0 12px color-mix(in srgb, var(--preview-root) 18%, transparent);
 }
 
 .previewChildLabel {
@@ -1090,33 +1085,28 @@
   font-weight: 600;
 }
 
+/* In RTL, inline-end is the physical left: child branches extend leftward. */
 .previewChildren {
   position: relative;
-  direction: rtl;
-  margin-top: 7px;
-  margin-right: 30px;
-  margin-left: 0;
-  padding: 0 0 0 19px;
+  row-gap: 4px;
+  margin-block-start: 7px;
+  margin-inline-end: 30px;
+  padding-inline-end: 19px;
 }
 
 .previewChildren::before {
   position: absolute;
-  top: -7px;
-  bottom: 14px;
-  left: 0;
+  inset-block: -7px 50%;
+  inset-inline-end: 0;
   width: 1px;
   background: color-mix(in srgb, var(--preview-branch) 72%, transparent);
   content: "";
 }
 
-.previewChildren > .previewNode {
-  padding: 2px 0;
-}
-
 .previewChildren > .previewNode::before {
   position: absolute;
-  top: 50%;
-  left: -19px;
+  inset-block-start: 50%;
+  inset-inline-end: -19px;
   width: 19px;
   height: 1px;
   background: color-mix(in srgb, var(--preview-branch) 78%, transparent);
@@ -1127,7 +1117,7 @@
 @media (max-width: 640px) {
   .previewOnly {
     margin-top: 10px;
-    padding: 0 20px 22px 0;
+    padding: 0 14px 22px;
   }
   .previewTree {
     font-size: 13px;
@@ -1139,11 +1129,11 @@
     font-size: 13px;
   }
   .previewChildren {
-    margin-right: 26px;
-    padding-left: 17px;
+    margin-inline-end: 25px;
+    padding-inline-end: 16px;
   }
   .previewChildren > .previewNode::before {
-    left: -17px;
-    width: 17px;
+    inset-inline-end: -16px;
+    width: 16px;
   }
 }

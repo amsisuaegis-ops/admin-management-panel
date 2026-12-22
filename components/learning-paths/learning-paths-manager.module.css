@@ -191,3 +191,84 @@
 .groupControls{grid-template-columns:.9fr 1.35fr 1fr auto}
 @media(max-width:980px){.groupControls{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.groupControls{grid-template-columns:1fr}}
+
+
+/* Minimal neon learning-path builder */
+.builder{
+  position:relative;
+  border:1px solid color-mix(in srgb,#8b5cf6 34%,var(--border));
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(139,92,246,.11),transparent 38%),
+    radial-gradient(ellipse at 100% 100%,rgba(34,211,238,.055),transparent 34%),
+    var(--card);
+  box-shadow:0 12px 36px rgba(0,0,0,.12),inset 0 1px rgba(255,255,255,.025);
+  animation:builder-enter .35s ease-out both;
+}
+.builder:before{
+  content:"";position:absolute;inset:0 0 auto;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(167,139,250,.8),rgba(34,211,238,.55),transparent);
+  background-size:200% 100%;animation:neon-sweep 7s linear infinite;
+}
+.basicFields{grid-template-columns:1fr 1.2fr;margin-bottom:18px}
+.basicFields label{gap:7px}
+.basicFields input,.basicFields select{min-height:43px}
+.nodeBuilder{margin-top:0;padding-top:18px;border-top:1px solid var(--border)}
+.nodeBuilder>.sectionHeading{margin-bottom:14px}
+.levelGuide{display:flex;align-items:center;gap:9px;margin:0 0 13px;padding:10px 12px;border:1px solid var(--border);border-radius:11px;background:color-mix(in srgb,var(--surface-secondary) 28%,var(--card))}
+.levelGuide span{display:flex;align-items:center;gap:7px;color:var(--muted-foreground);font-size:10px;white-space:nowrap;transition:color .2s}
+.levelGuide span:before{content:"";display:grid;place-items:center;width:21px;height:21px;border:1px solid var(--border);border-radius:50%;font-size:9px}
+.levelGuide span[data-active="true"]{color:var(--foreground)}
+.levelGuide span[data-active="true"]:before{border-color:#a78bfa;color:#c4b5fd;background:rgba(139,92,246,.15);box-shadow:0 0 13px rgba(139,92,246,.25)}
+.levelGuide b{font-weight:650}
+.levelGuide i{height:1px;flex:1;min-width:10px;background:linear-gradient(90deg,rgba(139,92,246,.55),var(--border))}
+.groupControls{grid-template-columns:.8fr 1.25fr 1fr auto;padding:13px;border:1px solid color-mix(in srgb,#8b5cf6 24%,var(--border));border-radius:12px;background:color-mix(in srgb,#8b5cf6 4%,var(--card));box-shadow:inset 0 0 22px rgba(139,92,246,.025)}
+.groupControls label{gap:6px}
+.groupControls select,.groupControls input{min-height:40px!important;border-radius:9px!important}
+.groupControls .button{min-height:40px;border-radius:9px;box-shadow:0 0 18px rgba(139,92,246,.14)}
+.nodeEditor{margin-top:13px;padding:0 11px;border-color:color-mix(in srgb,#8b5cf6 23%,var(--border))}
+.nodeEditor>summary{min-height:42px}
+.nodeEditor[open]{padding-bottom:11px}
+.nodeList{margin-top:7px}
+.nodeRow{border:1px solid var(--border);background:color-mix(in srgb,var(--surface-secondary) 25%,var(--card))}
+.nodeRow:hover{border-color:rgba(167,139,250,.55);box-shadow:0 0 16px rgba(139,92,246,.07)}
+.nodeType{color:#a78bfa}
+.treeEmpty{min-height:110px;margin-top:13px;border:1px dashed color-mix(in srgb,#8b5cf6 35%,var(--border));border-radius:12px;background:rgba(139,92,246,.025)}
+.treeEmpty svg{color:#a78bfa}
+.formFooter{border-color:var(--border)}
+.formFooter .button{box-shadow:0 0 20px rgba(139,92,246,.16)}
+@keyframes neon-sweep{0%{background-position:100% 0}100%{background-position:-100% 0}}
+@keyframes builder-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.builder,.builder:before{animation:none}.groupControls .button,.nodeRow,.levelGuide span{transition:none}}
+@media(max-width:700px){
+ .basicFields{grid-template-columns:1fr}
+ .groupControls{grid-template-columns:1fr}
+ .levelGuide{gap:6px;padding:9px}
+ .levelGuide span{gap:4px;font-size:9px}
+ .levelGuide i{min-width:5px}
+}
+
+
+
+/* Two-track learning hub builder */
+.trackSetup{
+  margin:0 0 15px;
+  padding:13px;
+  border:1px solid color-mix(in srgb,#8b5cf6 28%,var(--border));
+  border-radius:12px;
+  background:linear-gradient(115deg,rgba(139,92,246,.07),rgba(34,211,238,.035));
+}
+.trackSetupHeading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.trackSetupHeading strong{font-size:11px;letter-spacing:.12em;color:#c4b5fd}
+.trackSetupHeading span{font-size:10px;color:var(--muted-foreground)}
+.trackSetupGrid{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:10px}
+.trackSetupGrid label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 8px;min-width:0}
+.trackSetupGrid label>span{font-size:12px;font-weight:700;color:var(--foreground)}
+.trackSetupGrid input{grid-column:2;grid-row:1/3;width:76px;min-height:38px;padding:6px 9px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--foreground);text-align:center;font-variant-numeric:tabular-nums}
+.trackSetupGrid small{font-size:9px;color:var(--muted-foreground)}
+.trackSetupGrid>.button{min-height:38px;padding-inline:12px;white-space:nowrap;font-size:10px}
+@media(max-width:700px){
+ .trackSetup{padding:11px}
+ .trackSetupGrid{grid-template-columns:1fr 1fr}
+ .trackSetupGrid>.button{grid-column:1/-1;width:100%}
+ .trackSetupHeading{align-items:flex-start;flex-direction:column;gap:3px}
+}

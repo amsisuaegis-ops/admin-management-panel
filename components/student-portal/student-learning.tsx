@@ -117,7 +117,7 @@ function renderPreviewTree(
 }
 
 const groups = ["chapter", "section"];
-const labels: Record<string, string> = { chapter: "فصل", section: "بخش", video: "ویدئو", lesson: "درس", task: "فعالیت", practice: "تمرین", reading: "مطالعه", project: "پروژه", milestone: "مرحله" };
+const labels: Record<string, string> = { chapter: "فصل", section: "LEARNING TRACK", video: "فصل / قسمت", lesson: "درس", task: "فعالیت", practice: "تمرین", reading: "مطالعه", project: "پروژه", milestone: "مرحله" };
 const fa = (n: number) => (Number.isFinite(n) ? Math.max(0, n) : 0).toLocaleString("fa-IR");
 
 function buildInitial(nodes: Node[], studentId: string) {
@@ -348,7 +348,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
           >
             <span className={styles.groupGlyph}><GraduationCap size={16} /></span>
             <span className={styles.groupTitle}>{path.title}</span>
-            <span className={styles.groupCount}>{fa(directChildren)} عنوان اصلی</span>
+            <span className={styles.groupCount}>{fa(directChildren)} مسیر</span>
             <ChevronDown size={15} className={styles.chevron} />
           </button>
           {expanded && <div className={styles.children}>{renderNode(path, null, 1)}</div>}
@@ -416,9 +416,9 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
     <div className={styles.page}>
       <div className={styles.roadmapHeading}>
         <div>
-          <span>LEARNING PLAN</span>
+          <span>LEARNING HUB</span>
           <h2>{paths.length === 1 ? paths[0].title : "مسیرهای یادگیری"}</h2>
-          <p>دوره‌ها و قسمت‌های ویدیویی در یک ساختار درختی یکپارچه</p>
+          <p>مسیرهای آموزشی و فصل‌های قابل پیگیری در یک ساختار درختی</p>
         </div>
         <BookOpen size={21} />
       </div>
@@ -434,7 +434,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
           </div>
           <div className={styles.treeHeading}>
             <h3>ساختار مسیر</h3>
-            <span>{fa(paths.reduce((sum, path) => sum + (path.learning_path_nodes ?? []).filter(node => node.parent_id === null).length, 0))} دوره اصلی</span>
+            <span>{fa(paths.reduce((sum, path) => sum + (path.learning_path_nodes ?? []).filter(node => node.parent_id === null).length, 0))} مسیر اصلی</span>
           </div>
           <div className={styles.treeTools}>
             <span>{fa(roadmapStats.activities)} واحد آموزشی</span>

@@ -279,7 +279,7 @@
 .groupSummary::-webkit-details-marker {
   display: none;
 }
-.group[open] > .groupSummary {
+.group[data-open="true"] > .groupSummary {
   border-inline-start: 2px solid var(--path-accent);
   background: color-mix(in srgb, var(--path-accent) 8%, var(--card));
 }
@@ -326,7 +326,7 @@
   color: var(--path-accent);
   transition: transform .18s ease;
 }
-.group[open] > .groupSummary .chevron {
+.group[data-open="true"] > .groupSummary .chevron {
   transform: rotate(180deg);
 }
 .children {
@@ -932,4 +932,26 @@
     min-height: 40px;
     padding-inline: 8px;
   }
+}
+
+
+/* Controlled accordion: render descendants only after an explicit user action. */
+.pathCard[data-unified-roadmap="true"] .groupSummary {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.pathCard[data-unified-roadmap="true"] .groupSummary:focus-visible {
+  outline: 2px solid var(--tree-cyan);
+  outline-offset: 2px;
+}
+.pathCard[data-unified-roadmap="true"] .group[data-open="true"] > .groupSummary {
+  border-inline-start: 2px solid var(--path-accent);
+  background: color-mix(in srgb, var(--path-accent) 7%, var(--card));
+}
+.pathCard[data-unified-roadmap="true"] .children {
+  overflow: hidden;
 }

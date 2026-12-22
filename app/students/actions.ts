@@ -35,8 +35,9 @@ export async function saveStudent(formData: FormData): Promise<ActionResult> {
   if (!["active", "paused", "graduated"].includes(status)) return { error: "وضعیت انتخاب‌شده معتبر نیست." };
 
   const supabase = await createClient();
-  const { data: authData, error: authError } = await supabase.auth.getUser();
-  if (authError || !authData.user) return { error: "نشست کاربری معتبر نیست؛ دوباره وارد شوید." };
+  const { data: authData, error: authError } = await supabase.auth.getClaims();
+  const userId = authData?.claims?.sub;
+  if (authError || typeof userId !== "string") return { error: "نشست کاربری معتبر نیست؛ دوباره وارد شوید." };
 
   const permission = id ? "students.update" : "students.create";
   const { data: allowed, error: permissionError } = await supabase.rpc("has_permission", {
@@ -62,7 +63,7 @@ export async function saveStudent(formData: FormData): Promise<ActionResult> {
   } else {
     const { error } = await supabase.from("students").insert({
       ...values,
-      created_by: authData.user.id
+      created_by: userId
     });
     if (error) return { error: "ثبت هنرجو انجام نشد. ممکن است شماره تماس یا اطلاعات واردشده تکراری یا نامعتبر باشد." };
   }

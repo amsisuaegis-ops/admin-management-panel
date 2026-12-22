@@ -18,7 +18,8 @@ type Progress = { is_completed: boolean; completed_count: number };
 type PreviewTreeNode = { id: string; title: string; children?: PreviewTreeNode[] };
 
 const previewTree: PreviewTreeNode[] = [
-  { id: "network", title: "Network", children: [{ id: "e1", title: "e1" }] }
+  { id: "network", title: "Network", children: [{ id: "e1", title: "e1" }] },
+  { id: "linux", title: "Linux", children: [{ id: "cha1", title: "cha1" }] }
 ];
 
 function renderPreviewTree(nodes: PreviewTreeNode[], level = 1): ReactNode {

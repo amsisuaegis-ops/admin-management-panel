@@ -1016,6 +1016,9 @@
 
 /* Minimal read-only preview: exactly one root branch. */
 .previewOnly {
+  --tree-violet: #9b7bff;
+  --tree-cyan: #52d9f4;
+  --tree-green: #4de0a5;
   width: min(100%, 1080px);
   margin: 0 auto;
   padding: 0 0 32px;
@@ -1039,6 +1042,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  position: relative;
 }
 .previewChild {
   position: relative;
@@ -1059,6 +1063,7 @@
   left: 50%;
   width: 1px;
   height: 28px;
-  background: color-mix(in srgb, var(--tree-violet) 55%, var(--border));
+  background: linear-gradient(180deg, var(--tree-violet), var(--tree-cyan));
+  box-shadow: 0 0 6px color-mix(in srgb, var(--tree-violet) 55%, transparent);
   content: "";
 }

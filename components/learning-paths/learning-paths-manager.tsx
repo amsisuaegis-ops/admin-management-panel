@@ -273,6 +273,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       if (result.error) { setError(result.error); return; }
       setMessage(result.success ?? "مسیر ذخیره شد.");
       setNodes([]);
+      setShowBuilder(false);
       setPathTitle("");
       setPathCategory("academic");
       formElement.reset();

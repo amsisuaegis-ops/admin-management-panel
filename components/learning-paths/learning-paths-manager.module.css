@@ -87,7 +87,7 @@
 
 /* Focused workspace and progressive disclosure */
 .headingActions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.createPathButton{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:39px;padding:0 14px;border:1px solid rgba(139,92,246,.42);border-radius:10px;background:linear-gradient(135deg,rgba(139,92,246,.2),rgba(139,92,246,.08));color:var(--foreground);font:600 12px inherit;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.createPathButton{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:39px;padding:0 14px;border:1px solid rgba(139,92,246,.42);border-radius:10px;background:linear-gradient(135deg,rgba(139,92,246,.2),rgba(139,92,246,.08));color:var(--foreground);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
 .createPathButton:hover{border-color:#8b5cf6;background:rgba(139,92,246,.2);transform:translateY(-1px)}
 .createPathButton:focus-visible{outline:2px solid #a78bfa;outline-offset:2px}
 .patternBuilder{display:block}

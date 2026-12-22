@@ -20,20 +20,41 @@ type PreviewTreeNode = {
   title: string;
   eyebrow?: string;
   code?: string;
+  branch?: string;
   children?: PreviewTreeNode[];
 };
 
-const previewTree: PreviewTreeNode[] = [
-  {
-    id: "study",
-    title: "STUDY",
-    eyebrow: "LEARNING HUB",
-    children: [
-      { id: "network", title: "Network", eyebrow: "NETWORKING", children: [{ id: "e1", title: "e1", code: "E1" }] },
-      { id: "linux", title: "Linux", eyebrow: "SYSTEMS", children: [{ id: "cha1", title: "cha1", code: "CHA1" }] }
-    ]
-  }
-];
+function buildPreviewTree(paths: Path[]): PreviewTreeNode[] {
+  return paths.map(path => {
+    const nodes = path.learning_path_nodes ?? [];
+    const buildChildren = (parentId: string | null, branch: string, ancestors = new Set<string>()): PreviewTreeNode[] =>
+      nodes
+        .filter(node => node.parent_id === parentId && !ancestors.has(node.id))
+        .sort((a, b) => a.position - b.position || a.title.localeCompare(b.title, "fa"))
+        .map((node, index) => {
+          const nextAncestors = new Set(ancestors);
+          nextAncestors.add(node.id);
+          const nodeBranch = parentId === null
+            ? (index === 0 ? "network" : index === 1 ? "linux" : branch)
+            : branch;
+          return {
+            id: node.id,
+            title: node.title,
+            eyebrow: node.node_type === "section" ? "LEARNING TRACK" : node.node_type === "chapter" ? "SUBJECT" : undefined,
+            branch: nodeBranch,
+            children: buildChildren(node.id, nodeBranch, nextAncestors)
+          };
+        });
+
+    return {
+      id: path.id,
+      title: path.title,
+      eyebrow: "LEARNING HUB",
+      branch: "study",
+      children: buildChildren(null, "network")
+    };
+  });
+}
 
 function renderPreviewTree(
   nodes: PreviewTreeNode[],
@@ -49,9 +70,9 @@ function renderPreviewTree(
         const hasChildren = Boolean(node.children?.length);
         const expanded = expandedNodes.has(node.id);
         const isRoot = level === 1;
-        const BranchIcon = isRoot ? GraduationCap : node.id === "network" ? Network : Terminal;
+        const BranchIcon = isRoot ? GraduationCap : node.branch === "network" ? Network : Terminal;
         return (
-          <li className={styles.previewNode} key={node.id} data-branch={node.id} role="treeitem" aria-level={level} aria-expanded={hasChildren ? expanded : undefined}>
+          <li className={styles.previewNode} key={node.id} data-branch={node.branch ?? node.id} role="treeitem" aria-level={level} aria-expanded={hasChildren ? expanded : undefined}>
             {hasChildren ? (
               <button
                 type="button"
@@ -117,7 +138,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
   const router = useRouter();
   const [progressByPath, setProgressByPath] = useState<Record<string, Record<string, Progress>>>(() => buildProgress(paths, studentId));
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(() => new Set());
-  const [expandedPreviewNodes, setExpandedPreviewNodes] = useState<Set<string>>(() => new Set(["study"]));
+  const [expandedPreviewNodes, setExpandedPreviewNodes] = useState<Set<string>>(() => new Set(paths.map(path => path.id)));
   const [checkedPreviewNodes, setCheckedPreviewNodes] = useState<Set<string>>(() => new Set());
   const rootNodeIds = useMemo(() => paths.flatMap(path => (path.learning_path_nodes ?? []).filter(node => node.parent_id === null).map(node => node.id)), [paths]);
   const [pendingId, setPendingId] = useState("");
@@ -342,7 +363,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
       <div className={styles.previewOnly}>
         <div className={styles.previewTree} role="tree" aria-label="مسیر یادگیری">
           {renderPreviewTree(
-            previewTree,
+            buildPreviewTree(paths),
             expandedPreviewNodes,
             id => setExpandedPreviewNodes(current => {
               const next = new Set(current);

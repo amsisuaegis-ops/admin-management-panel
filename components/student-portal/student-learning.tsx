@@ -26,23 +26,23 @@ function dateLabel(value: string) {
   return new Intl.DateTimeFormat("fa-IR", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(date);
 }
 
-function buildInitial(nodes: Node[]) {
+function buildInitial(nodes: Node[], studentId: string) {
   const state: Record<string, Progress> = {};
   for (const node of nodes) {
-    const row = node.learning_path_progress?.[0];
+    const row = node.learning_path_progress?.find(item => item.student_id === studentId);
     const completedCount = Number.isFinite(row?.completed_count) ? Math.max(0, Math.trunc(row?.completed_count ?? 0)) : 0;
     state[node.id] = { is_completed: Boolean(row?.is_completed), completed_count: completedCount };
   }
   return state;
 }
 
-function buildProgress(paths: Path[]) {
-  return Object.fromEntries(paths.map(path => [path.id, buildInitial(path.learning_path_nodes ?? [])]));
+function buildProgress(paths: Path[], studentId: string) {
+  return Object.fromEntries(paths.map(path => [path.id, buildInitial(path.learning_path_nodes ?? [], studentId)]));
 }
 
-function StudentLearningContent({ paths, readOnly = false }: { paths: Path[]; readOnly?: boolean }) {
+function StudentLearningContent({ paths, studentId, readOnly = false }: { paths: Path[]; studentId: string; readOnly?: boolean }) {
   const router = useRouter();
-  const [progressByPath, setProgressByPath] = useState<Record<string, Record<string, Progress>>>(() => buildProgress(paths));
+  const [progressByPath, setProgressByPath] = useState<Record<string, Record<string, Progress>>>(() => buildProgress(paths, studentId));
   const [pendingId, setPendingId] = useState("");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
@@ -90,6 +90,7 @@ function StudentLearningContent({ paths, readOnly = false }: { paths: Path[]; re
     if (!children.length) return null;
 
     return children.map((node, nodeIndex) => {
+      const isLast = nodeIndex === children.length - 1;
       const nextAncestors = new Set(ancestors);
       nextAncestors.add(node.id);
       const descendants = (path.learning_path_nodes ?? []).some(item => item.parent_id === node.id);
@@ -97,6 +98,7 @@ function StudentLearningContent({ paths, readOnly = false }: { paths: Path[]; re
       const isGroup = groups.includes(node.node_type) || descendants;
 
       if (isGroup) {
+        const childCount = (path.learning_path_nodes ?? []).filter(item => item.parent_id === node.id).length;
         const descendantIds = new Set<string>();
         const collect = (id: string, visited: Set<string>) => {
           for (const item of path.learning_path_nodes ?? []) {
@@ -117,7 +119,7 @@ function StudentLearningContent({ paths, readOnly = false }: { paths: Path[]; re
         );
 
         return (
-          <div className={styles.treeNode} key={node.id}>
+          <div className={styles.treeNode} key={node.id} data-last={isLast ? "true" : "false"} data-depth={depth}>
             <details className={styles.group} open={depth === 0}>
               <summary className={styles.groupSummary} style={{ paddingInlineStart: depth * 14 }}>
                 <span className={styles.groupNumber}>{fa(nodeIndex + 1)}</span>
@@ -126,7 +128,7 @@ function StudentLearningContent({ paths, readOnly = false }: { paths: Path[]; re
                 <span className={styles.groupCount}>{fa(finished)} / {fa(leafNodes.length)}</span>
                 <ChevronDown size={15} className={styles.chevron} />
               </summary>
-              <div className={styles.children}>{renderNode(path, node.id, depth + 1, nextAncestors)}</div>
+              <div className={styles.children} data-multiple={childCount > 1 ? "true" : "false"}>{renderNode(path, node.id, depth + 1, nextAncestors)}</div>
             </details>
           </div>
         );
@@ -140,7 +142,7 @@ function StudentLearningContent({ paths, readOnly = false }: { paths: Path[]; re
       const busy = pending && pendingId === node.id;
 
       return (
-        <div className={styles.treeNode} key={node.id}>
+        <div className={styles.treeNode} key={node.id} data-last={isLast ? "true" : "false"} data-depth={depth}>
           <article className={`${styles.activity} ${activityCompleted ? styles.completed : ""}`}>
             <span className={styles.activityNumber}>{fa(nodeIndex + 1)}</span>
             <div className={styles.activityIcon}>{activityCompleted ? <Check size={15} /> : <Circle size={14} />}</div>
@@ -220,6 +222,8 @@ function StudentLearningContent({ paths, readOnly = false }: { paths: Path[]; re
     });
   }
 
+  const hasPersonalRoadmap = paths.some(path => path.category === "personal");
+
   const pathStats = useMemo(() => Object.fromEntries(paths.map(path => {
     const nodes = path.learning_path_nodes ?? [];
     const leaves = nodes.filter(node =>
@@ -242,54 +246,85 @@ function StudentLearningContent({ paths, readOnly = false }: { paths: Path[]; re
     return [path.id, { total, done, percent: total ? Math.round(done / total * 100) : 0, activities: leaves.length }];
   })), [paths, progressByPath]);
 
+  const roadmapStats = Object.values(pathStats).reduce((sum, item) => ({
+    total: sum.total + item.total,
+    done: sum.done + item.done,
+    activities: sum.activities + item.activities
+  }), { total: 0, done: 0, activities: 0 });
+  const roadmapPercent = roadmapStats.total ? Math.round(roadmapStats.done / roadmapStats.total * 100) : 0;
+
   return (
     <div className={styles.page}>
       <div className={styles.roadmapHeading}>
-        <div><span>LEARNING PLAN</span><h2>Course Roadmap</h2><p>مسیر دوره‌ها و زمان‌بندی پیشرفت شما</p></div>
+        <div>
+          <span>{hasPersonalRoadmap ? "PERSONAL GROWTH" : "LEARNING PLAN"}</span>
+          <h2>{hasPersonalRoadmap ? "Personal Growth Roadmap" : "Course Roadmap"}</h2>
+          <p>{hasPersonalRoadmap ? "نقشه یکپارچه رشد، یادگیری و مهارت‌های شما" : "تمام مسیرهای آموزشی در یک نقشه درختی یکپارچه"}</p>
+        </div>
         <BookOpen size={21} />
       </div>
       {error && <div className={styles.error} role="alert">{error}</div>}
-      {paths.length ? paths.map((path, index) => {
-        const stats = pathStats[path.id] ?? { total: 0, done: 0, percent: 0, activities: 0 };
-        return (
-          <section className={styles.pathCard} key={path.id} data-path-index={index}>
-            <div className={styles.pathHeader}>
-              <div className={styles.pathIcon}><Target size={18} /></div>
-              <div className={styles.pathTitle}>
-                <span>{({ academic: "هدف درسی", skill: "کسب مهارت", professional: "مهارت شغلی", personal: "هدف شخصی" } as Record<string, string>)[path.category] ?? "مسیر یادگیری"}</span>
-                <h2>{path.title}</h2>
-                {path.description && <p>{path.description}</p>}
+      {paths.length ? (
+        <section className={styles.pathCard} data-unified-roadmap="true">
+          <div className={styles.pathHeader}>
+            <div className={styles.pathIcon}><Target size={18} /></div>
+            <div className={styles.pathTitle}>
+              <span>{hasPersonalRoadmap ? "PERSONAL ROADMAP" : "UNIFIED LEARNING MAP"}</span>
+              <h2>{hasPersonalRoadmap ? "Personal Growth Roadmap" : "مسیر جامع یادگیری"}</h2>
+              <p>شاخه‌ها، دوره‌ها و فعالیت‌ها در یک ساختار سلسله‌مراتبی</p>
+            </div>
+          </div>
+          <div className={styles.stats}>
+            <div><strong>{fa(roadmapPercent)}٪</strong><span>پیشرفت کل</span></div>
+            <div><strong>{fa(roadmapStats.done)} / {fa(roadmapStats.total)}</strong><span>واحد تکمیل‌شده</span></div>
+          </div>
+          <div className={styles.progressTrack} role="progressbar" aria-label="پیشرفت کل مسیر یادگیری" aria-valuemin={0} aria-valuemax={100} aria-valuenow={roadmapPercent}>
+            <i style={{ width: `${roadmapPercent}%` }} />
+          </div>
+          <div className={styles.treeHeading}><h3>نقشه مسیر</h3><span>{fa(paths.length)} شاخه اصلی</span></div>
+          <div className={styles.tree}>
+            <div className={styles.treeRoot}>
+              <div className={styles.terminalPrompt} dir="ltr" aria-label="ریشه اصلی مسیر یادگیری">
+                <span className={styles.promptBranch}>┌──</span>
+                <span className={styles.promptIdentity}>(NOVA㉿LEARNING)</span>
+                <span className={styles.promptPath}>-[PERSONAL GROWTH ROADMAP]</span>
               </div>
             </div>
-            <div className={styles.stats}>
-              <div><strong>{fa(stats.percent)}٪</strong><span>پیشرفت کل</span></div>
-              <div><strong>{fa(stats.done)} / {fa(stats.total)}</strong><span>واحد تکمیل‌شده</span></div>
+            <div className={styles.treeBranches} data-multiple={paths.length > 1 ? "true" : "false"}>
+              {paths.map((path, index) => {
+                const stats = pathStats[path.id] ?? { total: 0, done: 0, percent: 0, activities: 0 };
+                const category = ({ academic: "هدف درسی", skill: "کسب مهارت", professional: "مهارت شغلی", personal: "هدف شخصی" } as Record<string, string>)[path.category] ?? "مسیر یادگیری";
+                return (
+                  <div className={styles.treeNode} key={path.id} data-last={index === paths.length - 1 ? "true" : "false"} data-depth="0">
+                    <details className={styles.group} open={index === 0 || hasPersonalRoadmap && path.category === "personal"}>
+                      <summary className={styles.groupSummary}>
+                        <span className={styles.groupGlyph}><BookOpen size={15} /></span>
+                        <span className={styles.pathBranchHeading}>
+                          <span className={styles.pathBranchCategory}>{category}</span>
+                          <strong className={styles.groupTitle}>{path.title}</strong>
+                        </span>
+                        <span className={styles.groupCount}>{fa(stats.done)} / {fa(stats.total)}</span>
+                        <span className={styles.pathBranchPercent}>{fa(stats.percent)}٪</span>
+                        <ChevronDown size={15} className={styles.chevron} />
+                      </summary>
+                      {(path.starts_on || path.ends_on || path.description) && (
+                        <div className={styles.pathBranchMeta}>
+                          {path.description && <p>{path.description}</p>}
+                          {path.starts_on && <span>شروع: {dateLabel(path.starts_on)}</span>}
+                          {path.ends_on && <span>پایان: {dateLabel(path.ends_on)}</span>}
+                        </div>
+                      )}
+                      <div className={styles.children} data-multiple={(path.learning_path_nodes ?? []).filter(node => node.parent_id === null).length > 1 ? "true" : "false"}>
+                        {renderNode(path, null, 1)}
+                      </div>
+                    </details>
+                  </div>
+                );
+              })}
             </div>
-            <div className={styles.progressTrack} role="progressbar" aria-label={`پیشرفت ${path.title}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={stats.percent}>
-              <i style={{ width: `${stats.percent}%` }} />
-            </div>
-            {(path.starts_on || path.ends_on) && (
-              <div className={styles.dates}>
-                {path.starts_on && <span>شروع: {dateLabel(path.starts_on)}</span>}
-                {path.ends_on && <span className={styles.deadline}>پایان دوره: <strong>{dateLabel(path.ends_on)}</strong></span>}
-              </div>
-            )}
-            <div className={styles.treeHeading}>
-              <h3>نقشه مسیر</h3>
-            </div>
-            <div className={styles.tree}>
-              <div className={styles.treeRoot}>
-                <div className={styles.terminalPrompt} dir="ltr" aria-label={`مسیر اصلی یادگیری ${path.title}`}>
-                  <span className={styles.promptBranch}>┌──</span>
-                  <span className={styles.promptIdentity}>(NOVA㉿LEARNING)</span>
-                  <span className={styles.promptPath}>-[{path.title}]</span>
-                </div>
-              </div>
-              <div className={styles.treeBranches}>{renderNode(path, null)}</div>
-            </div>
-          </section>
-        );
-      }) : (
+          </div>
+        </section>
+      ) : (
         <section className={styles.empty}>
           <BookOpen size={30} />
           <h2>هنوز هدفی برای شما تعریف نشده است</h2>
@@ -301,14 +336,14 @@ function StudentLearningContent({ paths, readOnly = false }: { paths: Path[]; re
 }
 
 
-export default function StudentLearning(props: { paths: Path[]; readOnly?: boolean }) {
-  const progressKey = JSON.stringify((props.paths ?? []).map(path => [
+export default function StudentLearning(props: { paths: Path[]; studentId: string; readOnly?: boolean }) {
+  const progressKey = JSON.stringify([props.studentId, (props.paths ?? []).map(path => [
     path.id,
     (path.learning_path_nodes ?? []).map(node => [
       node.id,
       (node.learning_path_progress ?? []).map(row => [row.student_id, row.is_completed, row.completed_count])
     ])
-  ]));
+  ])]);
 
-  return <StudentLearningContent key={progressKey} paths={props.paths} readOnly={props.readOnly} />;
+  return <StudentLearningContent key={progressKey} paths={props.paths} studentId={props.studentId} readOnly={props.readOnly} />;
 }

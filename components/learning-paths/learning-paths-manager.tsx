@@ -23,12 +23,6 @@ const emptyNode = (type = "chapter"): NodeDraft => ({
   id: crypto.randomUUID(), parent_id: null, title: "", description: "", node_type: type,
   completion_mode: groupTypes.includes(type) ? null : "checkbox", target_count: "", unit_label: "", estimated_minutes: ""
 });
-const creationNodeTypes = [
-  { value: "section", label: "ریشه مسیر" },
-  { value: "chapter", label: "عنوان" },
-  { value: "video", label: "فصل / قسمت" },
-  { value: "lesson", label: "فصل / قسمت" }
-];
 const fa = (n: number) => n.toLocaleString("fa-IR");
 
 function pathProgress(nodes: ExistingNode[], studentId: string) {

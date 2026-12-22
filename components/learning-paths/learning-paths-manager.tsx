@@ -364,7 +364,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
               <label>عنوان مورد<input className={styles.nodeTitleInput} value={nodeTitle} maxLength={180} onChange={e=>setNodeTitle(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();addNode();}}} placeholder={nodeType === "section" ? "مثلاً NETWORKING یا زبان انگلیسی" : nodeType === "chapter" ? "مثلاً فصل اول: مبانی" : "مثلاً قسمت ۱ یا تمرین روزانه"}/></label>
               <label>اتصال به<select value={parentId} onChange={e => setParentId(e.target.value)} disabled={nodeType === "section"}><option value="">بدون والد — عنوان اصلی</option>{groups.map(group => <option key={group.id} value={group.id}>{"　".repeat(nodeDepth(group))}{group.title || nodeTypes.find(t=>t.value===group.node_type)?.label}</option>)}</select>{nodeType !== "section" && <small>والد الزامی است.</small>}</label>
               {!selectedTypeIsGroup && <label>تکمیل با<select value={completionMode} onChange={e => setCompletionMode(e.target.value as "checkbox" | "count")}><option value="checkbox">علامت انجام شد</option><option value="count">شمارش تعداد</option></select></label>}
-              <button type="button" className="button button-primary" onClick={addNode} disabled={nodeType !== "section" && !parentId}><Plus size={15}/> افزودن</button>
+              <button type="button" className="button button-primary" onClick={addNode} disabled={!nodeTitle.trim() || (nodeType !== "section" && !parentId)}><Plus size={15}/> افزودن</button>
             </div>
 
             <details className={styles.patternBuilder}>

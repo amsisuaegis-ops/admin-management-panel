@@ -222,6 +222,8 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
     });
   }
 
+  const hasPersonalRoadmap = paths.some(path => path.category === "personal");
+
   const pathStats = useMemo(() => Object.fromEntries(paths.map(path => {
     const nodes = path.learning_path_nodes ?? [];
     const leaves = nodes.filter(node =>
@@ -247,7 +249,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
   return (
     <div className={styles.page}>
       <div className={styles.roadmapHeading}>
-        <div><span>LEARNING PLAN</span><h2>Course Roadmap</h2><p>مسیر دوره‌ها و زمان‌بندی پیشرفت شما</p></div>
+        <div><span>{hasPersonalRoadmap ? "PERSONAL GROWTH" : "LEARNING PLAN"}</span><h2>{hasPersonalRoadmap ? "Personal Growth Roadmap" : "Course Roadmap"}</h2><p>{hasPersonalRoadmap ? "نقشه یکپارچه رشد، یادگیری و مهارت‌های شما" : "مسیر دوره‌ها و زمان‌بندی پیشرفت شما"}</p></div>
         <BookOpen size={21} />
       </div>
       {error && <div className={styles.error} role="alert">{error}</div>}

@@ -418,7 +418,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
         <div>
           <span>LEARNING PLAN</span>
           <h2>{paths.length === 1 ? paths[0].title : "مسیرهای یادگیری"}</h2>
-          <p>دوره‌ها و قسمت‌های ویدیویی در یک ساختار درختی یکپارچه</p>
+          <p>مسیرهای آموزشی و فصل‌های قابل پیگیری در یک ساختار درختی</p>
         </div>
         <BookOpen size={21} />
       </div>

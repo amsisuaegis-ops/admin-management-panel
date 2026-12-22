@@ -56,6 +56,7 @@ export async function createLearningPath(formData: FormData): Promise<Result> {
     ids.add(node.id);
     if (!node.title || node.title.length > 180 || node.description.length > 1500) return { error: "عنوان یا توضیحات یکی از موارد معتبر نیست." };
     if (!["chapter", "section", "video", "lesson", "task", "practice", "reading", "project", "milestone"].includes(node.node_type)) return { error: "نوع یکی از سرفصل‌ها معتبر نیست." };
+    if (!node.parent_id && node.node_type !== "section") return { error: "فصل و فعالیت باید به یک عنوان والد متصل باشند؛ فقط عنوان اصلی می‌تواند ریشه باشد." };
     if (node.parent_id && !ids.has(node.parent_id)) return { error: "ابتدا باید فصل یا بخش والد را تعریف کنید." };
     if (node.parent_id) {
       const parent = normalized.find(item => item.id === node.parent_id);

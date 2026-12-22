@@ -260,7 +260,6 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
       {paths.length ? (
         <section className={styles.pathCard} data-unified-roadmap="true">
           <div className={styles.mapOrigin}>
-            <span className={styles.mapOriginLine} />
             <strong>مسیر یادگیری</strong>
             <span>{fa(roadmapStats.done)} از {fa(roadmapStats.total)} واحد</span>
             <div className={styles.mapProgress} role="progressbar" aria-label="پیشرفت مسیر یادگیری" aria-valuemin={0} aria-valuemax={100} aria-valuenow={roadmapPercent}>

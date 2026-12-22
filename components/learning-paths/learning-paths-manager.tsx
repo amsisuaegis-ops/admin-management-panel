@@ -78,7 +78,6 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     if (!segments.length) { setPatternMessage("مسیر را با حداقل یک عنوان وارد کنید؛ مثال PERSONAL/Book/"); return; }
     if (!Number.isInteger(count) || count < 1 || count > 100) { setPatternMessage("تعداد باید عددی بین ۱ تا ۱۰۰ باشد."); return; }
     if (nodes.length + segments.length + count > 200) { setPatternMessage("با این تعداد، سقف ۲۰۰ گره در هر مسیر رد می‌شود."); return; }
-    if (!groupTypes.includes(generatedType) && !groupTypes.includes("chapter")) { setPatternMessage("نوع گره انتخاب‌شده معتبر نیست."); return; }
 
     const next = [...nodes];
     const addOrReuseGroup = (title: string, type: string, parent_id: string | null) => {

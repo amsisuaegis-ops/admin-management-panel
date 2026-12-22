@@ -54,6 +54,11 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
   const [pathTitle, setPathTitle] = useState("");
   const [pathCategory, setPathCategory] = useState("academic");
   const [templateType, setTemplateType] = useState<"study" | "language" | "blank">("study");
+  const [treePattern, setTreePattern] = useState("PERSONAL/Book/");
+  const [generatedType, setGeneratedType] = useState("chapter");
+  const [generatedLabel, setGeneratedLabel] = useState("Chapter");
+  const [generatedCount, setGeneratedCount] = useState("5");
+  const [patternMessage, setPatternMessage] = useState("");
 
   const groups = nodes.filter(node => groupTypes.includes(node.node_type));
   const selectedTypeIsGroup = groupTypes.includes(nodeType);
@@ -64,6 +69,56 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     item.completion_mode = selectedTypeIsGroup ? null : completionMode;
     setNodes(current => [...current, item]);
     setParentId("");
+  }
+
+  function generateFromPattern() {
+    setPatternMessage("");
+    const segments = treePattern.split("/").map(part => part.trim()).filter(Boolean);
+    const count = Number(generatedCount);
+    if (!segments.length) { setPatternMessage("مسیر را با حداقل یک عنوان وارد کنید؛ مثال PERSONAL/Book/"); return; }
+    if (!Number.isInteger(count) || count < 1 || count > 100) { setPatternMessage("تعداد باید عددی بین ۱ تا ۱۰۰ باشد."); return; }
+    if (nodes.length + segments.length + count > 200) { setPatternMessage("با این تعداد، سقف ۲۰۰ گره در هر مسیر رد می‌شود."); return; }
+    if (!groupTypes.includes(generatedType) && !groupTypes.includes("chapter")) { setPatternMessage("نوع گره انتخاب‌شده معتبر نیست."); return; }
+
+    const next = [...nodes];
+    const addOrReuseGroup = (title: string, type: string, parent_id: string | null) => {
+      const existing = next.find(node => node.parent_id === parent_id && node.title.trim().toLocaleLowerCase() === title.toLocaleLowerCase() && groupTypes.includes(node.node_type));
+      if (existing) return existing.id;
+      const item = emptyNode(type);
+      item.title = title;
+      item.parent_id = parent_id;
+      item.completion_mode = null;
+      next.push(item);
+      return item.id;
+    };
+
+    let parent: string | null = null;
+    segments.forEach((segment, index) => {
+      parent = addOrReuseGroup(segment, index === 0 ? "section" : "chapter", parent);
+    });
+    const parentNode = next.find(node => node.id === parent);
+    if (!parentNode || !groupTypes.includes(parentNode.node_type)) {
+      setPatternMessage("آخرین بخش مسیر باید عنوان اصلی یا فصل باشد تا زیرشاخه بگیرد.");
+      return;
+    }
+
+    let added = 0;
+    for (let index = 1; index <= count; index += 1) {
+      const title = `${generatedLabel.trim() || (generatedType === "chapter" ? "Chapter" : "Item")} ${index}`;
+      const exists = next.some(node => node.parent_id === parent && node.title.trim().toLocaleLowerCase() === title.toLocaleLowerCase());
+      if (exists) continue;
+      const item = emptyNode(generatedType);
+      item.title = title;
+      item.parent_id = parent;
+      item.completion_mode = groupTypes.includes(generatedType) ? null : "checkbox";
+      next.push(item);
+      added += 1;
+    }
+    setNodes(next);
+    setPatternMessage(added
+      ? `ساختار ${segments.length} سطحی ایجاد شد و ${added} مورد زیر «${segments[segments.length - 1]}» اضافه شد.`
+      : "این موارد از قبل در درخت وجود دارند؛ مورد تکراری ساخته نشد.");
+    setError("");
   }
 
   function loadSelectedTemplate() {
@@ -283,6 +338,22 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
               <label>والد / محل اتصال<select value={parentId} onChange={e => setParentId(e.target.value)}><option value="">بدون والد — فقط عنوان اصلی</option>{groups.map(group => <option key={group.id} value={group.id}>{"　".repeat(nodeDepth(group))}{group.title || nodeTypes.find(t=>t.value===group.node_type)?.label}</option>)}</select>{nodeType !== "section" && <small>برای افزودن این مورد، انتخاب والد الزامی است.</small>}</label>
               {!selectedTypeIsGroup && <label>روش ثبت<select value={completionMode} onChange={e => setCompletionMode(e.target.value as "checkbox" | "count")}><option value="checkbox">تیک تکمیل فعالیت</option><option value="count">شمارنده هدف‌دار</option></select></label>}
               <button type="button" className="button button-primary" onClick={addNode} disabled={nodeType !== "section" && !parentId}><Plus size={15}/> افزودن به درخت</button>
+            </div>
+
+            <div className={styles.patternBuilder}>
+              <div className={styles.patternHeading}>
+                <div><strong>ساخت سریع با الگوی مسیر</strong><span>مسیر را با / جدا کنید؛ برای نمونه PERSONAL/Book/</span></div>
+                <span className={styles.patternTag}>AUTO TREE</span>
+              </div>
+              <div className={styles.patternControls}>
+                <label>مسیر سلسله‌مراتبی<input dir="ltr" value={treePattern} onChange={e=>setTreePattern(e.target.value)} placeholder="PERSONAL/Book/"/></label>
+                <label>نوع زیرشاخه<select value={generatedType} onChange={e=>setGeneratedType(e.target.value)}>{nodeTypes.map(type=><option key={type.value} value={type.value}>{type.label}</option>)}</select></label>
+                <label>پیشوند عنوان<input value={generatedLabel} maxLength={50} onChange={e=>setGeneratedLabel(e.target.value)} placeholder="مثلاً Chapter یا Part"/></label>
+                <label>تعداد<input type="number" min="1" max="100" value={generatedCount} onChange={e=>setGeneratedCount(e.target.value)}/></label>
+                <button type="button" className={styles.patternButton} onClick={generateFromPattern}><FolderTree size={15}/> تولید درخت</button>
+              </div>
+              <div className={styles.patternHint}>مثال: PERSONAL/Book/ + نوع «عنوان فرعی / فصل» + پیشوند Chapter + تعداد ۵، پنج فصل را زیر Book می‌سازد. مسیرهای موجودِ هم‌نام دوباره ساخته نمی‌شوند.</div>
+              {patternMessage && <p className={styles.patternMessage} role="status">{patternMessage}</p>}
             </div>
 
             {nodes.length ? (

@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { BookOpen, Check, ChevronDown, Circle, Clock3, Minus, Plus } from "lucide-react";
+import { BookOpen, Check, ChevronDown, Circle, Clock3, GraduationCap, Minus, Network, Plus, Terminal } from "lucide-react";
 import { setLearningPathProgress } from "@/app/my-learning/actions";
 import styles from "./student-learning.module.css";
 
@@ -15,15 +15,22 @@ type Node = {
 type Path = { id: string; title: string; description: string | null; category: string; starts_on: string | null; ends_on: string | null; learning_path_nodes: Node[] };
 type Progress = { is_completed: boolean; completed_count: number };
 
-type PreviewTreeNode = { id: string; title: string; children?: PreviewTreeNode[] };
+type PreviewTreeNode = {
+  id: string;
+  title: string;
+  eyebrow?: string;
+  code?: string;
+  children?: PreviewTreeNode[];
+};
 
 const previewTree: PreviewTreeNode[] = [
   {
     id: "studu",
     title: "STUDU",
+    eyebrow: "LEARNING HUB",
     children: [
-      { id: "network", title: "Network", children: [{ id: "e1", title: "e1" }] },
-      { id: "linux", title: "Linux", children: [{ id: "cha1", title: "cha1" }] }
+      { id: "network", title: "Network", eyebrow: "NETWORKING", children: [{ id: "e1", title: "e1", code: "E1" }] },
+      { id: "linux", title: "Linux", eyebrow: "SYSTEMS", children: [{ id: "cha1", title: "cha1", code: "CHA1" }] }
     ]
   }
 ];
@@ -39,22 +46,33 @@ function renderPreviewTree(
       {nodes.map(node => {
         const hasChildren = Boolean(node.children?.length);
         const expanded = expandedNodes.has(node.id);
+        const isRoot = level === 1;
+        const BranchIcon = isRoot ? GraduationCap : node.id === "network" ? Network : Terminal;
         return (
           <li className={styles.previewNode} key={node.id} role="treeitem" aria-level={level} aria-expanded={hasChildren ? expanded : undefined}>
             {hasChildren ? (
               <button
                 type="button"
-                className={level === 1 ? styles.previewRootToggle : styles.previewChildToggle}
+                className={isRoot ? styles.previewRootToggle : styles.previewChildToggle}
                 aria-expanded={expanded}
                 aria-controls={`preview-branch-${node.id}`}
                 onClick={() => onToggle(node.id)}
               >
-                <span className={level === 1 ? styles.previewRootLabel : styles.previewChildLabel}>{node.title}</span>
-                
-                <ChevronDown size={15} className={styles.previewChevron} aria-hidden="true" />
+                <span className={styles.previewNodeIcon} aria-hidden="true"><BranchIcon size={isRoot ? 21 : 18} strokeWidth={1.8} /></span>
+                <span className={styles.previewNodeInfo}>
+                  <span className={styles.previewNodeEyebrow}>{node.eyebrow}</span>
+                  <span className={isRoot ? styles.previewRootLabel : styles.previewChildLabel}>{node.title}</span>
+                </span>
+                <span className={styles.previewNodeCount}>{isRoot ? `${fa(node.children?.length ?? 0)} مسیر` : `${fa(node.children?.length ?? 0)} زیرشاخه`}</span>
+                <ChevronDown size={16} className={styles.previewChevron} aria-hidden="true" />
               </button>
             ) : (
-              <span className={styles.previewChildLabel}>{node.title}</span>
+              <div className={styles.previewLeaf}>
+                <span className={styles.previewLeafDot} aria-hidden="true" />
+                <span className={styles.previewChildLabel}>{node.title}</span>
+                {node.code ? <span className={styles.previewLeafCode}>{node.code}</span> : null}
+                <span className={styles.previewLeafType}>واحد آموزشی</span>
+              </div>
             )}
             {hasChildren && expanded ? (
               <div id={`preview-branch-${node.id}`} className={styles.previewBranchContent}>
@@ -67,7 +85,6 @@ function renderPreviewTree(
     </ul>
   );
 }
-
 
 const groups = ["chapter", "section"];
 const labels: Record<string, string> = { chapter: "فصل", section: "بخش", video: "ویدئو", lesson: "درس", task: "فعالیت", practice: "تمرین", reading: "مطالعه", project: "پروژه", milestone: "مرحله" };
@@ -91,7 +108,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
   const router = useRouter();
   const [progressByPath, setProgressByPath] = useState<Record<string, Record<string, Progress>>>(() => buildProgress(paths, studentId));
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(() => new Set());
-  const [expandedPreviewNodes, setExpandedPreviewNodes] = useState<Set<string>>(() => new Set());
+  const [expandedPreviewNodes, setExpandedPreviewNodes] = useState<Set<string>>(() => new Set(["studu"]));
   const rootNodeIds = useMemo(() => paths.flatMap(path => (path.learning_path_nodes ?? []).filter(node => node.parent_id === null).map(node => node.id)), [paths]);
   const [pendingId, setPendingId] = useState("");
   const [error, setError] = useState("");

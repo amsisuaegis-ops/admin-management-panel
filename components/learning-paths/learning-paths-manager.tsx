@@ -60,7 +60,8 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
   const [generatedCount, setGeneratedCount] = useState("5");
   const [patternMessage, setPatternMessage] = useState("");
   const [pathQuery, setPathQuery] = useState("");
-  const [pathStatusFilter, setPathStatusFilter] = useState("all");
+  const [pathStatusFilter, setPathStatusFilter] = useState("active");
+  const [showBuilder, setShowBuilder] = useState(false);
 
   const groups = nodes.filter(node => groupTypes.includes(node.node_type));
   const selectedTypeIsGroup = groupTypes.includes(nodeType);
@@ -272,6 +273,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       if (result.error) { setError(result.error); return; }
       setMessage(result.success ?? "مسیر ذخیره شد.");
       setNodes([]);
+      setShowBuilder(false);
       setPathTitle("");
       setPathCategory("academic");
       formElement.reset();
@@ -312,7 +314,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     const query = pathQuery.trim().toLocaleLowerCase();
     const student = path.students ? `${path.students.first_name} ${path.students.last_name} ${path.students.student_code}` : "";
     const matchesQuery = !query || `${path.title} ${student}`.toLocaleLowerCase().includes(query);
-    return matchesQuery && (pathStatusFilter === "all" || path.status === pathStatusFilter);
+    return matchesQuery && (pathStatusFilter === "all" || (pathStatusFilter === "active" ? path.status !== "archived" : path.status === pathStatusFilter));
   }), [paths, pathQuery, pathStatusFilter]);
   const publishedCount = paths.filter(path => path.status === "published").length;
   const draftCount = paths.filter(path => path.status === "draft").length;
@@ -322,14 +324,14 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     <div className="content">
       <div className="module-heading">
         <div><div className="eyebrow"><span className="live-dot"/> طراحی هدف و برنامه آموزشی</div><h1>اهداف و مسیر یادگیری</h1><p className="module-subtitle">هدف‌های ماهانه، فصل‌ها، سرفصل‌ها و فعالیت‌های قابل پیگیری هر هنرجو</p></div>
-        <div className={styles.headingMark}><BookOpenCheck size={22}/><span>Learning paths</span></div>
+        <div className={styles.headingActions}><div className={styles.headingMark}><BookOpenCheck size={22}/><span>Learning paths</span></div><button type="button" className={styles.createPathButton} onClick={() => setShowBuilder(value => !value)}><Plus size={15}/>{showBuilder ? "بستن فرم ساخت" : "ساخت مسیر جدید"}</button></div>
       </div>
 
       {message && <div className="student-alert student-alert-success" role="status">{message}</div>}
       {error && <div className="student-alert student-alert-error" role="alert">{error}</div>}
       {loadError && <div className="student-alert student-alert-error" role="alert">{loadError}</div>}
 
-      <section className={`panel ${styles.builder}`}>
+      {showBuilder && <section className={`panel ${styles.builder}`}>
         <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><Target size={17}/></span><div><h2>تعریف مسیر جدید</h2><p>عنوان مسیر را آزادانه انتخاب کنید؛ سپس از الگوها شروع کنید یا ساختار اختصاصی خودتان را بسازید.</p></div></div><span className={styles.step}>۰۱ / تعریف</span></div>
         <form onSubmit={submit}>
           <div className={styles.formGrid}>
@@ -351,11 +353,8 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
               <button type="button" className="button button-primary" onClick={addNode} disabled={nodeType !== "section" && !parentId}><Plus size={15}/> افزودن به درخت</button>
             </div>
 
-            <div className={styles.patternBuilder}>
-              <div className={styles.patternHeading}>
-                <div><strong>ساخت سریع با الگوی مسیر</strong><span>مسیر را با / جدا کنید؛ برای نمونه PERSONAL/Book/</span></div>
-                <span className={styles.patternTag}>AUTO TREE</span>
-              </div>
+            <details className={styles.patternBuilder}>
+              <summary className={styles.patternSummary}><span><strong>ساخت خودکار درخت</strong><small>ایجاد چند سطح و فصل به‌صورت یک‌جا</small></span><span className={styles.patternTag}>AUTO TREE</span></summary>
               <div className={styles.patternControls}>
                 <label>مسیر سلسله‌مراتبی<input dir="ltr" value={treePattern} onChange={e=>setTreePattern(e.target.value)} placeholder="PERSONAL/Book/"/></label>
                 <label>نوع زیرشاخه<select value={generatedType} onChange={e=>setGeneratedType(e.target.value)}>{nodeTypes.map(type=><option key={type.value} value={type.value}>{type.label}</option>)}</select></label>
@@ -365,17 +364,17 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
               </div>
               <div className={styles.patternHint}>مثال: PERSONAL/Book/ + نوع «عنوان فرعی / فصل» + پیشوند Chapter + تعداد ۵، پنج فصل را زیر Book می‌سازد. مسیرهای موجودِ هم‌نام دوباره ساخته نمی‌شوند.</div>
               {patternMessage && <p className={styles.patternMessage} role="status">{patternMessage}</p>}
-            </div>
+            </details>
 
             {nodes.length ? (
-              <div className={styles.nodeList}>{renderDraftNodes()}</div>
+              <details className={styles.nodeEditor}><summary>ویرایش ساختار درختی <span>{fa(nodes.length)} مورد</span></summary><div className={styles.nodeList}>{renderDraftNodes()}</div></details>
             ) : (
               <div className={styles.treeEmpty}><FolderTree size={25}/><strong>درخت مسیر هنوز خالی است</strong><span>ابتدا یک عنوان اصلی بسازید؛ سپس عنوان‌های فرعی و قسمت‌ها را به آن متصل کنید.</span></div>
             )}
           </div>
           <div className={styles.formFooter}><span>حداکثر ۲۰۰ فصل، بخش و فعالیت در هر مسیر</span><button className="button button-primary" type="submit" disabled={pending || !nodes.length}><Send size={15}/>{pending ? "در حال ذخیره..." : "ذخیره و اختصاص مسیر"}</button></div>
         </form>
-      </section>
+      </section>}
 
       <div className={styles.listHeading}><div><h2>مسیرهای تعریف‌شده</h2><p>پیشرفت هنرجویان و وضعیت انتشار</p></div><span>{fa(paths.length)} مسیر</span></div>
       <div className={styles.overviewStrip}>
@@ -386,7 +385,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       </div>
       <div className={styles.libraryToolbar}>
         <label className={styles.searchBox}><Search size={16}/><input value={pathQuery} onChange={e=>setPathQuery(e.target.value)} placeholder="جست‌وجوی عنوان مسیر یا هنرجو..." aria-label="جست‌وجوی مسیرها"/></label>
-        <label className={styles.filterBox}><Layers3 size={15}/><select value={pathStatusFilter} onChange={e=>setPathStatusFilter(e.target.value)} aria-label="فیلتر وضعیت مسیر"><option value="all">همه وضعیت‌ها</option><option value="published">منتشرشده</option><option value="draft">پیش‌نویس</option><option value="archived">بایگانی‌شده</option></select></label>
+        <label className={styles.filterBox}><Layers3 size={15}/><select value={pathStatusFilter} onChange={e=>setPathStatusFilter(e.target.value)} aria-label="فیلتر وضعیت مسیر"><option value="active">مسیرهای فعال</option><option value="all">همه وضعیت‌ها</option><option value="published">منتشرشده</option><option value="draft">پیش‌نویس</option><option value="archived">بایگانی‌شده</option></select></label>
         <span className={styles.resultCount}>{fa(filteredPaths.length)} نتیجه</span>
       </div>
       <div className={styles.pathGrid}>

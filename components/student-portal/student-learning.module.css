@@ -1137,3 +1137,96 @@
     width: 16px;
   }
 }
+
+
+/* Read-only roadmap accordion: each branch title owns its descendants. */
+.previewRootToggle,
+.previewChildToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  max-width: 100%;
+  padding: 7px 10px;
+  border: 1px solid color-mix(in srgb, var(--preview-root) 28%, var(--border));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--preview-root) 7%, var(--card));
+  color: inherit;
+  font: inherit;
+  text-align: right;
+  direction: rtl;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.previewRootToggle:hover,
+.previewChildToggle:hover {
+  border-color: color-mix(in srgb, var(--preview-root) 65%, var(--border));
+  background: color-mix(in srgb, var(--preview-root) 12%, var(--card));
+  box-shadow: 0 3px 14px color-mix(in srgb, var(--preview-root) 12%, transparent);
+}
+.previewRootToggle:focus-visible,
+.previewChildToggle:focus-visible {
+  outline: 2px solid var(--preview-branch);
+  outline-offset: 3px;
+}
+.previewRootToggle[aria-expanded="true"],
+.previewChildToggle[aria-expanded="true"] {
+  border-color: color-mix(in srgb, var(--preview-root) 65%, var(--border));
+  background: color-mix(in srgb, var(--preview-root) 13%, var(--card));
+}
+.previewRootToggle .previewRootLabel,
+.previewChildToggle .previewChildLabel {
+  width: auto;
+}
+.previewToggleMeta {
+  color: var(--muted-foreground);
+  font-size: 9px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.previewChevron {
+  flex: 0 0 auto;
+  color: var(--preview-root);
+  transition: transform .2s ease;
+}
+.previewRootToggle[aria-expanded="true"] .previewChevron,
+.previewChildToggle[aria-expanded="true"] .previewChevron {
+  transform: rotate(180deg);
+}
+.previewRootLabel {
+  color: var(--preview-root);
+  font-size: 15px;
+  font-weight: 750;
+}
+.previewChildToggle {
+  gap: 7px;
+  padding: 5px 8px;
+  border-color: color-mix(in srgb, var(--preview-branch) 35%, var(--border));
+  background: color-mix(in srgb, var(--preview-branch) 6%, var(--card));
+}
+.previewChildToggle .previewChildLabel,
+.previewChildToggle .previewChevron {
+  color: var(--preview-branch);
+}
+.previewBranchContent {
+  width: max-content;
+  max-width: 100%;
+  animation: previewBranchIn .2s ease both;
+}
+@keyframes previewBranchIn {
+  from { opacity: 0; transform: translateX(7px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .previewRootToggle,
+  .previewChildToggle,
+  .previewChevron,
+  .previewBranchContent {
+    animation: none;
+    transition: none;
+  }
+}
+@media (max-width: 640px) {
+  .previewRootToggle { gap: 7px; padding: 6px 8px; }
+  .previewToggleMeta { font-size: 8px; }
+}

@@ -22,15 +22,42 @@ const previewTree: PreviewTreeNode[] = [
   { id: "linux", title: "Linux", children: [{ id: "cha1", title: "cha1" }] }
 ];
 
-function renderPreviewTree(nodes: PreviewTreeNode[], level = 1): ReactNode {
+function renderPreviewTree(
+  nodes: PreviewTreeNode[],
+  expandedNodes: Set<string>,
+  onToggle: (id: string) => void,
+  level = 1
+): ReactNode {
   return (
     <ul className={level === 1 ? styles.previewRootList : styles.previewChildren} role={level === 1 ? undefined : "group"}>
-      {nodes.map(node => (
-        <li className={styles.previewNode} key={node.id} role="treeitem" aria-level={level}>
-          <span className={level === 1 ? styles.previewRootLabel : styles.previewChildLabel}>{node.title}</span>
-          {node.children?.length ? renderPreviewTree(node.children, level + 1) : null}
-        </li>
-      ))}
+      {nodes.map(node => {
+        const hasChildren = Boolean(node.children?.length);
+        const expanded = expandedNodes.has(node.id);
+        return (
+          <li className={styles.previewNode} key={node.id} role="treeitem" aria-level={level} aria-expanded={hasChildren ? expanded : undefined}>
+            {hasChildren ? (
+              <button
+                type="button"
+                className={level === 1 ? styles.previewRootToggle : styles.previewChildToggle}
+                aria-expanded={expanded}
+                aria-controls={`preview-branch-${node.id}`}
+                onClick={() => onToggle(node.id)}
+              >
+                <span className={level === 1 ? styles.previewRootLabel : styles.previewChildLabel}>{node.title}</span>
+                <span className={styles.previewToggleMeta}>{expanded ? "بستن" : "نمایش زیرشاخه"}</span>
+                <ChevronDown size={15} className={styles.previewChevron} aria-hidden="true" />
+              </button>
+            ) : (
+              <span className={styles.previewChildLabel}>{node.title}</span>
+            )}
+            {hasChildren && expanded ? (
+              <div id={`preview-branch-${node.id}`} className={styles.previewBranchContent}>
+                {renderPreviewTree(node.children ?? [], expandedNodes, onToggle, level + 1)}
+              </div>
+            ) : null}
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -58,6 +85,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
   const router = useRouter();
   const [progressByPath, setProgressByPath] = useState<Record<string, Record<string, Progress>>>(() => buildProgress(paths, studentId));
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(() => new Set());
+  const [expandedPreviewNodes, setExpandedPreviewNodes] = useState<Set<string>>(() => new Set());
   const rootNodeIds = useMemo(() => paths.flatMap(path => (path.learning_path_nodes ?? []).filter(node => node.parent_id === null).map(node => node.id)), [paths]);
   const [pendingId, setPendingId] = useState("");
   const [error, setError] = useState("");
@@ -280,7 +308,12 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
     return (
       <div className={styles.previewOnly}>
         <div className={styles.previewTree} role="tree" aria-label="مسیر یادگیری">
-          {renderPreviewTree(previewTree)}
+          {renderPreviewTree(previewTree, expandedPreviewNodes, id => setExpandedPreviewNodes(current => {
+            const next = new Set(current);
+            if (next.has(id)) next.delete(id);
+            else next.add(id);
+            return next;
+          }))}
         </div>
       </div>
     );

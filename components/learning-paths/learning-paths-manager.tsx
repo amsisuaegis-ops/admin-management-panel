@@ -97,7 +97,11 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       const currentRoots = current.filter(node => node.node_type === "section" && node.parent_id === null);
       const syncChildren = (root: NodeDraft, count: number) => {
         const existing = current.filter(node => node.parent_id === root.id);
-        const retained = existing.slice(0, count);
+        const retained = existing.slice(0, count).map((node, index) =>
+          /^فصل\\s+[۰-۹0-9]+$/u.test(node.title.trim())
+            ? { ...node, title: `فصل ${fa(index + 1)}` }
+            : node
+        );
         const added = Array.from({ length: Math.max(0, count - retained.length) }, (_, index) => {
           const item = emptyNode("video");
           item.title = `فصل ${fa(retained.length + index + 1)}`;
@@ -177,6 +181,11 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage(""); setError("");
+    const trackRoots = nodes.filter(node => node.node_type === "section" && node.parent_id === null);
+    if (trackRoots.length !== 2 || trackRoots.some(track => !nodes.some(node => node.parent_id === track.id))) {
+      setError("ساختار باید شامل دو مسیر اصلی و حداقل یک زیرشاخه برای هر مسیر باشد. دکمه «به‌روزرسانی ساختار» را بزنید.");
+      return;
+    }
     const formElement = event.currentTarget;
     const formData = new FormData(formElement);
     formData.set("nodes_json", JSON.stringify(serializedNodes));
@@ -264,7 +273,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
           <div className={styles.nodeBuilder}>
             <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>درخت مسیر یادگیری</h2><p>نام مسیرها و فصل‌ها را مستقیماً از داخل درخت تغییر دهید.</p></div></div><span className={styles.nodeCount}>{fa(nodes.length)} گره</span></div>
             {nodes.length ? (
-              <details open className={styles.nodeEditor}><summary>Course Roadmap <span>۲ مسیر · {fa(nodes.length - 2)} زیرشاخه</span></summary><div className={styles.nodeList}>{renderDraftNodes()}</div></details>
+              <details open className={styles.nodeEditor}><summary>Course Roadmap <span>{fa(nodes.filter(node => node.node_type === "section" && node.parent_id === null).length)} مسیر · {fa(nodes.filter(node => node.node_type !== "section").length)} زیرشاخه</span></summary><div className={styles.nodeList}>{renderDraftNodes()}</div></details>
             ) : (
               <div className={styles.treeEmpty}><FolderTree size={20}/><strong>ساختار آماده نیست</strong><span>تعداد فصل‌ها را وارد و ساختار را به‌روزرسانی کنید.</span></div>
             )}

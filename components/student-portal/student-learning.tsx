@@ -257,9 +257,9 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
     <div className={styles.page}>
       <div className={styles.roadmapHeading}>
         <div>
-          <span>{hasPersonalRoadmap ? "PERSONAL GROWTH" : "LEARNING PLAN"}</span>
-          <h2>{hasPersonalRoadmap ? "Personal Growth Roadmap" : "Course Roadmap"}</h2>
-          <p>{hasPersonalRoadmap ? "نقشه یکپارچه رشد، یادگیری و مهارت‌های شما" : "تمام مسیرهای آموزشی در یک نقشه درختی یکپارچه"}</p>
+          <span>LEARNING PLAN</span>
+          <h2>Course Roadmap</h2>
+          <p>دوره‌ها و قسمت‌های ویدیویی در یک ساختار درختی یکپارچه</p>
         </div>
         <BookOpen size={21} />
       </div>
@@ -269,9 +269,9 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
           <div className={styles.pathHeader}>
             <div className={styles.pathIcon}><Target size={18} /></div>
             <div className={styles.pathTitle}>
-              <span>{hasPersonalRoadmap ? "PERSONAL ROADMAP" : "UNIFIED LEARNING MAP"}</span>
-              <h2>{hasPersonalRoadmap ? "Personal Growth Roadmap" : "مسیر جامع یادگیری"}</h2>
-              <p>شاخه‌ها، دوره‌ها و فعالیت‌ها در یک ساختار سلسله‌مراتبی</p>
+              <span>COURSE ROADMAP</span>
+              <h2>Course Roadmap</h2>
+              <p>دوره‌ها و قسمت‌های آموزشی در یک ساختار سلسله‌مراتبی</p>
             </div>
           </div>
           <div className={styles.stats}>
@@ -284,16 +284,16 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
           <div className={styles.treeHeading}><h3>نقشه مسیر</h3><span>{fa(paths.length)} شاخه اصلی</span></div>
           <div className={styles.tree}>
             <div className={styles.treeRoot}>
-              <div className={styles.terminalPrompt} dir="ltr" aria-label="ریشه اصلی مسیر یادگیری">
+              <div className={styles.terminalPrompt} dir="ltr" aria-label="ریشه اصلی دوره‌ها">
                 <span className={styles.promptBranch}>┌──</span>
                 <span className={styles.promptIdentity}>(NOVA㉿LEARNING)</span>
-                <span className={styles.promptPath}>-[PERSONAL GROWTH ROADMAP]</span>
+                <span className={styles.promptPath}>-[COURSE ROADMAP]</span>
               </div>
             </div>
             <div className={styles.treeBranches} data-multiple={paths.length > 1 ? "true" : "false"}>
               {paths.map((path, index) => {
                 const stats = pathStats[path.id] ?? { total: 0, done: 0, percent: 0, activities: 0 };
-                const category = ({ academic: "هدف درسی", skill: "کسب مهارت", professional: "مهارت شغلی", personal: "هدف شخصی" } as Record<string, string>)[path.category] ?? "مسیر یادگیری";
+                const category = ({ academic: "هدف درسی", skill: "کسب مهارت", professional: "مهارت شغلی", personal: "دوره آموزشی" } as Record<string, string>)[path.category] ?? "مسیر یادگیری";
                 return (
                   <div className={styles.treeNode} key={path.id} data-last={index === paths.length - 1 ? "true" : "false"} data-depth="0">
                     <details className={styles.group} open={index === 0 || hasPersonalRoadmap && path.category === "personal"}>

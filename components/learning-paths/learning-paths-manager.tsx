@@ -45,9 +45,8 @@ function pathProgress(nodes: ExistingNode[], studentId: string) {
 export default function LearningPathsManager({ students, paths, loadError }: { students: Student[]; paths: Path[]; loadError: string | null }) {
   const router = useRouter();
   const [nodes, setNodes] = useState<NodeDraft[]>([]);
-  const [nodeType, setNodeType] = useState("section");
-  const [nodeTitle, setNodeTitle] = useState("");
-  const [parentId, setParentId] = useState("");
+  const [networkCount, setNetworkCount] = useState("20");
+  const [linuxCount, setLinuxCount] = useState("15");
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -56,50 +55,75 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
   const [pathStatusFilter, setPathStatusFilter] = useState("active");
   const [showBuilder, setShowBuilder] = useState(false);
 
-  const groups = nodes.filter(node => groupTypes.includes(node.node_type));
-  const selectedTypeIsGroup = groupTypes.includes(nodeType);
-  const eligibleGroups = groups.filter(group => nodeType === "chapter" ? group.node_type === "section" : nodeType === "section" ? false : group.node_type === "chapter");
-
-  function addNode() {
-    const title = nodeTitle.trim();
-    if (!title) { setError("ابتدا عنوان مورد را وارد کنید."); return; }
-    if (nodeType === "section" && parentId) { setError("ریشه مسیر نباید والد داشته باشد."); return; }
-    if (nodeType !== "section" && !parentId) { setError("ابتدا والد این سطح را انتخاب کنید."); return; }
-    const parent = nodes.find(node => node.id === parentId);
-    if (nodeType === "chapter" && parent?.node_type !== "section") { setError("عنوان باید مستقیماً به ریشه مسیر متصل شود."); return; }
-    if (!groupTypes.includes(nodeType) && parent?.node_type !== "chapter") { setError("فصل یا قسمت باید به یک عنوان متصل شود."); return; }
-    if (nodes.length >= 200) { setError("سقف ۲۰۰ مورد برای هر مسیر تکمیل شده است."); return; }
-    const item = emptyNode(nodeType);
-    item.title = title;
-    item.parent_id = parentId || null;
-    item.completion_mode = selectedTypeIsGroup ? null : "checkbox";
-    setNodes(current => [...current, item]);
-    setNodeTitle("");
-    if (nodeType === "section") {
-      setNodeType("chapter");
-      setParentId(item.id);
-    } else if (nodeType === "chapter") {
-      setNodeType("video");
-      setParentId(item.id);
-    } else {
-      setParentId(item.parent_id ?? "");
+  function createStandardStructure() {
+    const network = emptyNode("section");
+    network.title = "Network+";
+    const linux = emptyNode("section");
+    linux.title = "Linux";
+    const next: NodeDraft[] = [network];
+    for (let index = 1; index <= Number(networkCount); index += 1) {
+      const item = emptyNode("video");
+      item.title = `فصل ${fa(index)}`;
+      item.parent_id = network.id;
+      next.push(item);
     }
+    next.push(linux);
+    for (let index = 1; index <= Number(linuxCount); index += 1) {
+      const item = emptyNode("video");
+      item.title = `فصل ${fa(index)}`;
+      item.parent_id = linux.id;
+      next.push(item);
+    }
+    setNodes(next);
     setError("");
   }
 
-  function nodeDepth(node: NodeDraft) {
-    let depth = 0;
-    let parent = node.parent_id;
-    const visited = new Set<string>([node.id]);
-    while (parent) {
-      if (visited.has(parent)) break;
-      visited.add(parent);
-      const parentNode = nodes.find(item => item.id === parent);
-      if (!parentNode) break;
-      depth += 1;
-      parent = parentNode.parent_id;
+  function updateStandardStructure() {
+    const networkTotal = Number(networkCount);
+    const linuxTotal = Number(linuxCount);
+    if (!Number.isInteger(networkTotal) || !Number.isInteger(linuxTotal)
+      || networkTotal < 1 || linuxTotal < 1
+      || networkTotal > 99 || linuxTotal > 99
+      || networkTotal + linuxTotal > 198) {
+      setError("تعداد فصل‌ها باید برای هر مسیر بین ۱ تا ۹۹ و مجموع آن‌ها حداکثر ۱۹۸ باشد.");
+      return;
     }
-    return depth;
+    const roots = nodes.filter(node => node.node_type === "section" && node.parent_id === null);
+    if (roots.length !== 2) {
+      createStandardStructure();
+      return;
+    }
+    setNodes(current => {
+      const currentRoots = current.filter(node => node.node_type === "section" && node.parent_id === null);
+      const syncChildren = (root: NodeDraft, count: number) => {
+        const existing = current.filter(node => node.parent_id === root.id);
+        const retained = existing.slice(0, count);
+        const added = Array.from({ length: Math.max(0, count - retained.length) }, (_, index) => {
+          const item = emptyNode("video");
+          item.title = `فصل ${fa(retained.length + index + 1)}`;
+          item.parent_id = root.id;
+          return item;
+        });
+        return [...retained, ...added];
+      };
+      return [
+        currentRoots[0], ...syncChildren(currentRoots[0], networkTotal),
+        currentRoots[1], ...syncChildren(currentRoots[1], linuxTotal)
+      ];
+    });
+    setError("");
+  }
+
+  function openBuilder() {
+    if (showBuilder) {
+      setShowBuilder(false);
+      return;
+    }
+    setPathTitle("LEARNING HUB");
+    setNetworkCount("20");
+    setLinuxCount("15");
+    createStandardStructure();
+    setShowBuilder(true);
   }
 
   function updateNode(id: string, patch: Partial<NodeDraft>) {
@@ -116,7 +140,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
           <article className={styles.nodeRow}>
             <span className={styles.nodeBranch} aria-hidden="true">{index === children.length - 1 ? "└──" : "├──"}</span>
             <span className={styles.nodeIndex}>{fa(nodes.indexOf(node) + 1)}</span>
-            <span className={styles.nodeType}>{node.node_type === "section" ? "ریشه" : node.node_type === "chapter" ? "عنوان" : "فصل / قسمت"}</span>
+            <span className={styles.nodeType}>{node.node_type === "section" ? "LEARNING TRACK" : "زیرشاخه"}</span>
             <div className={styles.nodeFields}>
               <input aria-label="عنوان مورد" value={node.title} onChange={e => updateNode(node.id,{title:e.target.value})} placeholder="عنوان مورد"/>
             </div>
@@ -161,11 +185,10 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       if (result.error) { setError(result.error); return; }
       setMessage(result.success ?? "مسیر ذخیره شد.");
       setNodes([]);
-      setNodeType("section");
-      setNodeTitle("");
-      setParentId("");
       setShowBuilder(false);
       setPathTitle("");
+      setNetworkCount("20");
+      setLinuxCount("15");
       formElement.reset();
       router.refresh();
     });
@@ -214,7 +237,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     <div className="content">
       <div className="module-heading">
         <div><div className="eyebrow"><span className="live-dot"/> طراحی هدف و برنامه آموزشی</div><h1>اهداف و مسیر یادگیری</h1><p className="module-subtitle">هدف‌های ماهانه، فصل‌ها، سرفصل‌ها و فعالیت‌های قابل پیگیری هر هنرجو</p></div>
-        <div className={styles.headingActions}><div className={styles.headingMark}><BookOpenCheck size={22}/><span>Learning paths</span></div><button type="button" className={styles.createPathButton} onClick={() => setShowBuilder(value => !value)}><Plus size={15}/>{showBuilder ? "بستن فرم ساخت" : "ساخت مسیر جدید"}</button></div>
+        <div className={styles.headingActions}><div className={styles.headingMark}><BookOpenCheck size={22}/><span>Learning paths</span></div><button type="button" className={styles.createPathButton} onClick={openBuilder}><Plus size={15}/>{showBuilder ? "بستن فرم ساخت" : "ساخت LEARNING HUB"}</button></div>
       </div>
 
       {message && <div className="student-alert student-alert-success" role="status">{message}</div>}
@@ -222,32 +245,31 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       {loadError && <div className="student-alert student-alert-error" role="alert">{loadError}</div>}
 
       {showBuilder && <section className={`panel ${styles.builder}`}>
-        <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><Target size={17}/></span><div><h2>ساخت مسیر یادگیری</h2><p>هنرجو و نام مسیر را وارد کنید؛ سپس ساختار را از ریشه تا فصل‌ها بسازید.</p></div></div></div>
+        <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><Target size={17}/></span><div><h2>ساخت LEARNING HUB</h2><p>دو مسیر آموزشی Network+ و Linux با فصل‌های قابل ویرایش.</p></div></div><span className={styles.nodeCount}>{fa(nodes.length)} مورد</span></div>
         <form onSubmit={submit}>
           <div className={`${styles.formGrid} ${styles.basicFields}`}>
             <label>هنرجو<select name="student_id" required defaultValue=""><option value="" disabled>انتخاب هنرجو</option>{students.map(student => <option key={student.id} value={student.id}>{student.first_name} {student.last_name} — {student.student_code}{!student.auth_user_id ? " · بدون حساب فعال" : ""}</option>)}</select></label>
-            <label>نام مسیر<input name="title" required minLength={2} maxLength={160} value={pathTitle} onChange={e => setPathTitle(e.target.value)} placeholder="مثلاً Course Roadmap"/></label>
+            <label>نام مجموعه<input name="title" required minLength={2} maxLength={160} value={pathTitle} onChange={e => setPathTitle(e.target.value)} placeholder="LEARNING HUB"/></label>
+          </div>
+
+          <div className={styles.trackSetup}>
+            <div className={styles.trackSetupHeading}><strong>LEARNING TRACKS</strong><span>تعداد فصل‌ها را تعیین کنید</span></div>
+            <div className={styles.trackSetupGrid}>
+              <label><span>Network+</span><input type="number" min="1" max="99" value={networkCount} onChange={e=>setNetworkCount(e.target.value)} aria-label="تعداد فصل‌های Network+"/><small>فصل آموزشی</small></label>
+              <label><span>Linux</span><input type="number" min="1" max="99" value={linuxCount} onChange={e=>setLinuxCount(e.target.value)} aria-label="تعداد فصل‌های Linux"/><small>فصل آموزشی</small></label>
+              <button type="button" className="button button-secondary" onClick={updateStandardStructure}>به‌روزرسانی ساختار</button>
+            </div>
           </div>
 
           <div className={styles.nodeBuilder}>
-            <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>ساختار آموزشی</h2><p>سه سطح ساده: ریشه، عنوان و فصل / قسمت.</p></div></div><span className={styles.nodeCount}>{fa(nodes.length)} مورد</span></div>
-            <div className={styles.levelGuide}><span data-active={nodeType === "section"}>۱ <b>ریشه</b></span><i/><span data-active={nodeType === "chapter"}>۲ <b>عنوان</b></span><i/><span data-active={nodeType === "video"}>۳ <b>فصل / قسمت</b></span></div>
-            <div className={`${styles.nodeControls} ${styles.groupControls}`}>
-              <label>نوع<select value={nodeType} onChange={e => { const value=e.target.value; setNodeType(value); setParentId(value === "section" ? "" : value === "chapter" ? nodes.find(n => n.node_type === "section")?.id ?? "" : nodes.find(n => n.node_type === "chapter")?.id ?? ""); }}><option value="section">ریشه</option><option value="chapter">عنوان</option><option value="video">فصل / قسمت</option></select></label>
-              <label>عنوان<input className={styles.nodeTitleInput} value={nodeTitle} maxLength={180} onChange={e=>setNodeTitle(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();addNode();}}} placeholder={nodeType === "section" ? "مثلاً Network+ یا Linux" : nodeType === "chapter" ? "مثلاً مبانی شبکه" : "مثلاً فصل ۱ یا قسمت ۱"}/></label>
-              <label>{nodeType === "section" ? "اتصال" : "زیرمجموعهٔ"}<select value={parentId} onChange={e => setParentId(e.target.value)} disabled={nodeType === "section"}><option value=""> {nodeType === "section" ? "ریشه بدون والد" : "انتخاب والد"} </option>{eligibleGroups.map(group => <option key={group.id} value={group.id}>{"　".repeat(nodeDepth(group))}{group.title || nodeTypes.find(t=>t.value===group.node_type)?.label}</option>)}</select></label>
-              <button type="button" className="button button-primary" onClick={addNode} disabled={!nodeTitle.trim() || (nodeType !== "section" && !parentId)}><Plus size={15}/> افزودن</button>
-            </div>
-
-
-
+            <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>درخت مسیر یادگیری</h2><p>نام مسیرها و فصل‌ها را مستقیماً از داخل درخت تغییر دهید.</p></div></div><span className={styles.nodeCount}>{fa(nodes.length)} گره</span></div>
             {nodes.length ? (
-              <details open className={styles.nodeEditor}><summary>ساختار شما <span>{fa(nodes.length)} مورد</span></summary><div className={styles.nodeList}>{renderDraftNodes()}</div></details>
+              <details open className={styles.nodeEditor}><summary>LEARNING HUB <span>۲ مسیر · {fa(nodes.length - 2)} زیرشاخه</span></summary><div className={styles.nodeList}>{renderDraftNodes()}</div></details>
             ) : (
-              <div className={styles.treeEmpty}><FolderTree size={20}/><strong>هنوز ساختاری نساخته‌اید</strong><span>از «ریشه» شروع کنید.</span></div>
+              <div className={styles.treeEmpty}><FolderTree size={20}/><strong>ساختار آماده نیست</strong><span>تعداد فصل‌ها را وارد و ساختار را به‌روزرسانی کنید.</span></div>
             )}
           </div>
-          <div className={styles.formFooter}><span>ابتدا پیش‌نویس ذخیره می‌شود.</span><button className="button button-primary" type="submit" disabled={pending || !nodes.length}><Send size={15}/>{pending ? "در حال ذخیره..." : "ذخیره مسیر"}</button></div>
+          <div className={styles.formFooter}><span>مسیر ابتدا به‌صورت پیش‌نویس ذخیره می‌شود.</span><button className="button button-primary" type="submit" disabled={pending || !nodes.length}><Send size={15}/>{pending ? "در حال ذخیره..." : "ذخیره LEARNING HUB"}</button></div>
         </form>
       </section>}
 

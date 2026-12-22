@@ -93,28 +93,26 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       createStandardStructure();
       return;
     }
-    setNodes(current => {
-      const currentRoots = current.filter(node => node.node_type === "section" && node.parent_id === null);
-      const syncChildren = (root: NodeDraft, count: number) => {
-        const existing = current.filter(node => node.parent_id === root.id);
-        const retained = existing.slice(0, count).map((node, index) =>
-          /^فصل\\s+[۰-۹0-9]+$/u.test(node.title.trim())
-            ? { ...node, title: `فصل ${fa(index + 1)}` }
-            : node
-        );
-        const added = Array.from({ length: Math.max(0, count - retained.length) }, (_, index) => {
-          const item = emptyNode("video");
-          item.title = `فصل ${fa(retained.length + index + 1)}`;
-          item.parent_id = root.id;
-          return item;
-        });
-        return [...retained, ...added];
-      };
-      return [
-        currentRoots[0], ...syncChildren(currentRoots[0], networkTotal),
-        currentRoots[1], ...syncChildren(currentRoots[1], linuxTotal)
-      ];
-    });
+    const currentRoots = nodes.filter(node => node.node_type === "section" && node.parent_id === null);
+    const syncChildren = (root: NodeDraft, count: number) => {
+      const existing = nodes.filter(node => node.parent_id === root.id);
+      const retained = existing.slice(0, count).map((node, index) =>
+        /^فصل\s+[۰-۹0-9]+$/u.test(node.title.trim())
+          ? { ...node, title: `فصل ${fa(index + 1)}` }
+          : node
+      );
+      const added = Array.from({ length: Math.max(0, count - retained.length) }, (_, index) => {
+        const item = emptyNode("video");
+        item.title = `فصل ${fa(retained.length + index + 1)}`;
+        item.parent_id = root.id;
+        return item;
+      });
+      return [...retained, ...added];
+    };
+    setNodes([
+      currentRoots[0], ...syncChildren(currentRoots[0], networkTotal),
+      currentRoots[1], ...syncChildren(currentRoots[1], linuxTotal)
+    ]);
     setError("");
   }
 

@@ -119,7 +119,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
         );
 
         return (
-          <div className={styles.treeNode} key={node.id} data-last={isLast ? "true" : "false"}>
+          <div className={styles.treeNode} key={node.id} data-last={isLast ? "true" : "false"} data-depth={depth}>
             <details className={styles.group} open={depth === 0}>
               <summary className={styles.groupSummary} style={{ paddingInlineStart: depth * 14 }}>
                 <span className={styles.groupNumber}>{fa(nodeIndex + 1)}</span>
@@ -142,7 +142,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
       const busy = pending && pendingId === node.id;
 
       return (
-        <div className={styles.treeNode} key={node.id} data-last={isLast ? "true" : "false"}>
+        <div className={styles.treeNode} key={node.id} data-last={isLast ? "true" : "false"} data-depth={depth}>
           <article className={`${styles.activity} ${activityCompleted ? styles.completed : ""}`}>
             <span className={styles.activityNumber}>{fa(nodeIndex + 1)}</span>
             <div className={styles.activityIcon}>{activityCompleted ? <Check size={15} /> : <Circle size={14} />}</div>

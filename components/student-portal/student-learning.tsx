@@ -416,7 +416,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
     <div className={styles.page}>
       <div className={styles.roadmapHeading}>
         <div>
-          <span>LEARNING PLAN</span>
+          <span>LEARNING HUB</span>
           <h2>{paths.length === 1 ? paths[0].title : "مسیرهای یادگیری"}</h2>
           <p>مسیرهای آموزشی و فصل‌های قابل پیگیری در یک ساختار درختی</p>
         </div>

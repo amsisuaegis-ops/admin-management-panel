@@ -267,6 +267,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
             ) : (
               <div className={styles.treeEmpty}><FolderTree size={25}/><strong>درخت مسیر هنوز خالی است</strong><span>ابتدا یک فصل یا فعالیت ریشه اضافه کنید.</span></div>
             )}
+          </div>
           <div className={styles.formFooter}><span>حداکثر ۲۰۰ فصل، بخش و فعالیت در هر مسیر</span><button className="button button-primary" type="submit" disabled={pending || !nodes.length}><Send size={15}/>{pending ? "در حال ذخیره..." : "ذخیره و اختصاص مسیر"}</button></div>
         </form>
       </section>

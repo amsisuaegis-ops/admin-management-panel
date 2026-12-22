@@ -955,3 +955,60 @@
 .pathCard[data-unified-roadmap="true"] .children {
   overflow: hidden;
 }
+
+
+/* Final mobile-first roadmap controls and density refinement. */
+.pathCard[data-unified-roadmap="true"] .treeTools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.pathCard[data-unified-roadmap="true"] .treeTools > span {
+  margin-inline-end: auto;
+  color: var(--muted-foreground);
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}
+.pathCard[data-unified-roadmap="true"] .treeTools button {
+  min-height: 27px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface-secondary);
+  color: var(--muted-foreground);
+  font: inherit;
+  font-size: 9px;
+  cursor: pointer;
+}
+.pathCard[data-unified-roadmap="true"] .treeTools button:disabled {
+  opacity: .38;
+  cursor: default;
+}
+.pathCard[data-unified-roadmap="true"] .groupSummary {
+  min-height: 39px;
+  box-shadow: none;
+}
+.pathCard[data-unified-roadmap="true"] .treeBranches {
+  gap: 4px;
+}
+.pathCard[data-unified-roadmap="true"] .children {
+  gap: 3px;
+}
+.pathCard[data-unified-roadmap="true"] .activity {
+  min-height: 32px;
+  border-radius: 7px;
+  box-shadow: none;
+}
+.pathCard[data-unified-roadmap="true"] .previewState {
+  border: 0;
+  background: transparent;
+  padding-inline: 2px;
+}
+@media (max-width: 640px) {
+  .pathCard[data-unified-roadmap="true"] .treeTools { gap: 5px; }
+  .pathCard[data-unified-roadmap="true"] .treeTools button { min-height: 25px; padding-inline: 7px; }
+  .pathCard[data-unified-roadmap="true"] .groupSummary { min-height: 37px; }
+}

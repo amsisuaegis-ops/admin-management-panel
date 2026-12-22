@@ -72,11 +72,6 @@ export async function createLearningPath(formData: FormData): Promise<Result> {
   }
 
   const supabase = await createClient();
-  const { data: auth, error: authError } = await supabase.auth.getUser();
-  if (authError || !auth.user) return { error: "نشست معتبر نیست؛ دوباره وارد شوید." };
-  const { data: allowed, error: permissionError } = await supabase.rpc("has_permission", { required_permission: "learning_paths.create" });
-  if (permissionError || allowed !== true) return { error: "دسترسی تعریف مسیر یادگیری را ندارید." };
-
   const db = supabase as unknown as SupabaseClient;
   const { error } = await db.rpc("create_learning_path", {
     p_student_id: studentId, p_title: title, p_description: description || null,
@@ -98,8 +93,6 @@ export async function createLearningPath(formData: FormData): Promise<Result> {
 export async function updateLearningPathStatus(pathId: string, status: "published" | "archived"): Promise<Result> {
   if (!uuid.test(pathId) || !["published", "archived"].includes(status)) return { error: "اطلاعات مسیر معتبر نیست." };
   const supabase = await createClient();
-  const { data: auth, error: authError } = await supabase.auth.getUser();
-  if (authError || !auth.user) return { error: "ابتدا وارد حساب کاربری شوید." };
   const db = supabase as unknown as SupabaseClient;
   const { data, error } = await db.rpc("update_learning_path_status", {
     p_path_id: pathId,

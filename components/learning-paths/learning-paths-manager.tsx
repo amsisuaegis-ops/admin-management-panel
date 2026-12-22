@@ -179,6 +179,26 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     });
   }
 
+  function renderExistingNodes(items: ExistingNode[], parentId: string | null = null, depth = 0, ancestors = new Set<string>()) {
+    const children = items
+      .filter(node => node.parent_id === parentId && !ancestors.has(node.id))
+      .sort((a, b) => a.position - b.position);
+    return children.map((node, index) => {
+      const nextAncestors = new Set(ancestors);
+      nextAncestors.add(node.id);
+      return (
+        <div className={styles.existingNode} key={node.id} data-last={index === children.length - 1 ? "true" : "false"}>
+          <div className={styles.existingNodeLine} style={{ paddingInlineStart: depth * 15 }}>
+            <span>{index === children.length - 1 ? "└" : "├"}</span>
+            <small>{nodeTypes.find(type => type.value === node.node_type)?.label}</small>
+            <strong>{node.title}</strong>
+          </div>
+          {renderExistingNodes(items, node.id, depth + 1, nextAncestors)}
+        </div>
+      );
+    });
+  }
+
   return (
     <div className="content">
       <div className="module-heading">
@@ -246,7 +266,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
             <div className={styles.progressMeta}><span>پیشرفت ثبت‌شده</span><strong>{fa(progress.percent)}٪</strong></div>
             <div className={styles.progressTrack}><i style={{width:`${progress.percent}%`}}/></div>
             <div className={styles.progressFoot}>{fa(progress.done)} از {fa(progress.total)} واحد پیشرفت</div>
-            <details className={styles.pathDetails}><summary>نمایش ساختار درختی <ChevronDown size={14}/></summary><div className={styles.existingTree}>{(path.learning_path_nodes ?? []).sort((a,b)=>a.position-b.position).map(node=><div key={node.id} style={{paddingInlineStart:node.parent_id ? 18 : 0}}><span>{nodeTypes.find(t=>t.value===node.node_type)?.label}:</span> {node.title}</div>)}</div></details>
+            <details className={styles.pathDetails}><summary>نمایش ساختار درختی <ChevronDown size={14}/></summary><div className={styles.existingTree}>{renderExistingNodes(path.learning_path_nodes ?? [])}</div></details>
             <div className={styles.pathActions}>{path.status === "draft" && <button type="button" className="button button-primary" disabled={pending} onClick={()=>changeStatus(path.id,"published")}><Send size={14}/> انتشار</button>}{path.status !== "archived" && <button type="button" className="button button-light" disabled={pending} onClick={()=>changeStatus(path.id,"archived")}><Archive size={14}/> بایگانی</button>}</div>
           </article>;
         })}

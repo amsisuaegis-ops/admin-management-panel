@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition, type FormEvent } from "react";
+import { useMemo, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpenCheck, Plus, Trash2, FolderTree, Archive, Send, ChevronDown, Target } from "lucide-react";
 import { createLearningPath, updateLearningPathStatus } from "@/app/learning-paths/actions";
@@ -132,7 +132,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     setNodes(current => current.map(node => node.id === id ? { ...node, ...patch } : node));
   }
 
-  function renderDraftNodes(parentId: string | null = null, ancestors = new Set<string>()) {
+  function renderDraftNodes(parentId: string | null = null, ancestors = new Set<string>()): ReactNode {
     const children = nodes.filter(node => node.parent_id === parentId && !ancestors.has(node.id));
     return children.map((node, index) => {
       const parent = nodes.find(item => item.id === node.parent_id);
@@ -209,7 +209,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     });
   }
 
-  function renderExistingNodes(items: ExistingNode[], parentId: string | null = null, depth = 0, ancestors = new Set<string>()) {
+  function renderExistingNodes(items: ExistingNode[], parentId: string | null = null, depth = 0, ancestors = new Set<string>()): ReactNode {
     const children = items
       .filter(node => node.parent_id === parentId && !ancestors.has(node.id))
       .sort((a, b) => a.position - b.position);

@@ -23,6 +23,12 @@ const emptyNode = (type = "chapter"): NodeDraft => ({
   id: crypto.randomUUID(), parent_id: null, title: "", description: "", node_type: type,
   completion_mode: groupTypes.includes(type) ? null : "checkbox", target_count: "", unit_label: "", estimated_minutes: ""
 });
+const creationNodeTypes = [
+  { value: "section", label: "ریشه مسیر" },
+  { value: "chapter", label: "عنوان" },
+  { value: "video", label: "فصل / قسمت" },
+  { value: "lesson", label: "فصل / قسمت" }
+];
 const fa = (n: number) => n.toLocaleString("fa-IR");
 
 function pathProgress(nodes: ExistingNode[], studentId: string) {
@@ -53,24 +59,22 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [pathTitle, setPathTitle] = useState("");
-  const [pathCategory, setPathCategory] = useState("academic");
-  const [templateType, setTemplateType] = useState<"study" | "language" | "blank">("study");
-  const [treePattern, setTreePattern] = useState("PERSONAL/Book/");
-  const [generatedType, setGeneratedType] = useState("chapter");
-  const [generatedLabel, setGeneratedLabel] = useState("Chapter");
-  const [generatedCount, setGeneratedCount] = useState("5");
-  const [patternMessage, setPatternMessage] = useState("");
   const [pathQuery, setPathQuery] = useState("");
   const [pathStatusFilter, setPathStatusFilter] = useState("active");
   const [showBuilder, setShowBuilder] = useState(false);
 
   const groups = nodes.filter(node => groupTypes.includes(node.node_type));
   const selectedTypeIsGroup = groupTypes.includes(nodeType);
+  const eligibleGroups = groups.filter(group => nodeType === "chapter" ? group.node_type === "section" : nodeType === "section" ? false : group.node_type === "chapter");
 
   function addNode() {
     const title = nodeTitle.trim();
     if (!title) { setError("ابتدا عنوان مورد را وارد کنید."); return; }
-    if (nodeType !== "section" && !parentId) { setError("برای این مورد، والد را انتخاب کنید."); return; }
+    if (nodeType === "section" && parentId) { setError("ریشه مسیر نباید والد داشته باشد."); return; }
+    if (nodeType !== "section" && !parentId) { setError("ابتدا والد این سطح را انتخاب کنید."); return; }
+    const parent = nodes.find(node => node.id === parentId);
+    if (nodeType === "chapter" && parent?.node_type !== "section") { setError("عنوان باید مستقیماً به ریشه مسیر متصل شود."); return; }
+    if (!groupTypes.includes(nodeType) && parent?.node_type !== "chapter") { setError("فصل یا قسمت باید به یک عنوان متصل شود."); return; }
     if (nodes.length >= 200) { setError("سقف ۲۰۰ مورد برای هر مسیر تکمیل شده است."); return; }
     const item = emptyNode(nodeType);
     item.title = title;
@@ -79,108 +83,6 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     setNodes(current => [...current, item]);
     setNodeTitle("");
     setParentId("");
-    setError("");
-  }
-
-  function generateFromPattern() {
-    setPatternMessage("");
-    const segments = treePattern.split("/").map(part => part.trim()).filter(Boolean);
-    const count = Number(generatedCount);
-    if (!segments.length) { setPatternMessage("مسیر را با حداقل یک عنوان وارد کنید؛ مثال PERSONAL/Book/"); return; }
-    if (!Number.isInteger(count) || count < 1 || count > 100) { setPatternMessage("تعداد باید عددی بین ۱ تا ۱۰۰ باشد."); return; }
-    if (nodes.length + segments.length + count > 200) { setPatternMessage("با این تعداد، سقف ۲۰۰ گره در هر مسیر رد می‌شود."); return; }
-
-    const next = [...nodes];
-    const addOrReuseGroup = (title: string, type: string, parent_id: string | null) => {
-      const existing = next.find(node => node.parent_id === parent_id && node.title.trim().toLocaleLowerCase() === title.toLocaleLowerCase() && (parent_id === null ? node.node_type === "section" : groupTypes.includes(node.node_type)));
-      if (existing) return existing.id;
-      const item = emptyNode(type);
-      item.title = title;
-      item.parent_id = parent_id;
-      item.completion_mode = null;
-      next.push(item);
-      return item.id;
-    };
-
-    let parent: string | null = null;
-    segments.forEach((segment, index) => {
-      parent = addOrReuseGroup(segment, index === 0 ? "section" : "chapter", parent);
-    });
-    const parentNode = next.find(node => node.id === parent);
-    if (!parentNode || !groupTypes.includes(parentNode.node_type)) {
-      setPatternMessage("آخرین بخش مسیر باید عنوان اصلی یا فصل باشد تا زیرشاخه بگیرد.");
-      return;
-    }
-
-    let added = 0;
-    for (let index = 1; index <= count; index += 1) {
-      const title = `${generatedLabel.trim() || (generatedType === "chapter" ? "Chapter" : "Item")} ${index}`;
-      const exists = next.some(node => node.parent_id === parent && node.title.trim().toLocaleLowerCase() === title.toLocaleLowerCase());
-      if (exists) continue;
-      const item = emptyNode(generatedType);
-      item.title = title;
-      item.parent_id = parent;
-      item.completion_mode = groupTypes.includes(generatedType) ? null : "checkbox";
-      next.push(item);
-      added += 1;
-    }
-    setNodes(next);
-    setPatternMessage(added
-      ? `ساختار ${segments.length} سطحی ایجاد شد و ${added} مورد زیر «${segments[segments.length - 1]}» اضافه شد.`
-      : "این موارد از قبل در درخت وجود دارند؛ مورد تکراری ساخته نشد.");
-    setError("");
-  }
-
-  function loadSelectedTemplate() {
-    if (nodes.length > 0 && !window.confirm("بارگذاری الگو، ساختار فعلیِ ذخیره‌نشده را جایگزین می‌کند. ادامه می‌دهید؟")) return;
-    const next: NodeDraft[] = [];
-    const add = (title: string, node_type: string, parent_id: string | null = null, description = "") => {
-      const group = groupTypes.includes(node_type);
-      const item: NodeDraft = {
-        id: crypto.randomUUID(), parent_id, title, description, node_type,
-        completion_mode: group ? null : "checkbox",
-        target_count: "", unit_label: "", estimated_minutes: ""
-      };
-      next.push(item);
-      return item.id;
-    };
-
-    let title = "مسیر جدید";
-    let category = "other";
-    if (templateType === "study") {
-      title = "STUDY";
-      category = "academic";
-      const networking = add("NETWORKING", "section");
-      const network = add("Network", "chapter", networking);
-      add("e1", "video", network, "قسمت آموزشی Network");
-      const systems = add("SYSTEMS", "section");
-      const linux = add("Linux", "chapter", systems);
-      add("cha1", "video", linux, "قسمت آموزشی Linux");
-    } else if (templateType === "language") {
-      title = "LANGUAGE";
-      category = "language";
-      const english = add("ENGLISH", "section");
-      const grammar = add("Grammar", "chapter", english);
-      add("Unit 1", "lesson", grammar, "درس اول؛ عنوان و توضیحات قابل ویرایش است.");
-      const vocabulary = add("Vocabulary", "chapter", english);
-      add("Unit 1", "lesson", vocabulary, "واژگان درس اول");
-      const speaking = add("SPEAKING", "section");
-      add("Daily Practice", "practice", speaking, "تمرین مکالمه روزانه");
-    } else {
-      add("موضوع اصلی", "section");
-    }
-
-    setNodes(next);
-    setPathTitle(title);
-    setPathCategory(category);
-    setNodeType("section");
-    setParentId("");
-    setCompletionMode("checkbox");
-    setMessage(templateType === "study"
-      ? "الگوی STUDY بارگذاری شد. عنوان مسیر، شاخه‌ها و قسمت‌ها را می‌توانید تغییر دهید."
-      : templateType === "language"
-        ? "الگوی زبان بارگذاری شد. نام زبان، دوره، فصل‌ها و فعالیت‌ها کاملاً قابل ویرایش‌اند."
-        : "ساختار خالی آماده شد. نام مسیر و عنوان اصلی را مطابق نیاز خود تغییر دهید.");
     setError("");
   }
 
@@ -219,7 +121,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     const children = nodes.filter(node => node.parent_id === parentId && !ancestors.has(node.id));
     return children.map((node, index) => {
       const eligibleParents = nodes.filter(candidate =>
-        groupTypes.includes(candidate.node_type)
+        (node.node_type === "chapter" ? candidate.node_type === "section" : candidate.node_type === "chapter")
         && nodes.indexOf(candidate) < nodes.indexOf(node)
         && candidate.id !== node.id
         && !isDescendantOf(candidate.id, node.id)
@@ -283,7 +185,6 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       setNodes([]);
       setShowBuilder(false);
       setPathTitle("");
-      setPathCategory("academic");
       formElement.reset();
       router.refresh();
     });
@@ -346,48 +247,26 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
             <label>هنرجو *<select name="student_id" required defaultValue=""><option value="" disabled>انتخاب هنرجو</option>{students.map(student => <option key={student.id} value={student.id}>{student.first_name} {student.last_name} — {student.student_code}{!student.auth_user_id ? " · بدون حساب فعال" : ""}</option>)}</select></label>
             <label>عنوان مسیر *<input name="title" required minLength={2} maxLength={160} value={pathTitle} onChange={e => setPathTitle(e.target.value)} placeholder="مثلاً Network+، Linux یا برنامه زبان"/></label>
           </div>
-          <details className={styles.advancedSettings}>
-            <summary>تنظیمات تکمیلی مسیر <span>دسته‌بندی، انتشار و زمان‌بندی</span></summary>
-            <div className={styles.formGrid}>
-              <label>دسته‌بندی<select name="category" value={pathCategory} onChange={e => setPathCategory(e.target.value)}><option value="academic">آموزشی / درسی</option><option value="language">زبان</option><option value="skill">کسب مهارت</option><option value="professional">مهارت شغلی</option><option value="personal">شخصی</option><option value="other">عمومی / سایر</option></select></label>
-              <label>وضعیت اولیه<select name="status" defaultValue="draft"><option value="draft">پیش‌نویس</option><option value="published">انتشار برای هنرجو</option></select></label>
-              <label>تاریخ شروع<input type="date" name="starts_on"/></label>
-              <label>مهلت نهایی<input type="date" name="ends_on"/></label>
-              <label className={styles.full}>هدف این مسیر<textarea name="description" rows={2} maxLength={2000} placeholder="هنرجو در پایان این مسیر چه چیزی یاد می‌گیرد یا انجام می‌دهد؟"/></label>
-            </div>
-          </details>
 
           <div className={styles.nodeBuilder}>
-            <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>ساختار مسیر</h2><p>مسیر را از بخش اصلی به فصل‌ها و فعالیت‌های قابل پیگیری تقسیم کنید.</p></div></div><div className={styles.builderActions}><span className={styles.nodeCount}>{fa(nodes.length)} / ۲۰۰ مورد</span><select className={styles.templateSelect} aria-label="الگوی شروع مسیر" value={templateType} onChange={e => setTemplateType(e.target.value as "study" | "language" | "blank")}><option value="study">الگوی آموزشی</option><option value="language">الگوی زبان</option><option value="blank">ساختار خالی</option></select><button type="button" className={styles.templateButton} onClick={loadSelectedTemplate}>استفاده از الگو</button></div></div>
-            <details className={styles.quickGuide}><summary>راهنمای ساخت پلن <span>۳ مرحله ساده</span></summary><ol><li>یک <strong>عنوان اصلی</strong> بسازید؛ مثل NETWORKING یا زبان انگلیسی.</li><li>نوع «عنوان فرعی / فصل» را انتخاب کنید، والد را مشخص کنید و فصل‌ها را اضافه کنید.</li><li>درس، ویدئو، تمرین یا پروژه را زیر فصل مربوط قرار دهید؛ سپس مسیر را ذخیره و بعد از بررسی منتشر کنید.</li></ol></details>
-            <div className={`${styles.nodeControls} ${selectedTypeIsGroup ? styles.groupControls : ""}`}>
-              <label>نوع مورد<select value={nodeType} onChange={e => { const value=e.target.value; setNodeType(value); if (groupTypes.includes(value)) setCompletionMode("checkbox"); if (value === "section") setParentId(""); }} >{nodeTypes.map(type => <option key={type.value} value={type.value}>{type.label}</option>)}</select></label>
-              <label>عنوان مورد<input className={styles.nodeTitleInput} value={nodeTitle} maxLength={180} onChange={e=>setNodeTitle(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();addNode();}}} placeholder={nodeType === "section" ? "مثلاً NETWORKING یا زبان انگلیسی" : nodeType === "chapter" ? "مثلاً فصل اول: مبانی" : "مثلاً قسمت ۱ یا تمرین روزانه"}/></label>
-              <label>اتصال به<select value={parentId} onChange={e => setParentId(e.target.value)} disabled={nodeType === "section"}><option value="">بدون والد — عنوان اصلی</option>{groups.map(group => <option key={group.id} value={group.id}>{"　".repeat(nodeDepth(group))}{group.title || nodeTypes.find(t=>t.value===group.node_type)?.label}</option>)}</select>{nodeType !== "section" && <small>والد الزامی است.</small>}</label>
-              {!selectedTypeIsGroup && <label>تکمیل با<select value={completionMode} onChange={e => setCompletionMode(e.target.value as "checkbox" | "count")}><option value="checkbox">علامت انجام شد</option><option value="count">شمارش تعداد</option></select></label>}
+            <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>ساخت درخت مسیر</h2><p>ابتدا ریشه را بسازید، سپس عنوان‌ها و در پایان فصل‌ها یا قسمت‌ها را به آن‌ها متصل کنید.</p></div></div><span className={styles.nodeCount}>{fa(nodes.length)} / ۲۰۰ مورد</span></div>
+            <div className={styles.quickGuide}><ol><li><strong>ریشه:</strong> شاخه اصلی مسیر را اضافه کنید.</li><li><strong>عنوان:</strong> عنوان را انتخاب و به ریشه وصل کنید.</li><li><strong>فصل / قسمت:</strong> مورد را به عنوان مربوط متصل کنید.</li></ol></div>
+            <div className={`${styles.nodeControls} ${styles.groupControls}`}>
+              <label>سطح درخت<select value={nodeType} onChange={e => { const value=e.target.value; setNodeType(value); setParentId(""); setCompletionMode("checkbox"); }}><option value="section">۱. ریشه مسیر</option><option value="chapter">۲. عنوان</option><option value="video">۳. فصل / قسمت</option><option value="lesson">۳. فصل / قسمت</option></select></label>
+              <label>نام مورد<input className={styles.nodeTitleInput} value={nodeTitle} maxLength={180} onChange={e=>setNodeTitle(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();addNode();}}} placeholder={nodeType === "section" ? "مثلاً NETWORKING یا Linux" : nodeType === "chapter" ? "مثلاً مبانی شبکه" : "مثلاً قسمت ۱ یا فصل اول"}/></label>
+              <label>{nodeType === "section" ? "اتصال" : "والد این مورد"}<select value={parentId} onChange={e => setParentId(e.target.value)} disabled={nodeType === "section"}><option value=""> {nodeType === "section" ? "ریشه بدون والد" : "انتخاب والد"} </option>{eligibleGroups.map(group => <option key={group.id} value={group.id}>{"　".repeat(nodeDepth(group))}{group.title || nodeTypes.find(t=>t.value===group.node_type)?.label}</option>)}</select></label>
               <button type="button" className="button button-primary" onClick={addNode} disabled={!nodeTitle.trim() || (nodeType !== "section" && !parentId)}><Plus size={15}/> افزودن</button>
             </div>
 
-            <details className={styles.patternBuilder}>
-              <summary className={styles.patternSummary}><span><strong>ساخت خودکار درخت</strong><small>ایجاد چند سطح و فصل به‌صورت یک‌جا</small></span><span className={styles.patternTag}>AUTO TREE</span></summary>
-              <div className={styles.patternControls}>
-                <label>مسیر سلسله‌مراتبی<input dir="ltr" value={treePattern} onChange={e=>setTreePattern(e.target.value)} placeholder="PERSONAL/Book/"/></label>
-                <label>نوع زیرشاخه<select value={generatedType} onChange={e=>setGeneratedType(e.target.value)}>{nodeTypes.map(type=><option key={type.value} value={type.value}>{type.label}</option>)}</select></label>
-                <label>پیشوند عنوان<input value={generatedLabel} maxLength={50} onChange={e=>setGeneratedLabel(e.target.value)} placeholder="مثلاً Chapter یا Part"/></label>
-                <label>تعداد<input type="number" min="1" max="100" value={generatedCount} onChange={e=>setGeneratedCount(e.target.value)}/></label>
-                <button type="button" className={styles.patternButton} onClick={generateFromPattern}><FolderTree size={15}/> تولید درخت</button>
-              </div>
-              <div className={styles.patternHint}>مثال: PERSONAL/Book/ + نوع «عنوان فرعی / فصل» + پیشوند Chapter + تعداد ۵، پنج فصل را زیر Book می‌سازد. مسیرهای موجودِ هم‌نام دوباره ساخته نمی‌شوند.</div>
-              {patternMessage && <p className={styles.patternMessage} role="status">{patternMessage}</p>}
-            </details>
+
 
             {nodes.length ? (
               <details className={styles.nodeEditor}><summary>ویرایش ساختار درختی <span>{fa(nodes.length)} مورد</span></summary><div className={styles.nodeList}>{renderDraftNodes()}</div></details>
             ) : (
-              <div className={styles.treeEmpty}><FolderTree size={22}/><strong>هنوز موردی اضافه نشده است</strong><span>نوع «عنوان اصلی / شاخه» را انتخاب کنید، عنوانش را بنویسید و «افزودن» را بزنید.</span></div>
+              <div className={styles.treeEmpty}><FolderTree size={22}/><strong>درخت مسیر خالی است</strong><span>از سطح «ریشه مسیر» شروع کنید و سپس عنوان‌ها و فصل‌ها یا قسمت‌ها را به‌ترتیب اضافه کنید.</span></div>
             )}
           </div>
-          <div className={styles.formFooter}><span>ابتدا پیش‌نویس ذخیره کنید؛ پس از بررسی، مسیر را منتشر کنید.</span><button className="button button-primary" type="submit" disabled={pending || !nodes.length}><Send size={15}/>{pending ? "در حال ذخیره..." : "ذخیره مسیر"}</button></div>
+          <div className={styles.formFooter}><span>مسیر به‌صورت پیش‌نویس ذخیره می‌شود و پس از بررسی می‌توانید آن را منتشر کنید.</span><button className="button button-primary" type="submit" disabled={pending || !nodes.length}><Send size={15}/>{pending ? "در حال ذخیره..." : "ذخیره مسیر"}</button></div>
         </form>
       </section>}
 

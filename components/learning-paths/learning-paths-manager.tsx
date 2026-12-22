@@ -132,6 +132,36 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     setNodes(current => current.map(node => node.id === id ? { ...node, ...patch } : node));
   }
 
+  function renderDraftNodes(parentId: string | null = null, ancestors = new Set<string>()) {
+    const children = nodes.filter(node => node.parent_id === parentId && !ancestors.has(node.id));
+    return children.map((node, index) => {
+      const parent = nodes.find(item => item.id === node.parent_id);
+      const nextAncestors = new Set(ancestors);
+      nextAncestors.add(node.id);
+      return (
+        <div className={styles.draftTreeItem} key={node.id} data-last={index === children.length - 1 ? "true" : "false"}>
+          <article className={styles.nodeRow}>
+            <span className={styles.nodeBranch} aria-hidden="true">{index === children.length - 1 ? "└──" : "├──"}</span>
+            <span className={styles.nodeIndex}>{fa(nodes.indexOf(node) + 1)}</span>
+            <span className={styles.nodeType}>{nodeTypes.find(t=>t.value===node.node_type)?.label}</span>
+            <div className={styles.nodeFields}>
+              <input aria-label="عنوان سرفصل یا فعالیت" value={node.title} onChange={e => updateNode(node.id,{title:e.target.value})} placeholder={node.node_type === "chapter" ? "مثلاً فصل اول: مبانی" : node.node_type === "video" ? "مثلاً قسمت ۱: معرفی شبکه" : "عنوان مورد"}/>
+              {parent && <small>زیرمجموعه: {parent.title || "فصل بدون عنوان"}</small>}
+              {!groupTypes.includes(node.node_type) && <div className={styles.nodeMeta}>
+                {node.completion_mode === "count" ? <><input type="number" min="1" max="10000" value={node.target_count} onChange={e=>updateNode(node.id,{target_count:e.target.value})} aria-label="تعداد هدف" placeholder="تعداد هدف"/><input value={node.unit_label} maxLength={40} onChange={e=>updateNode(node.id,{unit_label:e.target.value})} aria-label="واحد شمارش" placeholder="واحد؛ مثلاً ویدئو"/></> : <span>قابل تکمیل با تیک</span>}
+                <input type="number" min="1" max="100000" value={node.estimated_minutes} onChange={e=>updateNode(node.id,{estimated_minutes:e.target.value})} aria-label="زمان تخمینی به دقیقه" placeholder="دقیقه (اختیاری)"/>
+              </div>}
+            </div>
+            <button type="button" className={styles.removeNode} onClick={()=>removeNode(node.id)} aria-label="حذف مورد و زیرمجموعه‌ها"><Trash2 size={15}/></button>
+          </article>
+          {nodes.some(item => item.parent_id === node.id) && (
+            <div className={styles.draftTreeChildren}>{renderDraftNodes(node.id, nextAncestors)}</div>
+          )}
+        </div>
+      );
+    });
+  }
+
   function removeNode(id: string) {
     const removed = new Set([id]);
     let changed = true;
@@ -233,23 +263,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
             </div>
 
             {nodes.length ? <div className={styles.nodeList}>
-              {nodes.map((node, index) => {
-                const parent = nodes.find(item => item.id === node.parent_id);
-                return <article key={node.id} className={styles.nodeRow} style={{ marginInlineStart: Math.min(nodeDepth(node) * 20, 240) }}>
-                  <span className={styles.nodeIndex}>{fa(index + 1)}</span>
-                  <span className={styles.nodeType}>{nodeTypes.find(t=>t.value===node.node_type)?.label}</span>
-                  <div className={styles.nodeFields}>
-                    <input aria-label="عنوان سرفصل یا فعالیت" value={node.title} onChange={e => updateNode(node.id,{title:e.target.value})} placeholder={node.node_type === "chapter" ? "مثلاً فصل اول: مبانی" : node.node_type === "video" ? "مثلاً قسمت ۱: معرفی شبکه" : "عنوان مورد"}/>
-                    {parent && <small>زیرمجموعه: {parent.title || "فصل بدون عنوان"}</small>}
-                    {!groupTypes.includes(node.node_type) && <div className={styles.nodeMeta}>
-                      {node.completion_mode === "count" ? <><input type="number" min="1" max="10000" value={node.target_count} onChange={e=>updateNode(node.id,{target_count:e.target.value})} aria-label="تعداد هدف" placeholder="تعداد هدف"/><input value={node.unit_label} maxLength={40} onChange={e=>updateNode(node.id,{unit_label:e.target.value})} aria-label="واحد شمارش" placeholder="واحد؛ مثلاً ویدئو"/></> : <span>قابل تکمیل با تیک</span>}
-                      <input type="number" min="1" max="100000" value={node.estimated_minutes} onChange={e=>updateNode(node.id,{estimated_minutes:e.target.value})} aria-label="زمان تخمینی به دقیقه" placeholder="دقیقه (اختیاری)"/>
-                    </div>}
-                  </div>
-                  <button type="button" className={styles.removeNode} onClick={()=>removeNode(node.id)} aria-label="حذف مورد و زیرمجموعه‌ها"><Trash2 size={15}/></button>
-                </article>;
-              })}
-            </div> : <div className={styles.treeEmpty}><FolderTree size={25}/><strong>درخت مسیر هنوز خالی است</strong><span>ابتدا یک فصل یا فعالیت ریشه اضافه کنید.</span></div>}
+              {renderDraftNodes()}><FolderTree size={25}/><strong>درخت مسیر هنوز خالی است</strong><span>ابتدا یک فصل یا فعالیت ریشه اضافه کنید.</span></div>}
           </div>
           <div className={styles.formFooter}><span>حداکثر ۲۰۰ فصل، بخش و فعالیت در هر مسیر</span><button className="button button-primary" type="submit" disabled={pending || !nodes.length}><Send size={15}/>{pending ? "در حال ذخیره..." : "ذخیره و اختصاص مسیر"}</button></div>
         </form>

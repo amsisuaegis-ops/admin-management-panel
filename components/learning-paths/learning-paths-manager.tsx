@@ -76,7 +76,15 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     item.completion_mode = selectedTypeIsGroup ? null : completionMode;
     setNodes(current => [...current, item]);
     setNodeTitle("");
-    setParentId("");
+    if (nodeType === "section") {
+      setNodeType("chapter");
+      setParentId(item.id);
+    } else if (nodeType === "chapter") {
+      setNodeType("video");
+      setParentId(item.id);
+    } else {
+      setParentId(item.parent_id ?? "");
+    }
     setError("");
   }
 
@@ -246,7 +254,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
             <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>ساخت درخت مسیر</h2><p>ابتدا ریشه را بسازید، سپس عنوان‌ها و در پایان فصل‌ها یا قسمت‌ها را به آن‌ها متصل کنید.</p></div></div><span className={styles.nodeCount}>{fa(nodes.length)} / ۲۰۰ مورد</span></div>
             <div className={styles.quickGuide}><ol><li><strong>ریشه:</strong> شاخه اصلی مسیر را اضافه کنید.</li><li><strong>عنوان:</strong> عنوان را انتخاب و به ریشه وصل کنید.</li><li><strong>فصل / قسمت:</strong> مورد را به عنوان مربوط متصل کنید.</li></ol></div>
             <div className={`${styles.nodeControls} ${styles.groupControls}`}>
-              <label>سطح درخت<select value={nodeType} onChange={e => { const value=e.target.value; setNodeType(value); setParentId(""); setCompletionMode("checkbox"); }}><option value="section">۱. ریشه مسیر</option><option value="chapter">۲. عنوان</option><option value="video">۳. فصل / قسمت</option><option value="lesson">۳. فصل / قسمت</option></select></label>
+              <label>سطح درخت<select value={nodeType} onChange={e => { const value=e.target.value; setNodeType(value); setParentId(""); setCompletionMode("checkbox"); }}><option value="section">۱. ریشه مسیر</option><option value="chapter">۲. عنوان</option><option value="video">۳. فصل / قسمت</option></select></label>
               <label>نام مورد<input className={styles.nodeTitleInput} value={nodeTitle} maxLength={180} onChange={e=>setNodeTitle(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();addNode();}}} placeholder={nodeType === "section" ? "مثلاً NETWORKING یا Linux" : nodeType === "chapter" ? "مثلاً مبانی شبکه" : "مثلاً قسمت ۱ یا فصل اول"}/></label>
               <label>{nodeType === "section" ? "اتصال" : "والد این مورد"}<select value={parentId} onChange={e => setParentId(e.target.value)} disabled={nodeType === "section"}><option value=""> {nodeType === "section" ? "ریشه بدون والد" : "انتخاب والد"} </option>{eligibleGroups.map(group => <option key={group.id} value={group.id}>{"　".repeat(nodeDepth(group))}{group.title || nodeTypes.find(t=>t.value===group.node_type)?.label}</option>)}</select></label>
               <button type="button" className="button button-primary" onClick={addNode} disabled={!nodeTitle.trim() || (nodeType !== "section" && !parentId)}><Plus size={15}/> افزودن</button>

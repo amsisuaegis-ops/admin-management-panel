@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition, type ReactNode } from "react";
+import { useMemo, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpen, Check, ChevronDown, Circle, Clock3, Minus, Plus } from "lucide-react";
 import { setLearningPathProgress } from "@/app/my-learning/actions";
@@ -38,7 +38,6 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
   const [progressByPath, setProgressByPath] = useState<Record<string, Record<string, Progress>>>(() => buildProgress(paths, studentId));
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(() => new Set());
   const rootNodeIds = useMemo(() => paths.flatMap(path => (path.learning_path_nodes ?? []).filter(node => node.parent_id === null).map(node => node.id)), [paths]);
-  useEffect(() => { setExpandedNodes(new Set()); }, [rootNodeIds.join("|")]);
   const [pendingId, setPendingId] = useState("");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();

@@ -185,6 +185,9 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       if (result.error) { setError(result.error); return; }
       setMessage(result.success ?? "مسیر ذخیره شد.");
       setNodes([]);
+      setNodeType("section");
+      setNodeTitle("");
+      setParentId("");
       setShowBuilder(false);
       setPathTitle("");
       formElement.reset();
@@ -243,7 +246,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       {loadError && <div className="student-alert student-alert-error" role="alert">{loadError}</div>}
 
       {showBuilder && <section className={`panel ${styles.builder}`}>
-        <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><Target size={17}/></span><div><h2>تعریف مسیر جدید</h2><p>عنوان مسیر را آزادانه انتخاب کنید؛ سپس از الگوها شروع کنید یا ساختار اختصاصی خودتان را بسازید.</p></div></div><span className={styles.step}>۰۱ / تعریف</span></div>
+        <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><Target size={17}/></span><div><h2>تعریف مسیر جدید</h2><p>هنرجو و نام مسیر را مشخص کنید؛ سپس ریشه، عنوان‌ها و فصل‌ها یا قسمت‌ها را به‌ترتیب بسازید.</p></div></div><span className={styles.step}>۰۱ / تعریف</span></div>
         <form onSubmit={submit}>
           <div className={`${styles.formGrid} ${styles.basicFields}`}>
             <label>هنرجو *<select name="student_id" required defaultValue=""><option value="" disabled>انتخاب هنرجو</option>{students.map(student => <option key={student.id} value={student.id}>{student.first_name} {student.last_name} — {student.student_code}{!student.auth_user_id ? " · بدون حساب فعال" : ""}</option>)}</select></label>

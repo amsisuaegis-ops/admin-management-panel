@@ -255,6 +255,14 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
   }), { total: 0, done: 0, activities: 0 });
   const roadmapPercent = roadmapStats.total ? Math.round(roadmapStats.done / roadmapStats.total * 100) : 0;
 
+  if (readOnly) {
+    return (
+      <div className={styles.previewOnly}>
+        <div className={styles.previewBranch}>Network</div>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.page}>
       <div className={styles.roadmapHeading}>

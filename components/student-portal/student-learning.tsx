@@ -36,6 +36,7 @@ function buildProgress(paths: Path[], studentId: string) {
 function StudentLearningContent({ paths, studentId, readOnly = false }: { paths: Path[]; studentId: string; readOnly?: boolean }) {
   const router = useRouter();
   const [progressByPath, setProgressByPath] = useState<Record<string, Record<string, Progress>>>(() => buildProgress(paths, studentId));
+  const [expandedNodes, setExpandedNodes] = useState<Set<string>>(() => new Set());
   const [pendingId, setPendingId] = useState("");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
@@ -111,17 +112,29 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
           sum + (progressByPath[path.id]?.[item.id]?.is_completed ? 1 : 0), 0
         );
 
+        const expanded = expandedNodes.has(node.id);
         return (
           <div className={styles.treeNode} key={node.id} data-last={isLast ? "true" : "false"} data-depth={depth}>
-            <details className={styles.group}>
-              <summary className={styles.groupSummary} style={{ paddingInlineStart: depth * 14 }}>
+            <div className={styles.group} data-open={expanded ? "true" : "false"}>
+              <button
+                type="button"
+                className={styles.groupSummary}
+                style={{ paddingInlineStart: depth * 14 }}
+                aria-expanded={expanded}
+                onClick={() => setExpandedNodes(current => {
+                  const next = new Set(current);
+                  if (next.has(node.id)) next.delete(node.id);
+                  else next.add(node.id);
+                  return next;
+                })}
+              >
                 <span className={styles.groupGlyph}><BookOpen size={15} /></span>
                 <span className={styles.groupTitle}>{node.title}</span>
                 <span className={styles.groupCount}>{fa(finished)} / {fa(leafNodes.length)}</span>
                 <ChevronDown size={15} className={styles.chevron} />
-              </summary>
-              <div className={styles.children} data-multiple={childCount > 1 ? "true" : "false"}>{renderNode(path, node.id, depth + 1, nextAncestors)}</div>
-            </details>
+              </button>
+              {expanded && <div className={styles.children} data-multiple={childCount > 1 ? "true" : "false"}>{renderNode(path, node.id, depth + 1, nextAncestors)}</div>}
+            </div>
           </div>
         );
       }

@@ -508,17 +508,21 @@
 .chapterPicker{width:82px;min-width:82px;gap:4px}
 .chapterPickerShell{width:76px;height:142px}
 .chapterPickerWindow{
-  display:flex!important;flex-direction:column!important;align-items:stretch!important;
-  height:100%!important;min-height:0;overflow-x:hidden!important;overflow-y:auto!important;
+  /* Grid guarantees one fixed-height row per value, independent of global button styles. */
+  display:grid!important;grid-auto-flow:row!important;grid-template-columns:minmax(0,1fr)!important;
+  grid-auto-rows:34px!important;align-content:start!important;justify-items:stretch!important;
+  gap:0!important;height:100%!important;min-height:0;min-width:0;
+  overflow-x:hidden!important;overflow-y:auto!important;
   padding:54px 0!important;scrollbar-width:none;scroll-snap-type:y mandatory;
-  overscroll-behavior:contain;touch-action:pan-y;
+  scroll-padding-block:54px;overscroll-behavior:contain;touch-action:pan-y;
 }
 .chapterPickerWindow::-webkit-scrollbar{display:none}
 .chapterPickerWindow>button{
-  display:flex!important;flex:0 0 34px!important;align-items:center!important;justify-content:center!important;
+  display:grid!important;place-items:center!important;
   width:100%!important;min-width:0!important;height:34px!important;min-height:34px!important;
-  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
-  line-height:1!important;scroll-snap-align:center;white-space:nowrap;
+  max-height:34px!important;margin:0!important;padding:0!important;
+  border:0!important;border-radius:0!important;line-height:1!important;
+  scroll-snap-align:center;white-space:nowrap;
 }
 .chapterPickerWindow>button:focus-visible{position:relative;z-index:5;outline:2px solid #a78bfa!important;outline-offset:-3px}
 .chapterPickerSelection{top:54px}

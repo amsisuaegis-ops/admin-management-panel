@@ -42,7 +42,7 @@ function buildPreviewTree(paths: Path[]): PreviewTreeNode[] {
             id: node.id,
             title: node.title,
             description: node.description ?? undefined,
-            eyebrow: node.node_type === "section" ? "LEARNING TRACK" : node.node_type === "chapter" ? "SUBJECT" : undefined,
+            eyebrow: node.node_type === "section" ? "LEARNING TRACK" : node.node_type === "chapter" ? "CHAPTER" : node.node_type === "lesson" ? "LESSON" : undefined,
             branch: nodeBranch,
             children: buildChildren(node.id, nodeBranch, nextAncestors)
           };

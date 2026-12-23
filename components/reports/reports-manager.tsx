@@ -24,7 +24,7 @@ export default function ReportsManager({ metrics, generatedAt, canExport, hasErr
     document.body.appendChild(link);
     link.click();
     link.remove();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   return (
@@ -66,7 +66,7 @@ export default function ReportsManager({ metrics, generatedAt, canExport, hasErr
             </tr>)}</tbody>
           </table>
         </div>
-        <div className="system-footer"><span>آخرین دریافت: {generatedAt}</span><span>منطقه زمانی مرورگر</span></div>
+        <div className="system-footer"><span>آخرین دریافت: {new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(generatedAt))}</span><span>زمان محلی دستگاه</span></div>
       </section>
     </div>
   );

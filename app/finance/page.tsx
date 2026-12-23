@@ -20,15 +20,15 @@ export default async function FinancePage() {
     </section></div></AdminShell>;
   }
 
-  const { data, error } = await supabase.from("finance_transactions")
+  const [{ data, error }, { data: summaryRows, error: summaryError }] = await Promise.all([\n    supabase.from("finance_transactions")
     .select("*")
     .order("transaction_date", { ascending: false })
     .order("created_at", { ascending: false })
-    .limit(500);
+    .limit(500),\n    supabase.rpc("finance_summary")\n  ]);
 
   return <AdminShell activeSection="امور مالی">
     <FinanceManager
-      initialTransactions={data ?? []}
+      initialTransactions={data ?? []}\n      summary={summaryRows?.[0] ?? null}\n      summaryError={summaryError ? "جمع کل مالی دریافت نشد؛ ارقام خلاصه برای جلوگیری از نمایش مقدار ناقص پنهان شده‌اند." : null}
       canCreate={!createAccess.error && createAccess.data === true}
       canUpdate={!updateAccess.error && updateAccess.data === true}
       canDelete={!deleteAccess.error && deleteAccess.data === true}

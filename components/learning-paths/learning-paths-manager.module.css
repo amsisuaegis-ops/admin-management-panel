@@ -483,3 +483,71 @@
  .chapterPickerFadeTop,.chapterPickerFadeBottom{height:35px}
  .applyChapterButton{grid-column:1/-1;width:100%;min-height:36px}
 }
+
+
+/* Learning paths: structured setup, clear hierarchy, and balanced library cards */
+.builderStats{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;
+  margin:0 0 16px;padding:9px;border:1px solid var(--border);
+  border-radius:12px;background:color-mix(in srgb,var(--surface-secondary) 30%,var(--card));
+}
+.builderStats>div{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:7px 10px;border-inline-start:1px solid var(--border)}
+.builderStats>div:first-child{border-inline-start:0}
+.builderStats span{font-size:10px;color:var(--muted-foreground)}
+.builderStats strong{font-size:17px;line-height:1;font-weight:750;color:var(--foreground);font-variant-numeric:tabular-nums}
+.quickSetup{margin-bottom:10px;padding:12px 14px;border-color:color-mix(in srgb,#8b5cf6 30%,var(--border))}
+.quickSetupField{gap:9px}
+.courseChapterSetup{margin-bottom:12px;padding:13px 14px}
+.courseChapterHeader{align-items:flex-start}
+.courseChapterHeader>div>strong{font-size:11px;letter-spacing:0}
+.courseChapterHeader>div>span{line-height:1.7}
+.courseChapterList{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.courseChapterRow{grid-template-columns:minmax(0,1fr) 82px auto;align-items:center;gap:9px;padding:10px}
+.courseChapterIdentity{grid-template-columns:25px minmax(0,1fr);gap:3px 8px}
+.courseChapterIdentity strong{font-size:11px;line-height:1.5}
+.chapterPicker{width:82px;min-width:82px;gap:4px}
+.chapterPickerShell{width:76px;height:142px}
+.chapterPickerWindow{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  height:100%!important;min-height:0;overflow-x:hidden!important;overflow-y:auto!important;
+  padding:54px 0!important;scrollbar-width:none;scroll-snap-type:y mandatory;
+  overscroll-behavior:contain;touch-action:pan-y;
+}
+.chapterPickerWindow::-webkit-scrollbar{display:none}
+.chapterPickerWindow>button{
+  display:flex!important;flex:0 0 34px!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;min-width:0!important;height:34px!important;min-height:34px!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  line-height:1!important;scroll-snap-align:center;white-space:nowrap;
+}
+.chapterPickerWindow>button:focus-visible{position:relative;z-index:5;outline:2px solid #a78bfa!important;outline-offset:-3px}
+.chapterPickerSelection{top:54px}
+.pathGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pathCard{padding:15px;min-height:0}
+.pathStats{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 11px}
+.pathStats>span{padding:4px 7px;border:1px solid var(--border);border-radius:6px;background:var(--surface-secondary);color:var(--muted-foreground);font-size:9px;white-space:nowrap}
+.pathActions{flex-wrap:wrap}
+.pathActions .button{flex:1 1 auto;justify-content:center}
+.pathDetails[open] .existingTree{max-height:300px;overflow:auto;padding-inline:4px}
+@media(max-width:900px){
+  .courseChapterList{grid-template-columns:1fr}
+  .pathGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:650px){
+  .builderStats{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:7px}
+  .builderStats>div{padding:7px 8px}
+  .builderStats>div:nth-child(odd){border-inline-start:0}
+  .builderStats strong{font-size:16px}
+  .courseChapterList{grid-template-columns:1fr}
+  .courseChapterRow{grid-template-columns:minmax(0,1fr) 82px;gap:8px}
+  .courseChapterIdentity{grid-column:1;grid-row:1}
+  .chapterPicker{grid-column:2;grid-row:1/3}
+  .applyChapterButton{grid-column:1/-1;width:100%;min-height:38px}
+  .chapterPickerShell{height:130px}
+  .chapterPickerWindow{padding-block:48px!important}
+  .chapterPickerSelection{top:48px}
+  .pathGrid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  .pathCard,.chapterPickerWindow>button{transition:none}
+}

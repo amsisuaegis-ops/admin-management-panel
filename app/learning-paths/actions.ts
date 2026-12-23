@@ -93,8 +93,10 @@ export async function createLearningPath(formData: FormData): Promise<Result> {
   if (error) {
     const message = error.message;
     if (message.includes("student_not_ready")) return { error: "برای انتشار هدف، هنرجو باید حساب فعال داشته باشد." };
-    if (message.includes("not_authorized")) return { error: "دسترسی تعریف مسیر یادگیری را ندارید." };
-    return { error: "ثبت مسیر یادگیری انجام نشد. اطلاعات را بررسی و دوباره تلاش کنید." };
+    if (message.includes("not_authorized")) return { error: "دسترسی تعریف یا ویرایش مسیر یادگیری را ندارید." };
+    if (message.includes("learning_path_nodes_have_progress")) return { error: "این ساختار شامل درس‌هایی با پیشرفت ثبت‌شده است. برای حفظ سوابق، ابتدا آن فعالیت‌ها را نگه دار یا فقط عنوان و تنظیماتشان را ویرایش کن." };
+    if (message.includes("learning_node_belongs_to_another_path")) return { error: "شناسه یکی از گره‌ها متعلق به مسیر دیگری است." };
+    return { error: pathId ? "ویرایش مسیر انجام نشد. هیچ پیشرفتی بازنشانی نشد؛ اطلاعات را بررسی و دوباره تلاش کنید." : "ثبت مسیر یادگیری انجام نشد. اطلاعات را بررسی و دوباره تلاش کنید." };
   }
 
   revalidatePath("/learning-paths");

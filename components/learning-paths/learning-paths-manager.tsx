@@ -248,7 +248,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     const sourceNodes = [...(template.learning_roadmap_nodes ?? [])].sort((a, b) => a.position - b.position);
     if (!sourceNodes.length) { setError("این مسیر اصلی هنوز ساختار آموزشی ندارد."); return; }
 
-    const newIds = new Map(sourceNodes.map(node => [node.id, crypto.randomUUID()]));
+    const newIds = new Map<string, string>(sourceNodes.map(node => [node.id, crypto.randomUUID()] as const));
     const mappedNodes: NodeDraft[] = sourceNodes.map(node => ({
       id: newIds.get(node.id)!,
       parent_id: node.parent_id ? newIds.get(node.parent_id) ?? null : null,

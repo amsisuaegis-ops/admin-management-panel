@@ -60,25 +60,22 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
   const [pathStatusFilter, setPathStatusFilter] = useState("active");
   const [showBuilder, setShowBuilder] = useState(false);
   const [editingPathId, setEditingPathId] = useState<string | null>(null);
+  const [selectedCourses, setSelectedCourses] = useState<string[]>(["Network+", "Linux"]);
+  const [chaptersPerCourse, setChaptersPerCourse] = useState("16");
 
-  function createStandardStructure(networkTotal = 20, linuxTotal = 15) {
-    const network = emptyNode("section");
-    network.title = "Network+";
-    const linux = emptyNode("section");
-    linux.title = "Linux";
-    const next: NodeDraft[] = [network];
-    for (let index = 1; index <= networkTotal; index += 1) {
-      const item = emptyNode("chapter");
-      item.title = `فصل ${fa(index)}`;
-      item.parent_id = network.id;
-      next.push(item);
-    }
-    next.push(linux);
-    for (let index = 1; index <= linuxTotal; index += 1) {
-      const item = emptyNode("chapter");
-      item.title = `فصل ${fa(index)}`;
-      item.parent_id = linux.id;
-      next.push(item);
+  function createStandardStructure(courseNames = selectedCourses, chapterTotal = Number(chaptersPerCourse)) {
+    const safeTotal = Math.max(1, Math.min(99, Number.isFinite(chapterTotal) ? chapterTotal : 1));
+    const next: NodeDraft[] = [];
+    for (const courseName of courseNames) {
+      const course = emptyNode("section");
+      course.title = courseName;
+      next.push(course);
+      for (let index = 1; index <= safeTotal; index += 1) {
+        const chapter = emptyNode("chapter");
+        chapter.title = `فصل ${fa(index)}`;
+        chapter.parent_id = course.id;
+        next.push(chapter);
+      }
     }
     setNodes(next);
     setExpandedDraftNodes(new Set());
@@ -143,7 +140,9 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     setPathDescription(""); setPathCategory("academic"); setStartsOn(""); setEndsOn("");
     setPathTitle("Course Roadmap");
     setSelectedStudentId("");
-    createStandardStructure(20, 15);
+    setSelectedCourses(["Network+", "Linux"]);
+    setChaptersPerCourse("16");
+    createStandardStructure(["Network+", "Linux"], 16);
     setShowBuilder(true);
   }
 
@@ -395,7 +394,27 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
           </details>
 
           <div className={styles.nodeBuilder}>
-            <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>ساختار دوره و محتوا</h2><p>برای هر دوره فصل، برای هر فصل درس و برای هر درس فعالیت اضافه کن.</p></div></div><span className={styles.nodeCount}>{fa(nodes.length)} گره</span></div>
+            <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>ساختار دوره و محتوا</h2><p>عنوان اصلی، دوره‌ها و تعداد فصل‌ها را یک‌جا تعیین کن.</p></div></div><span className={styles.nodeCount}>{fa(nodes.length)} گره</span></div>
+            {!editingPathId && <div className={styles.quickSetup}>
+              <label className={styles.quickSetupField}>عنوان اصلی مسیر
+                <input value={pathTitle} onChange={e => setPathTitle(e.target.value)} placeholder="Course Roadmap" maxLength={160}/>
+              </label>
+              <fieldset className={styles.quickSetupFieldset}><legend>انتخاب دوره‌ها</legend>
+                <div className={styles.courseChoices}>
+                  {["Network+", "Linux"].map(course => <label key={course} className={styles.courseChoice}>
+                    <input type="checkbox" checked={selectedCourses.includes(course)} onChange={e => setSelectedCourses(current => e.target.checked ? [...current, course] : current.filter(item => item !== course))}/>
+                    <span>{course}</span>
+                  </label>)}
+                </div>
+              </fieldset>
+              <label className={styles.quickSetupField}>تعداد فصل برای هر دوره
+                <input type="number" min="1" max="99" inputMode="numeric" value={chaptersPerCourse} onChange={e => setChaptersPerCourse(e.target.value)} />
+                <small>برای هر دوره انتخاب‌شده، همین تعداد فصل ساخته می‌شود.</small>
+              </label>
+              <button type="button" className={`button button-primary ${styles.generateStructure}`} disabled={!selectedCourses.length || !Number.isInteger(Number(chaptersPerCourse)) || Number(chaptersPerCourse) < 1 || Number(chaptersPerCourse) > 99} onClick={() => createStandardStructure()}>
+                <FolderTree size={15}/> ساخت ساختار دوره‌ها
+              </button>
+            </div>}
             {nodes.length ? (
               <details open className={styles.nodeEditor}><summary>{pathTitle || "Course Roadmap"} <span>{fa(nodes.filter(node => node.node_type === "section" && node.parent_id === null).length)} مسیر · {fa(nodes.filter(node => node.node_type === "chapter").length)} فصل · {fa(nodes.filter(node => !groupTypes.includes(node.node_type)).length)} فعالیت</span></summary><div className={styles.nodeList}>{renderDraftNodes()}</div></details>
             ) : (

@@ -231,7 +231,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     }
     setEditingPathId(null);
     setPathDescription(""); setPathCategory("academic"); setStartsOn(""); setEndsOn("");
-    setPathTitle("Course Roadmap");
+    setPathTitle("برنامه یادگیری جدید");
     setSelectedStudentId("");
     setChapterCounts({});
     setCourseInput("");
@@ -473,7 +473,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
                 {students.map(student => <option key={student.id} value={student.id}>{student.first_name} {student.last_name} — {student.student_code}{!student.auth_user_id ? " · بدون حساب فعال" : ""}</option>)}
               </select>
             </label>
-            <label>نام مسیر اصلی<input name="title" required minLength={2} maxLength={160} value={pathTitle} onChange={e => setPathTitle(e.target.value)} placeholder="Course Roadmap"/></label>
+            <label>عنوان برنامه اختصاصی هنرجو<input name="title" required minLength={2} maxLength={160} value={pathTitle} onChange={e => setPathTitle(e.target.value)} placeholder="مثلاً برنامه یادگیری Network+"/></label>
           </div>
           {selectedStudentId && !students.find(student => student.id === selectedStudentId)?.auth_user_id && (
             <div className={styles.accountNotice} role="status">این هنرجو هنوز حساب ورود فعال ندارد. می‌توانی مسیر را به‌صورت پیش‌نویس ذخیره کنی؛ برای انتشار و نمایش در پنل هنرجو ابتدا باید حساب او فعال شود.</div>
@@ -555,7 +555,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
         </form>
       </section>}
 
-      <div className={styles.listHeading}><div><h2>مسیرها</h2></div><span>{fa(paths.length)} مسیر</span></div>
+      <div className={styles.listHeading}><div><h2>برنامه‌های اختصاصی هنرجویان</h2></div><span>{fa(paths.length)} برنامه</span></div>
       <div className={styles.libraryToolbar}>
         <label className={styles.searchBox}><Search size={16}/><input value={pathQuery} onChange={e=>setPathQuery(e.target.value)} placeholder="جست‌وجوی عنوان مسیر یا هنرجو..." aria-label="جست‌وجوی مسیرها"/></label>
         <label className={styles.filterBox}><Layers3 size={15}/><select value={pathStatusFilter} onChange={e=>setPathStatusFilter(e.target.value)} aria-label="فیلتر وضعیت مسیر"><option value="active">مسیرهای فعال</option><option value="all">همه وضعیت‌ها</option><option value="published">منتشرشده</option><option value="draft">پیش‌نویس</option><option value="archived">بایگانی‌شده</option></select></label>

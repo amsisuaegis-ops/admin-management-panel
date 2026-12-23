@@ -2814,3 +2814,48 @@ body[data-theme="dark"] .program-day-counter-visual .program-day-dot:not(.is-com
   .program-day-counter-visual .program-day-dot,
   .program-day-counter-visual .program-day-progress{transition:none}
 }
+
+
+/* Numeric wheel: render every value as a distinct, readable cell. */
+.numeric-wheel-list{
+  padding-inline:8px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:color-mix(in srgb,var(--surface) 92%,var(--line));
+}
+.numeric-wheel-track{gap:0!important}
+.numeric-wheel-option{
+  box-sizing:border-box;
+  flex:0 0 30px;
+  width:100%;
+  min-width:0;
+  height:30px;
+  min-height:30px;
+  border:1px solid color-mix(in srgb,var(--line) 78%,transparent);
+  border-radius:6px;
+  background:color-mix(in srgb,var(--surface) 82%,var(--line));
+  color:var(--text);
+  opacity:1;
+  font-variant-numeric:tabular-nums;
+}
+.numeric-wheel-option:hover{
+  border-color:color-mix(in srgb,var(--purple) 55%,var(--line));
+  background:color-mix(in srgb,var(--purple) 10%,var(--surface));
+}
+.numeric-wheel-option.is-current{
+  border:1px solid var(--purple);
+  background:var(--purple-soft);
+  color:var(--text);
+  font-weight:800;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--purple) 22%,transparent);
+}
+body[data-theme="dark"] .numeric-wheel-option{
+  border-color:#30415d;
+  background:#16243a;
+  color:#d5deed;
+}
+body[data-theme="dark"] .numeric-wheel-option.is-current{
+  border-color:#a78bfa;
+  background:#342b59;
+  color:#fff;
+}

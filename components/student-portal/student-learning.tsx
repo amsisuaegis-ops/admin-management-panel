@@ -259,6 +259,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
                 <span className={styles.typeLabel}>{labels[node.node_type] ?? "فعالیت"}</span>
                 <strong>{node.title}</strong>
               </div>
+              {node.description ? <p className={styles.activityDescription}>{node.description}</p> : null}
               <div className={styles.activityMeta}>
                 {node.estimated_minutes && node.estimated_minutes > 0
                   ? <span><Clock3 size={11} />{fa(node.estimated_minutes)} دقیقه</span>

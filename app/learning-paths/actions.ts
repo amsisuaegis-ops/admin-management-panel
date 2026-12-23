@@ -33,7 +33,7 @@ export async function createLearningPath(formData: FormData): Promise<Result> {
   const normalized = nodes.map((raw, index) => {
     const node = raw as Record<string, unknown>;
     const type = String(node.node_type ?? "");
-    const group = type === "chapter" || type === "section";
+    const group = type === "chapter" || type === "section" || type === "lesson";
     const mode = group ? null : String(node.completion_mode ?? "checkbox");
     const target = mode === "count" ? Number(node.target_count) : null;
     return {

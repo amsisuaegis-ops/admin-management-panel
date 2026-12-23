@@ -60,7 +60,7 @@ export async function createLearningPath(formData: FormData): Promise<Result> {
     if (node.parent_id && !ids.has(node.parent_id)) return { error: "ابتدا باید فصل یا بخش والد را تعریف کنید." };
     if (node.parent_id) {
       const parent = normalized.find(item => item.id === node.parent_id);
-      if (!parent || !["chapter", "section"].includes(parent.node_type)) return { error: "هر فعالیت باید زیرمجموعه یک فصل یا بخش باشد." };
+      if (!parent || !["chapter", "section", "lesson"].includes(parent.node_type)) return { error: "هر فعالیت باید زیرمجموعه یک فصل یا بخش باشد." };
     }
     if (!["chapter", "section"].includes(node.node_type)) {
       if (node.completion_mode === "count") {
@@ -71,9 +71,21 @@ export async function createLearningPath(formData: FormData): Promise<Result> {
     if (node.estimated_minutes !== null && (!Number.isInteger(node.estimated_minutes) || node.estimated_minutes < 1 || node.estimated_minutes > 100000)) return { error: "زمان تخمینی یکی از فعالیت‌ها معتبر نیست." };
   }
 
+  const pathId = String(formData.get("path_id") ?? "").trim();
+  if (pathId && !uuid.test(pathId)) return { error: "شناسه مسیر برای ویرایش معتبر نیست." };
+
   const supabase = await createClient();
   const db = supabase as unknown as SupabaseClient;
-  const { error } = await db.rpc("create_learning_path", {
+  const rpcName = pathId ? "update_learning_path" : "create_learning_path";
+  const rpcArgs = pathId ? {
+    p_path_id: pathId, p_title: title, p_description: description || null,
+    p_category: category, p_starts_on: startsOn || null, p_ends_on: endsOn || null, p_nodes: normalized
+  } : {
+    p_student_id: studentId, p_title: title, p_description: description || null,
+    p_category: category, p_status: status, p_starts_on: startsOn || null,
+    p_ends_on: endsOn || null, p_nodes: normalized
+  };
+  const { error } = await db.rpc(rpcName, rpcArgs);
     p_student_id: studentId, p_title: title, p_description: description || null,
     p_category: category, p_status: status, p_starts_on: startsOn || null,
     p_ends_on: endsOn || null, p_nodes: normalized
@@ -87,7 +99,7 @@ export async function createLearningPath(formData: FormData): Promise<Result> {
 
   revalidatePath("/learning-paths");
   revalidatePath("/my-learning");
-  return { success: status === "published" ? "مسیر یادگیری منتشر و به هنرجو اختصاص داده شد." : "پیش‌نویس مسیر یادگیری ذخیره شد." };
+  return { success: pathId ? "تغییرات مسیر ذخیره شد؛ شناسه فعالیت‌های قبلی و پیشرفت هنرجو حفظ شد." : status === "published" ? "مسیر یادگیری منتشر و به هنرجو اختصاص داده شد." : "پیش‌نویس مسیر یادگیری ذخیره شد." };
 }
 
 export async function updateLearningPathStatus(pathId: string, status: "published" | "archived"): Promise<Result> {

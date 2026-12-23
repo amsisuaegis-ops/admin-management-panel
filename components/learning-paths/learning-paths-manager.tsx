@@ -452,19 +452,27 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
           }
           const result = await createLearningPath(itemData);
           if (result.error) {
+            if (savedCount) {
+              setPathTitle(titles[savedCount]);
+              setAdditionalPathTitles(titles.slice(savedCount + 1));
+              router.refresh();
+            }
             setError(savedCount
-              ? `${fa(savedCount)} برنامه ذخیره شد؛ ثبت برنامه «${titles[index]}» ناموفق بود: ${result.error}`
+              ? `${fa(savedCount)} برنامه ذخیره شد؛ ثبت برنامه «${titles[index]}» ناموفق بود: ${result.error} اطلاعات برنامه‌های ذخیره‌نشده حفظ شد؛ دوباره تلاش کن.`
               : result.error);
-            if (savedCount) router.refresh();
             return;
           }
           savedCount += 1;
         }
       } catch {
+        if (savedCount) {
+          setPathTitle(titles[savedCount]);
+          setAdditionalPathTitles(titles.slice(savedCount + 1));
+          router.refresh();
+        }
         setError(savedCount
-          ? `${fa(savedCount)} برنامه ذخیره شد؛ ارتباط هنگام ذخیره برنامه بعدی قطع شد. فهرست را تازه‌سازی و برنامه‌های باقی‌مانده را جداگانه ثبت کن.`
+          ? `${fa(savedCount)} برنامه ذخیره شد؛ ارتباط هنگام ذخیره برنامه بعدی قطع شد. عنوان‌های ذخیره‌نشده در فرم باقی ماندند؛ دوباره تلاش کن.`
           : "ذخیره برنامه به‌دلیل خطای ارتباط با سرور انجام نشد. اطلاعات فرم حفظ شده است؛ دوباره تلاش کن.");
-        router.refresh();
         return;
       }
       setMessage(titles.length > 1
@@ -693,7 +701,23 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
             lessons: pathNodes.filter(node => node.node_type === "lesson").length,
             activities: pathNodes.filter(node => !groupTypes.includes(node.node_type)).length
           };
-          return <article className={`panel ${styles.pathCard}`} key={path.id}>
+          return <article
+            className={`panel ${styles.pathCard}`}
+            key={path.id}
+            role="group"
+            tabIndex={0}
+            aria-label={`برنامه ${path.title}؛ برای بازکردن و ویرایش روی کارت کلیک کن`}
+            onClick={event => {
+              const target = event.target as HTMLElement;
+              if (target.closest("button, a, input, select, textarea, summary, details")) return;
+              if (path.status !== "archived") openExistingPath(path);
+            }}
+            onKeyDown={event => {
+              if (event.target !== event.currentTarget || (event.key !== "Enter" && event.key !== " ")) return;
+              event.preventDefault();
+              if (path.status !== "archived") openExistingPath(path);
+            }}
+          >
             <div className={styles.pathTop}><span className={`${styles.status} ${path.status === "published" ? styles.published : path.status === "archived" ? styles.archived : styles.draft}`}>{path.status === "published" ? "منتشرشده" : path.status === "archived" ? "بایگانی‌شده" : "پیش‌نویس"}</span><span className={styles.category}>{({academic:"درسی",language:"زبان",skill:"مهارتی",professional:"شغلی",personal:"شخصی",other:"عمومی"} as Record<string,string>)[path.category] ?? "عمومی"}</span></div>
             <h3>{path.title}</h3>
             <p className={styles.studentName}>{path.students ? `${path.students.first_name} ${path.students.last_name} · ${path.students.student_code}` : "هنرجو"}</p>

@@ -491,7 +491,6 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
                   <input value={courseInput} onChange={e => setCourseInput(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); addCourseFromInput(); } }} placeholder="مثلاً CCNA، Python، Network+..." maxLength={100} aria-label="نام دوره جدید"/>
                   <button type="button" className={styles.addCourseButton} onClick={addCourseFromInput} disabled={!courseInput.trim()}><Plus size={14}/> افزودن</button>
                 </div>
-                
               </label>
 
             </div>}
@@ -500,8 +499,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
                 <div><strong>تعداد فصل هر دوره</strong></div>
               </div>
               <div className={styles.courseChapterList}>
-                {nodes.filter(node => node.node_type === "section" && node.parent_id === null).map((track, index) => {
-                  const count = nodes.filter(node => node.parent_id === track.id && node.node_type === "chapter").length;
+                {nodes.filter(node => node.node_type === "section" && node.parent_id === null).map(track => {
                   return <div className={styles.courseChapterRow} key={track.id}>
                     <div className={styles.courseChapterIdentity}>
                       <strong>{track.title}</strong>

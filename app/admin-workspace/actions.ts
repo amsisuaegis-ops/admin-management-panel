@@ -9,6 +9,7 @@ const statuses:Record<WorkspaceModuleKey,string[]>={pricing:["draft","active","a
 const fields:Record<WorkspaceModuleKey,string[]>={pricing:["amount_toman","sport_style","class_type","session_count","validity_days","custom_basis"],orders:["order_code","customer_name","phone","student_id","pricing_record_id","amount_toman","payment_status","payment_method","due_date"],projects:["owner","priority","progress","start_date","due_date"],modules:["module_key","route","audience","version","owner"],banners:["image_url","alt_text","target_url","position","cta_label","starts_local","ends_local"]};
 const uuid=(v:string)=>/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);
 const val=(f:FormData,k:string)=>{const v=f.get(k);return typeof v==="string"?v.trim():""};
+const normalizeDigits=(v:string)=>v.replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
 const validDate=(v:string)=>{if(!v)return true;if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+"T00:00:00.000Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===v;};
 async function authFor(key:WorkspaceModuleKey,op:"create"|"update"|"delete"){
 const supabase=await createClient();const {data,error}=await supabase.auth.getUser();if(error||!data.user)return {error:"نشست معتبر نیست؛ دوباره وارد شوید."} as const;
@@ -18,13 +19,13 @@ function payloadFrom(form:FormData,key:WorkspaceModuleKey){
 const payload:Record<string,string|number>={};
 for(const field of fields[key]){const raw=val(form,"field_"+field);if(!raw)continue;
 if(field.endsWith("_url")){try{const parsed=new URL(raw);if(!["http:","https:"].includes(parsed.protocol))return {error:"نشانی لینک معتبر نیست."};}catch{return {error:"نشانی لینک معتبر نیست."};}}
-if(["amount_toman","session_count","validity_days","progress"].includes(field)){const n=Number(raw);if(!Number.isSafeInteger(n)||n<0||n>999999999999)return {error:"یکی از مقادیر عددی معتبر نیست."};if(field==="progress"&&n>100)return {error:"درصد پیشرفت باید بین صفر تا ۱۰۰ باشد."};payload[field]=n;}
+if(["amount_toman","session_count","validity_days","progress"].includes(field)){const n=Number(normalizeDigits(raw));if(!Number.isSafeInteger(n)||n<0||n>999999999999)return {error:"یکی از مقادیر عددی معتبر نیست."};if(field==="progress"&&n>100)return {error:"درصد پیشرفت باید بین صفر تا ۱۰۰ باشد."};payload[field]=n;}
 else{if(raw.length>500)return {error:"طول یکی از فیلدها بیش از حد مجاز است."};payload[field]=raw;}}
 if(key==="pricing"&&!Number.isSafeInteger(payload.amount_toman))return {error:"مبلغ تعرفه الزامی است."};
 if(key==="orders"&&!payload.order_code)return {error:"کد سفارش الزامی است."};
 if(key==="orders"&&payload.student_id&&!uuid(String(payload.student_id)))return {error:"پرونده هنرجوی انتخاب‌شده معتبر نیست."};
 if(key==="orders"&&payload.pricing_record_id&&!uuid(String(payload.pricing_record_id)))return {error:"تعرفه انتخاب‌شده معتبر نیست."};
-if(key==="orders"&&typeof payload.phone==="string"&&payload.phone&&!/^[0-9+() -]{7,24}$/.test(payload.phone))return {error:"شماره تماس معتبر نیست."};
+if(key==="orders"&&typeof payload.phone==="string"&&payload.phone){payload.phone=normalizeDigits(payload.phone);if(!/^[0-9+() -]{7,24}$/.test(payload.phone))return {error:"شماره تماس معتبر نیست."};}
 if(key==="modules"&&(typeof payload.module_key!=="string"||!["students","terms","classes","sports","pricing","enrollment_requests","exercises","learning_paths","announcements","reminders","banners","telegram","finance","reports","settings","users","roles","projects","orders","audit"].includes(payload.module_key)))return {error:"شناسه فنی ماژول معتبر نیست."};
 if(key==="orders"&&payload.payment_status&&!["unpaid","pending","paid","refunded"].includes(String(payload.payment_status)))return {error:"وضعیت پرداخت معتبر نیست."};
 if(key==="orders"&&payload.payment_method&&!["cash","card","bank_transfer","other"].includes(String(payload.payment_method)))return {error:"روش پرداخت معتبر نیست."};

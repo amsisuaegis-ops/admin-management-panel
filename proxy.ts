@@ -116,7 +116,7 @@ export async function proxy(request: NextRequest) {
   }
 
   const workspaceModuleByPath: Record<string,string> = {
-    "/students":"students","/terms":"terms","/classes":"classes","/sports":"sports",
+    "/students":"students","/api/students":"students","/terms":"terms","/classes":"classes","/sports":"sports",
     "/pricing":"pricing","/enrollment-requests":"enrollment_requests","/exercises":"exercises",
     "/learning-paths":"learning_paths","/announcements":"announcements","/reminders":"reminders",
     "/banners":"banners","/telegram":"telegram","/finance":"finance","/reports":"reports",

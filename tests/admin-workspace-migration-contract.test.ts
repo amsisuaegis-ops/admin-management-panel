@@ -38,6 +38,7 @@ describe("admin workspace modules release contract", () => {
     assert.ok(migration.includes("create or replace function public.is_workspace_module_enabled"));
     assert.ok(migration.includes("private.has_permission(p_module_key || '.read')"));
     assert.ok(proxy.includes("is_workspace_module_enabled"));
+    assert.ok(proxy.includes("\"/api/students\":\"students\""));
     assert.ok(proxy.includes("moduleError||moduleEnabled!==true"));
   });
 

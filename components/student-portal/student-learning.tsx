@@ -120,7 +120,7 @@ function renderPreviewTree(
   );
 }
 
-const groups = ["chapter", "section"];
+const groups = ["chapter", "section", "lesson"];
 const labels: Record<string, string> = { chapter: "فصل", section: "LEARNING TRACK", video: "فصل / قسمت", lesson: "درس", task: "فعالیت", practice: "تمرین", reading: "مطالعه", project: "پروژه", milestone: "مرحله" };
 const fa = (n: number) => (Number.isFinite(n) ? Math.max(0, n) : 0).toLocaleString("fa-IR");
 

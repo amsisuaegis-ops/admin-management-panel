@@ -65,6 +65,11 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
     setMessage("");
   }
 
+  function toggleEditor() {
+    if (editingId || nodes.length) resetEditor();
+    else startNew();
+  }
+
   function createFirstCourse() {
     if (nodes.some(node => node.node_type === "course")) return;
     const course = makeNode("course", null, "دوره جدید");
@@ -178,7 +183,7 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
           <span className={styles.icon}><Layers3 size={18}/></span>
           <div><h2>کتابخانه مسیرهای اصلی</h2><p>قالب‌های مستقل و قابل استفاده مجدد؛ جدا از برنامه‌های اختصاصی هنرجویان</p></div>
         </div>
-        <button type="button" className={styles.primaryButton} onClick={editingId ? resetEditor : startNew}>
+        <button type="button" className={styles.primaryButton} onClick={toggleEditor}>
           {editingId || nodes.length ? <X size={15}/> : <Plus size={15}/>}
           {editingId || nodes.length ? "بستن ویرایشگر" : "مسیر اصلی جدید"}
         </button>

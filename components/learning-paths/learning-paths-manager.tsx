@@ -447,7 +447,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
         itemData.set("title", titles[index]);
         if (index > 0) {
           itemData.delete("path_id");
-          const idMap = new Map(serializedNodes.map(node => [node.id, crypto.randomUUID()]));
+          const idMap = new Map<string, string>(serializedNodes.map(node => [node.id, crypto.randomUUID()] as const));
           const independentNodes = serializedNodes.map(node => ({
             ...node,
             id: idMap.get(node.id)!,

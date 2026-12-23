@@ -33,7 +33,7 @@ const makeNode = (node_type: DraftNode["node_type"], parent_id: string | null, t
   id: crypto.randomUUID(), parent_id, title, description: "", node_type, estimated_minutes: "", position: 0
 });
 
-export default function RoadmapLibrary({ roadmaps }: { roadmaps: Roadmap[] }) {
+export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Roadmap[]; loadError?: string | null }) {
   const router = useRouter();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState("");
@@ -59,10 +59,9 @@ export default function RoadmapLibrary({ roadmaps }: { roadmaps: Roadmap[] }) {
 
   function startNew() {
     resetEditor();
-    setNodes([
-      makeNode("course", null, "دوره جدید"),
-      makeNode("chapter", "pending-course", "فصل ۱")
-    ]);
+    const course = makeNode("course", null, "دوره جدید");
+    const chapter = makeNode("chapter", course.id, "فصل ۱");
+    setNodes([course, chapter]);
     setMessage("");
   }
 
@@ -185,6 +184,7 @@ export default function RoadmapLibrary({ roadmaps }: { roadmaps: Roadmap[] }) {
         </button>
       </div>
 
+      {loadError && <div className={styles.error} role="alert">{loadError}</div>}
       {message && <div className={styles.success} role="status">{message}</div>}
       {error && <div className={styles.error} role="alert">{error}</div>}
 

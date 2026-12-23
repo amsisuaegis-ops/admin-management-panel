@@ -48,6 +48,9 @@ create index admin_workspace_records_module_status_idx
 create unique index admin_workspace_records_order_code_uidx
   on public.admin_workspace_records ((payload->>'order_code'))
   where module_key='orders';
+create unique index admin_workspace_records_module_key_uidx
+  on public.admin_workspace_records ((payload->>'module_key'))
+  where module_key='modules';
 create index admin_workspace_records_created_by_idx
   on public.admin_workspace_records(created_by);
 create index admin_workspace_records_payload_gin_idx

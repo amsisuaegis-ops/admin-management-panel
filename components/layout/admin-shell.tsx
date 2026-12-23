@@ -122,7 +122,7 @@ export default function AdminShell({ children, activeSection }: { children: Reac
 
         if (active) setAllowedPaths(checks.filter((item) => item.allowed).map((item) => item.path));
         const { data: disabledModules } = await supabase.from("admin_workspace_records").select("payload").eq("module_key", "modules").eq("status", "inactive").limit(200);
-        const routeByModule: Record<string,string> = {students:"/students",terms:"/terms",classes:"/classes",sports:"/sports",pricing:"/pricing",enrollment_requests:"/enrollment-requests",exercises:"/exercises",learning_paths:"/learning-paths",announcements:"/announcements",reminders:"/reminders",banners:"/banners",telegram:"/telegram",finance:"/finance",reports:"/reports",settings:"/settings",users:"/users",roles:"/roles",projects:"/projects",orders:"/orders",activity:"/activity"};
+        const routeByModule: Record<string,string> = {students:"/students",terms:"/terms",classes:"/classes",sports:"/sports",pricing:"/pricing",enrollment_requests:"/enrollment-requests",exercises:"/exercises",learning_paths:"/learning-paths",announcements:"/announcements",reminders:"/reminders",banners:"/banners",telegram:"/telegram",finance:"/finance",reports:"/reports",settings:"/settings",users:"/users",roles:"/roles",projects:"/projects",orders:"/orders",audit:"/activity"};
         const hidden=(disabledModules??[]).map((row)=>{const payload=row.payload as Record<string,unknown>|null;return typeof payload?.module_key==="string"?routeByModule[payload.module_key]:undefined;}).filter((path):path is string=>Boolean(path));
         if(active)setDisabledPaths(hidden);
       } catch {

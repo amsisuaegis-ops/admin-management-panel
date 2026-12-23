@@ -47,7 +47,7 @@ if(key==="orders"){
     parsed.payload.student_name=student.first_name+" "+student.last_name;
   } else if(!parsed.payload.customer_name) return {error:"نام مشتری یا پرونده هنرجو را انتخاب کنید."};
   if(pricingRecordId){
-    const {data:pricing,error:pricingError}=await auth.supabase.from("admin_workspace_records").select("id,title,payload").eq("id",pricingRecordId).eq("module_key","pricing").eq("status","active").maybeSingle();
+    const {data:pricing,error:pricingError}=await db.from("admin_workspace_records").select("id,title,payload").eq("id",pricingRecordId).eq("module_key","pricing").eq("status","active").maybeSingle();
     const amount=pricing?.payload&&typeof pricing.payload==="object"?(pricing.payload as Record<string,unknown>).amount_toman:null;
     if(pricingError||!pricing||typeof amount!=="number"||!Number.isSafeInteger(amount))return {error:"تعرفه فعال انتخاب‌شده پیدا نشد."};
     parsed.payload.amount_toman=amount;

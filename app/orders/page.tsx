@@ -6,10 +6,10 @@ import WorkspaceManager from "@/components/admin-workspace/workspace-manager";
 import { workspaceModules,type WorkspaceModuleKey,type WorkspaceRecord } from "@/lib/admin-workspace";
 import { createClient } from "@/lib/supabase/server";
 export default async function OrdersPage(){
-const moduleKey:WorkspaceModuleKey="orders";const config=workspaceModules[moduleKey];const supabase=await createClient();
-const [read,create,update,remove,enabled,studentAccess,pricingAccess]=await Promise.all([supabase.rpc("has_permission",{required_permission:moduleKey+".read"}),supabase.rpc("has_permission",{required_permission:moduleKey+".create"}),supabase.rpc("has_permission",{required_permission:moduleKey+".update"}),supabase.rpc("has_permission",{required_permission:moduleKey+".delete"}),supabase.rpc("is_workspace_module_enabled",{p_module_key:moduleKey}),supabase.rpc("has_permission",{required_permission:"students.read"}),supabase.rpc("has_permission",{required_permission:"pricing.read"})]);
+const moduleKey:WorkspaceModuleKey="orders";const config=workspaceModules[moduleKey];const supabase=await createClient();const db=supabase as unknown as SupabaseClient;
+const [read,create,update,remove,enabled,studentAccess,pricingAccess]=await Promise.all([supabase.rpc("has_permission",{required_permission:moduleKey+".read"}),supabase.rpc("has_permission",{required_permission:moduleKey+".create"}),supabase.rpc("has_permission",{required_permission:moduleKey+".update"}),supabase.rpc("has_permission",{required_permission:moduleKey+".delete"}),db.rpc("is_workspace_module_enabled",{p_module_key:moduleKey}),supabase.rpc("has_permission",{required_permission:"students.read"}),supabase.rpc("has_permission",{required_permission:"pricing.read"})]);
 if(enabled.error||enabled.data!==true)redirect("/access-denied");
-const canRead=!read.error&&read.data===true;const db=supabase as unknown as SupabaseClient;
+const canRead=!read.error&&read.data===true;
 const [records,students,pricing]=await Promise.all([
 canRead?db.from("admin_workspace_records").select("*").eq("module_key",moduleKey).order("sort_order",{ascending:true}).order("created_at",{ascending:false}).limit(500):Promise.resolve({data:[],error:null}),
 studentAccess.data===true?db.from("students").select("id,first_name,last_name,student_code,status").eq("status","active").order("last_name").limit(500):Promise.resolve({data:[],error:null}),

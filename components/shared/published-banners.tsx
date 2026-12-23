@@ -1,8 +1,10 @@
 import { createClient } from "@/lib/supabase/server";
+import type { SupabaseClient } from "@supabase/supabase-js";
 type Banner={id:string;title:string;description:string|null;image_url:string|null;alt_text:string|null;target_url:string|null;position:string|null;cta_label:string|null};
 export default async function PublishedBanners({position}:{position:string}){
   const supabase=await createClient();
-  const {data,error}=await supabase.rpc("get_published_workspace_banners",{p_position:position});
+  const db=supabase as unknown as SupabaseClient;
+  const {data,error}=await db.rpc("get_published_workspace_banners",{p_position:position});
   if(error||!Array.isArray(data)||!data.length)return null;
   const banners=data as Banner[];
   return <section className="published-banners" aria-label="بنرهای منتشرشده">

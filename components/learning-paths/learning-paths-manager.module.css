@@ -317,3 +317,13 @@
  .draftTreeChildren{margin-inline-start:11px;padding-inline-start:8px}
  .advancedSettings>summary{align-items:flex-start;flex-direction:column;justify-content:center;padding:8px 0;gap:2px}
 }
+
+.nodeExpandButton{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border:1px solid var(--border);border-radius:8px;background:var(--surface-secondary);color:var(--muted-foreground);cursor:pointer;transition:transform .18s,border-color .18s,color .18s}
+.nodeExpandButton[aria-expanded="true"]{color:#a78bfa;border-color:color-mix(in srgb,#9b7bff 45%,var(--border))}
+.nodeExpandButton[aria-expanded="true"] svg{transform:rotate(180deg)}
+.nodeExpandButton svg{transition:transform .18s}
+.nodeExpandButton:hover{border-color:#9b7bff;color:var(--foreground)}
+.removeNode:disabled{opacity:.3;cursor:not-allowed}
+@media(max-width:700px){
+ .nodeTitleLine>.nodeExpandButton{grid-column:2;grid-row:3}
+}

@@ -9,6 +9,7 @@ const statuses:Record<WorkspaceModuleKey,string[]>={pricing:["draft","active","a
 const fields:Record<WorkspaceModuleKey,string[]>={pricing:["amount_toman","sport_style","class_type","session_count","validity_days","custom_basis"],orders:["order_code","customer_name","phone","student_id","pricing_record_id","amount_toman","payment_status","payment_method","due_date"],projects:["owner","priority","progress","start_date","due_date"],modules:["module_key","route","audience","version","owner"],banners:["image_url","alt_text","target_url","position","cta_label","starts_local","ends_local"]};
 const uuid=(v:string)=>/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);
 const val=(f:FormData,k:string)=>{const v=f.get(k);return typeof v==="string"?v.trim():""};
+const validDate=(v:string)=>{if(!v)return true;if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+"T00:00:00.000Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===v;};
 async function authFor(key:WorkspaceModuleKey,op:"create"|"update"|"delete"){
 const supabase=await createClient();const {data,error}=await supabase.auth.getUser();if(error||!data.user)return {error:"نشست معتبر نیست؛ دوباره وارد شوید."} as const;
 const {data:allowed,error:permissionError}=await supabase.rpc("has_permission",{required_permission:key+"."+op});if(permissionError||allowed!==true)return {error:"برای این عملیات مجوز لازم را ندارید."} as const;
@@ -28,6 +29,11 @@ if(key==="modules"&&(typeof payload.module_key!=="string"||!["students","terms",
 if(key==="orders"&&payload.payment_status&&!["unpaid","pending","paid","refunded"].includes(String(payload.payment_status)))return {error:"وضعیت پرداخت معتبر نیست."};
 if(key==="orders"&&payload.payment_method&&!["cash","card","bank_transfer","other"].includes(String(payload.payment_method)))return {error:"روش پرداخت معتبر نیست."};
 if(key==="banners"&&payload.position&&!["home_top","home_middle","student_portal"].includes(String(payload.position)))return {error:"محل نمایش بنر معتبر نیست."};
+for(const field of ["due_date","start_date","starts_local","ends_local"]){if(typeof payload[field]==="string"&&!validDate(String(payload[field])))return {error:"یکی از تاریخ‌ها معتبر نیست."};}
+if(key==="banners"&&payload.starts_local&&payload.ends_local&&String(payload.ends_local)<String(payload.starts_local))return {error:"تاریخ پایان نمایش نمی‌تواند قبل از تاریخ شروع باشد."};
+if(key==="projects"&&payload.start_date&&payload.due_date&&String(payload.due_date)<String(payload.start_date))return {error:"مهلت تکمیل نمی‌تواند قبل از تاریخ شروع باشد."};
+if(key==="pricing"&&payload.session_count!==undefined&&Number(payload.session_count)<1)return {error:"تعداد جلسات باید حداقل یک باشد."};
+if(key==="pricing"&&payload.validity_days!==undefined&&Number(payload.validity_days)<1)return {error:"مدت اعتبار باید حداقل یک روز باشد."};
 return {payload};}
 export async function saveWorkspaceRecord(form:FormData):Promise<Result>{
 const key=val(form,"module_key") as WorkspaceModuleKey;const id=val(form,"id");const title=val(form,"title");const description=val(form,"description");const status=val(form,"status");const sort=Number(val(form,"sort_order")||"0");
@@ -54,7 +60,9 @@ if(key==="orders"){
     parsed.payload.pricing_title=pricing.title;
   } else if(!Number.isSafeInteger(parsed.payload.amount_toman)) return {error:"مبلغ سفارش را وارد کنید یا یک تعرفه فعال انتخاب کنید."};
 }
-const values={title,description:description||null,status,payload:parsed.payload,sort_order:sort,student_id:studentId,pricing_record_id:pricingRecordId};
+const startsAt=key==="banners"&&typeof parsed.payload.starts_local==="string"&&parsed.payload.starts_local?String(parsed.payload.starts_local)+"T00:00:00.000Z":null;
+const endsAt=key==="banners"&&typeof parsed.payload.ends_local==="string"&&parsed.payload.ends_local?String(parsed.payload.ends_local)+"T23:59:59.999Z":null;
+const values={title,description:description||null,status,payload:parsed.payload,sort_order:sort,starts_at:startsAt,ends_at:endsAt,student_id:studentId,pricing_record_id:pricingRecordId};
 if(id){const {data,error}=await db.from("admin_workspace_records").update(values).eq("id",id).eq("module_key",key).select("id").maybeSingle();if(error)return {error:error.code==="23505"?"کد سفارش تکراری است؛ کد دیگری وارد کنید.":"ذخیره تغییرات انجام نشد؛ Migration و مجوزها را بررسی کنید."};if(!data)return {error:"رکورد پیدا نشد یا مجوز ویرایش ندارید."};}
 else{const {error}=await db.from("admin_workspace_records").insert({...values,module_key:key,created_by:auth.user.id});if(error)return {error:error.code==="23505"?"کد سفارش تکراری است؛ کد دیگری وارد کنید.":"ثبت اطلاعات انجام نشد؛ Migration و مجوزها را بررسی کنید."};}
 revalidatePath("/"+key);revalidatePath("/");return {success:id?"اطلاعات به‌روزرسانی شد.":"رکورد جدید ثبت شد."};}

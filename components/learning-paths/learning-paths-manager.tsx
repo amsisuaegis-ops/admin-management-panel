@@ -502,7 +502,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
           <div className={styles.nodeBuilder}>
             <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>۰۳ / ساختار آموزشی</h2><p>دوره‌ها، فصل‌ها، درس‌ها و فعالیت‌ها را در یک درخت سلسله‌مراتبی تنظیم کن.</p></div></div><span className={styles.nodeCount}>{fa(nodes.length)} گره</span></div>
             {!editingPathId && <div className={styles.quickSetup}>
-              <label className={styles.quickSetupField}>افزودن دوره جدید به ساختار
+              <label className={styles.quickSetupField}>۰۱ / تعریف دوره‌ها
                 <div className={styles.courseEntry}>
                   <input value={courseInput} onChange={e => setCourseInput(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); addCourseFromInput(); } }} placeholder="مثلاً CCNA، Python، Network+..." maxLength={100} aria-label="نام دوره جدید"/>
                   <button type="button" className={styles.addCourseButton} onClick={addCourseFromInput} disabled={!courseInput.trim()}><Plus size={14}/> افزودن</button>

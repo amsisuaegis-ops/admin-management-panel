@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Construction, LayoutDashboard, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Construction, Info, LayoutDashboard } from "lucide-react";
 
 type ModulePlaceholderProps = { title: string; description: string };
 
@@ -16,7 +16,7 @@ export default function ModulePlaceholder({ title, description }: ModulePlacehol
       </div>
       <section className="panel module-empty" aria-labelledby="module-state-title">
         <div className="module-empty-icon"><Construction size={22}/></div>
-        <span className="module-empty-kicker"><ShieldCheck size={13}/> وضعیت شفاف پیاده‌سازی</span>
+        <span className="module-empty-kicker"><Info size={13}/> وضعیت شفاف پیاده‌سازی</span>
         <h2 id="module-state-title">این بخش هنوز عملیاتی نشده است</h2>
         <p>ساختار و مسیر این ماژول ایجاد شده، اما عملیات ثبت، ویرایش، حذف، گزارش‌گیری و اتصال داده هنوز تکمیل نشده‌اند. تا زمان آماده‌شدن سرویس واقعی، داده ساختگی یا دکمه نمایشی ارائه نمی‌شود.</p>
         <div className="module-empty-actions">

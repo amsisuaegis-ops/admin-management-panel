@@ -169,18 +169,6 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       : fa(removedIds.size) + " فصل خالی از انتهای دوره حذف شد.");
   }
 
-  function addTrack() {
-    if (nodes.length > 198) { setError("برای افزودن دوره و فصل پیش‌فرض، دست‌کم دو جای خالی در ساختار لازم است."); return; }
-    const item = emptyNode("section");
-    item.title = `دوره آموزشی ${fa(nodes.filter(node => node.node_type === "section" && node.parent_id === null).length + 1)}`;
-    const chapter = emptyNode("chapter");
-    chapter.title = "فصل ۱";
-    chapter.parent_id = item.id;
-    setNodes(current => [...current, item, chapter]);
-    setChapterCounts(current => ({ ...current, [item.id]: "1" }));
-    setExpandedDraftNodes(current => new Set(current).add(item.id));
-    setError("");
-  }
 
   function addLesson(chapterId: string) {
     if (nodes.length >= 200) { setError("حداکثر ۲۰۰ گره در هر برنامه مجاز است."); return; }

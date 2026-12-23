@@ -449,27 +449,27 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       let savedCount = 0;
       try {
         for (let index = 0; index < titles.length; index += 1) {
-        const itemData = new FormData();
-        formData.forEach((value, key) => itemData.append(key, value));
-        itemData.set("title", titles[index]);
-        if (index > 0) {
-          itemData.delete("path_id");
-          const idMap = new Map<string, string>(serializedNodes.map(node => [node.id, crypto.randomUUID()] as const));
-          const independentNodes = serializedNodes.map(node => ({
-            ...node,
-            id: idMap.get(node.id)!,
-            parent_id: node.parent_id ? idMap.get(node.parent_id) ?? null : null
-          }));
-          itemData.set("nodes_json", JSON.stringify(independentNodes));
-        }
-        const result = await createLearningPath(itemData);
-        if (result.error) {
-          setError(savedCount
-            ? `${fa(savedCount)} برنامه ذخیره شد؛ ثبت برنامه «${titles[index]}» ناموفق بود: ${result.error}`
-            : result.error);
-          if (savedCount) router.refresh();
-          return;
-        }
+          const itemData = new FormData();
+          formData.forEach((value, key) => itemData.append(key, value));
+          itemData.set("title", titles[index]);
+          if (index > 0) {
+            itemData.delete("path_id");
+            const idMap = new Map<string, string>(serializedNodes.map(node => [node.id, crypto.randomUUID()] as const));
+            const independentNodes = serializedNodes.map(node => ({
+              ...node,
+              id: idMap.get(node.id)!,
+              parent_id: node.parent_id ? idMap.get(node.parent_id) ?? null : null
+            }));
+            itemData.set("nodes_json", JSON.stringify(independentNodes));
+          }
+          const result = await createLearningPath(itemData);
+          if (result.error) {
+            setError(savedCount
+              ? `${fa(savedCount)} برنامه ذخیره شد؛ ثبت برنامه «${titles[index]}» ناموفق بود: ${result.error}`
+              : result.error);
+            if (savedCount) router.refresh();
+            return;
+          }
           savedCount += 1;
         }
       } catch {

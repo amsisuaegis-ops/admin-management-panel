@@ -10,6 +10,7 @@ alter table public.learning_path_nodes
   );
 
 -- Editors may add and remove nodes on paths they are authorized to update.
+grant delete on public.learning_path_nodes to authenticated;
 drop policy if exists "learning_path_nodes_insert_editor" on public.learning_path_nodes;
 create policy "learning_path_nodes_insert_editor" on public.learning_path_nodes for insert to authenticated
 with check (

@@ -12,8 +12,8 @@ type ExistingNode = { id: string; parent_id: string | null; title: string; node_
 type Path = { id: string; student_id: string; title: string; description: string | null; category: string; status: string; starts_on: string | null; ends_on: string | null; students: { first_name: string; last_name: string; student_code: string } | null; learning_path_nodes: ExistingNode[] };
 
 const nodeTypes = [
-  { value: "chapter", label: "SUBJECT" }, { value: "section", label: "LEARNING TRACK" },
-  { value: "video", label: "زیرشاخه / فصل" }, { value: "lesson", label: "درس" },
+  { value: "chapter", label: "فصل آموزشی" }, { value: "section", label: "LEARNING TRACK" },
+  { value: "video", label: "ویدئو" }, { value: "lesson", label: "درس" },
   { value: "task", label: "فعالیت" }, { value: "practice", label: "تمرین" },
   { value: "reading", label: "مطالعه" }, { value: "project", label: "پروژه" },
   { value: "milestone", label: "مرحله" }
@@ -82,10 +82,12 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
   function updateStandardStructure() {
     const networkTotal = Number(networkCount);
     const linuxTotal = Number(linuxCount);
+    const activityCount = nodes.filter(node => !groupTypes.includes(node.node_type)).length;
     if (!Number.isInteger(networkTotal) || !Number.isInteger(linuxTotal)
       || networkTotal < 1 || linuxTotal < 1
       || networkTotal > 99 || linuxTotal > 99
-      || networkTotal + linuxTotal > 198) {
+      || networkTotal + linuxTotal > 198
+      || networkTotal + linuxTotal + 2 + activityCount > 200) {
       setError("تعداد فصل‌ها باید برای هر مسیر بین ۱ تا ۹۹ و مجموع آن‌ها حداکثر ۱۹۸ باشد.");
       return;
     }
@@ -138,6 +140,11 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
 
   function addChapter(trackId: string) {
     const currentCount = nodes.filter(node => node.parent_id === trackId && node.node_type === "chapter").length;
+    const totalChapters = nodes.filter(node => node.node_type === "chapter").length;
+    if (nodes.length >= 200 || currentCount >= 99 || totalChapters >= 198) {
+      setError("حداکثر ۹۹ فصل برای هر مسیر و ۲۰۰ گره در کل برنامه مجاز است.");
+      return;
+    }
     const item = emptyNode("chapter");
     item.title = `فصل جدید ${fa(currentCount + 1)}`;
     item.parent_id = trackId;
@@ -149,6 +156,10 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
   }
 
   function addActivity(chapterId: string) {
+    if (nodes.length >= 200) {
+      setError("حداکثر ۲۰۰ گره در هر برنامه مجاز است. برای افزودن فعالیت جدید، ابتدا یک مورد دیگر را حذف کن.");
+      return;
+    }
     const item = emptyNode("practice");
     item.title = "تمرین جدید";
     item.parent_id = chapterId;
@@ -177,7 +188,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
                 <input aria-label="عنوان مورد" value={node.title} onChange={e => updateNode(node.id, { title: e.target.value })} placeholder={isTrack ? "نام مسیر آموزشی" : isChapter ? "نام فصل" : "عنوان فعالیت"} />
                 {isTrack && <button type="button" className={styles.nodeAddButton} onClick={() => addChapter(node.id)}><Plus size={13}/> افزودن فصل</button>}
                 {isChapter && <button type="button" className={styles.nodeAddButton} onClick={() => addActivity(node.id)}><Plus size={13}/> افزودن فعالیت</button>}
-                {!isTrack && <button type="button" className={styles.removeNode} onClick={() => removeNode(node.id)} aria-label="حذف مورد و زیرمجموعه‌ها"><Trash2 size={15}/></button>}
+                {!isTrack && <button type="button" className={styles.removeNode} disabled={isChapter && nodes.filter(item => item.parent_id === node.parent_id && item.node_type === "chapter").length <= 1} title={isChapter && nodes.filter(item => item.parent_id === node.parent_id && item.node_type === "chapter").length <= 1 ? "هر مسیر باید حداقل یک فصل داشته باشد" : "حذف مورد"} onClick={() => removeNode(node.id)} aria-label="حذف مورد و زیرمجموعه‌ها"><Trash2 size={15}/></button>}
               </div>
               <details className={styles.nodeSettings}>
                 <summary>{isGroup ? "توضیحات و تنظیمات بخش" : "جزئیات فعالیت و روش پیگیری"} <span>{childCount ? `${fa(childCount)} زیرمجموعه` : "ویرایش جزئیات"}</span></summary>
@@ -231,6 +242,11 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     }
     setNodes(current => current.filter(node => !removed.has(node.id)));
     if (target?.node_type === "chapter" && target.parent_id) {
+      const chapterCount = nodes.filter(node => node.parent_id === target.parent_id && node.node_type === "chapter").length;
+      if (chapterCount <= 1) {
+        setError("هر مسیر آموزشی باید حداقل یک فصل داشته باشد.");
+        return;
+      }
       const tracks = nodes.filter(node => node.node_type === "section" && node.parent_id === null);
       const remaining = Math.max(0, nodes.filter(node => node.parent_id === target.parent_id && node.node_type === "chapter").length - 1);
       if (tracks[0]?.id === target.parent_id) setNetworkCount(String(remaining));

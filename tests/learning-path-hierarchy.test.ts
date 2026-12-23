@@ -57,7 +57,7 @@ describe("learning path hierarchy validation", () => {
         node("task", "chapter", "task"),
         node("nested", "task", "practice"),
       ]) ?? "",
-      /والد/,
+      /دوره، فصل، درس/,
     );
   });
 

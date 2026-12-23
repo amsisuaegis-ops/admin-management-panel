@@ -60,60 +60,75 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
   const [pathStatusFilter, setPathStatusFilter] = useState("active");
   const [showBuilder, setShowBuilder] = useState(false);
   const [editingPathId, setEditingPathId] = useState<string | null>(null);
-  const [selectedCourses, setSelectedCourses] = useState<string[]>(["Network+", "Linux"]);
   const [courseInput, setCourseInput] = useState("");
-  const [chaptersPerCourse, setChaptersPerCourse] = useState("0");
+  const [chapterCounts, setChapterCounts] = useState<Record<string, string>>({});
 
-  function createStandardStructure(courseNames = selectedCourses, chapterTotal = Number(chaptersPerCourse)) {
-    const safeTotal = Math.max(0, Math.min(99, Number.isFinite(chapterTotal) ? chapterTotal : 0));
+  function createStandardStructure(courseNames = ["Network+", "Linux"]) {
     const next: NodeDraft[] = [];
     for (const courseName of courseNames) {
       const course = emptyNode("section");
       course.title = courseName;
       next.push(course);
-      for (let index = 1; index <= safeTotal; index += 1) {
-        const chapter = emptyNode("chapter");
-        chapter.title = `فصل ${fa(index)}`;
-        chapter.parent_id = course.id;
-        next.push(chapter);
-      }
     }
     setNodes(next);
+    setChapterCounts({});
     setExpandedDraftNodes(new Set());
     setError("");
   }
 
   function addCourseFromInput() {
-    const title = courseInput.trim().replace(/\s+/g, " ");
+    const title = courseInput.trim().replace(/\\s+/g, " ");
     if (!title) return;
-    if (selectedCourses.some(course => course.localeCompare(title, undefined, { sensitivity: "base" }) === 0)) {
+    if (nodes.some(node => node.node_type === "section" && node.parent_id === null && node.title.localeCompare(title, undefined, { sensitivity: "base" }) === 0)) {
       setError("این دوره قبلاً به ساختار اضافه شده است.");
       return;
     }
-    const chapterTotal = Number(chaptersPerCourse);
-    if (!Number.isInteger(chapterTotal) || chapterTotal < 0 || chapterTotal > 99) {
-      setError("تعداد فصل باید عددی بین ۰ تا ۹۹ باشد.");
-      return;
-    }
     const currentTrackCount = nodes.filter(node => node.node_type === "section" && node.parent_id === null).length;
-    if (nodes.length + chapterTotal + 1 > 200 || currentTrackCount >= 99) {
-      setError("با این تعداد فصل، سقف ۲۰۰ گره برنامه رد می‌شود. تعداد فصل‌ها را کمتر کن.");
+    if (nodes.length >= 200 || currentTrackCount >= 99) {
+      setError("حداکثر ۹۹ دوره و ۲۰۰ گره در کل برنامه مجاز است.");
       return;
     }
     const track = emptyNode("section");
     track.title = title;
-    const additions: NodeDraft[] = [track];
-    for (let index = 1; index <= chapterTotal; index += 1) {
-      const chapter = emptyNode("chapter");
-      chapter.title = `فصل ${fa(index)}`;
-      chapter.parent_id = track.id;
-      additions.push(chapter);
-    }
-    setNodes(current => [...current, ...additions]);
-    setSelectedCourses(current => [...current, title]);
+    setNodes(current => [...current, track]);
+    setChapterCounts(current => ({ ...current, [track.id]: "0" }));
     setExpandedDraftNodes(current => new Set(current).add(track.id));
     setCourseInput("");
     setError("");
+  }
+
+  function applyChapterCount(trackId: string) {
+    const desired = Number(chapterCounts[trackId] ?? "0");
+    if (!Number.isInteger(desired) || desired < 0 || desired > 99) {
+      setError("تعداد فصل هر دوره باید عددی بین ۰ تا ۹۹ باشد.");
+      return;
+    }
+    const current = nodes.filter(node => node.parent_id === trackId && node.node_type === "chapter");
+    if (desired < current.length) {
+      setError("برای جلوگیری از حذف محتوای موجود، تعداد فصل را نمی‌توان کمتر از فصل‌های فعلی کرد. فصل‌های اضافی را از درخت حذف کن.");
+      return;
+    }
+    const missing = desired - current.length;
+    if (nodes.length + missing > 200) {
+      setError("با این تعداد فصل، سقف ۲۰۰ گره برنامه رد می‌شود.");
+      return;
+    }
+    if (!missing) {
+      setError("");
+      setMessage("تعداد فصل‌های این دوره از قبل مطابق مقدار انتخاب‌شده است.");
+      return;
+    }
+    const additions: NodeDraft[] = [];
+    for (let index = current.length + 1; index <= desired; index += 1) {
+      const chapter = emptyNode("chapter");
+      chapter.title = `فصل ${fa(index)}`;
+      chapter.parent_id = trackId;
+      additions.push(chapter);
+    }
+    setNodes(currentNodes => [...currentNodes, ...additions]);
+    setExpandedDraftNodes(currentExpanded => new Set(currentExpanded).add(trackId));
+    setError("");
+    setMessage(`${fa(missing)} فصل به دوره اضافه شد.`);
   }
 
   function addTrack() {
@@ -174,10 +189,10 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     setPathDescription(""); setPathCategory("academic"); setStartsOn(""); setEndsOn("");
     setPathTitle("Course Roadmap");
     setSelectedStudentId("");
-    setSelectedCourses(["Network+", "Linux"]);
+    setChapterCounts({});
     setCourseInput("");
-    setChaptersPerCourse("0");
-    createStandardStructure(["Network+", "Linux"], 16);
+    setChapterCounts({});
+    createStandardStructure(["Network+", "Linux"]);
     setShowBuilder(true);
   }
 
@@ -430,6 +445,19 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
 
           <div className={styles.nodeBuilder}>
             <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>ساختار دوره و محتوا</h2><p>عنوان اصلی، دوره‌ها و تعداد فصل‌ها را یک‌جا تعیین کن.</p></div></div><span className={styles.nodeCount}>{fa(nodes.length)} گره</span></div>
+            {!editingPathId && <div className={styles.courseChapterSetup}>
+              <div className={styles.courseChapterHeading}>تعداد فصل اختصاصی هر دوره</div>
+              {nodes.filter(node => node.node_type === "section" && node.parent_id === null).map(track => {
+                const count = nodes.filter(node => node.parent_id === track.id && node.node_type === "chapter").length;
+                return <div className={styles.courseChapterRow} key={track.id}>
+                  <span>{track.title}</span>
+                  <span className={styles.courseChapterCurrent}>{fa(count)} فصل</span>
+                  <input aria-label={`تعداد فصل دوره ${track.title}`} type="number" min="0" max="99" inputMode="numeric" value={chapterCounts[track.id] ?? String(count)} onChange={event => setChapterCounts(current => ({ ...current, [track.id]: event.target.value }))}/>
+                  <button type="button" className={styles.addCourseButton} onClick={() => applyChapterCount(track.id)}>اعمال</button>
+                </div>;
+              })}
+              <small>برای هر دوره تعداد فصل را جداگانه وارد کن؛ مقدار اولیه همه دوره‌ها صفر است.</small>
+            </div>}
             {!editingPathId && <div className={styles.quickSetup}>
               <label className={styles.quickSetupField}>عنوان اصلی مسیر
                 <input value={pathTitle} onChange={e => setPathTitle(e.target.value)} placeholder="Course Roadmap" maxLength={160}/>
@@ -441,13 +469,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
                 </div>
                 <small>نام دوره را بنویس و Enter بزن؛ همان لحظه همراه فصل‌ها به درخت اضافه می‌شود.</small>
               </label>
-              <label className={styles.quickSetupField}>تعداد فصل برای هر دوره
-                <input type="number" min="0" max="99" inputMode="numeric" value={chaptersPerCourse} onChange={e => setChaptersPerCourse(e.target.value)} />
-                <small>برای هر دوره انتخاب‌شده، همین تعداد فصل ساخته می‌شود.</small>
-              </label>
-              <button type="button" className={`button button-primary ${styles.generateStructure}`} disabled={!selectedCourses.length || !Number.isInteger(Number(chaptersPerCourse)) || Number(chaptersPerCourse) < 0 || Number(chaptersPerCourse) > 99} onClick={() => createStandardStructure()}>
-                <FolderTree size={15}/> ساخت ساختار دوره‌ها
-              </button>
+
             </div>}
             {nodes.length ? (
               <details open className={styles.nodeEditor}><summary>{pathTitle || "Course Roadmap"} <span>{fa(nodes.filter(node => node.node_type === "section" && node.parent_id === null).length)} مسیر · {fa(nodes.filter(node => node.node_type === "chapter").length)} فصل · {fa(nodes.filter(node => !groupTypes.includes(node.node_type)).length)} فعالیت</span></summary><div className={styles.nodeList}>{renderDraftNodes()}</div></details>

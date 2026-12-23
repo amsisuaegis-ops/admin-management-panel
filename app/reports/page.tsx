@@ -20,8 +20,7 @@ export default async function ReportsPage() {
 
   const now = new Date();
   const [students, activeStudents, inactiveStudents, terms, activeTerms, classes, activeClasses,
-    upcomingSessions, completedSessions, publishedPrograms, completedExercises, publishedPaths,
-    completedLearningItems, publishedAnnouncements, auditEvents] = await Promise.all([
+    upcomingSessions, completedSessions, publishedPrograms, completedExercises, auditEvents] = await Promise.all([
     supabase.from("students").select("id", { count: "exact", head: true }),
     supabase.from("students").select("id", { count: "exact", head: true }).eq("status", "active"),
     supabase.from("students").select("id", { count: "exact", head: true }).neq("status", "active"),
@@ -33,15 +32,11 @@ export default async function ReportsPage() {
     supabase.from("class_sessions").select("id", { count: "exact", head: true }).eq("status", "completed"),
     supabase.from("training_programs").select("id", { count: "exact", head: true }).eq("status", "published"),
     supabase.from("training_exercise_completions").select("id", { count: "exact", head: true }),
-    supabase.from("learning_paths").select("id", { count: "exact", head: true }).eq("status", "published"),
-    supabase.from("learning_path_progress").select("id", { count: "exact", head: true }).eq("is_completed", true),
-    supabase.from("announcements").select("id", { count: "exact", head: true }).eq("status", "published"),
     supabase.from("audit_logs").select("id", { count: "exact", head: true })
   ]);
 
   const results = [students, activeStudents, inactiveStudents, terms, activeTerms, classes, activeClasses,
-    upcomingSessions, completedSessions, publishedPrograms, completedExercises, publishedPaths,
-    completedLearningItems, publishedAnnouncements, auditEvents];
+    upcomingSessions, completedSessions, publishedPrograms, completedExercises, auditEvents];
   const failed = results.some((result) => Boolean(result.error));
   const metrics: ReportMetric[] = [
     { label: "کل هنرجویان", value: students.error ? null : students.count ?? 0, detail: "تمام پرونده‌های ثبت‌شده" },
@@ -55,9 +50,6 @@ export default async function ReportsPage() {
     { label: "جلسات تکمیل‌شده", value: completedSessions.error ? null : completedSessions.count ?? 0, detail: "جلسات با وضعیت تکمیل‌شده" },
     { label: "برنامه‌های تمرینی منتشرشده", value: publishedPrograms.error ? null : publishedPrograms.count ?? 0, detail: "برنامه‌های قابل مشاهده برای هنرجو" },
     { label: "تکمیل تمرین‌ها", value: completedExercises.error ? null : completedExercises.count ?? 0, detail: "ثبت‌های تکمیل تمرین" },
-    { label: "مسیرهای یادگیری منتشرشده", value: publishedPaths.error ? null : publishedPaths.count ?? 0, detail: "مسیرهای فعال برای هنرجو" },
-    { label: "موارد یادگیری تکمیل‌شده", value: completedLearningItems.error ? null : completedLearningItems.count ?? 0, detail: "پیشرفت ثبت‌شده" },
-    { label: "اعلان‌های منتشرشده", value: publishedAnnouncements.error ? null : publishedAnnouncements.count ?? 0, detail: "اعلان‌های قابل مشاهده" },
     { label: "رویدادهای ممیزی", value: auditEvents.error ? null : auditEvents.count ?? 0, detail: "سوابق ثبت‌شده فعالیت" }
   ];
 

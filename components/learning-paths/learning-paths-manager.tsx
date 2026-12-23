@@ -500,7 +500,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
             <div><span>فعالیت‌ها</span><strong>{fa(nodes.filter(node => !groupTypes.includes(node.node_type)).length)}</strong></div>
           </div>
           <div className={styles.nodeBuilder}>
-            <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>۰۳ / ساختار آموزشی</h2><p>دوره‌ها، فصل‌ها، درس‌ها و فعالیت‌ها را در یک درخت سلسله‌مراتبی تنظیم کن.</p></div></div><span className={styles.nodeCount}>{fa(nodes.length)} گره</span></div>
+            <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>ساختار آموزشی</h2><p>ابتدا دوره‌ها را تعریف کن، سپس تعداد فصل‌ها را تنظیم و درخت آموزشی را تکمیل کن.</p></div></div><span className={styles.nodeCount}>{fa(nodes.length)} گره</span></div>
             {!editingPathId && <div className={styles.quickSetup}>
               <label className={styles.quickSetupField}>۰۱ / تعریف دوره‌ها
                 <div className={styles.courseEntry}>
@@ -536,7 +536,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
               </div>
             </div>}
             {nodes.length ? (
-              <details open className={styles.nodeEditor}><summary>{pathTitle || "Course Roadmap"} <span>{fa(nodes.filter(node => node.node_type === "section" && node.parent_id === null).length)} مسیر · {fa(nodes.filter(node => node.node_type === "chapter").length)} فصل · {fa(nodes.filter(node => !groupTypes.includes(node.node_type)).length)} فعالیت</span></summary><div className={styles.nodeList}>{renderDraftNodes()}</div></details>
+              <details open className={styles.nodeEditor}><summary>۰۳ / ویرایش ساختار درختی <span>{fa(nodes.filter(node => node.node_type === "section" && node.parent_id === null).length)} دوره · {fa(nodes.filter(node => node.node_type === "chapter").length)} فصل · {fa(nodes.filter(node => node.node_type === "lesson").length)} درس · {fa(nodes.filter(node => !groupTypes.includes(node.node_type)).length)} فعالیت</span></summary><div className={styles.nodeList}>{renderDraftNodes()}</div></details>
             ) : (
               <div className={styles.treeEmpty}><FolderTree size={20}/><strong>ساختار آماده نیست</strong><span>از دکمهٔ افزودن دوره، فصل، درس یا فعالیت استفاده کن.</span></div>
             )}

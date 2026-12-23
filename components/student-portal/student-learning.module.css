@@ -1533,3 +1533,12 @@
     animation: none;
   }
 }
+
+.activityDescription{
+  margin:5px 0 0;
+  color:var(--muted-foreground);
+  font-size:10px;
+  line-height:1.8;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}

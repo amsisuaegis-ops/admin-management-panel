@@ -257,3 +257,12 @@
   .lesson{flex-wrap:nowrap}
   .lesson .minutes{max-width:66px}
 }
+
+
+.card[role="group"] {
+  cursor: pointer;
+}
+.card[role="group"]:focus-visible {
+  outline: 2px solid var(--primary, #a78bfa);
+  outline-offset: 3px;
+}

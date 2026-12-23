@@ -1,42 +1,52 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { Check, Monitor, Moon, Sun } from "lucide-react";
 
 type ThemeMode = "dark" | "light" | "system";
 const THEME_KEY = "nova-admin-theme";
 const THEME_EVENT = "nova-admin-theme-change";
+
 const choices: { id: ThemeMode; title: string; description: string; icon: typeof Sun }[] = [
   { id: "dark", title: "تیره", description: "مناسب محیط‌های کم‌نور", icon: Moon },
   { id: "light", title: "روشن", description: "نمای روشن و ساده", icon: Sun },
   { id: "system", title: "هماهنگ با دستگاه", description: "پیروی از تنظیم سیستم‌عامل", icon: Monitor }
 ];
 
-export default function SettingsManager() {
-  const [theme, setTheme] = useState<ThemeMode>("dark");
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(THEME_KEY);
-      if (saved === "dark" || saved === "light" || saved === "system") setTheme(saved);
-    } catch {
-      // Keep the safe dark default when storage is unavailable.
-    }
-    setReady(true);
-  }, []);
-
-  function chooseTheme(next: ThemeMode) {
-    setTheme(next);
-    try {
-      window.localStorage.setItem(THEME_KEY, next);
-    } catch {
-      // The current view still updates for this session.
-    }
-    window.dispatchEvent(new Event(THEME_EVENT));
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    document.body.dataset.theme = next === "system" ? (prefersDark ? "dark" : "light") : next;
+function getThemeSnapshot(): ThemeMode {
+  try {
+    const saved = window.localStorage.getItem(THEME_KEY);
+    if (saved === "dark" || saved === "light" || saved === "system") return saved;
+  } catch {
+    // Use the safe default when browser storage is unavailable.
   }
+  return "dark";
+}
+
+function getServerThemeSnapshot(): ThemeMode {
+  return "dark";
+}
+
+function subscribeToTheme(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener(THEME_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(THEME_EVENT, callback);
+  };
+}
+
+function saveThemePreference(next: ThemeMode) {
+  try {
+    window.localStorage.setItem(THEME_KEY, next);
+  } catch {
+    return;
+  }
+  window.dispatchEvent(new Event(THEME_EVENT));
+}
+
+export default function SettingsManager() {
+  const theme = useSyncExternalStore(subscribeToTheme, getThemeSnapshot, getServerThemeSnapshot);
 
   return (
     <div className="content">
@@ -48,8 +58,8 @@ export default function SettingsManager() {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))", gap: 12, marginTop: 18 }}>
           {choices.map((choice) => {
             const Icon = choice.icon;
-            const selected = ready && theme === choice.id;
-            return <button key={choice.id} type="button" onClick={() => chooseTheme(choice.id)} aria-pressed={selected}
+            const selected = theme === choice.id;
+            return <button key={choice.id} type="button" onClick={() => saveThemePreference(choice.id)} aria-pressed={selected}
               style={{ display: "flex", alignItems: "center", gap: 12, textAlign: "right", padding: 16, minHeight: 82, borderRadius: 12, border: selected ? "1px solid var(--purple)" : "1px solid var(--line)", background: selected ? "var(--purple-soft)" : "var(--surface)", color: "var(--text)" }}>
               <span style={{ width: 38, height: 38, display: "grid", placeItems: "center", borderRadius: 10, background: "var(--bg)" }}><Icon size={18}/></span>
               <span style={{ flex: 1 }}><strong style={{ display: "block", fontSize: 13 }}>{choice.title}</strong><small style={{ display: "block", marginTop: 4, color: "var(--muted)", fontSize: 11 }}>{choice.description}</small></span>

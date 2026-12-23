@@ -253,7 +253,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
                 {isChapter && <button type="button" className={styles.nodeAddButton} onClick={() => addLesson(node.id)}><Plus size={13}/> درس</button>}
                 {isLesson && <button type="button" className={styles.nodeAddButton} onClick={() => addActivity(node.id)}><Plus size={13}/> فعالیت</button>}
                 {isGroup && childCount > 0 && <button type="button" className={styles.nodeExpandButton} aria-expanded={isExpanded} aria-label={isExpanded ? "جمع‌کردن زیرمجموعه‌ها" : "نمایش زیرمجموعه‌ها"} onClick={() => setExpandedDraftNodes(current => { const next = new Set(current); if (next.has(node.id)) next.delete(node.id); else next.add(node.id); return next; })}><span>{fa(childCount)}</span><ChevronDown size={14}/></button>}
-                <button type="button" className={styles.removeNode} disabled={(isTrack && nodes.filter(item => item.node_type === "section" && item.parent_id === null).length <= 1) || (isChapter && nodes.filter(item => item.parent_id === node.parent_id && item.node_type === "chapter").length <= 1)} title={isTrack && nodes.filter(item => item.node_type === "section" && item.parent_id === null).length <= 1 ? "حداقل یک دوره باید باقی بماند" : isChapter && nodes.filter(item => item.parent_id === node.parent_id && item.node_type === "chapter").length <= 1 ? "هر دوره باید حداقل یک فصل داشته باشد" : "حذف مورد"} onClick={() => removeNode(node.id)} aria-label="حذف مورد و زیرمجموعه‌ها"><Trash2 size={15}/></button>
+                <button type="button" className={styles.removeNode} disabled={isTrack && nodes.filter(item => item.node_type === "section" && item.parent_id === null).length <= 1} title={isTrack && nodes.filter(item => item.node_type === "section" && item.parent_id === null).length <= 1 ? "حداقل یک دوره باید باقی بماند" : "حذف مورد"} onClick={() => removeNode(node.id)} aria-label="حذف مورد و زیرمجموعه‌ها"><Trash2 size={15}/></button>
               </div>
               <details className={styles.nodeSettings}>
                 <summary>{isGroup ? "توضیحات و تنظیمات بخش" : "جزئیات فعالیت و روش پیگیری"} <span>{childCount ? `${fa(childCount)} زیرمجموعه` : "ویرایش جزئیات"}</span></summary>
@@ -446,23 +446,30 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
           <div className={styles.nodeBuilder}>
             <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>ساختار دوره و محتوا</h2><p>عنوان اصلی، دوره‌ها و تعداد فصل‌ها را یک‌جا تعیین کن.</p></div></div><span className={styles.nodeCount}>{fa(nodes.length)} گره</span></div>
             {!editingPathId && <div className={styles.courseChapterSetup}>
-              <div className={styles.courseChapterHeading}>تعداد فصل اختصاصی هر دوره</div>
-              {nodes.filter(node => node.node_type === "section" && node.parent_id === null).map(track => {
-                const count = nodes.filter(node => node.parent_id === track.id && node.node_type === "chapter").length;
-                return <div className={styles.courseChapterRow} key={track.id}>
-                  <span>{track.title}</span>
-                  <span className={styles.courseChapterCurrent}>{fa(count)} فصل</span>
-                  <input aria-label={`تعداد فصل دوره ${track.title}`} type="number" min="0" max="99" inputMode="numeric" value={chapterCounts[track.id] ?? String(count)} onChange={event => setChapterCounts(current => ({ ...current, [track.id]: event.target.value }))}/>
-                  <button type="button" className={styles.addCourseButton} onClick={() => applyChapterCount(track.id)}>اعمال</button>
-                </div>;
-              })}
-              <small>برای هر دوره تعداد فصل را جداگانه وارد کن؛ مقدار اولیه همه دوره‌ها صفر است.</small>
+              <div className={styles.courseChapterHeader}>
+                <div><strong>تعداد فصل هر دوره</strong><span>برای هر دوره مستقل تنظیم کن؛ مقدار اولیه صفر است.</span></div>
+                <span className={styles.courseChapterLimit}>۰ تا ۹۹ فصل</span>
+              </div>
+              <div className={styles.courseChapterList}>
+                {nodes.filter(node => node.node_type === "section" && node.parent_id === null).map((track, index) => {
+                  const count = nodes.filter(node => node.parent_id === track.id && node.node_type === "chapter").length;
+                  return <div className={styles.courseChapterRow} key={track.id}>
+                    <div className={styles.courseChapterIdentity}>
+                      <span className={styles.courseChapterIndex}>{fa(index + 1)}</span>
+                      <strong>{track.title}</strong>
+                      <span className={styles.courseChapterCurrent}>{fa(count)} فصل فعلی</span>
+                    </div>
+                    <label className={styles.courseChapterInput}>
+                      <span>تعداد موردنظر</span>
+                      <input aria-label={`تعداد فصل دوره ${track.title}`} type="number" min="0" max="99" inputMode="numeric" value={chapterCounts[track.id] ?? String(count)} onChange={event => setChapterCounts(current => ({ ...current, [track.id]: event.target.value }))}/>
+                    </label>
+                    <button type="button" className={styles.applyChapterButton} onClick={() => applyChapterCount(track.id)}>اعمال تعداد</button>
+                  </div>;
+                })}
+              </div>
             </div>}
             {!editingPathId && <div className={styles.quickSetup}>
-              <label className={styles.quickSetupField}>عنوان اصلی مسیر
-                <input value={pathTitle} onChange={e => setPathTitle(e.target.value)} placeholder="Course Roadmap" maxLength={160}/>
-              </label>
-              <label className={styles.quickSetupField}>افزودن دوره به درخت
+              <label className={styles.quickSetupField}>افزودن دوره جدید به ساختار
                 <div className={styles.courseEntry}>
                   <input value={courseInput} onChange={e => setCourseInput(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); addCourseFromInput(); } }} placeholder="مثلاً CCNA، Python، Network+..." maxLength={100} aria-label="نام دوره جدید"/>
                   <button type="button" className={styles.addCourseButton} onClick={addCourseFromInput} disabled={!courseInput.trim()}><Plus size={14}/> افزودن</button>

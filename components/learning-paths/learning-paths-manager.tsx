@@ -259,7 +259,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
                 {isChapter && <button type="button" className={styles.nodeAddButton} onClick={() => addLesson(node.id)}><Plus size={13}/> افزودن درس</button>}
                 {isLesson && <button type="button" className={styles.nodeAddButton} onClick={() => addActivity(node.id)}><Plus size={13}/> افزودن فعالیت</button>}
                 {isGroup && childCount > 0 && <button type="button" className={styles.nodeExpandButton} aria-expanded={isExpanded} aria-label={isExpanded ? "جمع‌کردن زیرمجموعه‌ها" : "نمایش زیرمجموعه‌ها"} onClick={() => setExpandedDraftNodes(current => { const next = new Set(current); if (next.has(node.id)) next.delete(node.id); else next.add(node.id); return next; })}><ChevronDown size={15}/></button>}
-                {!isTrack && <button type="button" className={styles.removeNode} disabled={isChapter && nodes.filter(item => item.parent_id === node.parent_id && item.node_type === "chapter").length <= 1} title={isChapter && nodes.filter(item => item.parent_id === node.parent_id && item.node_type === "chapter").length <= 1 ? "هر مسیر باید حداقل یک فصل داشته باشد" : "حذف مورد"} onClick={() => removeNode(node.id)} aria-label="حذف مورد و زیرمجموعه‌ها"><Trash2 size={15}/></button>}
+                <button type="button" className={styles.removeNode} disabled={(isTrack && nodes.filter(item => item.node_type === "section" && item.parent_id === null).length <= 1) || (isChapter && nodes.filter(item => item.parent_id === node.parent_id && item.node_type === "chapter").length <= 1)} title={isTrack && nodes.filter(item => item.node_type === "section" && item.parent_id === null).length <= 1 ? "حداقل یک دوره باید باقی بماند" : isChapter && nodes.filter(item => item.parent_id === node.parent_id && item.node_type === "chapter").length <= 1 ? "هر دوره باید حداقل یک فصل داشته باشد" : "حذف مورد"} onClick={() => removeNode(node.id)} aria-label="حذف مورد و زیرمجموعه‌ها"><Trash2 size={15}/></button>
               </div>
               <details className={styles.nodeSettings}>
                 <summary>{isGroup ? "توضیحات و تنظیمات بخش" : "جزئیات فعالیت و روش پیگیری"} <span>{childCount ? `${fa(childCount)} زیرمجموعه` : "ویرایش جزئیات"}</span></summary>
@@ -303,6 +303,10 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
 
   function removeNode(id: string) {
     const target = nodes.find(node => node.id === id);
+    if (target?.node_type === "section" && nodes.filter(node => node.node_type === "section" && node.parent_id === null).length <= 1) {
+      setError("حداقل یک دوره آموزشی باید در برنامه باقی بماند.");
+      return;
+    }
     if (target?.node_type === "chapter" && target.parent_id) {
       const chapterCount = nodes.filter(node => node.parent_id === target.parent_id && node.node_type === "chapter").length;
       if (chapterCount <= 1) {

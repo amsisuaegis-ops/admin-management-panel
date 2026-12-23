@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ArrowDownLeft, Bell, CircleHelp, Command, Menu, Monitor, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun, X } from "lucide-react";
 import SignOutButton from "@/components/auth/sign-out-button";
@@ -66,11 +66,36 @@ const quickLinks: { label: NavigationLabel; description: string }[] = [
 
 type ThemeMode = "dark" | "light" | "system";
 const THEME_STORAGE_KEY = "nova-admin-theme";
+const THEME_CHANGE_EVENT = "nova-admin-theme-change";
+let fallbackThemeMode: ThemeMode = "dark";
+
+function getThemeSnapshot(): ThemeMode {
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === "dark" || saved === "light" || saved === "system") return saved;
+  } catch {
+    // Use the in-memory value when browser storage is unavailable.
+  }
+  return fallbackThemeMode;
+}
+
+function getServerThemeSnapshot(): ThemeMode {
+  return "dark";
+}
+
+function subscribeToTheme(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener(THEME_CHANGE_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(THEME_CHANGE_EVENT, callback);
+  };
+}
 
 export default function AdminShell({ children, activeSection }: { children: React.ReactNode; activeSection: string }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [themeMode, setThemeMode] = useState<ThemeMode>("dark");
+  const themeMode = useSyncExternalStore(subscribeToTheme, getThemeSnapshot, getServerThemeSnapshot);
   const [searchQuery, setSearchQuery] = useState("");
   const [helpOpen, setHelpOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -111,15 +136,6 @@ export default function AdminShell({ children, activeSection }: { children: Reac
     .filter((group) => group.items.length > 0), [allowedPaths]);
 
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-      if (saved === "dark" || saved === "light" || saved === "system") setThemeMode(saved);
-    } catch {
-      // Keep the default dark theme when browser storage is unavailable.
-    }
-  }, []);
-
-  useEffect(() => {
     const applyTheme = () => {
       const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
       document.body.dataset.theme = themeMode === "system" ? (prefersDark ? "dark" : "light") : themeMode;
@@ -134,15 +150,15 @@ export default function AdminShell({ children, activeSection }: { children: Reac
   }, [themeMode]);
 
   function cycleThemeMode() {
-    setThemeMode(current => {
-      const next: ThemeMode = current === "dark" ? "light" : current === "light" ? "system" : "dark";
-      try {
-        window.localStorage.setItem(THEME_STORAGE_KEY, next);
-      } catch {
-        // Theme still changes for this session if storage is unavailable.
-      }
-      return next;
-    });
+    const current = getThemeSnapshot();
+    const next: ThemeMode = current === "dark" ? "light" : current === "light" ? "system" : "dark";
+    fallbackThemeMode = next;
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch {
+      // The in-memory preference still works for this session.
+    }
+    window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
   }
 
   const searchResults = useMemo(() => {

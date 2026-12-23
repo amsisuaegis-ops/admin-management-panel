@@ -12,6 +12,7 @@ type Student = { id: string; first_name: string; last_name: string; student_code
 type NodeDraft = { id: string; parent_id: string | null; title: string; description: string; node_type: string; completion_mode: "checkbox" | "count" | null; target_count: string; unit_label: string; estimated_minutes: string };
 type ExistingNode = { id: string; parent_id: string | null; title: string; description: string | null; node_type: string; completion_mode: string | null; target_count: number | null; unit_label: string | null; estimated_minutes: number | null; position: number; learning_path_progress?: { is_completed: boolean; completed_count: number; student_id: string }[] };
 type Path = { id: string; student_id: string; title: string; description: string | null; category: string; status: string; starts_on: string | null; ends_on: string | null; students: { first_name: string; last_name: string; student_code: string } | null; learning_path_nodes: ExistingNode[] };
+type RoadmapTemplate = { id: string; name: string; description: string | null; status: string; learning_roadmap_nodes: { id: string; parent_id: string | null; title: string; description: string | null; node_type: "course" | "chapter" | "lesson"; estimated_minutes: number | null; position: number }[] };
 
 const nodeTypes = [
   { value: "chapter", label: "فصل آموزشی" }, { value: "section", label: "دوره آموزشی" },
@@ -45,7 +46,7 @@ function pathProgress(nodes: ExistingNode[], studentId: string) {
   return { done, total, percent: total ? Math.round(done / total * 100) : 0 };
 }
 
-export default function LearningPathsManager({ students, paths, loadError }: { students: Student[]; paths: Path[]; loadError: string | null }) {
+export default function LearningPathsManager({ students, paths, roadmaps, loadError }: { students: Student[]; paths: Path[]; roadmaps: RoadmapTemplate[]; loadError: string | null }) {
   const router = useRouter();
   const [nodes, setNodes] = useState<NodeDraft[]>([]);
   const [expandedDraftNodes, setExpandedDraftNodes] = useState<Set<string>>(new Set());
@@ -64,6 +65,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
   const [editingPathId, setEditingPathId] = useState<string | null>(null);
   const [courseInput, setCourseInput] = useState("");
   const [chapterCounts, setChapterCounts] = useState<Record<string, string>>({});
+  const [selectedTemplateId, setSelectedTemplateId] = useState("");
 
   function createStandardStructure(courseNames = ["Network+", "Linux"]) {
     const next: NodeDraft[] = [];
@@ -231,13 +233,46 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     }
     setEditingPathId(null);
     setPathDescription(""); setPathCategory("academic"); setStartsOn(""); setEndsOn("");
-    setPathTitle("Course Roadmap");
+    setPathTitle("برنامه یادگیری جدید");
     setSelectedStudentId("");
     setChapterCounts({});
+    setSelectedTemplateId("");
     setCourseInput("");
-    setChapterCounts({});
     createStandardStructure(["Network+", "Linux"]);
     setShowBuilder(true);
+  }
+
+  function applyRoadmapTemplate() {
+    const template = roadmaps.find(item => item.id === selectedTemplateId && item.status === "active");
+    if (!template) { setError("مسیر اصلی انتخاب‌شده در دسترس نیست."); return; }
+    const sourceNodes = [...(template.learning_roadmap_nodes ?? [])].sort((a, b) => a.position - b.position);
+    if (!sourceNodes.length) { setError("این مسیر اصلی هنوز ساختار آموزشی ندارد."); return; }
+    if (sourceNodes.length > 200) { setError("این مسیر اصلی بیش از ۲۰۰ گره دارد و برای برنامه اختصاصی هنرجو قابل بارگذاری نیست."); return; }
+
+    const newIds = new Map<string, string>(sourceNodes.map(node => [node.id, crypto.randomUUID()] as const));
+    const mappedNodes: NodeDraft[] = sourceNodes.map(node => ({
+      id: newIds.get(node.id)!,
+      parent_id: node.parent_id ? newIds.get(node.parent_id) ?? null : null,
+      title: node.title,
+      description: node.description ?? "",
+      node_type: node.node_type === "course" ? "section" : node.node_type,
+      completion_mode: null,
+      target_count: "",
+      unit_label: "",
+      estimated_minutes: node.estimated_minutes == null ? "" : String(node.estimated_minutes)
+    }));
+    const counts = Object.fromEntries(
+      mappedNodes.filter(node => node.node_type === "section" && node.parent_id === null)
+        .map(course => [course.id, String(mappedNodes.filter(node => node.parent_id === course.id && node.node_type === "chapter").length)])
+    );
+    setNodes(mappedNodes);
+    setChapterCounts(counts);
+    setExpandedDraftNodes(new Set(mappedNodes.filter(node => node.node_type === "section").map(node => node.id)));
+    setPathTitle(template.name);
+    if (template.description) setPathDescription(template.description);
+    setCourseInput("");
+    setError("");
+    setMessage("ساختار مسیر اصلی بارگذاری شد. هنرجو را انتخاب کن و برنامه اختصاصی را ذخیره کن.");
   }
 
   function updateNode(id: string, patch: Partial<NodeDraft>) {
@@ -473,7 +508,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
                 {students.map(student => <option key={student.id} value={student.id}>{student.first_name} {student.last_name} — {student.student_code}{!student.auth_user_id ? " · بدون حساب فعال" : ""}</option>)}
               </select>
             </label>
-            <label>نام مسیر اصلی<input name="title" required minLength={2} maxLength={160} value={pathTitle} onChange={e => setPathTitle(e.target.value)} placeholder="Course Roadmap"/></label>
+            <label>عنوان برنامه اختصاصی هنرجو<input name="title" required minLength={2} maxLength={160} value={pathTitle} onChange={e => setPathTitle(e.target.value)} placeholder="مثلاً برنامه یادگیری Network+"/></label>
           </div>
           {selectedStudentId && !students.find(student => student.id === selectedStudentId)?.auth_user_id && (
             <div className={styles.accountNotice} role="status">این هنرجو هنوز حساب ورود فعال ندارد. می‌توانی مسیر را به‌صورت پیش‌نویس ذخیره کنی؛ برای انتشار و نمایش در پنل هنرجو ابتدا باید حساب او فعال شود.</div>
@@ -495,6 +530,19 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
           </details>
 
           <div className={styles.nodeBuilder}>
+            {!editingPathId && roadmaps.some(roadmap => roadmap.status === "active") && (
+              <div className={styles.quickSetup}>
+                <label className={styles.quickSetupField}>استفاده از مسیر اصلی
+                  <div className={styles.courseEntry}>
+                    <select className={styles.templateSelect} value={selectedTemplateId} onChange={event => setSelectedTemplateId(event.target.value)} aria-label="انتخاب مسیر اصلی">
+                      <option value="">انتخاب قالب مسیر</option>
+                      {roadmaps.filter(roadmap => roadmap.status === "active").map(roadmap => <option key={roadmap.id} value={roadmap.id}>{roadmap.name}</option>)}
+                    </select>
+                    <button type="button" className={styles.templateButton} onClick={applyRoadmapTemplate} disabled={!selectedTemplateId}>بارگذاری ساختار</button>
+                  </div>
+                </label>
+              </div>
+            )}
             <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>ساختار آموزشی</h2></div></div></div>
             {!editingPathId && <div className={styles.quickSetup}>
               <label className={styles.quickSetupField}>افزودن دوره
@@ -555,7 +603,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
         </form>
       </section>}
 
-      <div className={styles.listHeading}><div><h2>مسیرها</h2></div><span>{fa(paths.length)} مسیر</span></div>
+      <div className={styles.listHeading}><div><h2>برنامه‌های اختصاصی هنرجویان</h2></div><span>{fa(paths.length)} برنامه</span></div>
       <div className={styles.libraryToolbar}>
         <label className={styles.searchBox}><Search size={16}/><input value={pathQuery} onChange={e=>setPathQuery(e.target.value)} placeholder="جست‌وجوی عنوان مسیر یا هنرجو..." aria-label="جست‌وجوی مسیرها"/></label>
         <label className={styles.filterBox}><Layers3 size={15}/><select value={pathStatusFilter} onChange={e=>setPathStatusFilter(e.target.value)} aria-label="فیلتر وضعیت مسیر"><option value="active">مسیرهای فعال</option><option value="all">همه وضعیت‌ها</option><option value="published">منتشرشده</option><option value="draft">پیش‌نویس</option><option value="archived">بایگانی‌شده</option></select></label>

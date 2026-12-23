@@ -447,7 +447,8 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     if (editingPathId) formData.set("path_id", editingPathId);
     startTransition(async () => {
       let savedCount = 0;
-      for (let index = 0; index < titles.length; index += 1) {
+      try {
+        for (let index = 0; index < titles.length; index += 1) {
         const itemData = new FormData();
         formData.forEach((value, key) => itemData.append(key, value));
         itemData.set("title", titles[index]);
@@ -469,7 +470,14 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
           if (savedCount) router.refresh();
           return;
         }
-        savedCount += 1;
+          savedCount += 1;
+        }
+      } catch {
+        setError(savedCount
+          ? `${fa(savedCount)} برنامه ذخیره شد؛ ارتباط هنگام ذخیره برنامه بعدی قطع شد. فهرست را تازه‌سازی و برنامه‌های باقی‌مانده را جداگانه ثبت کن.`
+          : "ذخیره برنامه به‌دلیل خطای ارتباط با سرور انجام نشد. اطلاعات فرم حفظ شده است؛ دوباره تلاش کن.");
+        router.refresh();
+        return;
       }
       setMessage(titles.length > 1
         ? `${fa(savedCount)} برنامه مستقل برای هنرجو ذخیره شد.`

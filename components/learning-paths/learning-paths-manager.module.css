@@ -335,3 +335,16 @@
 .studentPreview>div:first-child span{font-size:10px;line-height:1.8;color:var(--muted-foreground)}
 .studentPreview :global(.previewOnly){width:100%;min-width:0}
 @media(max-width:560px){.studentPreview{padding:11px}}
+
+
+/* Final compact workspace pass */
+.studentPreview{padding:0;gap:0;overflow:hidden}
+.studentPreview>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:42px;padding:0 12px;cursor:pointer;list-style:none}
+.studentPreview>summary::-webkit-details-marker{display:none}
+.studentPreview>summary strong{font-size:11px;color:var(--foreground)}
+.studentPreview>summary span{font-size:10px;color:var(--muted-foreground)}
+.studentPreview[open]{padding-bottom:12px}
+.studentPreview[open]>summary{margin-bottom:12px;border-bottom:1px solid var(--border)}
+.studentPreview> :global(.previewOnly){padding-inline:12px}
+.builder>.sectionHeading .nodeCount{display:none}
+@media(max-width:600px){.studentPreview>summary{align-items:flex-start;flex-direction:column;justify-content:center;gap:2px;padding-block:8px}}

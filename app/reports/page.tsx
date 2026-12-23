@@ -24,7 +24,7 @@ export default async function ReportsPage() {
     completedLearningItems, publishedAnnouncements, auditEvents] = await Promise.all([
     supabase.from("students").select("id", { count: "exact", head: true }),
     supabase.from("students").select("id", { count: "exact", head: true }).eq("status", "active"),
-    supabase.from("students").select("id", { count: "exact", head: true }).eq("status", "inactive"),
+    supabase.from("students").select("id", { count: "exact", head: true }).neq("status", "active"),
     supabase.from("terms").select("id", { count: "exact", head: true }),
     supabase.from("terms").select("id", { count: "exact", head: true }).eq("status", "active"),
     supabase.from("classes").select("id", { count: "exact", head: true }),
@@ -46,7 +46,7 @@ export default async function ReportsPage() {
   const metrics: ReportMetric[] = [
     { label: "کل هنرجویان", value: students.error ? null : students.count ?? 0, detail: "تمام پرونده‌های ثبت‌شده" },
     { label: "هنرجویان فعال", value: activeStudents.error ? null : activeStudents.count ?? 0, detail: "وضعیت فعال" },
-    { label: "هنرجویان غیرفعال", value: inactiveStudents.error ? null : inactiveStudents.count ?? 0, detail: "وضعیت غیرفعال" },
+    { label: "هنرجویان غیرفعال یا بایگانی‌شده", value: inactiveStudents.error ? null : inactiveStudents.count ?? 0, detail: "همه وضعیت‌ها به‌جز فعال" },
     { label: "کل ترم‌ها", value: terms.error ? null : terms.count ?? 0, detail: "تمام ترم‌ها" },
     { label: "ترم‌های فعال", value: activeTerms.error ? null : activeTerms.count ?? 0, detail: "در حال برگزاری" },
     { label: "کل کلاس‌ها", value: classes.error ? null : classes.count ?? 0, detail: "تمام وضعیت‌ها" },
@@ -64,7 +64,7 @@ export default async function ReportsPage() {
   return <AdminShell activeSection="گزارش‌ها">
     <ReportsManager
       metrics={metrics}
-      generatedAt={new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium", timeStyle: "short" }).format(now)}
+      generatedAt={now.toISOString()}
       canExport={!exportAccess.error && exportAccess.data === true}
       hasErrors={failed}
     />

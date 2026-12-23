@@ -40,7 +40,7 @@ if(key==="pricing"&&payload.session_count!==undefined&&Number(payload.session_co
 if(key==="pricing"&&payload.validity_days!==undefined&&Number(payload.validity_days)<1)return {error:"مدت اعتبار باید حداقل یک روز باشد."};
 return {payload};}
 export async function saveWorkspaceRecord(form:FormData):Promise<Result>{
-const key=val(form,"module_key") as WorkspaceModuleKey;const id=val(form,"id");const title=val(form,"title");const description=val(form,"description");const status=val(form,"status");const sort=Number(val(form,"sort_order")||"0");
+const key=val(form,"module_key") as WorkspaceModuleKey;const id=val(form,"id");const title=val(form,"title");const description=val(form,"description");const status=val(form,"status");const sort=Number(normalizeDigits(val(form,"sort_order")||"0"));
 if(!modules.includes(key))return {error:"ماژول معتبر نیست."};if(id&&!uuid(id))return {error:"شناسه رکورد معتبر نیست."};
 if(title.length<2||title.length>180)return {error:"عنوان باید بین ۲ تا ۱۸۰ نویسه باشد."};if(description.length>3000)return {error:"توضیحات بیش از حد مجاز است."};
 if(!statuses[key].includes(status))return {error:"وضعیت انتخاب‌شده معتبر نیست."};if(!Number.isSafeInteger(sort)||sort<0||sort>100000)return {error:"ترتیب نمایش معتبر نیست."};

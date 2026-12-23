@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { useMemo, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpenCheck, Plus, Trash2, FolderTree, Archive, Send, ChevronDown, Target, Search, Layers3 } from "lucide-react";
 import { createLearningPath, updateLearningPathStatus } from "@/app/learning-paths/actions";
 import StudentLearning from "@/components/student-portal/student-learning";
+import NumericStepper from "@/components/shared/numeric-stepper";
 import styles from "./learning-paths-manager.module.css";
 
 type Student = { id: string; first_name: string; last_name: string; student_code: string; auth_user_id: string | null };
@@ -26,103 +27,6 @@ const emptyNode = (type = "chapter"): NodeDraft => ({
 });
 
 const fa = (n: number) => n.toLocaleString("fa-IR");
-
-function ChapterCountPicker({ value, onChange, label }: { value: string; onChange: (value: string) => void; label: string }) {
-  const scroller = useRef<HTMLDivElement>(null);
-  const parsed = Number(value);
-  const selected = Number.isInteger(parsed) ? Math.min(99, Math.max(0, parsed)) : 0;
-  const values = Array.from({ length: 100 }, (_, index) => index);
-
-  useEffect(() => {
-    const element = scroller.current;
-    const active = element?.querySelector<HTMLElement>(`[data-count="${selected}"]`);
-    if (element && active) {
-      const delta = active.offsetTop + active.offsetHeight / 2 - (element.scrollTop + element.clientHeight / 2);
-      if (Math.abs(delta) > 18) element.scrollTo({ top: element.scrollTop + delta, behavior: "smooth" });
-    }
-  }, [selected]);
-
-  function syncFromScroll() {
-    const element = scroller.current;
-    if (!element) return;
-    const center = element.scrollTop + element.clientHeight / 2;
-    const items = Array.from(element.querySelectorAll<HTMLElement>("[data-count]"));
-    let nearest = 0;
-    let distance = Number.POSITIVE_INFINITY;
-    for (const item of items) {
-      const itemCenter = item.offsetTop + item.offsetHeight / 2;
-      const delta = Math.abs(itemCenter - center);
-      if (delta < distance) { distance = delta; nearest = Number(item.dataset.count); }
-    }
-    if (String(nearest) !== value) onChange(String(nearest));
-  }
-
-  return (
-    <div
-      className={styles.chapterPicker}
-      role="group"
-      aria-label={label}
-      style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, width: 88, minWidth: 88 }}
-    >
-      <span className={styles.chapterPickerLabel} style={{ fontSize: 11, fontWeight: 650, color: "var(--foreground)" }}>تعداد موردنظر</span>
-      <div
-        className={styles.chapterPickerShell}
-        style={{
-          position: "relative", width: 82, height: 146, flex: "0 0 146px", overflow: "hidden",
-          border: "1px solid color-mix(in srgb, #9b7bff 55%, var(--border))", borderRadius: 13,
-          background: "linear-gradient(180deg, color-mix(in srgb, #8b5cf6 9%, var(--card)), var(--card))",
-          boxShadow: "inset 0 1px 5px rgba(0,0,0,.14), 0 5px 16px rgba(0,0,0,.08)"
-        }}
-      >
-        <span className={styles.chapterPickerHint} aria-hidden="true" style={{ position: "absolute", zIndex: 4, top: 7, right: 8, fontSize: 9, color: "var(--muted-foreground)", pointerEvents: "none" }}>فصل</span>
-        <div
-          className={styles.chapterPickerWindow}
-          ref={scroller}
-          onScroll={syncFromScroll}
-          tabIndex={0}
-          aria-label={label}
-          style={{
-            position: "relative", zIndex: 1, display: "flex", flexDirection: "column", alignItems: "stretch",
-            width: "100%", height: "100%", minHeight: 0, minWidth: 0, boxSizing: "border-box",
-            overflowX: "hidden", overflowY: "auto", padding: "55px 0", gap: 0,
-            scrollbarWidth: "none", scrollSnapType: "y mandatory", overscrollBehavior: "contain",
-            touchAction: "pan-y", WebkitOverflowScrolling: "touch"
-          }}
-        >
-          {values.map(number => {
-            const active = selected === number;
-            return (
-              <button
-                type="button"
-                key={number}
-                data-count={number}
-                aria-pressed={active}
-                className={active ? styles.chapterPickerActive : styles.chapterPickerItem}
-                onClick={() => onChange(String(number))}
-                style={{
-                  display: "flex", flex: "0 0 34px", alignItems: "center", justifyContent: "center",
-                  boxSizing: "border-box", width: "100%", minWidth: 0, height: 34, minHeight: 34,
-                  maxHeight: 34, margin: 0, padding: 0, border: 0, borderRadius: 0,
-                  background: active ? "rgba(139,92,246,.16)" : "transparent",
-                  color: active ? "#c4b5fd" : "var(--muted-foreground)",
-                  font: "inherit", fontSize: active ? 20 : 12, fontWeight: active ? 800 : 550,
-                  fontVariantNumeric: "tabular-nums", lineHeight: 1, whiteSpace: "nowrap",
-                  scrollSnapAlign: "center", cursor: "pointer", textShadow: active ? "0 0 14px rgba(167,139,250,.28)" : "none"
-                }}
-              >
-                {fa(number)}
-              </button>
-            );
-          })}
-        </div>
-        <span aria-hidden="true" style={{ position: "absolute", zIndex: 3, inset: "0 0 auto", height: 38, pointerEvents: "none", background: "linear-gradient(var(--card), transparent)" }}/>
-        <span aria-hidden="true" style={{ position: "absolute", zIndex: 3, inset: "auto 0 0", height: 38, pointerEvents: "none", background: "linear-gradient(transparent, var(--card))" }}/>
-        <span aria-hidden="true" style={{ position: "absolute", zIndex: 2, top: 55, left: 5, right: 5, height: 34, borderTop: "1px solid rgba(167,139,250,.5)", borderBottom: "1px solid rgba(167,139,250,.5)", borderRadius: 7, background: "rgba(139,92,246,.08)", pointerEvents: "none" }}/>
-      </div>
-      <span className={styles.chapterPickerRange} style={{ fontSize: 9, color: "var(--muted-foreground)", fontVariantNumeric: "tabular-nums" }}>۰ — ۹۹</span>
-    </div>
-  );
-}
 
 function pathProgress(nodes: ExistingNode[], studentId: string) {
   const activities = nodes.filter(node => !groupTypes.includes(node.node_type));
@@ -196,7 +100,8 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
   }
 
   function applyChapterCount(trackId: string) {
-    const desired = Number(chapterCounts[trackId] ?? "0");
+    const existingCount = nodes.filter(node => node.parent_id === trackId && node.node_type === "chapter").length;
+    const desired = Math.max(existingCount, Number(chapterCounts[trackId] ?? existingCount));
     if (!Number.isInteger(desired) || desired < 0 || desired > 99) {
       setError("تعداد فصل هر دوره باید عددی بین ۰ تا ۹۹ باشد.");
       return;
@@ -573,9 +478,12 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
                       <strong>{track.title}</strong>
                       <span className={styles.courseChapterCurrent}>{fa(count)} فصل فعلی</span>
                     </div>
-                    <ChapterCountPicker
-                      label={`تعداد فصل دوره ${track.title}`}
-                      value={chapterCounts[track.id] ?? String(count)}
+                    <NumericStepper
+                      label="تعداد فصل"
+                      value={String(Math.max(count, Math.min(99, Number(chapterCounts[track.id] ?? count))))}
+                      min={count}
+                      max={99}
+                      placeholder="۰"
                       onChange={nextValue => setChapterCounts(current => ({ ...current, [track.id]: nextValue }))}
                     />
                     <button type="button" className={styles.applyChapterButton} onClick={() => applyChapterCount(track.id)}>اعمال تعداد</button>

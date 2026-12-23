@@ -555,3 +555,35 @@
 @media(prefers-reduced-motion:reduce){
   .pathCard,.chapterPickerWindow>button{transition:none}
 }
+
+
+/* Learning-path chapter count: use the shared, accessible numeric wheel. */
+.courseChapterRow{
+  grid-template-columns:minmax(0,1fr) minmax(112px,140px) auto;
+  align-items:center;
+  gap:12px;
+  padding:12px;
+}
+.courseChapterIdentity{min-width:0}
+.courseChapterIdentity strong{overflow-wrap:anywhere}
+.courseChapterRow .numeric-stepper-field{width:100%;min-width:0;gap:4px}
+.courseChapterRow .numeric-stepper-label{font-size:10px;line-height:1.4}
+.courseChapterRow .numeric-wheel-trigger{height:42px;border-radius:9px}
+.courseChapterRow .applyChapterButton{min-height:42px;padding-inline:14px}
+@media(max-width:560px){
+  .courseChapterRow{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    align-items:end;
+    gap:10px;
+    padding:11px;
+  }
+  .courseChapterIdentity{grid-column:1/-1;grid-row:auto}
+  .courseChapterRow .numeric-stepper-field{grid-column:1;grid-row:auto}
+  .courseChapterRow .applyChapterButton{
+    grid-column:2;
+    grid-row:auto;
+    width:100%;
+    min-height:42px;
+    white-space:nowrap;
+  }
+}

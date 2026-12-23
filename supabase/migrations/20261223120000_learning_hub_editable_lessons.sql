@@ -40,7 +40,7 @@ begin
      or p_category not in ('academic', 'skill', 'personal', 'professional', 'language', 'other')
      or p_status not in ('draft', 'published')
      or p_starts_on is not null and p_ends_on is not null and p_ends_on < p_starts_on
-     or jsonb_typeof(p_nodes) <> 'array' then raise exception 'invalid_learning_path'; end if;
+     or p_nodes is null or jsonb_typeof(p_nodes) <> 'array' then raise exception 'invalid_learning_path'; end if;
   v_node_count := jsonb_array_length(p_nodes);
   if v_node_count < 1 or v_node_count > 200 then raise exception 'invalid_learning_path_nodes'; end if;
   if not exists (
@@ -107,6 +107,7 @@ begin
   select student_id, status into v_student_id, v_status
   from public.learning_paths where id = p_path_id for update;
   if not found then raise exception 'learning_path_not_found'; end if;
+  if v_status = 'archived' then raise exception 'learning_path_archived'; end if;
   if v_status = 'published' and not private.is_active_student_profile(v_student_id) then
     raise exception 'student_not_ready';
   end if;

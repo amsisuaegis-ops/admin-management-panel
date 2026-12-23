@@ -51,6 +51,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [pathTitle, setPathTitle] = useState("");
+  const [selectedStudentId, setSelectedStudentId] = useState("");
   const [pathQuery, setPathQuery] = useState("");
   const [pathStatusFilter, setPathStatusFilter] = useState("active");
   const [showBuilder, setShowBuilder] = useState(false);
@@ -62,14 +63,14 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     linux.title = "Linux";
     const next: NodeDraft[] = [network];
     for (let index = 1; index <= networkTotal; index += 1) {
-      const item = emptyNode("video");
+      const item = emptyNode("chapter");
       item.title = `فصل ${fa(index)}`;
       item.parent_id = network.id;
       next.push(item);
     }
     next.push(linux);
     for (let index = 1; index <= linuxTotal; index += 1) {
-      const item = emptyNode("video");
+      const item = emptyNode("chapter");
       item.title = `فصل ${fa(index)}`;
       item.parent_id = linux.id;
       next.push(item);
@@ -95,19 +96,21 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     }
     const currentRoots = nodes.filter(node => node.node_type === "section" && node.parent_id === null);
     const syncChildren = (root: NodeDraft, count: number) => {
-      const existing = nodes.filter(node => node.parent_id === root.id);
+      const existing = nodes.filter(node => node.parent_id === root.id && node.node_type === "chapter");
       const retained = existing.slice(0, count).map((node, index) =>
         /^فصل\s+[۰-۹0-9]+$/u.test(node.title.trim())
           ? { ...node, title: `فصل ${fa(index + 1)}` }
           : node
       );
+      const retainedIds = new Set(retained.map(node => node.id));
+      const retainedActivities = nodes.filter(node => node.parent_id && retainedIds.has(node.parent_id));
       const added = Array.from({ length: Math.max(0, count - retained.length) }, (_, index) => {
-        const item = emptyNode("video");
+        const item = emptyNode("chapter");
         item.title = `فصل ${fa(retained.length + index + 1)}`;
         item.parent_id = root.id;
         return item;
       });
-      return [...retained, ...added];
+      return [...retained, ...added, ...retainedActivities];
     };
     setNodes([
       currentRoots[0], ...syncChildren(currentRoots[0], networkTotal),
@@ -122,6 +125,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       return;
     }
     setPathTitle("Course Roadmap");
+    setSelectedStudentId("");
     setNetworkCount("20");
     setLinuxCount("15");
     createStandardStructure(20, 15);
@@ -132,31 +136,91 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     setNodes(current => current.map(node => node.id === id ? { ...node, ...patch } : node));
   }
 
+  function addChapter(trackId: string) {
+    const currentCount = nodes.filter(node => node.parent_id === trackId && node.node_type === "chapter").length;
+    const item = emptyNode("chapter");
+    item.title = `فصل جدید ${fa(currentCount + 1)}`;
+    item.parent_id = trackId;
+    setNodes(current => [...current, item]);
+    const tracks = nodes.filter(node => node.node_type === "section" && node.parent_id === null);
+    if (tracks[0]?.id === trackId) setNetworkCount(String(currentCount + 1));
+    else setLinuxCount(String(currentCount + 1));
+    setError("");
+  }
+
+  function addActivity(chapterId: string) {
+    const item = emptyNode("practice");
+    item.title = "تمرین جدید";
+    item.parent_id = chapterId;
+    setNodes(current => [...current, item]);
+    setError("");
+  }
+
   function renderDraftNodes(parentId: string | null = null, ancestors = new Set<string>()): ReactNode {
     const children = nodes.filter(node => node.parent_id === parentId && !ancestors.has(node.id));
     return children.map((node, index) => {
       const nextAncestors = new Set(ancestors);
       nextAncestors.add(node.id);
+      const isTrack = node.node_type === "section";
+      const isChapter = node.node_type === "chapter";
+      const isGroup = isTrack || isChapter;
+      const childCount = nodes.filter(item => item.parent_id === node.id).length;
+      const activityTypeOptions = nodeTypes.filter(type => !groupTypes.includes(type.value));
       return (
         <div className={styles.draftTreeItem} key={node.id} data-last={index === children.length - 1 ? "true" : "false"}>
-          <article className={styles.nodeRow}>
+          <article className={`${styles.nodeRow} ${isTrack ? styles.trackRow : isChapter ? styles.chapterRow : styles.activityRow}`} data-node-kind={isTrack ? "track" : isChapter ? "chapter" : "activity"}>
             <span className={styles.nodeBranch} aria-hidden="true">{index === children.length - 1 ? "└──" : "├──"}</span>
             <span className={styles.nodeIndex}>{fa(nodes.indexOf(node) + 1)}</span>
-            <span className={styles.nodeType}>{node.node_type === "section" ? "LEARNING TRACK" : "زیرشاخه"}</span>
             <div className={styles.nodeFields}>
-              <input aria-label="عنوان مورد" value={node.title} onChange={e => updateNode(node.id,{title:e.target.value})} placeholder="عنوان مورد"/>
+              <div className={styles.nodeTitleLine}>
+                <span className={styles.nodeType}>{isTrack ? "LEARNING TRACK" : isChapter ? "CHAPTER" : (nodeTypes.find(type => type.value === node.node_type)?.label ?? "فعالیت")}</span>
+                <input aria-label="عنوان مورد" value={node.title} onChange={e => updateNode(node.id, { title: e.target.value })} placeholder={isTrack ? "نام مسیر آموزشی" : isChapter ? "نام فصل" : "عنوان فعالیت"} />
+                {isTrack && <button type="button" className={styles.nodeAddButton} onClick={() => addChapter(node.id)}><Plus size={13}/> افزودن فصل</button>}
+                {isChapter && <button type="button" className={styles.nodeAddButton} onClick={() => addActivity(node.id)}><Plus size={13}/> افزودن فعالیت</button>}
+                {!isTrack && <button type="button" className={styles.removeNode} onClick={() => removeNode(node.id)} aria-label="حذف مورد و زیرمجموعه‌ها"><Trash2 size={15}/></button>}
+              </div>
+              <details className={styles.nodeSettings}>
+                <summary>{isGroup ? "توضیحات و تنظیمات بخش" : "جزئیات فعالیت و روش پیگیری"} <span>{childCount ? `${fa(childCount)} زیرمجموعه` : "ویرایش جزئیات"}</span></summary>
+                <div className={styles.nodeSettingsGrid}>
+                  <label className={styles.nodeDescription}>توضیحات و دستورالعمل
+                    <textarea value={node.description} maxLength={1500} onChange={e => updateNode(node.id, { description: e.target.value })} placeholder={isTrack ? "هدف این مسیر و مهارت‌هایی که هنرجو کسب می‌کند..." : isChapter ? "خلاصه فصل و پیش‌نیازها..." : "شرح کار، منبع مطالعه یا معیار انجام فعالیت..."}/>
+                  </label>
+                  {!isGroup && <>
+                    <label>نوع فعالیت
+                      <select value={node.node_type} onChange={e => updateNode(node.id, { node_type: e.target.value })}>
+                        {activityTypeOptions.map(type => <option key={type.value} value={type.value}>{type.label}</option>)}
+                      </select>
+                    </label>
+                    <label>روش ثبت پیشرفت
+                      <select value={node.completion_mode ?? "checkbox"} onChange={e => updateNode(node.id, { completion_mode: e.target.value as "checkbox" | "count", target_count: e.target.value === "count" ? (node.target_count || "10") : "", unit_label: e.target.value === "count" ? (node.unit_label || "تمرین") : "" })}>
+                        <option value="checkbox">انجام شد / انجام نشده</option>
+                        <option value="count">شمارش مرحله‌ای</option>
+                      </select>
+                    </label>
+                    {node.completion_mode === "count" && <>
+                      <label>تعداد هدف
+                        <input type="number" min="1" max="10000" value={node.target_count} onChange={e => updateNode(node.id, { target_count: e.target.value })} placeholder="مثلاً ۱۰"/>
+                      </label>
+                      <label>واحد شمارش
+                        <input value={node.unit_label} maxLength={40} onChange={e => updateNode(node.id, { unit_label: e.target.value })} placeholder="ویدئو، تمرین، صفحه..."/>
+                      </label>
+                    </>}
+                    <label>زمان تخمینی (دقیقه)
+                      <input type="number" min="1" max="100000" value={node.estimated_minutes} onChange={e => updateNode(node.id, { estimated_minutes: e.target.value })} placeholder="مثلاً ۳۰"/>
+                    </label>
+                  </>}
+                </div>
+              </details>
             </div>
-            <button type="button" className={styles.removeNode} onClick={()=>removeNode(node.id)} aria-label="حذف مورد و زیرمجموعه‌ها"><Trash2 size={15}/></button>
           </article>
-          {nodes.some(item => item.parent_id === node.id) && (
-            <div className={styles.draftTreeChildren}>{renderDraftNodes(node.id, nextAncestors)}</div>
-          )}
+          {childCount > 0 && <div className={styles.draftTreeChildren}>{renderDraftNodes(node.id, nextAncestors)}</div>}
         </div>
       );
     });
   }
 
   function removeNode(id: string) {
+    const target = nodes.find(node => node.id === id);
     const removed = new Set([id]);
     let changed = true;
     while (changed) {
@@ -166,6 +230,12 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       }
     }
     setNodes(current => current.filter(node => !removed.has(node.id)));
+    if (target?.node_type === "chapter" && target.parent_id) {
+      const tracks = nodes.filter(node => node.node_type === "section" && node.parent_id === null);
+      const remaining = Math.max(0, nodes.filter(node => node.parent_id === target.parent_id && node.node_type === "chapter").length - 1);
+      if (tracks[0]?.id === target.parent_id) setNetworkCount(String(remaining));
+      else setLinuxCount(String(remaining));
+    }
   }
 
   const serializedNodes = useMemo(() => nodes.map((node, position) => ({
@@ -194,6 +264,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       setNodes([]);
       setShowBuilder(false);
       setPathTitle("");
+      setSelectedStudentId("");
       setNetworkCount("20");
       setLinuxCount("15");
       formElement.reset();
@@ -255,9 +326,32 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
         <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><Target size={17}/></span><div><h2>ساخت LEARNING HUB</h2><p>دو مسیر آموزشی Network+ و Linux با فصل‌های قابل ویرایش.</p></div></div><span className={styles.nodeCount}>{fa(nodes.length)} مورد</span></div>
         <form onSubmit={submit}>
           <div className={`${styles.formGrid} ${styles.basicFields}`}>
-            <label>هنرجو<select name="student_id" required defaultValue=""><option value="" disabled>انتخاب هنرجو</option>{students.map(student => <option key={student.id} value={student.id}>{student.first_name} {student.last_name} — {student.student_code}{!student.auth_user_id ? " · بدون حساب فعال" : ""}</option>)}</select></label>
+            <label>هنرجو
+              <select name="student_id" required value={selectedStudentId} onChange={e => setSelectedStudentId(e.target.value)}>
+                <option value="" disabled>انتخاب هنرجو</option>
+                {students.map(student => <option key={student.id} value={student.id}>{student.first_name} {student.last_name} — {student.student_code}{!student.auth_user_id ? " · بدون حساب فعال" : ""}</option>)}
+              </select>
+            </label>
             <label>نام مسیر اصلی<input name="title" required minLength={2} maxLength={160} value={pathTitle} onChange={e => setPathTitle(e.target.value)} placeholder="Course Roadmap"/></label>
           </div>
+          {selectedStudentId && !students.find(student => student.id === selectedStudentId)?.auth_user_id && (
+            <div className={styles.accountNotice} role="status">این هنرجو هنوز حساب ورود فعال ندارد. می‌توانی مسیر را به‌صورت پیش‌نویس ذخیره کنی؛ برای انتشار و نمایش در پنل هنرجو ابتدا باید حساب او فعال شود.</div>
+          )}
+          <details className={styles.advancedSettings}>
+            <summary>تنظیمات برنامه <span>توضیحات، دسته‌بندی و بازه اجرا</span></summary>
+            <div className={styles.formGrid}>
+              <label className={styles.full}>توضیحات کلی برنامه
+                <textarea name="description" maxLength={2000} placeholder="هدف کلی، خروجی مورد انتظار و شیوه اجرای این برنامه..."/>
+              </label>
+              <label>دسته‌بندی
+                <select name="category" defaultValue="academic">
+                  <option value="academic">آموزشی</option><option value="professional">شغلی</option><option value="skill">مهارتی</option><option value="personal">شخصی</option>
+                </select>
+              </label>
+              <label>تاریخ شروع<input type="date" name="starts_on"/></label>
+              <label>تاریخ پایان<input type="date" name="ends_on"/></label>
+            </div>
+          </details>
 
           <div className={styles.trackSetup}>
             <div className={styles.trackSetupHeading}><strong>LEARNING TRACKS</strong><span>تعداد فصل‌ها را تعیین کنید</span></div>
@@ -269,14 +363,14 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
           </div>
 
           <div className={styles.nodeBuilder}>
-            <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>درخت مسیر یادگیری</h2><p>نام مسیرها و فصل‌ها را مستقیماً از داخل درخت تغییر دهید.</p></div></div><span className={styles.nodeCount}>{fa(nodes.length)} گره</span></div>
+            <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>درخت برنامه آموزشی</h2><p>برای هر فصل فعالیت بساز، دستورالعمل بده و روش پیگیری پیشرفت هنرجو را تعیین کن.</p></div></div><span className={styles.nodeCount}>{fa(nodes.length)} گره</span></div>
             {nodes.length ? (
-              <details open className={styles.nodeEditor}><summary>Course Roadmap <span>{fa(nodes.filter(node => node.node_type === "section" && node.parent_id === null).length)} مسیر · {fa(nodes.filter(node => node.node_type !== "section").length)} زیرشاخه</span></summary><div className={styles.nodeList}>{renderDraftNodes()}</div></details>
+              <details open className={styles.nodeEditor}><summary>{pathTitle || "Course Roadmap"} <span>{fa(nodes.filter(node => node.node_type === "section" && node.parent_id === null).length)} مسیر · {fa(nodes.filter(node => node.node_type === "chapter").length)} فصل · {fa(nodes.filter(node => !groupTypes.includes(node.node_type)).length)} فعالیت</span></summary><div className={styles.nodeList}>{renderDraftNodes()}</div></details>
             ) : (
               <div className={styles.treeEmpty}><FolderTree size={20}/><strong>ساختار آماده نیست</strong><span>تعداد فصل‌ها را وارد و ساختار را به‌روزرسانی کنید.</span></div>
             )}
           </div>
-          <div className={styles.formFooter}><span>مسیر ابتدا به‌صورت پیش‌نویس ذخیره می‌شود.</span><button className="button button-primary" type="submit" disabled={pending || !nodes.length}><Send size={15}/>{pending ? "در حال ذخیره..." : "ذخیره LEARNING HUB"}</button></div>
+          <div className={styles.formFooter}><span>پس از ذخیره، از کارت مسیر می‌توانی آن را منتشر کنی تا در پنل هنرجو نمایش داده شود.</span><button className="button button-primary" type="submit" disabled={pending || !nodes.length}><Send size={15}/>{pending ? "در حال ذخیره..." : "ذخیره LEARNING HUB"}</button></div>
         </form>
       </section>}
 

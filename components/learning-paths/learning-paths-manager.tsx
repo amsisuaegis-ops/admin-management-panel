@@ -97,11 +97,12 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       return;
     }
     const currentRoots = nodes.filter(node => node.node_type === "section" && node.parent_id === null);
+    const requestedCounts = new Map([[currentRoots[0].id, networkTotal], [currentRoots[1].id, linuxTotal]]);
     const wouldDiscardConfiguredChapters = currentRoots.some(root => {
       const existing = nodes.filter(node => node.parent_id === root.id && node.node_type === "chapter");
-      return existing.slice(networkCount === String(Number(networkCount)) && root.id === currentRoots[0].id ? networkTotal : linuxTotal).some(chapter =>
+      return existing.slice(requestedCounts.get(root.id) ?? 0).some(chapter =>
         Boolean(chapter.description.trim()) ||
-        !/^فصل\\s+[۰-۹0-9]+$/u.test(chapter.title.trim()) ||
+        !/^فصل\s+[۰-۹0-9]+$/u.test(chapter.title.trim()) ||
         nodes.some(item => item.parent_id === chapter.id)
       );
     });

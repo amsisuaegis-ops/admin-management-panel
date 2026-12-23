@@ -52,6 +52,10 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [pathTitle, setPathTitle] = useState("");
+  const [pathDescription, setPathDescription] = useState("");
+  const [pathCategory, setPathCategory] = useState("academic");
+  const [startsOn, setStartsOn] = useState("");
+  const [endsOn, setEndsOn] = useState("");
   const [selectedStudentId, setSelectedStudentId] = useState("");
   const [pathQuery, setPathQuery] = useState("");
   const [pathStatusFilter, setPathStatusFilter] = useState("active");
@@ -157,7 +161,9 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
 
   function openExistingPath(path: Path) {
     setEditingPathId(path.id); setPathTitle(path.title); setSelectedStudentId(path.student_id);
-    const savedNodes = (path.learning_path_nodes ?? []).map(node => ({
+    setPathDescription(path.description ?? ""); setPathCategory(path.category);
+    setStartsOn(path.starts_on ?? ""); setEndsOn(path.ends_on ?? "");
+    const savedNodes = (path.learning_path_nodes ?? []).slice().sort((a, b) => a.position - b.position).map(node => ({
       id: node.id, parent_id: node.parent_id, title: node.title, description: node.description ?? "",
       node_type: node.node_type, completion_mode: node.completion_mode === "count" ? "count" as const : node.completion_mode === "checkbox" ? "checkbox" as const : null,
       target_count: node.target_count == null ? "" : String(node.target_count), unit_label: node.unit_label ?? "",
@@ -178,6 +184,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       return;
     }
     setEditingPathId(null);
+    setPathDescription(""); setPathCategory("academic"); setStartsOn(""); setEndsOn("");
     setPathTitle("Course Roadmap");
     setSelectedStudentId("");
     setNetworkCount("20");
@@ -340,6 +347,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       setMessage(result.success ?? "مسیر ذخیره شد.");
       setNodes([]);
       setEditingPathId(null);
+      setPathDescription(""); setPathCategory("academic"); setStartsOn(""); setEndsOn("");
       setShowBuilder(false);
       setPathTitle("");
       setSelectedStudentId("");
@@ -414,7 +422,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
         <form onSubmit={submit}>
           <div className={`${styles.formGrid} ${styles.basicFields}`}>
             <label>هنرجو
-              <select name="student_id" required value={selectedStudentId} onChange={e => setSelectedStudentId(e.target.value)}>
+              {editingPathId && <input type="hidden" name="student_id" value={selectedStudentId}/>}\n              <select name="student_id" required disabled={Boolean(editingPathId)} value={selectedStudentId} onChange={e => setSelectedStudentId(e.target.value)}>
                 <option value="" disabled>انتخاب هنرجو</option>
                 {students.map(student => <option key={student.id} value={student.id}>{student.first_name} {student.last_name} — {student.student_code}{!student.auth_user_id ? " · بدون حساب فعال" : ""}</option>)}
               </select>
@@ -428,15 +436,15 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
             <summary>تنظیمات برنامه <span>توضیحات، دسته‌بندی و بازه اجرا</span></summary>
             <div className={styles.formGrid}>
               <label className={styles.full}>توضیحات کلی برنامه
-                <textarea name="description" maxLength={2000} placeholder="هدف کلی، خروجی مورد انتظار و شیوه اجرای این برنامه..."/>
+                <textarea name="description" maxLength={2000} value={pathDescription} onChange={e => setPathDescription(e.target.value)} placeholder="هدف کلی، خروجی مورد انتظار و شیوه اجرای این برنامه..."/>
               </label>
               <label>دسته‌بندی
-                <select name="category" defaultValue="academic">
+                <select name="category" value={pathCategory} onChange={e => setPathCategory(e.target.value)}>
                   <option value="academic">آموزشی</option><option value="professional">شغلی</option><option value="skill">مهارتی</option><option value="personal">شخصی</option>
                 </select>
               </label>
-              <label>تاریخ شروع<input type="date" name="starts_on"/></label>
-              <label>تاریخ پایان<input type="date" name="ends_on"/></label>
+              <label>تاریخ شروع<input type="date" name="starts_on" value={startsOn} onChange={e => setStartsOn(e.target.value)}/></label>
+              <label>تاریخ پایان<input type="date" name="ends_on" value={endsOn} onChange={e => setEndsOn(e.target.value)}/></label>
             </div>
           </details>
 

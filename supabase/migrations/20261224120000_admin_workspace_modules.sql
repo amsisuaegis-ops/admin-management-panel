@@ -65,6 +65,38 @@ create trigger admin_workspace_records_set_updated_at
 before update on public.admin_workspace_records
 for each row execute function private.set_updated_at();
 
+create or replace function private.validate_admin_workspace_record_links()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  if new.module_key='orders' then
+    if new.student_id is not null and not exists (
+      select 1 from public.students s
+      where s.id=new.student_id and s.status='active'
+    ) then
+      raise exception 'Order student must reference an active student';
+    end if;
+    if new.pricing_record_id is not null and not exists (
+      select 1 from public.admin_workspace_records p
+      where p.id=new.pricing_record_id and p.module_key='pricing' and p.status='active'
+    ) then
+      raise exception 'Order pricing must reference an active pricing record';
+    end if;
+  end if;
+  return new;
+end;
+$;
+
+create trigger admin_workspace_records_validate_links
+before insert or update of module_key,student_id,pricing_record_id
+on public.admin_workspace_records
+for each row execute function private.validate_admin_workspace_record_links();
+
+
+
 alter table public.admin_workspace_records enable row level security;
 
 insert into public.app_permissions(permission_key,module,description) values

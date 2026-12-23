@@ -42,7 +42,7 @@ function buildPreviewTree(paths: Path[]): PreviewTreeNode[] {
             id: node.id,
             title: node.title,
             description: node.description ?? undefined,
-            eyebrow: node.node_type === "section" ? "LEARNING TRACK" : node.node_type === "chapter" ? "SUBJECT" : undefined,
+            eyebrow: node.node_type === "section" ? "LEARNING TRACK" : node.node_type === "chapter" ? "CHAPTER" : node.node_type === "lesson" ? "LESSON" : undefined,
             branch: nodeBranch,
             children: buildChildren(node.id, nodeBranch, nextAncestors)
           };
@@ -120,7 +120,7 @@ function renderPreviewTree(
   );
 }
 
-const groups = ["chapter", "section"];
+const groups = ["chapter", "section", "lesson"];
 const labels: Record<string, string> = { chapter: "فصل", section: "LEARNING TRACK", video: "فصل / قسمت", lesson: "درس", task: "فعالیت", practice: "تمرین", reading: "مطالعه", project: "پروژه", milestone: "مرحله" };
 const fa = (n: number) => (Number.isFinite(n) ? Math.max(0, n) : 0).toLocaleString("fa-IR");
 

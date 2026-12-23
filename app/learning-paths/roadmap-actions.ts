@@ -32,8 +32,8 @@ export async function saveLearningRoadmap(formData: FormData): Promise<Result> {
   if (name.length < 2 || name.length > 120 || description.length > 1500) {
     return { error: "نام مسیر باید ۲ تا ۱۲۰ نویسه و توضیحات حداکثر ۱۵۰۰ نویسه باشد." };
   }
-  if (!Array.isArray(rawNodes) || rawNodes.length < 2 || rawNodes.length > 2000) {
-    return { error: "مسیر باید حداقل یک دوره و یک فصل داشته باشد." };
+  if (!Array.isArray(rawNodes) || rawNodes.length < 2 || rawNodes.length > 200) {
+    return { error: "هر مسیر اصلی حداکثر ۲۰۰ گره آموزشی می‌تواند داشته باشد تا برای هنرجو قابل استفاده باشد." };
   }
 
   const nodes: RoadmapNodeInput[] = [];

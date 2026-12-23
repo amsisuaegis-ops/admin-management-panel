@@ -4,6 +4,7 @@ import { useMemo, useState, useTransition, type FormEvent, type ReactNode } from
 import { useRouter } from "next/navigation";
 import { BookOpenCheck, Plus, Trash2, FolderTree, Archive, Send, ChevronDown, Target, Search, Layers3 } from "lucide-react";
 import { createLearningPath, updateLearningPathStatus } from "@/app/learning-paths/actions";
+import StudentLearning from "@/components/student-portal/student-learning";
 import styles from "./learning-paths-manager.module.css";
 
 type Student = { id: string; first_name: string; last_name: string; student_code: string; auth_user_id: string | null };
@@ -484,12 +485,28 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
           </div>
 
           <div className={styles.nodeBuilder}>
-            <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>درخت برنامه آموزشی</h2><p>برای هر فصل فعالیت بساز، دستورالعمل بده و روش پیگیری پیشرفت هنرجو را تعیین کن.</p></div></div><span className={styles.nodeCount}>{fa(nodes.length)} گره</span></div>
+            <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>درخت برنامه آموزشی</h2><p>دوره، فصل، درس و فعالیت را در همان ساختاری بساز که هنرجو مشاهده می‌کند.</p></div></div><span className={styles.nodeCount}>{fa(nodes.length)} گره</span></div>
             {nodes.length ? (
               <details open className={styles.nodeEditor}><summary>{pathTitle || "Course Roadmap"} <span>{fa(nodes.filter(node => node.node_type === "section" && node.parent_id === null).length)} مسیر · {fa(nodes.filter(node => node.node_type === "chapter").length)} فصل · {fa(nodes.filter(node => !groupTypes.includes(node.node_type)).length)} فعالیت</span></summary><div className={styles.nodeList}>{renderDraftNodes()}</div></details>
             ) : (
               <div className={styles.treeEmpty}><FolderTree size={20}/><strong>ساختار آماده نیست</strong><span>تعداد فصل‌ها را وارد و ساختار را به‌روزرسانی کنید.</span></div>
             )}
+            <section className={styles.studentPreview}>
+              <div><strong>پیش‌نمایش زنده پنل هنرجو</strong><span>این همان درختی است که پس از انتشار در صفحه اهداف و یادگیری نمایش داده می‌شود.</span></div>
+              <StudentLearning
+                readOnly
+                studentId={selectedStudentId || "preview"}
+                paths={[{
+                  id: editingPathId || "learning-hub-preview",
+                  title: pathTitle || "LEARNING HUB",
+                  description: pathDescription || null,
+                  category: pathCategory,
+                  starts_on: startsOn || null,
+                  ends_on: endsOn || null,
+                  learning_path_nodes: serializedNodes.map(node => ({ ...node, learning_path_progress: [] }))
+                }]}
+              />
+            </section>
           </div>
           <div className={styles.formFooter}><span>{editingPathId ? "ویرایش مسیر ذخیره‌شده؛ شناسه درس‌ها حفظ می‌شود تا پیشرفت هنرجو باقی بماند." : "پس از ذخیره، از کارت مسیر می‌توانی آن را منتشر کنی تا در پنل هنرجو نمایش داده شود."}</span><button className="button button-primary" type="submit" disabled={pending || !nodes.length}><Send size={15}/>{pending ? "در حال ذخیره..." : editingPathId ? "ذخیره تغییرات مسیر" : "ذخیره LEARNING HUB"}</button></div>
         </form>

@@ -70,7 +70,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 begin
   if new.module_key='orders' then
     if new.student_id is not null and not exists (
@@ -88,7 +88,8 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
+revoke all on function private.validate_admin_workspace_record_links() from public, anon, authenticated;
 
 create trigger admin_workspace_records_validate_links
 before insert or update of module_key,student_id,pricing_record_id

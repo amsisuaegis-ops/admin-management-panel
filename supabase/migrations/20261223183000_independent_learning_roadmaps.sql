@@ -106,6 +106,7 @@ begin
     v_parent_id := nullif(v_item->>'parent_id', '')::uuid;
     v_type := v_item->>'node_type';
     if v_node_id is null
+       or v_type is null
        or v_type not in ('course', 'chapter', 'lesson')
        or char_length(btrim(coalesce(v_item->>'title', ''))) not between 1 and 180
        or char_length(coalesce(v_item->>'description', '')) > 1500 then

@@ -21,18 +21,18 @@ create table public.admin_workspace_records (
     (module_key='banners' and status in ('draft','scheduled','published','paused','archived'))
   ),
   constraint admin_workspace_records_payload_by_module check (
-    (module_key <> 'pricing' or (
+    (module_key <> 'pricing' or coalesce((
       jsonb_typeof(payload->'amount_toman')='number' and
       (payload->>'amount_toman') ~ '^[0-9]+$' and
       (payload->>'amount_toman')::numeric <= 999999999999
-    )) and
-    (module_key <> 'orders' or (
+    ), false)) and
+    (module_key <> 'orders' or coalesce((
       nullif(btrim(payload->>'order_code'),'') is not null and
       nullif(btrim(payload->>'customer_name'),'') is not null and
       jsonb_typeof(payload->'amount_toman')='number' and
       (payload->>'amount_toman') ~ '^[0-9]+$' and
       (payload->>'amount_toman')::numeric <= 999999999999
-    )) and
+    ), false)) and
     (module_key <> 'modules' or coalesce(payload->>'module_key','') ~ '^[a-z][a-z0-9_]{1,63}$')
   ),
   constraint admin_workspace_records_date_range check (

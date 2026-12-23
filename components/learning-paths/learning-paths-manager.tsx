@@ -169,12 +169,28 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     setEditingPathId(path.id); setPathTitle(path.title); setSelectedStudentId(path.student_id);
     setPathDescription(path.description ?? ""); setPathCategory(path.category);
     setStartsOn(path.starts_on ?? ""); setEndsOn(path.ends_on ?? "");
-    const savedNodes = (path.learning_path_nodes ?? []).slice().sort((a, b) => a.position - b.position).map(node => ({
-      id: node.id, parent_id: node.parent_id, title: node.title, description: node.description ?? "",
-      node_type: node.node_type, completion_mode: node.completion_mode === "count" ? "count" as const : node.completion_mode === "checkbox" ? "checkbox" as const : null,
-      target_count: node.target_count == null ? "" : String(node.target_count), unit_label: node.unit_label ?? "",
-      estimated_minutes: node.estimated_minutes == null ? "" : String(node.estimated_minutes)
-    }));
+    const orderedNodes = (path.learning_path_nodes ?? []).slice().sort((a, b) => a.position - b.position);
+    const trackTitles = new Map(orderedNodes.filter(node => node.node_type === "section" && node.parent_id === null).map((node, index) => [
+      node.id, /^(?:learning\\s*track|زیرشاخه)(?:\\s*[۰-۹0-9]+)?$/i.test(node.title.trim())
+        ? index === 0 ? "Network+" : index === 1 ? "Linux" : `دوره آموزشی ${fa(index + 1)}`
+        : node.title
+    ]));
+    const chapterIndexes = new Map<string, number>();
+    const savedNodes = orderedNodes.map(node => {
+      let title = node.title;
+      if (node.node_type === "section" && trackTitles.has(node.id)) title = trackTitles.get(node.id)!;
+      if (node.node_type === "chapter" && /^(?:chapter|subtopic|زیرشاخه|فصل جدید)(?:\\s*[۰-۹0-9]+)?$/i.test(title.trim())) {
+        const index = (chapterIndexes.get(node.parent_id ?? "") ?? 0) + 1;
+        chapterIndexes.set(node.parent_id ?? "", index);
+        title = `فصل ${fa(index)}`;
+      }
+      return {
+        id: node.id, parent_id: node.parent_id, title, description: node.description ?? "",
+        node_type: node.node_type, completion_mode: node.completion_mode === "count" ? "count" as const : node.completion_mode === "checkbox" ? "checkbox" as const : null,
+        target_count: node.target_count == null ? "" : String(node.target_count), unit_label: node.unit_label ?? "",
+        estimated_minutes: node.estimated_minutes == null ? "" : String(node.estimated_minutes)
+      };
+    });
     setNodes(savedNodes);
     const roots = savedNodes.filter(node => node.node_type === "section" && node.parent_id === null);
     setNetworkCount(String(savedNodes.filter(node => node.parent_id === roots[0]?.id && node.node_type === "chapter").length || 1));
@@ -450,7 +466,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
               </label>
               <label>دسته‌بندی
                 <select name="category" value={pathCategory} onChange={e => setPathCategory(e.target.value)}>
-                  <option value="academic">آموزشی</option><option value="professional">شغلی</option><option value="skill">مهارتی</option><option value="personal">شخصی</option>
+                  <option value="academic">آموزشی</option><option value="professional">شغلی</option><option value="skill">مهارتی</option><option value="personal">شخصی</option><option value="language">زبان</option><option value="other">عمومی</option>
                 </select>
               </label>
               <label>تاریخ شروع<input type="date" name="starts_on" value={startsOn} onChange={e => setStartsOn(e.target.value)}/></label>

@@ -506,7 +506,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
                     </div>
                     <NumericStepper
                       label="تعداد فصل"
-                      value={chapterCounts[track.id] ?? String(count)}
+                      value={chapterCounts[track.id] ?? String(nodes.filter(node => node.parent_id === track.id && node.node_type === "chapter").length)}
                       min={0}
                       max={99}
                       placeholder="۰"

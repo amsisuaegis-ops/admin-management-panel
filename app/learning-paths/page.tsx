@@ -35,6 +35,7 @@ export default async function LearningPathsPage() {
       <LearningPathsManager
         students={(studentsResult.data ?? []) as never[]}
         paths={(pathsResult.data ?? []) as never[]}
+        roadmaps={(roadmapsResult.data ?? []) as never[]}
         loadError={studentsResult.error || pathsResult.error ? "دریافت اطلاعات برنامه‌های هنرجویان کامل نشد. دسترسی دیتابیس و Migration مسیر یادگیری را بررسی کنید." : null}
       />
     </AdminShell>

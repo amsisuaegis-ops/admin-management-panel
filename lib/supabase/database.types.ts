@@ -614,6 +614,51 @@ export type Database = {
         Relationships: []
       }
     }
+      finance_transactions: {
+        Row: {
+          id: string
+          transaction_type: string
+          title: string
+          category: string
+          amount_toman: number
+          transaction_date: string
+          payment_method: string
+          reference_number: string | null
+          description: string | null
+          created_by: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          transaction_type: string
+          title: string
+          category: string
+          amount_toman: number
+          transaction_date?: string
+          payment_method?: string
+          reference_number?: string | null
+          description?: string | null
+          created_by: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          transaction_type?: string
+          title?: string
+          category?: string
+          amount_toman?: number
+          transaction_date?: string
+          payment_method?: string
+          reference_number?: string | null
+          description?: string | null
+          created_by?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     Views: {
       [_ in never]: never
     }

@@ -62,7 +62,7 @@ export async function createLearningPath(formData: FormData): Promise<Result> {
       const parent = normalized.find(item => item.id === node.parent_id);
       if (!parent || !["chapter", "section", "lesson"].includes(parent.node_type)) return { error: "هر فعالیت باید زیرمجموعه یک فصل یا بخش باشد." };
     }
-    if (!["chapter", "section"].includes(node.node_type)) {
+    if (!["chapter", "section", "lesson"].includes(node.node_type)) {
       if (node.completion_mode === "count") {
         if (!Number.isInteger(node.target_count) || (node.target_count ?? 0) < 1 || (node.target_count ?? 0) > 10000) return { error: "تعداد هدف باید بین ۱ تا ۱۰٬۰۰۰ باشد." };
         if (!node.unit_label || node.unit_label.length > 40) return { error: "واحد شمارش را مشخص کنید؛ مثلاً ویدئو یا تمرین." };
@@ -86,10 +86,6 @@ export async function createLearningPath(formData: FormData): Promise<Result> {
     p_ends_on: endsOn || null, p_nodes: normalized
   };
   const { error } = await db.rpc(rpcName, rpcArgs);
-    p_student_id: studentId, p_title: title, p_description: description || null,
-    p_category: category, p_status: status, p_starts_on: startsOn || null,
-    p_ends_on: endsOn || null, p_nodes: normalized
-  });
   if (error) {
     const message = error.message;
     if (message.includes("student_not_ready")) return { error: "برای انتشار هدف، هنرجو باید حساب فعال داشته باشد." };

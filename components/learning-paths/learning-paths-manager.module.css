@@ -836,3 +836,207 @@
  .formFooter{margin-top:7px;padding-top:7px}
  .pathCard{padding:9px}
 }
+
+
+/* Professional card surfaces for the learning-path workspace */
+.courseChapterSetup,
+.nodeEditor,
+.studentPreview,
+.pathCard{
+  border:1px solid color-mix(in srgb,var(--border) 76%,#8b5cf6 24%);
+  border-radius:13px;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--card) 96%,#8b5cf6 4%),var(--card) 72%);
+  box-shadow:0 8px 24px rgba(0,0,0,.055),inset 0 1px 0 rgba(255,255,255,.035);
+}
+.courseChapterSetup{
+  position:relative;
+  overflow:hidden;
+  padding:12px;
+}
+.courseChapterSetup:before,
+.nodeEditor:before,
+.studentPreview:before{
+  content:"";
+  display:block;
+  position:absolute;
+  inset:0 auto 0 0;
+  width:3px;
+  background:linear-gradient(180deg,#a78bfa,#6366f1 55%,transparent);
+  opacity:.75;
+  pointer-events:none;
+}
+.courseChapterHeader{
+  position:relative;
+  padding:0 2px 8px;
+  border-bottom:1px solid color-mix(in srgb,var(--border) 75%,transparent);
+}
+.courseChapterHeader strong{font-size:12px;letter-spacing:-.01em}
+.courseChapterList{padding-top:2px;gap:9px}
+.courseChapterRow{
+  position:relative;
+  min-width:0;
+  padding:10px;
+  border:1px solid color-mix(in srgb,var(--border) 78%,#8b5cf6 22%);
+  border-radius:10px;
+  background:color-mix(in srgb,var(--surface) 72%,var(--card));
+  box-shadow:0 3px 10px rgba(0,0,0,.035);
+  transition:border-color .16s ease,background .16s ease,box-shadow .16s ease;
+}
+.courseChapterRow:hover{
+  border-color:color-mix(in srgb,#9b7bff 52%,var(--border));
+  background:color-mix(in srgb,var(--surface) 52%,var(--card));
+  box-shadow:0 5px 15px rgba(99,102,241,.08);
+}
+.courseChapterIdentity strong{font-size:11px;font-weight:750}
+.courseChapterRow .numeric-wheel-trigger{
+  border:1px solid color-mix(in srgb,#9b7bff 32%,var(--border));
+  background:var(--card);
+}
+.courseChapterRow .applyChapterButton{
+  border-color:color-mix(in srgb,#8b5cf6 35%,var(--border));
+  background:color-mix(in srgb,#8b5cf6 10%,var(--surface));
+  font-weight:700;
+}
+.nodeEditor{
+  position:relative;
+  overflow:hidden;
+  margin-top:10px;
+  padding:0 12px;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--surface) 82%,#8b5cf6 18%),var(--card) 70%);
+}
+.nodeEditor>summary{
+  min-height:40px;
+  font-size:11px;
+  font-weight:750;
+}
+.nodeEditor>summary span{
+  border:1px solid var(--border);
+  background:var(--surface);
+  color:var(--muted-foreground);
+}
+.nodeEditor .nodeList{padding:3px 0 9px}
+.nodeRow{
+  position:relative;
+  border:1px solid var(--border);
+  border-inline-start:3px solid color-mix(in srgb,#8b5cf6 62%,var(--border));
+  border-radius:10px;
+  background:var(--card);
+  box-shadow:0 3px 10px rgba(0,0,0,.035);
+}
+.nodeRow[data-node-kind="track"]{
+  border-inline-start-color:#8b5cf6;
+  background:linear-gradient(100deg,color-mix(in srgb,#8b5cf6 7%,var(--card)),var(--card) 46%);
+}
+.nodeRow[data-node-kind="chapter"]{
+  border-inline-start-color:#647de8;
+  background:linear-gradient(100deg,color-mix(in srgb,#647de8 6%,var(--card)),var(--card) 46%);
+}
+.nodeRow[data-node-kind="activity"]{
+  border-inline-start-color:color-mix(in srgb,#14b8a6 62%,var(--border));
+}
+.nodeIndex{
+  border:1px solid var(--border);
+  background:var(--surface);
+  color:var(--muted-foreground);
+}
+.nodeType{
+  color:var(--muted-foreground);
+  font-weight:750;
+}
+.nodeTitleLine>input{
+  border:1px solid var(--border);
+  border-radius:7px;
+  background:var(--surface);
+}
+.nodeTitleLine>input:focus{
+  border-color:#9b7bff;
+  box-shadow:0 0 0 2px rgba(155,123,255,.12);
+}
+.studentPreview{
+  position:relative;
+  overflow:hidden;
+  padding:0 12px;
+  border-top:1px solid color-mix(in srgb,var(--border) 76%,#8b5cf6 24%);
+  background:linear-gradient(145deg,color-mix(in srgb,var(--surface) 86%,#8b5cf6 14%),var(--card) 72%);
+}
+.studentPreview>summary{
+  min-height:38px;
+  font-weight:750;
+}
+.studentPreview[open]{padding-bottom:10px}
+.studentPreview> :not(summary){position:relative}
+.pathGrid{align-items:stretch}
+.pathCard{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  overflow:hidden;
+  padding:13px;
+  border:1px solid color-mix(in srgb,var(--border) 80%,#8b5cf6 20%);
+  border-radius:12px;
+  background:linear-gradient(155deg,color-mix(in srgb,var(--card) 94%,#8b5cf6 6%),var(--card) 62%);
+  box-shadow:0 7px 20px rgba(0,0,0,.055),inset 0 1px 0 rgba(255,255,255,.035);
+  transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease;
+}
+.pathCard:before{
+  content:"";
+  position:absolute;
+  inset:0 0 auto;
+  height:2px;
+  background:linear-gradient(90deg,#8b5cf6 0%,#647de8 48%,color-mix(in srgb,#14b8a6 70%,transparent) 100%);
+  opacity:.8;
+}
+.pathCard:hover{
+  border-color:color-mix(in srgb,#9b7bff 48%,var(--border));
+  box-shadow:0 10px 26px rgba(99,102,241,.1);
+  transform:translateY(-2px);
+}
+.pathTop{align-items:center}
+.pathCard h3{font-size:14px;font-weight:800;letter-spacing:-.015em}
+.studentName{color:var(--muted-foreground);line-height:1.7}
+.pathStats{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:5px;
+}
+.pathStats>span{
+  display:grid;
+  justify-items:center;
+  gap:2px;
+  min-width:0;
+  padding:6px 3px;
+  border:1px solid var(--border);
+  border-radius:7px;
+  background:var(--surface);
+  color:var(--muted-foreground);
+  font-size:9px;
+  text-align:center;
+}
+.progressMeta{margin-top:auto;padding-top:10px}
+.progressTrack{
+  overflow:hidden;
+  border-radius:99px;
+  background:color-mix(in srgb,var(--muted) 24%,var(--surface));
+}
+.progressTrack i{border-radius:inherit}
+.pathDetails{
+  border:1px solid var(--border);
+  border-radius:8px;
+  background:color-mix(in srgb,var(--surface) 68%,var(--card));
+  padding-inline:8px;
+}
+.pathDetails[open]{padding-bottom:7px}
+.pathActions{margin-top:9px}
+@media(max-width:650px){
+  .courseChapterSetup,.nodeEditor,.studentPreview{border-radius:10px}
+  .courseChapterRow{border-radius:9px}
+  .pathGrid{gap:9px}
+  .pathCard{padding:12px;border-radius:10px}
+  .pathCard h3{font-size:13px}
+  .pathStats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pathStats>span{display:block;padding:5px 3px}
+}
+@media(prefers-reduced-motion:reduce){
+  .courseChapterRow,.pathCard{transition:none}
+}

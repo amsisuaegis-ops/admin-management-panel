@@ -493,11 +493,27 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
             </div>
           </details>
 
+          <div className={styles.builderStats} aria-label="خلاصه ساختار برنامه">
+            <div><span>دوره‌ها</span><strong>{fa(nodes.filter(node => node.node_type === "section" && node.parent_id === null).length)}</strong></div>
+            <div><span>فصل‌ها</span><strong>{fa(nodes.filter(node => node.node_type === "chapter").length)}</strong></div>
+            <div><span>درس‌ها</span><strong>{fa(nodes.filter(node => node.node_type === "lesson").length)}</strong></div>
+            <div><span>فعالیت‌ها</span><strong>{fa(nodes.filter(node => !groupTypes.includes(node.node_type)).length)}</strong></div>
+          </div>
           <div className={styles.nodeBuilder}>
-            <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>ساختار دوره و محتوا</h2><p>عنوان اصلی، دوره‌ها و تعداد فصل‌ها را یک‌جا تعیین کن.</p></div></div><span className={styles.nodeCount}>{fa(nodes.length)} گره</span></div>
+            <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>۰۳ / ساختار آموزشی</h2><p>دوره‌ها، فصل‌ها، درس‌ها و فعالیت‌ها را در یک درخت سلسله‌مراتبی تنظیم کن.</p></div></div><span className={styles.nodeCount}>{fa(nodes.length)} گره</span></div>
+            {!editingPathId && <div className={styles.quickSetup}>
+              <label className={styles.quickSetupField}>افزودن دوره جدید به ساختار
+                <div className={styles.courseEntry}>
+                  <input value={courseInput} onChange={e => setCourseInput(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); addCourseFromInput(); } }} placeholder="مثلاً CCNA، Python، Network+..." maxLength={100} aria-label="نام دوره جدید"/>
+                  <button type="button" className={styles.addCourseButton} onClick={addCourseFromInput} disabled={!courseInput.trim()}><Plus size={14}/> افزودن</button>
+                </div>
+                <small>هر دوره پس از افزودن با صفر فصل ساخته می‌شود؛ سپس تعداد فصل آن را در مرحله بعد تعیین کن.</small>
+              </label>
+
+            </div>}
             {!editingPathId && <div className={styles.courseChapterSetup}>
               <div className={styles.courseChapterHeader}>
-                <div><strong>تعداد فصل هر دوره</strong><span>برای هر دوره مستقل تنظیم کن؛ مقدار اولیه صفر است.</span></div>
+                <div><strong>۰۲ / تعداد فصل هر دوره</strong><span>برای هر دوره جداگانه تعداد فصل را انتخاب و اعمال کن.</span></div>
                 <span className={styles.courseChapterLimit}>۰ تا ۹۹ فصل</span>
               </div>
               <div className={styles.courseChapterList}>
@@ -518,16 +534,6 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
                   </div>;
                 })}
               </div>
-            </div>}
-            {!editingPathId && <div className={styles.quickSetup}>
-              <label className={styles.quickSetupField}>افزودن دوره جدید به ساختار
-                <div className={styles.courseEntry}>
-                  <input value={courseInput} onChange={e => setCourseInput(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); addCourseFromInput(); } }} placeholder="مثلاً CCNA، Python، Network+..." maxLength={100} aria-label="نام دوره جدید"/>
-                  <button type="button" className={styles.addCourseButton} onClick={addCourseFromInput} disabled={!courseInput.trim()}><Plus size={14}/> افزودن</button>
-                </div>
-                <small>نام دوره را وارد کن؛ دوره فوراً با صفر فصل به درخت اضافه می‌شود. تعداد فصل هر دوره را جداگانه در بخش بالا تعیین کن.</small>
-              </label>
-
             </div>}
             {nodes.length ? (
               <details open className={styles.nodeEditor}><summary>{pathTitle || "Course Roadmap"} <span>{fa(nodes.filter(node => node.node_type === "section" && node.parent_id === null).length)} مسیر · {fa(nodes.filter(node => node.node_type === "chapter").length)} فصل · {fa(nodes.filter(node => !groupTypes.includes(node.node_type)).length)} فعالیت</span></summary><div className={styles.nodeList}>{renderDraftNodes()}</div></details>
@@ -563,15 +569,25 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       </div>
       <div className={styles.pathGrid}>
         {filteredPaths.map(path => {
-          const progress = pathProgress(path.learning_path_nodes ?? [], path.student_id);
+          const pathNodes = path.learning_path_nodes ?? [];
+          const progress = pathProgress(pathNodes, path.student_id);
+          const pathCounts = {
+            courses: pathNodes.filter(node => node.node_type === "section" && node.parent_id === null).length,
+            chapters: pathNodes.filter(node => node.node_type === "chapter").length,
+            lessons: pathNodes.filter(node => node.node_type === "lesson").length,
+            activities: pathNodes.filter(node => !groupTypes.includes(node.node_type)).length
+          };
           return <article className={`panel ${styles.pathCard}`} key={path.id}>
             <div className={styles.pathTop}><span className={`${styles.status} ${path.status === "published" ? styles.published : path.status === "archived" ? styles.archived : styles.draft}`}>{path.status === "published" ? "منتشرشده" : path.status === "archived" ? "بایگانی‌شده" : "پیش‌نویس"}</span><span className={styles.category}>{({academic:"درسی",language:"زبان",skill:"مهارتی",professional:"شغلی",personal:"شخصی",other:"عمومی"} as Record<string,string>)[path.category] ?? "عمومی"}</span></div>
             <h3>{path.title}</h3>
             <p className={styles.studentName}>{path.students ? `${path.students.first_name} ${path.students.last_name} · ${path.students.student_code}` : "هنرجو"}</p>
+            <div className={styles.pathStats} aria-label="آمار ساختار مسیر">
+              <span>{fa(pathCounts.courses)} دوره</span><span>{fa(pathCounts.chapters)} فصل</span><span>{fa(pathCounts.lessons)} درس</span><span>{fa(pathCounts.activities)} فعالیت</span>
+            </div>
             <div className={styles.progressMeta}><span>پیشرفت ثبت‌شده</span><strong>{fa(progress.percent)}٪</strong></div>
             <div className={styles.progressTrack}><i style={{width:`${progress.percent}%`}}/></div>
             <div className={styles.progressFoot}>{fa(progress.done)} از {fa(progress.total)} واحد پیشرفت</div>
-            <details className={styles.pathDetails}><summary>نمایش ساختار درختی <ChevronDown size={14}/></summary><div className={styles.existingTree}>{renderExistingNodes(path.learning_path_nodes ?? [])}</div></details>
+            <details className={styles.pathDetails}><summary>نمایش ساختار درختی <ChevronDown size={14}/></summary><div className={styles.existingTree}>{renderExistingNodes(pathNodes)}</div></details>
             <div className={styles.pathActions}>{path.status !== "archived" && <button type="button" className="button button-light" disabled={pending} onClick={()=>openExistingPath(path)}>ویرایش ساختار</button>}{path.status === "draft" && <button type="button" className="button button-primary" disabled={pending} onClick={()=>changeStatus(path.id,"published")}><Send size={14}/> انتشار</button>}{path.status !== "archived" && <button type="button" className="button button-light" disabled={pending} onClick={()=>changeStatus(path.id,"archived")}><Archive size={14}/> بایگانی</button>}</div>
           </article>;
         })}

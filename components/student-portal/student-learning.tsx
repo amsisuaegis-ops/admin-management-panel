@@ -87,6 +87,7 @@ function renderPreviewTree(
                 <span className={styles.previewNodeInfo}>
                   <span className={styles.previewNodeEyebrow}>{node.eyebrow}</span>
                   <span className={isRoot ? styles.previewRootLabel : styles.previewChildLabel}>{node.title}</span>
+                  {node.description ? <span className={styles.previewNodeDescription}>{node.description}</span> : null}
                 </span>
                 <span className={styles.previewNodeCount}>{isRoot ? `${fa(node.children?.length ?? 0)} مسیر` : `${fa(node.children?.length ?? 0)} زیرشاخه`}</span>
                 <ChevronDown size={16} className={styles.previewChevron} aria-hidden="true" />
@@ -240,6 +241,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
                 <span className={styles.groupCount}>{fa(finished)} / {fa(leafNodes.length)}</span>
                 <ChevronDown size={15} className={styles.chevron} />
               </button>
+              {node.description ? <p className={styles.groupDescription}>{node.description}</p> : null}
               {expanded && <div className={styles.children} data-multiple={childCount > 1 ? "true" : "false"}>{renderNode(path, node.id, depth + 1, nextAncestors)}</div>}
             </div>
           </div>

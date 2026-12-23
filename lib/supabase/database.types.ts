@@ -613,7 +613,7 @@ export type Database = {
         }
         Relationships: []
       }
-    }
+
       finance_transactions: {
         Row: {
           id: string
@@ -659,6 +659,7 @@ export type Database = {
         }
         Relationships: []
       }
+    }
     Views: {
       [_ in never]: never
     }

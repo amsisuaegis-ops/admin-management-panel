@@ -232,6 +232,13 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
 
   function removeNode(id: string) {
     const target = nodes.find(node => node.id === id);
+    if (target?.node_type === "chapter" && target.parent_id) {
+      const chapterCount = nodes.filter(node => node.parent_id === target.parent_id && node.node_type === "chapter").length;
+      if (chapterCount <= 1) {
+        setError("هر مسیر آموزشی باید حداقل یک فصل داشته باشد.");
+        return;
+      }
+    }
     const removed = new Set([id]);
     let changed = true;
     while (changed) {
@@ -242,11 +249,6 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     }
     setNodes(current => current.filter(node => !removed.has(node.id)));
     if (target?.node_type === "chapter" && target.parent_id) {
-      const chapterCount = nodes.filter(node => node.parent_id === target.parent_id && node.node_type === "chapter").length;
-      if (chapterCount <= 1) {
-        setError("هر مسیر آموزشی باید حداقل یک فصل داشته باشد.");
-        return;
-      }
       const tracks = nodes.filter(node => node.node_type === "section" && node.parent_id === null);
       const remaining = Math.max(0, nodes.filter(node => node.parent_id === target.parent_id && node.node_type === "chapter").length - 1);
       if (tracks[0]?.id === target.parent_id) setNetworkCount(String(remaining));

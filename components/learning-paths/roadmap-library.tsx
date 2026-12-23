@@ -272,7 +272,23 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
           const chaptersCount = items.filter(node => node.node_type === "chapter").length;
           const lessonsCount = items.filter(node => node.node_type === "lesson").length;
           return (
-            <article className={styles.card} key={roadmap.id}>
+            <article
+              className={styles.card}
+              key={roadmap.id}
+              role="group"
+              tabIndex={roadmap.status === "active" ? 0 : -1}
+              aria-label={`مسیر اصلی ${roadmap.name}؛ برای ویرایش روی کارت کلیک کن`}
+              onClick={event => {
+                const target = event.target as HTMLElement;
+                if (target.closest("button, a, input, select, textarea, summary, details")) return;
+                if (roadmap.status === "active") editRoadmap(roadmap);
+              }}
+              onKeyDown={event => {
+                if (event.target !== event.currentTarget || (event.key !== "Enter" && event.key !== " ")) return;
+                event.preventDefault();
+                if (roadmap.status === "active") editRoadmap(roadmap);
+              }}
+            >
               <div className={styles.cardTop}><span className={roadmap.status === "active" ? styles.active : styles.archived}>{roadmap.status === "active" ? "فعال" : "بایگانی‌شده"}</span><span>{new Date(roadmap.created_at).toLocaleDateString("fa-IR")}</span></div>
               <h3>{roadmap.name}</h3>
               {roadmap.description && <p>{roadmap.description}</p>}

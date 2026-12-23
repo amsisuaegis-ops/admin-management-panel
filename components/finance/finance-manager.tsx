@@ -19,8 +19,10 @@ const paymentLabels: Record<PaymentMethod, string> = {
 const money = (amount: number) => new Intl.NumberFormat("fa-IR").format(amount);
 const dateLabel = (value: string) => new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium" }).format(new Date(`${value}T12:00:00`));
 
-export default function FinanceManager({ initialTransactions, canCreate, canUpdate, canDelete, loadError, today }: {
+export default function FinanceManager({ initialTransactions, summary, summaryError, canCreate, canUpdate, canDelete, loadError, today }: {
   initialTransactions: Transaction[];
+  summary: { income_toman: number; expense_toman: number; transaction_count: number } | null;
+  summaryError: string | null;
   canCreate: boolean;
   canUpdate: boolean;
   canDelete: boolean;
@@ -36,11 +38,7 @@ export default function FinanceManager({ initialTransactions, canCreate, canUpda
   const [successMessage, setSuccessMessage] = useState("");
   const [isPending, startTransition] = useTransition();
 
-  const totals = useMemo(() => transactions.reduce((result, item) => {
-    if (item.transaction_type === "income") result.income += item.amount_toman;
-    else result.expense += item.amount_toman;
-    return result;
-  }, { income: 0, expense: 0 }), [transactions]);
+  const totals = summary ? { income: summary.income_toman, expense: summary.expense_toman } : null;
 
   const filtered = useMemo(() => transactions.filter((item) => {
     const matchesType = filter === "all" || item.transaction_type === filter;
@@ -103,7 +101,9 @@ export default function FinanceManager({ initialTransactions, canCreate, canUpda
         {canCreate && <button type="button" className="button button-primary finance-add-button" onClick={openCreate}><Plus size={16}/> ثبت تراکنش</button>}
       </section>
 
-      {loadError && <section className="finance-alert" role="alert">{loadError}</section>}\n      {summaryError && <section className="finance-alert" role="alert">{summaryError}</section>}
+      {loadError && <section className="finance-alert" role="alert">{loadError}</section>}
+      {summaryError && <section className="finance-alert" role="alert">{summaryError}</section>}
+      {summaryError && <section className="finance-alert" role="alert">{summaryError}</section>}
       {errorMessage && !modalOpen && <section className="finance-alert" role="alert">{errorMessage}<button type="button" onClick={() => setErrorMessage("")} aria-label="بستن پیام"><X size={14}/></button></section>}
       {successMessage && !modalOpen && <section className="finance-success" role="status">{successMessage}</section>}
 

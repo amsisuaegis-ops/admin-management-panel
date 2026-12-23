@@ -62,10 +62,10 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
   const [editingPathId, setEditingPathId] = useState<string | null>(null);
   const [selectedCourses, setSelectedCourses] = useState<string[]>(["Network+", "Linux"]);
   const [courseInput, setCourseInput] = useState("");
-  const [chaptersPerCourse, setChaptersPerCourse] = useState("16");
+  const [chaptersPerCourse, setChaptersPerCourse] = useState("0");
 
   function createStandardStructure(courseNames = selectedCourses, chapterTotal = Number(chaptersPerCourse)) {
-    const safeTotal = Math.max(1, Math.min(99, Number.isFinite(chapterTotal) ? chapterTotal : 1));
+    const safeTotal = Math.max(0, Math.min(99, Number.isFinite(chapterTotal) ? chapterTotal : 0));
     const next: NodeDraft[] = [];
     for (const courseName of courseNames) {
       const course = emptyNode("section");
@@ -91,8 +91,8 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       return;
     }
     const chapterTotal = Number(chaptersPerCourse);
-    if (!Number.isInteger(chapterTotal) || chapterTotal < 1 || chapterTotal > 99) {
-      setError("تعداد فصل باید عددی بین ۱ تا ۹۹ باشد.");
+    if (!Number.isInteger(chapterTotal) || chapterTotal < 0 || chapterTotal > 99) {
+      setError("تعداد فصل باید عددی بین ۰ تا ۹۹ باشد.");
       return;
     }
     const currentTrackCount = nodes.filter(node => node.node_type === "section" && node.parent_id === null).length;
@@ -176,7 +176,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     setSelectedStudentId("");
     setSelectedCourses(["Network+", "Linux"]);
     setCourseInput("");
-    setChaptersPerCourse("16");
+    setChaptersPerCourse("0");
     createStandardStructure(["Network+", "Linux"], 16);
     setShowBuilder(true);
   }
@@ -442,10 +442,10 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
                 <small>نام دوره را بنویس و Enter بزن؛ همان لحظه همراه فصل‌ها به درخت اضافه می‌شود.</small>
               </label>
               <label className={styles.quickSetupField}>تعداد فصل برای هر دوره
-                <input type="number" min="1" max="99" inputMode="numeric" value={chaptersPerCourse} onChange={e => setChaptersPerCourse(e.target.value)} />
+                <input type="number" min="0" max="99" inputMode="numeric" value={chaptersPerCourse} onChange={e => setChaptersPerCourse(e.target.value)} />
                 <small>برای هر دوره انتخاب‌شده، همین تعداد فصل ساخته می‌شود.</small>
               </label>
-              <button type="button" className={`button button-primary ${styles.generateStructure}`} disabled={!selectedCourses.length || !Number.isInteger(Number(chaptersPerCourse)) || Number(chaptersPerCourse) < 1 || Number(chaptersPerCourse) > 99} onClick={() => createStandardStructure()}>
+              <button type="button" className={`button button-primary ${styles.generateStructure}`} disabled={!selectedCourses.length || !Number.isInteger(Number(chaptersPerCourse)) || Number(chaptersPerCourse) < 0 || Number(chaptersPerCourse) > 99} onClick={() => createStandardStructure()}>
                 <FolderTree size={15}/> ساخت ساختار دوره‌ها
               </button>
             </div>}

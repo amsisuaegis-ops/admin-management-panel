@@ -2890,3 +2890,17 @@ body[data-theme="dark"] .finance-metric{background:linear-gradient(145deg,rgba(1
 @media(max-width:760px){.finance-content{padding-top:20px}.finance-metrics{grid-template-columns:1fr;gap:9px}.finance-metric{padding:14px 15px}.finance-metric>strong{margin-top:9px;font-size:22px}.finance-toolbar{align-items:stretch;flex-direction:column}.finance-search{width:100%}.finance-filters{width:100%}.finance-filters button{flex:1}.finance-ledger{padding:14px 12px}.finance-ledger-heading{align-items:center}.finance-modal-backdrop{place-items:start center;padding:max(9px,env(safe-area-inset-top)) 9px max(9px,env(safe-area-inset-bottom))}.finance-modal{max-height:calc(100dvh - 18px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:15px;border-radius:14px}}
 @media(max-width:420px){.finance-form-grid{grid-template-columns:1fr}.finance-form-full{grid-column:auto}.finance-welcome{align-items:flex-start;gap:12px;flex-direction:column}.finance-add-button{width:100%;justify-content:center}}
 @media(prefers-reduced-motion:reduce){.finance-metric,.finance-row-actions button{transition:none}}
+
+
+/* Reports and settings: consistent premium cards and keyboard-visible selection. */
+.reports-content .report-metric{position:relative;overflow:hidden;transition:border-color .2s,box-shadow .2s,transform .2s}
+.reports-content .report-metric:hover{transform:translateY(-2px);border-color:rgba(146,114,255,.42);box-shadow:0 10px 26px rgba(72,52,140,.09),0 0 18px rgba(146,114,255,.06)}
+body[data-theme="dark"] .reports-content .report-metric{background:linear-gradient(145deg,rgba(20,29,43,.98),rgba(13,20,31,.98));border-color:#2b3a4e}
+body[data-theme="dark"] .reports-content .report-metric:hover{border-color:rgba(146,114,255,.48);box-shadow:0 12px 30px rgba(0,0,0,.25),0 0 22px rgba(146,114,255,.09)}
+.settings-theme-option{display:flex;align-items:center;gap:12px;text-align:right;padding:16px;min-height:82px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);transition:border-color .18s,background .18s,box-shadow .18s}
+.settings-theme-option:hover{border-color:rgba(146,114,255,.55);box-shadow:0 0 18px rgba(146,114,255,.08)}
+.settings-theme-option.is-selected{border-color:var(--purple);background:var(--purple-soft);box-shadow:0 0 0 1px color-mix(in srgb,var(--purple) 20%,transparent),0 0 18px rgba(146,114,255,.08)}
+.settings-theme-option:focus-visible{outline:2px solid var(--purple);outline-offset:3px}
+body[data-theme="dark"] .settings-theme-option{background:linear-gradient(145deg,#152132,#101a28);border-color:#34445a}
+body[data-theme="dark"] .settings-theme-option.is-selected{background:linear-gradient(145deg,rgba(146,114,255,.18),rgba(69,230,163,.045));border-color:#a78bfa;box-shadow:0 0 18px rgba(146,114,255,.13)}
+@media(prefers-reduced-motion:reduce){.reports-content .report-metric,.settings-theme-option{transition:none}.reports-content .report-metric:hover{transform:none}}

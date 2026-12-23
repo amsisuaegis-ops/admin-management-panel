@@ -791,3 +791,48 @@
 @media(prefers-reduced-motion:reduce){
   .pathCard,.createPathButton,.nodeRow{transition:none}
 }
+
+
+/* Focused hierarchy: remove empty vertical bands and keep controls on one line. */
+.builder{padding:12px;margin-bottom:14px}
+.builder>.sectionHeading{margin-bottom:8px}
+.sectionHeading{min-height:0}
+.sectionHeading>div{gap:7px}
+.sectionIcon{width:26px;height:26px}
+.basicFields{gap:8px;margin-bottom:7px}
+.nodeBuilder{margin-top:8px;padding-top:8px}
+.nodeBuilder>.sectionHeading{margin-bottom:7px}
+.quickSetup{padding:8px 10px;margin-bottom:7px}
+.quickSetupField{gap:5px}
+.courseEntry{gap:6px}
+.courseChapterSetup{padding:8px;margin-bottom:8px;gap:7px}
+.courseChapterHeader{min-height:0}
+.courseChapterHeader>div{gap:0}
+.courseChapterList{gap:6px}
+.courseChapterRow{padding:7px;gap:7px}
+.courseChapterRow .numeric-stepper-field{gap:2px}
+.courseChapterRow .numeric-wheel-trigger{height:33px;min-height:33px}
+.courseChapterRow .applyChapterButton{min-height:33px;padding-inline:8px}
+.nodeEditor{margin-top:7px;padding-inline:8px}
+.nodeEditor>summary{min-height:32px}
+.nodeEditor[open]{padding-bottom:7px}
+.nodeEditor .nodeList{margin-top:5px}
+.studentPreview{margin-top:7px;padding-top:6px}
+.studentPreview>summary{min-height:28px}
+.formFooter{justify-content:flex-end;margin-top:8px;padding-top:8px}
+.formFooter .button{min-height:34px}
+.listHeading{margin-bottom:7px}
+.libraryToolbar{margin-bottom:7px}
+.pathCard{padding:10px}
+.pathCard h3{margin-top:6px}
+.studentName{margin-bottom:6px}
+.pathStats{margin-bottom:6px}
+.pathDetails{margin-top:6px;padding-top:5px}
+.pathActions{margin-top:6px;padding-top:6px}
+@media(max-width:650px){
+ .builder{padding:9px;margin-bottom:10px}
+ .courseChapterRow{gap:6px;padding:7px}
+ .nodeBuilder{margin-top:7px;padding-top:7px}
+ .formFooter{margin-top:7px;padding-top:7px}
+ .pathCard{padding:9px}
+}

@@ -452,7 +452,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       {loadError && <div className="student-alert student-alert-error" role="alert">{loadError}</div>}
 
       {showBuilder && <section className={`panel ${styles.builder}`}>
-        <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><Target size={17}/></span><div><h2>{editingPathId ? "ویرایش برنامه آموزشی" : "برنامه آموزشی جدید"}</h2><p>دوره‌ها، فصل‌ها، درس‌ها و فعالیت‌ها را از یک ساختار واحد مدیریت کن.</p></div></div></div>
+        <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><Target size={17}/></span><div><h2>{editingPathId ? "ویرایش برنامه" : "برنامه جدید"}</h2></div></div></div>
         <form onSubmit={submit}>
           <div className={`${styles.formGrid} ${styles.basicFields}`}>
             <label>هنرجو
@@ -483,58 +483,47 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
             </div>
           </details>
 
-          <div className={styles.builderStats} aria-label="خلاصه ساختار برنامه">
-            <div><span>دوره‌ها</span><strong>{fa(nodes.filter(node => node.node_type === "section" && node.parent_id === null).length)}</strong></div>
-            <div><span>فصل‌ها</span><strong>{fa(nodes.filter(node => node.node_type === "chapter").length)}</strong></div>
-            <div><span>درس‌ها</span><strong>{fa(nodes.filter(node => node.node_type === "lesson").length)}</strong></div>
-            <div><span>فعالیت‌ها</span><strong>{fa(nodes.filter(node => !groupTypes.includes(node.node_type)).length)}</strong></div>
-          </div>
           <div className={styles.nodeBuilder}>
-            <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>ساختار آموزشی</h2><p>ابتدا دوره‌ها را تعریف کن، سپس تعداد فصل‌ها را تنظیم و درخت آموزشی را تکمیل کن.</p></div></div><span className={styles.nodeCount}>{fa(nodes.length)} گره</span></div>
+            <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>ساختار آموزشی</h2></div></div></div>
             {!editingPathId && <div className={styles.quickSetup}>
-              <label className={styles.quickSetupField}>۰۱ / تعریف دوره‌ها
+              <label className={styles.quickSetupField}>افزودن دوره
                 <div className={styles.courseEntry}>
                   <input value={courseInput} onChange={e => setCourseInput(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); addCourseFromInput(); } }} placeholder="مثلاً CCNA، Python، Network+..." maxLength={100} aria-label="نام دوره جدید"/>
                   <button type="button" className={styles.addCourseButton} onClick={addCourseFromInput} disabled={!courseInput.trim()}><Plus size={14}/> افزودن</button>
                 </div>
-                <small>هر دوره پس از افزودن با صفر فصل ساخته می‌شود؛ سپس تعداد فصل آن را در مرحله بعد تعیین کن.</small>
               </label>
 
             </div>}
             <div className={styles.courseChapterSetup}>
               <div className={styles.courseChapterHeader}>
-                <div><strong>۰۲ / تعداد فصل هر دوره</strong><span>برای هر دوره جداگانه تعداد فصل را انتخاب و اعمال کن.</span></div>
-                <span className={styles.courseChapterLimit}>۰ تا ۹۹ فصل</span>
+                <div><strong>تعداد فصل هر دوره</strong></div>
               </div>
               <div className={styles.courseChapterList}>
-                {nodes.filter(node => node.node_type === "section" && node.parent_id === null).map((track, index) => {
-                  const count = nodes.filter(node => node.parent_id === track.id && node.node_type === "chapter").length;
+                {nodes.filter(node => node.node_type === "section" && node.parent_id === null).map(track => {
                   return <div className={styles.courseChapterRow} key={track.id}>
                     <div className={styles.courseChapterIdentity}>
-                      <span className={styles.courseChapterIndex}>{fa(index + 1)}</span>
                       <strong>{track.title}</strong>
-                      <span className={styles.courseChapterCurrent}>{fa(count)} فصل فعلی</span>
                     </div>
                     <NumericStepper
                       label="تعداد فصل"
-                      value={chapterCounts[track.id] ?? String(count)}
+                      value={chapterCounts[track.id] ?? String(nodes.filter(node => node.parent_id === track.id && node.node_type === "chapter").length)}
                       min={0}
                       max={99}
                       placeholder="۰"
                       onChange={nextValue => setChapterCounts(current => ({ ...current, [track.id]: nextValue }))}
                     />
-                    <button type="button" className={styles.applyChapterButton} onClick={() => applyChapterCount(track.id)}>اعمال تعداد</button>
+                    <button type="button" className={styles.applyChapterButton} onClick={() => applyChapterCount(track.id)}>اعمال</button>
                   </div>;
                 })}
               </div>
             </div>
             {nodes.length ? (
-              <details open className={styles.nodeEditor}><summary>۰۳ / ویرایش ساختار درختی <span>{fa(nodes.filter(node => node.node_type === "section" && node.parent_id === null).length)} دوره · {fa(nodes.filter(node => node.node_type === "chapter").length)} فصل · {fa(nodes.filter(node => node.node_type === "lesson").length)} درس · {fa(nodes.filter(node => !groupTypes.includes(node.node_type)).length)} فعالیت</span></summary><div className={styles.nodeList}>{renderDraftNodes()}</div></details>
+              <details open className={styles.nodeEditor}><summary>ویرایش درخت آموزشی <span>{fa(nodes.length)} مورد</span></summary><div className={styles.nodeList}>{renderDraftNodes()}</div></details>
             ) : (
               <div className={styles.treeEmpty}><FolderTree size={20}/><strong>ساختار آماده نیست</strong><span>از دکمهٔ افزودن دوره، فصل، درس یا فعالیت استفاده کن.</span></div>
             )}
             <details className={styles.studentPreview}>
-              <summary><strong>پیش‌نمایش پنل هنرجو</strong><span>برای مشاهدهٔ نسخه نهایی باز کن</span></summary>
+              <summary><strong>پیش‌نمایش هنرجو</strong></summary>
               <StudentLearning
                 readOnly
                 studentId={selectedStudentId || "preview"}
@@ -550,11 +539,11 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
               />
             </details>
           </div>
-          <div className={styles.formFooter}><span>{editingPathId ? "ویرایش مسیر ذخیره‌شده؛ شناسه درس‌ها حفظ می‌شود تا پیشرفت هنرجو باقی بماند." : "پس از ذخیره، از کارت مسیر می‌توانی آن را منتشر کنی تا در پنل هنرجو نمایش داده شود."}</span><button className="button button-primary" type="submit" disabled={pending || !nodes.length}><Send size={15}/>{pending ? "در حال ذخیره..." : editingPathId ? "ذخیره تغییرات مسیر" : "ذخیره LEARNING HUB"}</button></div>
+          <div className={styles.formFooter}><button className="button button-primary" type="submit" disabled={pending || !nodes.length}><Send size={15}/>{pending ? "در حال ذخیره..." : editingPathId ? "ذخیره تغییرات" : "ذخیره برنامه"}</button></div>
         </form>
       </section>}
 
-      <div className={styles.listHeading}><div><h2>مسیرهای تعریف‌شده</h2><p>پیشرفت هنرجویان و وضعیت انتشار</p></div><span>{fa(paths.length)} مسیر</span></div>
+      <div className={styles.listHeading}><div><h2>مسیرها</h2></div><span>{fa(paths.length)} مسیر</span></div>
       <div className={styles.libraryToolbar}>
         <label className={styles.searchBox}><Search size={16}/><input value={pathQuery} onChange={e=>setPathQuery(e.target.value)} placeholder="جست‌وجوی عنوان مسیر یا هنرجو..." aria-label="جست‌وجوی مسیرها"/></label>
         <label className={styles.filterBox}><Layers3 size={15}/><select value={pathStatusFilter} onChange={e=>setPathStatusFilter(e.target.value)} aria-label="فیلتر وضعیت مسیر"><option value="active">مسیرهای فعال</option><option value="all">همه وضعیت‌ها</option><option value="published">منتشرشده</option><option value="draft">پیش‌نویس</option><option value="archived">بایگانی‌شده</option></select></label>
@@ -577,10 +566,10 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
             <div className={styles.pathStats} aria-label="آمار ساختار مسیر">
               <span>{fa(pathCounts.courses)} دوره</span><span>{fa(pathCounts.chapters)} فصل</span><span>{fa(pathCounts.lessons)} درس</span><span>{fa(pathCounts.activities)} فعالیت</span>
             </div>
-            <div className={styles.progressMeta}><span>پیشرفت ثبت‌شده</span><strong>{fa(progress.percent)}٪</strong></div>
+            <div className={styles.progressMeta}><span>پیشرفت</span><strong>{fa(progress.percent)}٪</strong></div>
             <div className={styles.progressTrack}><i style={{width:`${progress.percent}%`}}/></div>
-            <div className={styles.progressFoot}>{fa(progress.done)} از {fa(progress.total)} واحد پیشرفت</div>
-            <details className={styles.pathDetails}><summary>نمایش ساختار درختی <ChevronDown size={14}/></summary><div className={styles.existingTree}>{renderExistingNodes(pathNodes)}</div></details>
+            {progress.total > 0 && <div className={styles.progressFoot}>{fa(progress.done)} از {fa(progress.total)} واحد</div>}
+            <details className={styles.pathDetails}><summary>ساختار مسیر <ChevronDown size={14}/></summary><div className={styles.existingTree}>{renderExistingNodes(pathNodes)}</div></details>
             <div className={styles.pathActions}>{path.status !== "archived" && <button type="button" className="button button-light" disabled={pending} onClick={()=>openExistingPath(path)}>ویرایش ساختار</button>}{path.status === "draft" && <button type="button" className="button button-primary" disabled={pending} onClick={()=>changeStatus(path.id,"published")}><Send size={14}/> انتشار</button>}{path.status !== "archived" && <button type="button" className="button button-light" disabled={pending} onClick={()=>changeStatus(path.id,"archived")}><Archive size={14}/> بایگانی</button>}</div>
           </article>;
         })}

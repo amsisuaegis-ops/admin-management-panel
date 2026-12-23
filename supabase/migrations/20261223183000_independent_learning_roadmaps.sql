@@ -74,9 +74,10 @@ declare
   v_count integer;
   v_course_count integer;
 begin
-  if (select auth.uid()) is null
-     or not private.has_permission('learning_paths.create')
-     or not private.has_permission('learning_paths.update') then
+  if (select auth.uid()) is null then raise exception 'not_authenticated'; end if;
+  if p_roadmap_id is null and not private.has_permission('learning_paths.create') then
+    raise exception 'not_authorized';
+  elsif p_roadmap_id is not null and not private.has_permission('learning_paths.update') then
     raise exception 'not_authorized';
   end if;
   if p_name is null or char_length(btrim(p_name)) not between 2 and 120

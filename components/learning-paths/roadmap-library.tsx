@@ -96,6 +96,7 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
   }
 
   function addCourse() {
+    if (nodes.length > 198) { setError("برای افزودن دوره و فصل پیش‌فرض، دست‌کم دو جای خالی در ساختار لازم است."); return; }
     if (nodes.filter(node => node.node_type === "course").length >= 99) {
       setError("حداکثر ۹۹ دوره در هر مسیر مجاز است.");
       return;
@@ -107,6 +108,7 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
   }
 
   function addChapter(courseId: string) {
+    if (nodes.length >= 200) { setError("حداکثر ۲۰۰ گره در هر مسیر اصلی مجاز است."); return; }
     const count = nodes.filter(node => node.node_type === "chapter" && node.parent_id === courseId).length;
     if (count >= 99) { setError("حداکثر ۹۹ فصل برای هر دوره مجاز است."); return; }
     setNodes(current => [...current, makeNode("chapter", courseId, `فصل ${fa(count + 1)}`)]);
@@ -114,6 +116,7 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
   }
 
   function addLesson(chapterId: string) {
+    if (nodes.length >= 200) { setError("حداکثر ۲۰۰ گره در هر مسیر اصلی مجاز است."); return; }
     const count = nodes.filter(node => node.node_type === "lesson" && node.parent_id === chapterId).length;
     if (count >= 200) { setError("حداکثر ۲۰۰ درس برای هر فصل مجاز است."); return; }
     setNodes(current => [...current, makeNode("lesson", chapterId, `درس ${fa(count + 1)}`)]);

@@ -20,7 +20,7 @@ if(field.endsWith("_url")){try{const parsed=new URL(raw);if(!["http:","https:"].
 if(["amount_toman","session_count","validity_days","progress"].includes(field)){const n=Number(raw);if(!Number.isSafeInteger(n)||n<0||n>999999999999)return {error:"یکی از مقادیر عددی معتبر نیست."};if(field==="progress"&&n>100)return {error:"درصد پیشرفت باید بین صفر تا ۱۰۰ باشد."};payload[field]=n;}
 else{if(raw.length>500)return {error:"طول یکی از فیلدها بیش از حد مجاز است."};payload[field]=raw;}}
 if(key==="pricing"&&!Number.isSafeInteger(payload.amount_toman))return {error:"مبلغ تعرفه الزامی است."};
-if(key==="orders"&&(!payload.order_code||!payload.customer_name))return {error:"کد سفارش و نام مشتری الزامی هستند."};
+if(key==="orders"&&!payload.order_code)return {error:"کد سفارش الزامی است."};
 if(key==="orders"&&payload.student_id&&!uuid(String(payload.student_id)))return {error:"پرونده هنرجوی انتخاب‌شده معتبر نیست."};
 if(key==="orders"&&payload.pricing_record_id&&!uuid(String(payload.pricing_record_id)))return {error:"تعرفه انتخاب‌شده معتبر نیست."};
 if(key==="orders"&&typeof payload.phone==="string"&&payload.phone&&!/^[0-9+() -]{7,24}$/.test(payload.phone))return {error:"شماره تماس معتبر نیست."};
@@ -42,7 +42,7 @@ if(key==="orders"){
     if(studentError||!student||student.status!=="active")return {error:"هنرجوی انتخاب‌شده پیدا نشد یا فعال نیست."};
     parsed.payload.customer_name=student.first_name+" "+student.last_name;
     parsed.payload.student_name=student.first_name+" "+student.last_name;
-  }
+  } else if(!parsed.payload.customer_name) return {error:"نام مشتری یا پرونده هنرجو را انتخاب کنید."};
   if(pricingRecordId){
     const {data:pricing,error:pricingError}=await auth.supabase.from("admin_workspace_records").select("id,title,payload").eq("id",pricingRecordId).eq("module_key","pricing").eq("status","active").maybeSingle();
     const amount=pricing?.payload&&typeof pricing.payload==="object"?(pricing.payload as Record<string,unknown>).amount_toman:null;

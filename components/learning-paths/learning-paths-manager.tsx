@@ -184,7 +184,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     setStartsOn(path.starts_on ?? ""); setEndsOn(path.ends_on ?? "");
     const orderedNodes = (path.learning_path_nodes ?? []).slice().sort((a, b) => a.position - b.position);
     const trackTitles = new Map<string, string>(orderedNodes.filter(node => node.node_type === "section" && node.parent_id === null).map((node, index) => [
-      node.id, /^(?:learning\\s*track|زیرشاخه)(?:\\s*[۰-۹0-9]+)?$/i.test(node.title.trim())
+      node.id, /^(?:learning\s*track|زیرشاخه)(?:\s*[۰-۹0-9]+)?$/i.test(node.title.trim())
         ? index === 0 ? "Network+" : index === 1 ? "Linux" : `دوره آموزشی ${fa(index + 1)}`
         : node.title
     ] as const));
@@ -192,7 +192,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     const savedNodes = orderedNodes.map(node => {
       let title = node.title;
       if (node.node_type === "section" && trackTitles.has(node.id)) title = trackTitles.get(node.id)!;
-      if (node.node_type === "chapter" && /^(?:chapter|subtopic|زیرشاخه|فصل جدید)(?:\\s*[۰-۹0-9]+)?$/i.test(title.trim())) {
+      if (node.node_type === "chapter" && /^(?:chapter|subtopic|زیرشاخه|فصل جدید)(?:\s*[۰-۹0-9]+)?$/i.test(title.trim())) {
         const index = (chapterIndexes.get(node.parent_id ?? "") ?? 0) + 1;
         chapterIndexes.set(node.parent_id ?? "", index);
         title = `فصل ${fa(index)}`;

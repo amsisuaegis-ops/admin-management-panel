@@ -97,6 +97,18 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       return;
     }
     const currentRoots = nodes.filter(node => node.node_type === "section" && node.parent_id === null);
+    const wouldDiscardConfiguredChapters = currentRoots.some(root => {
+      const existing = nodes.filter(node => node.parent_id === root.id && node.node_type === "chapter");
+      return existing.slice(networkCount === String(Number(networkCount)) && root.id === currentRoots[0].id ? networkTotal : linuxTotal).some(chapter =>
+        Boolean(chapter.description.trim()) ||
+        !/^فصل\\s+[۰-۹0-9]+$/u.test(chapter.title.trim()) ||
+        nodes.some(item => item.parent_id === chapter.id)
+      );
+    });
+    if (wouldDiscardConfiguredChapters) {
+      setError("کاهش تعداد فصل‌ها ممکن است عنوان، توضیحات یا فعالیت‌های ثبت‌شده را حذف کند. ابتدا فصل‌های اضافی را از خود درخت حذف کن.");
+      return;
+    }
     const syncChildren = (root: NodeDraft, count: number) => {
       const existing = nodes.filter(node => node.parent_id === root.id && node.node_type === "chapter");
       const retained = existing.slice(0, count).map((node, index) =>

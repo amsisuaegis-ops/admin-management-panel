@@ -1271,3 +1271,6 @@
   .pathStats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pathActions .button { flex: 1 1 auto; justify-content: center; }
 }
+
+.formFooterActions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+@media(max-width:640px){.formFooter{align-items:stretch;flex-direction:column}.formFooterActions{display:grid;grid-template-columns:1fr}.formFooterActions button{width:100%;justify-content:center}}

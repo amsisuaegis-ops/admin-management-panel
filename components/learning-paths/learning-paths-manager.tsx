@@ -442,7 +442,8 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     startTransition(async () => {
       let savedCount = 0;
       for (let index = 0; index < titles.length; index += 1) {
-        const itemData = new FormData(formData);
+        const itemData = new FormData();
+        formData.forEach((value, key) => itemData.append(key, value));
         itemData.set("title", titles[index]);
         if (index > 0) {
           itemData.delete("path_id");

@@ -36,7 +36,7 @@ function ChapterCountPicker({ value, onChange, label }: { value: string; onChang
   useEffect(() => {
     const element = scroller.current;
     const active = element?.querySelector<HTMLElement>(`[data-count="${selected}"]`);
-    if (element && active) element.scrollTo({ top: active.offsetTop - element.clientHeight / 2 + active.clientHeight / 2, behavior: "smooth" });
+    if (element && active) { const delta = active.offsetTop + active.offsetHeight / 2 - (element.scrollTop + element.clientHeight / 2); if (Math.abs(delta) > 18) element.scrollTo({ top: element.scrollTop + delta, behavior: "smooth" }); }
   }, [selected]);
 
   function syncFromScroll() {

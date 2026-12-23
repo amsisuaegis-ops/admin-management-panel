@@ -348,3 +348,41 @@
 .studentPreview> :global(.previewOnly){padding-inline:12px}
 .builder>.sectionHeading .nodeCount{display:none}
 @media(max-width:600px){.studentPreview>summary{align-items:flex-start;flex-direction:column;justify-content:center;gap:2px;padding-block:8px}}
+
+
+/* Compact hierarchical editor: show only the level the manager is working on */
+.nodeList{display:grid;gap:5px;margin-top:10px}
+.draftTreeItem{min-width:0}
+.nodeRow{display:grid;grid-template-columns:20px 24px minmax(0,1fr);align-items:center;gap:7px;padding:7px 9px;border-radius:9px;min-height:43px;background:color-mix(in srgb,var(--card) 94%,var(--surface-secondary));box-shadow:none}
+.nodeBranch{display:none}
+.nodeIndex{grid-column:1;grid-row:1;width:20px;height:20px;flex-basis:20px;border-radius:6px;font-size:9px}
+.nodeFields{grid-column:2/4;grid-row:1;min-width:0;gap:0}
+.nodeTitleLine{display:flex;align-items:center;gap:7px;min-width:0}
+.nodeType{flex:0 0 auto;min-width:34px;width:auto;padding:3px 6px;border-radius:5px;background:color-mix(in srgb,#8b5cf6 10%,var(--surface-secondary));font-size:9px;line-height:1.4;text-align:center}
+.nodeTitleLine>input{flex:1 1 120px;min-width:40px;width:auto;min-height:30px;padding:4px 7px;border:1px solid transparent;border-radius:6px;background:transparent;font-size:11px}
+.nodeTitleLine>input:hover{border-color:var(--border);background:var(--card)}
+.nodeTitleLine>input:focus{border-color:#8b5cf6;background:var(--card)}
+.nodeAddButton{flex:0 0 auto;min-height:27px;padding:3px 7px;gap:3px;border-radius:6px;font-size:9px;white-space:nowrap}
+.nodeExpandButton{flex:0 0 auto;width:auto;min-width:35px;height:27px;display:flex;align-items:center;justify-content:center;gap:3px;padding:0 5px;border-radius:6px;font-size:9px}
+.nodeExpandButton span{font-size:9px;font-variant-numeric:tabular-nums;color:var(--muted-foreground)}
+.removeNode{flex:0 0 25px;width:25px;height:25px;border-radius:6px}
+.nodeSettings{margin-top:3px;border:0;background:transparent}
+.nodeSettings>summary{display:flex;align-items:center;justify-content:flex-start;gap:8px;min-height:23px;padding-inline-start:4px;font-size:9px;color:var(--muted-foreground)}
+.nodeSettings>summary span{font-size:9px;color:var(--muted-foreground);opacity:.8}
+.nodeSettingsGrid{padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--card)}
+.draftTreeChildren{display:grid;gap:4px;margin:4px 12px 4px 0;padding:4px 10px 4px 0;border-inline-start:1px solid color-mix(in srgb,#8b5cf6 34%,var(--border));border-inline-start-width:2px}
+.trackRow{background:color-mix(in srgb,#8b5cf6 5%,var(--card));border-color:color-mix(in srgb,#8b5cf6 24%,var(--border))}
+.chapterRow{background:color-mix(in srgb,var(--card) 97%,var(--surface-secondary))}
+.activityRow{background:var(--card)}
+@media(max-width:600px){
+ .nodeRow{grid-template-columns:20px minmax(0,1fr);gap:5px;padding:6px 7px}
+ .nodeIndex{grid-column:1;grid-row:1}
+ .nodeFields{grid-column:2;grid-row:1}
+ .nodeTitleLine{flex-wrap:wrap;gap:5px}
+ .nodeTitleLine>input{flex:1 1 100%;order:2;min-height:32px}
+ .nodeType{order:1}
+ .nodeAddButton{order:3}
+ .nodeExpandButton{order:4;margin-inline-start:auto}
+ .removeNode{order:5}
+ .draftTreeChildren{margin-inline-start:5px;margin-inline-end:7px;padding-inline-end:7px}
+}

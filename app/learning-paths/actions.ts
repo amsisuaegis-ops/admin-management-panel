@@ -60,7 +60,18 @@ export async function createLearningPath(formData: FormData): Promise<Result> {
     if (node.parent_id && !ids.has(node.parent_id)) return { error: "ابتدا باید فصل یا بخش والد را تعریف کنید." };
     if (node.parent_id) {
       const parent = normalized.find(item => item.id === node.parent_id);
-      if (!parent || !["chapter", "section", "lesson"].includes(parent.node_type)) return { error: "هر فعالیت باید زیرمجموعه یک فصل یا بخش باشد." };
+      if (!parent || !["chapter", "section", "lesson"].includes(parent.node_type)) {
+        return { error: "والد یکی از موارد آموزشی معتبر نیست." };
+      }
+
+      const validParent =
+        (node.node_type === "chapter" && parent.node_type === "section") ||
+        (node.node_type === "lesson" && parent.node_type === "chapter") ||
+        (!["section", "chapter", "lesson"].includes(node.node_type) && ["chapter", "lesson"].includes(parent.node_type));
+
+      if (!validParent) {
+        return { error: "ساختار باید به‌ترتیب دوره، فصل، درس و سپس فعالیت باشد." };
+      }
     }
     if (!["chapter", "section", "lesson"].includes(node.node_type)) {
       if (node.completion_mode === "count") {

@@ -100,38 +100,65 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
   }
 
   function applyChapterCount(trackId: string) {
-    const existingCount = nodes.filter(node => node.parent_id === trackId && node.node_type === "chapter").length;
-    const desired = Math.max(existingCount, Number(chapterCounts[trackId] ?? existingCount));
-    if (!Number.isInteger(desired) || desired < 0 || desired > 99) {
+    const rawDesired = chapterCounts[trackId] ?? String(nodes.filter(node => node.parent_id === trackId && node.node_type === "chapter").length);
+    const desired = Number(rawDesired);
+    const current = nodes.filter(node => node.parent_id === trackId && node.node_type === "chapter");
+
+    if (!rawDesired.trim() || !Number.isInteger(desired) || desired < 0 || desired > 99) {
       setError("تعداد فصل هر دوره باید عددی بین ۰ تا ۹۹ باشد.");
       return;
     }
-    const current = nodes.filter(node => node.parent_id === trackId && node.node_type === "chapter");
-    if (desired < current.length) {
-      setError("برای جلوگیری از حذف محتوای موجود، تعداد فصل را نمی‌توان کمتر از فصل‌های فعلی کرد. فصل‌های اضافی را از درخت حذف کن.");
+    if (desired === 0) {
+      setError("هر دوره باید دست‌کم یک فصل داشته باشد.");
       return;
     }
-    const missing = desired - current.length;
-    if (nodes.length + missing > 200) {
+
+    const removedIds = new Set(current.slice(desired).map(chapter => chapter.id));
+    let foundDescendants = true;
+    while (foundDescendants) {
+      foundDescendants = false;
+      for (const node of nodes) {
+        if (node.parent_id && removedIds.has(node.parent_id) && !removedIds.has(node.id)) {
+          removedIds.add(node.id);
+          foundDescendants = true;
+        }
+      }
+    }
+
+    const removedContent = nodes.some(node => removedIds.has(node.id) && node.node_type !== "chapter");
+    if (removedContent) {
+      setError("فصل‌های انتهایی که درس یا فعالیت دارند قابل حذف خودکار نیستند. ابتدا محتوای آن فصل‌ها را در درخت جابه‌جا یا حذف کن.");
+      return;
+    }
+
+    const missing = Math.max(0, desired - current.length);
+    if (nodes.length - removedIds.size + missing > 200) {
       setError("با این تعداد فصل، سقف ۲۰۰ گره برنامه رد می‌شود.");
       return;
     }
-    if (!missing) {
-      setError("");
-      setMessage("تعداد فصل‌های این دوره از قبل مطابق مقدار انتخاب‌شده است.");
-      return;
-    }
+
     const additions: NodeDraft[] = [];
     for (let index = current.length + 1; index <= desired; index += 1) {
       const chapter = emptyNode("chapter");
-      chapter.title = `فصل ${fa(index)}`;
+      chapter.title = "فصل " + fa(index);
       chapter.parent_id = trackId;
       additions.push(chapter);
     }
-    setNodes(currentNodes => [...currentNodes, ...additions]);
+
+    if (!removedIds.size && !additions.length) {
+      setChapterCounts(currentCounts => ({ ...currentCounts, [trackId]: String(desired) }));
+      setError("");
+      setMessage("تعداد فصل‌های این دوره با مقدار انتخاب‌شده برابر است.");
+      return;
+    }
+
+    setNodes(currentNodes => [...currentNodes.filter(node => !removedIds.has(node.id)), ...additions]);
+    setChapterCounts(currentCounts => ({ ...currentCounts, [trackId]: String(desired) }));
     setExpandedDraftNodes(currentExpanded => new Set(currentExpanded).add(trackId));
     setError("");
-    setMessage(`${fa(missing)} فصل به دوره اضافه شد.`);
+    setMessage(desired > current.length
+      ? fa(additions.length) + " فصل به دوره اضافه شد."
+      : fa(removedIds.size) + " فصل خالی از انتهای دوره حذف شد.");
   }
 
   function addTrack() {
@@ -178,6 +205,11 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       };
     });
     setNodes(savedNodes);
+    setChapterCounts(Object.fromEntries(
+      savedNodes
+        .filter(node => node.node_type === "section" && node.parent_id === null)
+        .map(track => [track.id, String(savedNodes.filter(node => node.parent_id === track.id && node.node_type === "chapter").length)])
+    ));
     setExpandedDraftNodes(new Set(savedNodes.filter(node => node.node_type === "section" && node.parent_id === null).map(node => node.id)));
     setShowBuilder(true); setMessage(""); setError("");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -214,6 +246,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     item.title = `فصل جدید ${fa(currentCount + 1)}`;
     item.parent_id = trackId;
     setNodes(current => [...current, item]);
+    setChapterCounts(current => ({ ...current, [trackId]: String(currentCount + 1) }));
     setExpandedDraftNodes(current => new Set(current).add(trackId));
     setError("");
   }
@@ -320,6 +353,10 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       }
     }
     setNodes(current => current.filter(node => !removed.has(node.id)));
+    if (target?.node_type === "chapter" && target.parent_id) {
+      const nextCount = nodes.filter(node => node.parent_id === target.parent_id && node.node_type === "chapter" && node.id !== target.id).length;
+      setChapterCounts(current => ({ ...current, [target.parent_id!]: String(nextCount) }));
+    }
   }
 
   const serializedNodes = useMemo(() => nodes.map((node, position) => ({
@@ -464,7 +501,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
               </label>
 
             </div>}
-            {!editingPathId && <div className={styles.courseChapterSetup}>
+            <div className={styles.courseChapterSetup}>
               <div className={styles.courseChapterHeader}>
                 <div><strong>۰۲ / تعداد فصل هر دوره</strong><span>برای هر دوره جداگانه تعداد فصل را انتخاب و اعمال کن.</span></div>
                 <span className={styles.courseChapterLimit}>۰ تا ۹۹ فصل</span>
@@ -480,8 +517,8 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
                     </div>
                     <NumericStepper
                       label="تعداد فصل"
-                      value={String(Math.max(count, Math.min(99, Number(chapterCounts[track.id] ?? count))))}
-                      min={count}
+                      value={chapterCounts[track.id] ?? String(count)}
+                      min={0}
                       max={99}
                       placeholder="۰"
                       onChange={nextValue => setChapterCounts(current => ({ ...current, [track.id]: nextValue }))}
@@ -490,7 +527,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
                   </div>;
                 })}
               </div>
-            </div>}
+            </div>
             {nodes.length ? (
               <details open className={styles.nodeEditor}><summary>۰۳ / ویرایش ساختار درختی <span>{fa(nodes.filter(node => node.node_type === "section" && node.parent_id === null).length)} دوره · {fa(nodes.filter(node => node.node_type === "chapter").length)} فصل · {fa(nodes.filter(node => node.node_type === "lesson").length)} درس · {fa(nodes.filter(node => !groupTypes.includes(node.node_type)).length)} فعالیت</span></summary><div className={styles.nodeList}>{renderDraftNodes()}</div></details>
             ) : (

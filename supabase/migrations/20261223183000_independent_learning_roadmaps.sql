@@ -137,10 +137,13 @@ begin
 
   select count(*) into v_course_count
   from public.learning_roadmap_nodes c
-  where c.roadmap_id = v_id and c.node_type = 'course'
-    and exists (select 1 from public.learning_roadmap_nodes ch
-      where ch.roadmap_id = v_id and ch.parent_id = c.id and ch.node_type = 'chapter');
-  if v_course_count = 0 then raise exception 'learning_roadmap_requires_course_chapter'; end if;
+  where c.roadmap_id = v_id and c.node_type = 'course';
+  if v_course_count = 0 or exists (
+    select 1 from public.learning_roadmap_nodes c
+    where c.roadmap_id = v_id and c.node_type = 'course'
+      and not exists (select 1 from public.learning_roadmap_nodes ch
+        where ch.roadmap_id = v_id and ch.parent_id = c.id and ch.node_type = 'chapter')
+  ) then raise exception 'learning_roadmap_requires_course_chapter'; end if;
   return v_id;
 end;
 $$;

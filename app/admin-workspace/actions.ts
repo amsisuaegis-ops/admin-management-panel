@@ -13,6 +13,7 @@ const normalizeDigits=(v:string)=>v.replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶
 const validDate=(v:string)=>{if(!v)return true;if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+"T00:00:00.000Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===v;};
 async function authFor(key:WorkspaceModuleKey,op:"create"|"update"|"delete"){
 const supabase=await createClient();const {data,error}=await supabase.auth.getUser();if(error||!data.user)return {error:"نشست معتبر نیست؛ دوباره وارد شوید."} as const;
+const {data:enabled,error:moduleError}=await supabase.rpc("is_workspace_module_enabled",{p_module_key:key});if(moduleError||enabled!==true)return {error:"این ماژول غیرفعال است یا دسترسی مشاهده آن را ندارید."} as const;
 const {data:allowed,error:permissionError}=await supabase.rpc("has_permission",{required_permission:key+"."+op});if(permissionError||allowed!==true)return {error:"برای این عملیات مجوز لازم را ندارید."} as const;
 return {supabase,user:data.user} as const;}
 function payloadFrom(form:FormData,key:WorkspaceModuleKey){

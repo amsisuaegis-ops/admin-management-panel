@@ -1553,3 +1553,22 @@
   white-space:pre-wrap;
   overflow-wrap:anywhere;
 }
+
+.groupDescription{
+  margin:0 0 8px;
+  padding:0 38px 0 10px;
+  color:var(--muted-foreground);
+  font-size:9px;
+  line-height:1.7;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.previewNodeDescription{
+  display:block;
+  margin-top:3px;
+  color:var(--muted-foreground);
+  font-size:9px;
+  font-weight:400;
+  line-height:1.6;
+  white-space:pre-wrap;
+}

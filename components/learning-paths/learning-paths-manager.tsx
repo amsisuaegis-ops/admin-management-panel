@@ -326,7 +326,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     return children.map((node, index) => {
       const nextAncestors = new Set(ancestors);
       nextAncestors.add(node.id);
-      const genericTitle = /^(?:زیرشاخه|زیرشاخه\s*\d+|learning\s*track|chapter|فصل\s*جدید)$/i.test(node.title.trim());
+      const genericTitle = /^(?:زیرشاخه(?:\s*[۰-۹0-9]+)?|learning\s*track(?:\s*[۰-۹0-9]+)?|subtopic|chapter|فصل\s*جدید)$/i.test(node.title.trim());
       const displayTitle = genericTitle && node.node_type === "section"
         ? (index === 0 ? "Network+" : index === 1 ? "Linux" : `مسیر آموزشی ${fa(index + 1)}`)
         : genericTitle && node.node_type === "chapter" && parent?.node_type === "section"

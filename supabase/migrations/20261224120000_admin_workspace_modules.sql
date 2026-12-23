@@ -74,7 +74,7 @@ when 'modules' then (select private.has_permission('modules.update'))
 when 'banners' then (select private.has_permission('banners.update')) else false end);
 create policy admin_workspace_records_delete_by_module on public.admin_workspace_records for delete to authenticated using (
 case module_key when 'pricing' then (select private.has_permission('pricing.delete'))
-when 'orders' then (select private.has_permission('orders.delete'))
+when 'orders' then false
 when 'projects' then (select private.has_permission('projects.delete'))
 when 'modules' then (select private.has_permission('modules.delete'))
 when 'banners' then (select private.has_permission('banners.delete')) else false end);

@@ -45,6 +45,7 @@ function pathProgress(nodes: ExistingNode[], studentId: string) {
 export default function LearningPathsManager({ students, paths, loadError }: { students: Student[]; paths: Path[]; loadError: string | null }) {
   const router = useRouter();
   const [nodes, setNodes] = useState<NodeDraft[]>([]);
+  const [expandedDraftNodes, setExpandedDraftNodes] = useState<Set<string>>(new Set());
   const [networkCount, setNetworkCount] = useState("20");
   const [linuxCount, setLinuxCount] = useState("15");
   const [pending, startTransition] = useTransition();
@@ -76,6 +77,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       next.push(item);
     }
     setNodes(next);
+    setExpandedDraftNodes(new Set([network.id, linux.id]));
     setError("");
   }
 
@@ -162,6 +164,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     item.title = `فصل جدید ${fa(currentCount + 1)}`;
     item.parent_id = trackId;
     setNodes(current => [...current, item]);
+    setExpandedDraftNodes(current => new Set(current).add(trackId));
     const tracks = nodes.filter(node => node.node_type === "section" && node.parent_id === null);
     if (tracks[0]?.id === trackId) setNetworkCount(String(currentCount + 1));
     else setLinuxCount(String(currentCount + 1));
@@ -177,6 +180,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     item.title = "تمرین جدید";
     item.parent_id = chapterId;
     setNodes(current => [...current, item]);
+    setExpandedDraftNodes(current => new Set(current).add(chapterId));
     setError("");
   }
 
@@ -189,6 +193,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       const isChapter = node.node_type === "chapter";
       const isGroup = isTrack || isChapter;
       const childCount = nodes.filter(item => item.parent_id === node.id).length;
+      const isExpanded = expandedDraftNodes.has(node.id);
       const activityTypeOptions = nodeTypes.filter(type => !groupTypes.includes(type.value));
       return (
         <div className={styles.draftTreeItem} key={node.id} data-last={index === children.length - 1 ? "true" : "false"}>
@@ -201,6 +206,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
                 <input aria-label="عنوان مورد" value={node.title} onChange={e => updateNode(node.id, { title: e.target.value })} placeholder={isTrack ? "نام مسیر آموزشی" : isChapter ? "نام فصل" : "عنوان فعالیت"} />
                 {isTrack && <button type="button" className={styles.nodeAddButton} onClick={() => addChapter(node.id)}><Plus size={13}/> افزودن فصل</button>}
                 {isChapter && <button type="button" className={styles.nodeAddButton} onClick={() => addActivity(node.id)}><Plus size={13}/> افزودن فعالیت</button>}
+                {isGroup && childCount > 0 && <button type="button" className={styles.nodeExpandButton} aria-expanded={isExpanded} aria-label={isExpanded ? "جمع‌کردن زیرمجموعه‌ها" : "نمایش زیرمجموعه‌ها"} onClick={() => setExpandedDraftNodes(current => { const next = new Set(current); if (next.has(node.id)) next.delete(node.id); else next.add(node.id); return next; })}><ChevronDown size={15}/></button>}
                 {!isTrack && <button type="button" className={styles.removeNode} disabled={isChapter && nodes.filter(item => item.parent_id === node.parent_id && item.node_type === "chapter").length <= 1} title={isChapter && nodes.filter(item => item.parent_id === node.parent_id && item.node_type === "chapter").length <= 1 ? "هر مسیر باید حداقل یک فصل داشته باشد" : "حذف مورد"} onClick={() => removeNode(node.id)} aria-label="حذف مورد و زیرمجموعه‌ها"><Trash2 size={15}/></button>}
               </div>
               <details className={styles.nodeSettings}>
@@ -237,7 +243,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
               </details>
             </div>
           </article>
-          {childCount > 0 && <div className={styles.draftTreeChildren}>{renderDraftNodes(node.id, nextAncestors)}</div>}
+          {childCount > 0 && isExpanded && <div className={styles.draftTreeChildren}>{renderDraftNodes(node.id, nextAncestors)}</div>}
         </div>
       );
     });

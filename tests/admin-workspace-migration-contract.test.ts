@@ -18,49 +18,49 @@ const bannerComponent = readFileSync(
 
 describe("admin workspace modules release contract", () => {
   it("creates isolated records with module-specific status and payload constraints", () => {
-    assert.match(migration, /create table public\\.admin_workspace_records/i);
-    assert.match(migration, /admin_workspace_records_status_by_module/i);
-    assert.match(migration, /admin_workspace_records_payload_by_module/i);
-    assert.match(migration, /admin_workspace_records_order_code_uidx/i);
-    assert.match(migration, /admin_workspace_records_module_key_uidx/i);
+    assert.ok(migration.includes("create table public.admin_workspace_records"));
+    assert.ok(migration.includes("admin_workspace_records_status_by_module"));
+    assert.ok(migration.includes("admin_workspace_records_payload_by_module"));
+    assert.ok(migration.includes("admin_workspace_records_order_code_uidx"));
+    assert.ok(migration.includes("admin_workspace_records_module_key_uidx"));
   });
 
   it("enforces module-scoped RLS and least-privilege table grants", () => {
-    assert.match(migration, /alter table public\\.admin_workspace_records enable row level security/i);
+    assert.ok(migration.includes("alter table public.admin_workspace_records enable row level security"));
     for (const operation of ["read", "insert", "update", "delete"]) {
-      assert.match(migration, new RegExp("admin_workspace_records_" + operation + "_by_module", "i"));
+      assert.ok(migration.includes("admin_workspace_records_" + operation + "_by_module"));
     }
-    assert.match(migration, /revoke all on public\\.admin_workspace_records from anon,authenticated/i);
-    assert.doesNotMatch(migration, /grant all on public\\.admin_workspace_records/i);
+    assert.ok(migration.includes("revoke all on public.admin_workspace_records from anon,authenticated"));
+    assert.ok(!migration.includes("grant all on public.admin_workspace_records"));
   });
 
   it("protects module disablement with a server-side permission check", () => {
-    assert.match(migration, /create or replace function public\\.is_workspace_module_enabled/i);
-    assert.match(migration, /private\\.has_permission\\(p_module_key \\|\\| '\\.read'\\)/i);
-    assert.match(proxy, /is_workspace_module_enabled/);
-    assert.match(proxy, /moduleError\\|\\|moduleEnabled!==true/);
+    assert.ok(migration.includes("create or replace function public.is_workspace_module_enabled"));
+    assert.ok(migration.includes("private.has_permission(p_module_key || '.read')"));
+    assert.ok(proxy.includes("is_workspace_module_enabled"));
+    assert.ok(proxy.includes("moduleError||moduleEnabled!==true"));
   });
 
   it("keeps order records unique and preserves order history", () => {
-    assert.match(migration, /create unique index admin_workspace_records_order_code_uidx/i);
-    assert.match(migration, /when 'orders' then false/i);
-    assert.match(actions, /if\\(key==="orders"\\)return \\{error:/);
-    assert.match(actions, /pricing_record_id/);
-    assert.match(actions, /student_id/);
+    assert.ok(migration.includes("create unique index admin_workspace_records_order_code_uidx"));
+    assert.ok(migration.includes("when 'orders' then false"));
+    assert.ok(actions.includes('if(key==="orders")return {error:'));
+    assert.ok(actions.includes("pricing_record_id"));
+    assert.ok(actions.includes("student_id"));
   });
 
   it("stores banner publication windows and validates date ranges", () => {
-    assert.match(actions, /starts_at:startsAt/);
-    assert.match(actions, /ends_at:endsAt/);
-    assert.match(actions, /تاریخ پایان نمایش نمی‌تواند قبل از تاریخ شروع باشد/);
-    assert.match(migration, /r\\.starts_at is null or r\\.starts_at<=now\\(\\)/);
-    assert.match(migration, /r\\.ends_at is null or r\\.ends_at>=now\\(\\)/);
-    assert.match(bannerComponent, /get_published_workspace_banners/);
+    assert.ok(actions.includes("starts_at:startsAt"));
+    assert.ok(actions.includes("ends_at:endsAt"));
+    assert.ok(actions.includes("تاریخ پایان نمایش نمی‌تواند قبل از تاریخ شروع باشد"));
+    assert.ok(migration.includes("r.starts_at is null or r.starts_at<=now()"));
+    assert.ok(migration.includes("r.ends_at is null or r.ends_at>=now()"));
+    assert.ok(bannerComponent.includes("get_published_workspace_banners"));
   });
 
   it("returns only published, active-window banner fields to authenticated sessions", () => {
-    assert.match(migration, /auth\\.uid\\(\\) is not null and r\\.module_key='banners' and r\\.status='published'/);
-    assert.match(migration, /revoke all on function public\\.get_published_workspace_banners\\(text\\) from public, anon/i);
-    assert.match(migration, /grant execute on function public\\.get_published_workspace_banners\\(text\\) to authenticated/i);
+    assert.ok(migration.includes("auth.uid() is not null and r.module_key='banners' and r.status='published'"));
+    assert.ok(migration.includes("revoke all on function public.get_published_workspace_banners(text) from public, anon"));
+    assert.ok(migration.includes("grant execute on function public.get_published_workspace_banners(text) to authenticated"));
   });
 });

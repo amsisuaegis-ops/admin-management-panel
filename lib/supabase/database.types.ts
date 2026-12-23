@@ -667,6 +667,14 @@ export type Database = {
         Args: { required_permission: string }
         Returns: boolean
       }
+      finance_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          income_toman: number
+          expense_toman: number
+          transaction_count: number
+        }[]
+      }
       review_enrollment_request: {
         Args: { p_request_id: string; p_status: string }
         Returns: string

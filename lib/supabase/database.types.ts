@@ -613,6 +613,52 @@ export type Database = {
         }
         Relationships: []
       }
+
+      finance_transactions: {
+        Row: {
+          id: string
+          transaction_type: string
+          title: string
+          category: string
+          amount_toman: number
+          transaction_date: string
+          payment_method: string
+          reference_number: string | null
+          description: string | null
+          created_by: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          transaction_type: string
+          title: string
+          category: string
+          amount_toman: number
+          transaction_date?: string
+          payment_method?: string
+          reference_number?: string | null
+          description?: string | null
+          created_by: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          transaction_type?: string
+          title?: string
+          category?: string
+          amount_toman?: number
+          transaction_date?: string
+          payment_method?: string
+          reference_number?: string | null
+          description?: string | null
+          created_by?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -621,6 +667,14 @@ export type Database = {
       has_permission: {
         Args: { required_permission: string }
         Returns: boolean
+      }
+      finance_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          income_toman: number
+          expense_toman: number
+          transaction_count: number
+        }[]
       }
       review_enrollment_request: {
         Args: { p_request_id: string; p_status: string }

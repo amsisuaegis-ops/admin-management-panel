@@ -133,9 +133,18 @@ export default function DashboardCustomizer({ metrics }: { metrics: DashboardMet
             <div><h3>وضعیت داده‌ها</h3><p>وضعیت ماژول‌های متصل به داشبورد</p></div>
             <Database size={18} />
           </div>
-          <div className="health-item"><div><span className={`health-indicator ${metrics.students === null ? "warning" : ""}`} /> آمار هنرجویان</div><strong>{metrics.students === null ? "خطای دریافت" : "داده دریافت شد"}</strong></div>
-          <div className="health-item"><div><span className={`health-indicator ${metrics.terms === null ? "warning" : ""}`} /> آمار ترم‌ها</div><strong>{metrics.terms === null ? "خطای دریافت" : "داده دریافت شد"}</strong></div>
-          <div className="system-footer"><span>داده‌ها با سطح دسترسی کاربر واردشده خوانده می‌شوند.</span></div>
+          {[
+            { label: "هنرجویان", value: metrics.students },
+            { label: "ترم‌ها", value: metrics.terms },
+            { label: "کلاس‌ها", value: metrics.classes },
+            { label: "جلسات پیش‌رو", value: metrics.upcomingSessions },
+            { label: "برنامه‌های تمرینی", value: metrics.activePrograms },
+            { label: "تمرین‌های تعریف‌شده", value: metrics.exercises }
+          ].map((item) => <div className="health-item" key={item.label}>
+            <div><span className={`health-indicator ${item.value === null ? "warning" : ""}`} /> {item.label}</div>
+            <strong>{item.value === null ? "خطای دریافت" : "داده دریافت شد"}</strong>
+          </div>)}
+          <div className="system-footer"><span>وضعیت هر شاخص از نتیجه واقعی پایگاه داده تعیین می‌شود.</span></div>
         </section>
       );
     }
@@ -146,9 +155,20 @@ export default function DashboardCustomizer({ metrics }: { metrics: DashboardMet
           <div><h3>بخش‌های در انتظار تکمیل</h3><p>این موارد هنوز منبع داده عملیاتی ندارند.</p></div>
           <CircleAlert size={18} />
         </div>
-        <div className="health-item"><div>امور مالی و تسویه‌حساب</div><strong>در انتظار اتصال گردش‌کار</strong></div>
-        <div className="health-item"><div>پرداخت و تطبیق تراکنش‌ها</div><strong>در انتظار اتصال درگاه و دفتر مالی</strong></div>
-        <div className="system-footer"><span>تا زمان اتصال جداول، عدد ساختگی نمایش داده نمی‌شود.</span></div>
+        {[
+          ["امور مالی و پرداخت", "دفتر مالی، تراکنش‌ها و تطبیق پرداخت"],
+          ["تعرفه‌ها و شهریه", "مدل قیمت‌گذاری و سوابق تغییر تعرفه"],
+          ["درخواست‌های ثبت‌نام", "جدول درخواست و گردش‌کار بررسی"],
+          ["سفارش‌ها", "مدل سفارش و وضعیت پردازش"],
+          ["پروژه‌ها", "ساختار پروژه و چرخه پیشرفت"],
+          ["تبلیغات و بنرها", "مدل محتوا و زمان‌بندی نمایش"],
+          ["یادآوری‌ها", "زمان‌بندی و کانال ارسال پیام"],
+          ["تلگرام", "اتصال امن ربات و وب‌هوک"],
+          ["مدیریت ماژول‌ها", "قواعد فعال‌سازی و دسترسی قابلیت‌ها"]
+        ].map(([title, detail]) => <div className="health-item" key={title}>
+          <div>{title}</div><strong>{detail}</strong>
+        </div>)}
+        <div className="system-footer"><span>این بخش‌ها تا زمان تکمیل مدل داده و گردش‌کار، عملیاتی محسوب نمی‌شوند.</span></div>
       </section>
     );
   }

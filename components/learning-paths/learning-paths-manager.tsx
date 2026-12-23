@@ -84,7 +84,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
   }
 
   function addCourseFromInput() {
-    const title = courseInput.trim().replace(/\\s+/g, " ");
+    const title = courseInput.trim().replace(/\s+/g, " ");
     if (!title) return;
     if (selectedCourses.some(course => course.localeCompare(title, undefined, { sensitivity: "base" }) === 0)) {
       setError("این دوره قبلاً به ساختار اضافه شده است.");
@@ -175,6 +175,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     setPathTitle("Course Roadmap");
     setSelectedStudentId("");
     setSelectedCourses(["Network+", "Linux"]);
+    setCourseInput("");
     setChaptersPerCourse("16");
     createStandardStructure(["Network+", "Linux"], 16);
     setShowBuilder(true);

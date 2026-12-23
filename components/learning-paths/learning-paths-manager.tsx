@@ -510,9 +510,10 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
                 <div><strong>تعداد فصل هر دوره</strong></div>
               </div>
               <div className={styles.courseChapterList}>
-                {nodes.filter(node => node.node_type === "section" && node.parent_id === null).map(track => {
+                {nodes.filter(node => node.node_type === "section" && node.parent_id === null).map((track, index) => {
                   return <div className={styles.courseChapterRow} key={track.id}>
                     <div className={styles.courseChapterIdentity}>
+                      <span className={styles.courseChapterIndex}>{fa(index + 1)}</span>
                       <strong>{track.title}</strong>
                     </div>
                     <NumericStepper

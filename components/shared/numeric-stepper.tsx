@@ -55,6 +55,13 @@ export default function NumericStepper({
     onChangeRef.current = onChange;
   }, [onChange]);
 
+  // Keep the wheel's internal cursor aligned with externally controlled values.
+  // This matters when a course's chapter count is changed outside the open wheel.
+  useEffect(() => {
+    valueRef.current = current;
+    setWheelValue(current);
+  }, [current]);
+
   const setWindowForIndex = useCallback((index: number) => {
     const nextStart = getNumericWindowStart(
       index,

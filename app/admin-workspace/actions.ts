@@ -27,7 +27,7 @@ if(key==="orders"&&typeof payload.phone==="string"&&payload.phone&&!/^[0-9+() -]
 if(key==="modules"&&(typeof payload.module_key!=="string"||!["students","terms","classes","sports","pricing","enrollment_requests","exercises","learning_paths","announcements","reminders","banners","telegram","finance","reports","settings","users","roles","projects","orders","audit"].includes(payload.module_key)))return {error:"شناسه فنی ماژول معتبر نیست."};
 if(key==="orders"&&payload.payment_status&&!["unpaid","pending","paid","refunded"].includes(String(payload.payment_status)))return {error:"وضعیت پرداخت معتبر نیست."};
 if(key==="orders"&&payload.payment_method&&!["cash","card","bank_transfer","other"].includes(String(payload.payment_method)))return {error:"روش پرداخت معتبر نیست."};
-if(key==="banners"&&payload.position&&!["home_top","home_middle","sidebar","student_portal","custom"].includes(String(payload.position)))return {error:"محل نمایش بنر معتبر نیست."};
+if(key==="banners"&&payload.position&&!["home_top","home_middle","student_portal"].includes(String(payload.position)))return {error:"محل نمایش بنر معتبر نیست."};
 return {payload};}
 export async function saveWorkspaceRecord(form:FormData):Promise<Result>{
 const key=val(form,"module_key") as WorkspaceModuleKey;const id=val(form,"id");const title=val(form,"title");const description=val(form,"description");const status=val(form,"status");const sort=Number(val(form,"sort_order")||"0");
@@ -55,8 +55,8 @@ if(key==="orders"){
   } else if(!Number.isSafeInteger(parsed.payload.amount_toman)) return {error:"مبلغ سفارش را وارد کنید یا یک تعرفه فعال انتخاب کنید."};
 }
 const values={title,description:description||null,status,payload:parsed.payload,sort_order:sort,student_id:studentId,pricing_record_id:pricingRecordId};
-if(id){const {data,error}=await db.from("admin_workspace_records").update(values).eq("id",id).eq("module_key",key).select("id").maybeSingle();if(error)return {error:"ذخیره تغییرات انجام نشد؛ Migration و مجوزها را بررسی کنید."};if(!data)return {error:"رکورد پیدا نشد یا مجوز ویرایش ندارید."};}
-else{const {error}=await db.from("admin_workspace_records").insert({...values,module_key:key,created_by:auth.user.id});if(error)return {error:"ثبت اطلاعات انجام نشد؛ Migration و مجوزها را بررسی کنید."};}
+if(id){const {data,error}=await db.from("admin_workspace_records").update(values).eq("id",id).eq("module_key",key).select("id").maybeSingle();if(error)return {error:error.code==="23505"?"کد سفارش تکراری است؛ کد دیگری وارد کنید.":"ذخیره تغییرات انجام نشد؛ Migration و مجوزها را بررسی کنید."};if(!data)return {error:"رکورد پیدا نشد یا مجوز ویرایش ندارید."};}
+else{const {error}=await db.from("admin_workspace_records").insert({...values,module_key:key,created_by:auth.user.id});if(error)return {error:error.code==="23505"?"کد سفارش تکراری است؛ کد دیگری وارد کنید.":"ثبت اطلاعات انجام نشد؛ Migration و مجوزها را بررسی کنید."};}
 revalidatePath("/"+key);revalidatePath("/");return {success:id?"اطلاعات به‌روزرسانی شد.":"رکورد جدید ثبت شد."};}
 export async function deleteWorkspaceRecord(id:string,key:WorkspaceModuleKey):Promise<Result>{
 if(!uuid(id)||!modules.includes(key))return {error:"شناسه یا ماژول معتبر نیست."};if(key==="orders")return {error:"سفارش‌ها حذف نمی‌شوند؛ وضعیت آن‌ها را لغو کنید تا سابقه حفظ شود."};

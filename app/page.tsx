@@ -44,6 +44,7 @@ export default async function HomePage() {
           exercises: exercisesResult.error ? null : exercisesResult.count ?? 0
         }}
       />
+      <PublishedBanners position="home_middle" />
     </AdminShell>
   );
 }

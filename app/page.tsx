@@ -1,5 +1,6 @@
 import AdminShell from "@/components/layout/admin-shell";
 import DashboardOverview from "@/components/dashboard/dashboard-overview";
+import PublishedBanners from "@/components/shared/published-banners";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -30,6 +31,7 @@ export default async function HomePage() {
 
   return (
     <AdminShell activeSection="داشبورد">
+      <PublishedBanners position="home_top" />
       <DashboardOverview
         metrics={{
           students: studentsResult.error ? null : studentsResult.count ?? 0,

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import StudentLearning from "@/components/student-portal/student-learning";
+import PublishedBanners from "@/components/shared/published-banners";
 
 const DEMO_STUDENT_CODE = "STU-4B3A28B3";
 
@@ -39,6 +40,7 @@ export default async function StudentPortalLearningPreviewPage() {
 
   return (
     <main className="student-portal" dir="rtl">
+      <PublishedBanners position="student_portal" />
       <div className="student-preview-banner" dir="rtl">
         <span>
           <strong>پیش‌نمایش مدیریتی اهداف و مسیر یادگیری</strong>

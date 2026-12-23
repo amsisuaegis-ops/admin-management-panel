@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import StudentTraining from "@/components/student-portal/student-training";
+import PublishedBanners from "@/components/shared/published-banners";
 
 const DEMO_STUDENT_CODE = "STU-4B3A28B3";
 
@@ -53,7 +54,7 @@ export default async function StudentPortalPreviewPage() {
         <span><strong>حالت پیش‌نمایش مدیریتی</strong> · تیک‌ها فقط برای نمایش قابل تغییرند و با تازه‌سازی صفحه پاک می‌شوند؛ هیچ سابقه‌ای ذخیره نمی‌شود.</span>
         <a href="/students" aria-label="بازگشت به مدیریت هنرجویان">بازگشت به هنرجویان</a>
       </div>
-      <StudentTraining student={student as never} programs={(programs ?? []) as never[]} completions={(completions ?? []) as never[]} showSignOut={false} interactive={false} previewOnly />
+      <><PublishedBanners position="student_portal" /><StudentTraining student={student as never} programs={(programs ?? []) as never[]} completions={(completions ?? []) as never[]} showSignOut={false} interactive={false} previewOnly /></>
     </>
   );
 }

@@ -420,8 +420,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       setError("ساختار باید حداقل یک دوره و برای هر دوره دست‌کم یک فصل داشته باشد.");
       return;
     }
-    const formElement = event.currentTarget;
-    const formData = new FormData(formElement);
+    const formData = new FormData(event.currentTarget);
     formData.set("nodes_json", JSON.stringify(serializedNodes));
     if (editingPathId) formData.set("path_id", editingPathId);
     startTransition(async () => {

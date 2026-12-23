@@ -1,4 +1,14 @@
 -- Expand the learning tree to support lessons as real nested groups.
+-- Lessons are structural containers, like chapters, rather than completable leaves.
+alter table public.learning_path_nodes
+  drop constraint if exists learning_path_nodes_completion_shape;
+alter table public.learning_path_nodes
+  add constraint learning_path_nodes_completion_shape check (
+    (node_type in ('chapter', 'section', 'lesson') and completion_mode is null and target_count is null)
+    or (node_type not in ('chapter', 'section', 'lesson') and completion_mode = 'checkbox' and target_count is null)
+    or (node_type not in ('chapter', 'section', 'lesson') and completion_mode = 'count' and target_count is not null)
+  );
+
 -- Editors may add and remove nodes on paths they are authorized to update.
 drop policy if exists "learning_path_nodes_insert_editor" on public.learning_path_nodes;
 create policy "learning_path_nodes_insert_editor" on public.learning_path_nodes for insert to authenticated

@@ -103,31 +103,31 @@ export default function FinanceManager({ initialTransactions, canCreate, canUpda
         {canCreate && <button type="button" className="button button-primary finance-add-button" onClick={openCreate}><Plus size={16}/> ثبت تراکنش</button>}
       </section>
 
-      {loadError && <section className="finance-alert" role="alert">{loadError}</section>}
+      {loadError && <section className="finance-alert" role="alert">{loadError}</section>}\n      {summaryError && <section className="finance-alert" role="alert">{summaryError}</section>}
       {errorMessage && !modalOpen && <section className="finance-alert" role="alert">{errorMessage}<button type="button" onClick={() => setErrorMessage("")} aria-label="بستن پیام"><X size={14}/></button></section>}
       {successMessage && !modalOpen && <section className="finance-success" role="status">{successMessage}</section>}
 
       <section className="finance-metrics" aria-label="خلاصه مالی">
         <article className="finance-metric finance-income">
           <div className="finance-metric-top"><span className="finance-metric-icon"><ArrowDownLeft size={18}/></span><span>مجموع درآمد ثبت‌شده</span></div>
-          <strong>{money(totals.income)} <small>تومان</small></strong>
+          <strong>{totals ? money(totals.income) : "—"} <small>تومان</small></strong>
           <span className="finance-metric-note">بر اساس تمام ثبت‌های درآمدی</span>
         </article>
         <article className="finance-metric finance-expense">
           <div className="finance-metric-top"><span className="finance-metric-icon"><ArrowUpRight size={18}/></span><span>مجموع هزینه ثبت‌شده</span></div>
-          <strong>{money(totals.expense)} <small>تومان</small></strong>
+          <strong>{totals ? money(totals.expense) : "—"} <small>تومان</small></strong>
           <span className="finance-metric-note">بر اساس تمام ثبت‌های هزینه‌ای</span>
         </article>
         <article className="finance-metric finance-balance">
           <div className="finance-metric-top"><span className="finance-metric-icon"><Wallet size={18}/></span><span>مانده خالص ثبت‌ها</span></div>
-          <strong>{money(totals.income - totals.expense)} <small>تومان</small></strong>
+          <strong>{totals ? money(totals.income - totals.expense) : "—"} <small>تومان</small></strong>
           <span className="finance-metric-note">درآمد منهای هزینه؛ نه موجودی بانکی</span>
         </article>
       </section>
 
       <section className="finance-ledger panel">
         <div className="finance-ledger-heading">
-          <div><h2>دفتر ثبت تراکنش‌ها</h2><p>{transactions.length.toLocaleString("fa-IR")} ثبت مالی · مرتب‌شده بر اساس تاریخ</p></div>
+          <div><h2>دفتر ثبت تراکنش‌ها</h2><p>{(summary?.transaction_count ?? transactions.length).toLocaleString("fa-IR")} ثبت مالی · نمایش آخرین ۵۰۰ مورد</p></div>
           <span className="finance-live-tag"><i/> ثبت دستی</span>
         </div>
         <div className="finance-toolbar">
@@ -161,7 +161,7 @@ export default function FinanceManager({ initialTransactions, canCreate, canUpda
           <p>{transactions.length ? "عبارت جستجو یا فیلتر نوع را تغییر بده." : "برای شروع دفتر مالی، اولین درآمد یا هزینه را ثبت کن."}</p>
           {!transactions.length && canCreate && <button className="button button-primary" type="button" onClick={openCreate}><Plus size={15}/> ثبت اولین تراکنش</button>}
         </div>}
-        <div className="finance-footer"><span>آخرین دریافت: {dateLabel(today)}</span><span>واحد مبالغ: تومان</span></div>
+        <div className="finance-footer"><span>نمایش آخرین ۵۰۰ مورد</span><span>واحد مبالغ: تومان</span></div>
       </section>
 
       <section className="finance-disclaimer"><span className="finance-disclaimer-mark">i</span><p>این دفتر فقط ثبت دستی اطلاعات مالی است. اتصال بانکی، درگاه پرداخت، فاکتور رسمی، بدهی هنرجویان و تطبیق خودکار تراکنش‌ها در این نسخه فعال نیستند.</p></section>

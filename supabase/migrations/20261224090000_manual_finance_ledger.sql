@@ -22,7 +22,18 @@ create index finance_transactions_type_date_idx
 
 alter table public.finance_transactions enable row level security;
 
-grant select, insert, update, delete on public.finance_transactions to authenticated;
+grant select, insert, delete on public.finance_transactions to authenticated;
+revoke update on public.finance_transactions from authenticated;
+grant update (
+  transaction_type,
+  title,
+  category,
+  amount_toman,
+  transaction_date,
+  payment_method,
+  reference_number,
+  description
+) on public.finance_transactions to authenticated;
 
 create policy finance_transactions_read_authorized
   on public.finance_transactions for select to authenticated

@@ -1040,3 +1040,234 @@
 @media(prefers-reduced-motion:reduce){
   .courseChapterRow,.pathCard{transition:none}
 }
+
+
+/* Learning paths: rebuild the form hierarchy and prevent compressed controls. */
+.basicFields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.basicFields > label {
+  display: grid;
+  align-content: start;
+  gap: 9px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-secondary) 42%, var(--card));
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 650;
+}
+.basicFields > label input,
+.basicFields > label select {
+  min-height: 44px;
+  border-radius: 9px;
+  background: var(--card);
+  font-size: 13px;
+}
+.advancedSettings {
+  margin-top: 4px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  overflow: hidden;
+}
+.advancedSettings > summary,
+.nodeEditor > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 15px;
+  cursor: pointer;
+  list-style: none;
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 700;
+}
+.advancedSettings > summary::-webkit-details-marker,
+.nodeEditor > summary::-webkit-details-marker { display: none; }
+.advancedSettings > summary span,
+.nodeEditor > summary span {
+  color: var(--muted-foreground);
+  font-size: 10px;
+  font-weight: 500;
+}
+.advancedSettings[open] > summary,
+.nodeEditor[open] > summary {
+  border-bottom: 1px solid var(--border);
+}
+.advancedSettings > .formGrid { padding: 15px; }
+.courseChapterSetup {
+  margin-top: 15px;
+  padding: 15px;
+  border: 1px solid color-mix(in srgb, #9b7bff 28%, var(--border));
+  border-radius: 14px;
+  background: color-mix(in srgb, #9b7bff 4%, var(--card));
+}
+.courseChapterList {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.courseChapterRow {
+  grid-template-columns: minmax(0, 1fr) 92px auto;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 11px;
+  background: var(--card);
+}
+.courseChapterIdentity { min-width: 0; }
+.courseChapterIdentity strong {
+  display: block;
+  overflow-wrap: anywhere;
+  color: var(--foreground);
+  font-size: 12px;
+}
+.courseChapterRow .applyChapterButton {
+  min-height: 40px;
+  padding: 0 13px;
+  border: 1px solid color-mix(in srgb, #9b7bff 35%, var(--border));
+  border-radius: 9px;
+  background: color-mix(in srgb, #9b7bff 12%, var(--card));
+  color: #b8a3ff;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.nodeEditor {
+  margin-top: 15px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--card);
+  overflow: hidden;
+}
+.nodeEditor .nodeList { padding: 12px; margin: 0; gap: 9px; }
+.nodeRow {
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 11px;
+}
+.nodeTitleLine {
+  display: flex !important;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.nodeTitleLine .nodeType {
+  order: 0;
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 58px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  line-height: 1.4;
+  font-size: 10px;
+}
+.nodeTitleLine > input {
+  order: 1;
+  flex: 1 1 180px;
+  width: auto;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  font-size: 12px;
+}
+.nodeTitleLine > .nodeAddButton,
+.nodeTitleLine > .nodeExpandButton { order: 2; }
+.nodeTitleLine > .removeNode { order: 3; }
+.draftTreeChildren {
+  margin-inline-start: 22px;
+  padding-inline-start: 13px;
+}
+.studentPreview {
+  margin-top: 15px;
+  border: 1px solid color-mix(in srgb, #52d9f4 28%, var(--border));
+  border-radius: 13px;
+  background: color-mix(in srgb, #52d9f4 3%, var(--card));
+}
+.studentPreview > summary { min-height: 48px; padding-inline: 15px; }
+.studentPreview[open] { padding-bottom: 14px; }
+.pathGrid { align-items: start; gap: 16px; }
+.pathCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: var(--card);
+}
+.pathCard h3 {
+  margin: 14px 0 5px;
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.studentName { margin-bottom: 14px; line-height: 1.8; }
+.pathStats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 15px;
+}
+.pathStats > span {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 9px 4px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-secondary);
+  text-align: center;
+  white-space: normal;
+  line-height: 1.5;
+}
+.pathDetails {
+  margin-top: 14px;
+  padding: 0 11px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.pathDetails > summary { min-height: 42px; justify-content: space-between; }
+.existingTree { padding: 8px 0 12px; gap: 5px; }
+.existingNodeLine {
+  min-height: 32px;
+  gap: 8px;
+  padding-block: 4px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+}
+.existingNodeLine strong { overflow-wrap: anywhere; line-height: 1.6; }
+.pathActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 15px;
+}
+.pathActions .button { min-height: 38px; border-radius: 9px; }
+@media (max-width: 760px) {
+  .basicFields, .courseChapterList { grid-template-columns: 1fr; }
+  .courseChapterRow { grid-template-columns: minmax(0, 1fr) 90px auto; }
+}
+@media (max-width: 560px) {
+  .basicFields { grid-template-columns: 1fr; }
+  .basicFields > label { padding: 12px; }
+  .courseChapterRow { grid-template-columns: minmax(0, 1fr) 82px; }
+  .courseChapterRow .numeric-stepper-field { grid-column: 2; grid-row: 1; }
+  .courseChapterRow .applyChapterButton { grid-column: 1 / -1; grid-row: 2; }
+  .nodeTitleLine > input { flex: 1 1 100%; }
+  .nodeRow { align-items: start; }
+  .pathStats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pathActions .button { flex: 1 1 auto; justify-content: center; }
+}

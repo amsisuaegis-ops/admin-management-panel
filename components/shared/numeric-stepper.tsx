@@ -43,7 +43,6 @@ export default function NumericStepper({
   const itemCount = stepCount === null ? 0 : stepCount + 1;
 
   const [open, setOpen] = useState(false);
-  const [wheelValue, setWheelValue] = useState(current);
   const [windowStart, setWindowStart] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
   const valueRef = useRef(current);
@@ -54,6 +53,11 @@ export default function NumericStepper({
   useEffect(() => {
     onChangeRef.current = onChange;
   }, [onChange]);
+
+  // Keep keyboard and scroll commits aligned with the latest controlled value.
+  useEffect(() => {
+    valueRef.current = current;
+  }, [current]);
 
   const setWindowForIndex = useCallback((index: number) => {
     const nextStart = getNumericWindowStart(
@@ -67,7 +71,7 @@ export default function NumericStepper({
     setWindowStart(nextStart);
   }, [itemCount]);
 
-  const activeValue = open ? wheelValue : current;
+  const activeValue = current;
   const activeIndex = itemCount
     ? Math.min(itemCount - 1, Math.max(0, Math.round((activeValue - minimum) / step)))
     : 0;
@@ -97,7 +101,6 @@ export default function NumericStepper({
     if (next === null) return;
 
     valueRef.current = next;
-    setWheelValue(next);
     setWindowForIndex(safeIndex);
     onChangeRef.current(String(next));
   }, [minimum, max, step, stepCount, setWindowForIndex]);
@@ -112,14 +115,12 @@ export default function NumericStepper({
     const next = getNumericStepValue(index, stepCount, minimum, max, step);
     if (next === null || next === valueRef.current) return;
     valueRef.current = next;
-    setWheelValue(next);
     onChangeRef.current(String(next));
   }
 
   function handleOpenChange(next: boolean) {
     if (next && stepCount !== null) {
       valueRef.current = current;
-      setWheelValue(current);
       setWindowForIndex(Math.round((current - minimum) / step));
     }
     setOpen(next);
@@ -175,7 +176,7 @@ export default function NumericStepper({
             <strong className="numeric-wheel-value-roll">
               {value === ""
                 ? placeholder
-                : (open ? wheelValue : current).toLocaleString("fa-IR", { maximumFractionDigits: 3 })}
+                : current.toLocaleString("fa-IR", { maximumFractionDigits: 3 })}
             </strong>
             <ChevronDown size={15} aria-hidden="true" />
           </button>

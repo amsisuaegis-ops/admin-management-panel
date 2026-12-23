@@ -247,6 +247,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     if (!template) { setError("مسیر اصلی انتخاب‌شده در دسترس نیست."); return; }
     const sourceNodes = [...(template.learning_roadmap_nodes ?? [])].sort((a, b) => a.position - b.position);
     if (!sourceNodes.length) { setError("این مسیر اصلی هنوز ساختار آموزشی ندارد."); return; }
+    if (sourceNodes.length > 200) { setError("این مسیر اصلی بیش از ۲۰۰ گره دارد و برای برنامه اختصاصی هنرجو قابل بارگذاری نیست."); return; }
 
     const newIds = new Map<string, string>(sourceNodes.map(node => [node.id, crypto.randomUUID()] as const));
     const mappedNodes: NodeDraft[] = sourceNodes.map(node => ({

@@ -322,15 +322,24 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     const children = items
       .filter(node => node.parent_id === parentId && !ancestors.has(node.id))
       .sort((a, b) => a.position - b.position);
+    const parent = parentId ? items.find(item => item.id === parentId) : null;
     return children.map((node, index) => {
       const nextAncestors = new Set(ancestors);
       nextAncestors.add(node.id);
+      const genericTitle = /^(?:زیرشاخه(?:\s*[۰-۹0-9]+)?|learning\s*track(?:\s*[۰-۹0-9]+)?|subtopic|chapter|فصل\s*جدید)$/i.test(node.title.trim());
+      const displayTitle = genericTitle && node.node_type === "section"
+        ? (index === 0 ? "Network+" : index === 1 ? "Linux" : `مسیر آموزشی ${fa(index + 1)}`)
+        : genericTitle && node.node_type === "chapter" && parent?.node_type === "section"
+          ? `فصل ${fa(index + 1)}`
+          : node.title;
+      const typeLabel = nodeTypes.find(type => type.value === node.node_type)?.label
+        ?? (node.node_type === "chapter" ? "فصل آموزشی" : "فعالیت");
       return (
         <div className={styles.existingNode} key={node.id} data-last={index === children.length - 1 ? "true" : "false"}>
           <div className={styles.existingNodeLine} style={{ paddingInlineStart: depth * 15 }}>
             <span>{index === children.length - 1 ? "└" : "├"}</span>
-            <small>{nodeTypes.find(type => type.value === node.node_type)?.label}</small>
-            <strong>{node.title}</strong>
+            <small>{typeLabel}</small>
+            <strong>{displayTitle}</strong>
           </div>
           {renderExistingNodes(items, node.id, depth + 1, nextAncestors)}
         </div>

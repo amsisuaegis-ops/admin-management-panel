@@ -21,10 +21,10 @@ function payloadFrom(form:FormData,key:WorkspaceModuleKey){
 const payload:Record<string,string|number>={};
 for(const field of fields[key]){const raw=val(form,"field_"+field);if(!raw)continue;
 if(field.endsWith("_url")){try{const parsed=new URL(raw);if(!["http:","https:"].includes(parsed.protocol))return {error:"نشانی لینک معتبر نیست."};}catch{return {error:"نشانی لینک معتبر نیست."};}}
-if(["amount_toman","session_count","validity_days","progress"].includes(field)){const n=Number(normalizeDigits(raw));if(!Number.isSafeInteger(n)||n<0||n>999999999999)return {error:"یکی از مقادیر عددی معتبر نیست."};if(field==="progress"&&n>100)return {error:"درصد پیشرفت باید بین صفر تا ۱۰۰ باشد."};payload[field]=n;}
+if(["amount_toman","session_count","validity_days","progress"].includes(field)){const n=Number(normalizeDigits(raw));const min=field==="session_count"||field==="validity_days"?1:0;const max=field==="session_count"?1000:field==="validity_days"?3650:field==="progress"?100:999999999999;if(!Number.isSafeInteger(n)||n<min||n>max)return {error:"یکی از مقادیر عددی خارج از محدوده مجاز است."};payload[field]=n;}
 else{if(raw.length>500)return {error:"طول یکی از فیلدها بیش از حد مجاز است."};payload[field]=raw;}}
 if(key==="pricing"&&!Number.isSafeInteger(payload.amount_toman))return {error:"مبلغ تعرفه الزامی است."};
-if(key==="orders"&&!payload.order_code)return {error:"کد سفارش الزامی است."};
+if(key==="orders"&&(!payload.order_code||String(payload.order_code).length<2||String(payload.order_code).length>60))return {error:"کد سفارش باید بین ۲ تا ۶۰ نویسه باشد."};
 if(key==="orders"&&!payload.payment_status)payload.payment_status="unpaid";
 if(key==="banners"&&!payload.position)return {error:"محل نمایش بنر را انتخاب کنید."};
 if(key==="orders"&&payload.student_id&&!uuid(String(payload.student_id)))return {error:"پرونده هنرجوی انتخاب‌شده معتبر نیست."};
@@ -33,6 +33,9 @@ if(key==="orders"&&typeof payload.phone==="string"&&payload.phone){payload.phone
 if(key==="modules"&&(typeof payload.module_key!=="string"||!["students","terms","classes","sports","pricing","enrollment_requests","exercises","learning_paths","announcements","reminders","banners","telegram","finance","reports","settings","users","roles","projects","orders","audit"].includes(payload.module_key)))return {error:"شناسه فنی ماژول معتبر نیست."};
 if(key==="orders"&&payload.payment_status&&!["unpaid","pending","paid","refunded"].includes(String(payload.payment_status)))return {error:"وضعیت پرداخت معتبر نیست."};
 if(key==="orders"&&payload.payment_method&&!["cash","card","bank_transfer","other"].includes(String(payload.payment_method)))return {error:"روش پرداخت معتبر نیست."};
+if(key==="pricing"&&payload.class_type&&!["group","private","online","custom"].includes(String(payload.class_type)))return {error:"نوع کلاس معتبر نیست."};
+if(key==="projects"&&payload.priority&&!["low","normal","high","urgent"].includes(String(payload.priority)))return {error:"اولویت پروژه معتبر نیست."};
+if(key==="modules"&&payload.audience&&!["admin","student","both"].includes(String(payload.audience)))return {error:"مخاطب ماژول معتبر نیست."};
 if(key==="banners"&&payload.position&&!["home_top","home_middle","student_portal"].includes(String(payload.position)))return {error:"محل نمایش بنر معتبر نیست."};
 for(const field of ["due_date","start_date","starts_local","ends_local"]){if(typeof payload[field]==="string"&&!validDate(String(payload[field])))return {error:"یکی از تاریخ‌ها معتبر نیست."};}
 if(key==="banners"&&payload.starts_local&&payload.ends_local&&String(payload.ends_local)<String(payload.starts_local))return {error:"تاریخ پایان نمایش نمی‌تواند قبل از تاریخ شروع باشد."};

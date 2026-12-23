@@ -203,6 +203,7 @@ as $$
  r.payload->>'position',r.payload->>'cta_label'
  from public.admin_workspace_records r
  where auth.uid() is not null and r.module_key='banners' and r.status='published'
+ and not exists(select 1 from public.admin_workspace_records m where m.module_key='modules' and m.status='inactive' and m.payload->>'module_key'='banners')
  and (p_position is null or r.payload->>'position'=p_position)
  and (r.starts_at is null or r.starts_at<=now()) and (r.ends_at is null or r.ends_at>=now())
  order by r.sort_order asc,r.created_at desc limit 20;

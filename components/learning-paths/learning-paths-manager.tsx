@@ -93,7 +93,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       return;
     }
     const currentTrackCount = nodes.filter(node => node.node_type === "section" && node.parent_id === null).length;
-    if (nodes.length >= 200 || currentTrackCount >= 99) {
+    if (nodes.length > 198 || currentTrackCount >= 99) {
       setError("حداکثر ۹۹ دوره و ۲۰۰ گره در کل برنامه مجاز است.");
       return;
     }
@@ -167,7 +167,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
   }
 
   function addTrack() {
-    if (nodes.length >= 200) { setError("حداکثر ۲۰۰ گره در هر برنامه مجاز است."); return; }
+    if (nodes.length > 198) { setError("برای افزودن دوره و فصل پیش‌فرض، دست‌کم دو جای خالی در ساختار لازم است."); return; }
     const item = emptyNode("section");
     item.title = `دوره آموزشی ${fa(nodes.filter(node => node.node_type === "section" && node.parent_id === null).length + 1)}`;
     const chapter = emptyNode("chapter");
@@ -421,6 +421,8 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     return children.map((node, index) => {
       const nextAncestors = new Set(ancestors);
       nextAncestors.add(node.id);
+      const typeLabel = nodeTypes.find(type => type.value === node.node_type)?.label
+        ?? (node.node_type === "chapter" ? "فصل آموزشی" : "فعالیت");
       const genericTitle = /^(?:زیرشاخه(?:\s*[۰-۹0-9]+)?|learning\s*track(?:\s*[۰-۹0-9]+)?|subtopic|chapter|فصل\s*جدید)$/i.test(node.title.trim());
       const displayTitle = !node.title.trim()
         ? `${typeLabel} بدون عنوان ${fa(index + 1)}`
@@ -429,8 +431,6 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
           : genericTitle && node.node_type === "chapter" && parent?.node_type === "section"
             ? `فصل ${fa(index + 1)}`
             : node.title;
-      const typeLabel = nodeTypes.find(type => type.value === node.node_type)?.label
-        ?? (node.node_type === "chapter" ? "فصل آموزشی" : "فعالیت");
       return (
         <div className={styles.existingNode} key={node.id} data-last={index === children.length - 1 ? "true" : "false"}>
           <div className={styles.existingNodeLine} style={{ paddingInlineStart: depth * 15 }}>

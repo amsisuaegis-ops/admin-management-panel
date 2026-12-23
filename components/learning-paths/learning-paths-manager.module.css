@@ -272,3 +272,58 @@
  .trackSetupGrid>.button{grid-column:1/-1;width:100%}
  .trackSetupHeading{align-items:flex-start;flex-direction:column;gap:3px}
 }
+
+/* Actionable course tree editor */
+.nodeTitleLine{display:flex;align-items:center;gap:8px;min-width:0}
+.nodeTitleLine>input{flex:1;min-width:100px;min-height:38px;border:1px solid var(--border);border-radius:9px;background:var(--card);color:var(--foreground);padding:8px 10px;font:inherit;font-size:12px;outline:none}
+.nodeTitleLine>input:focus{border-color:#9b7bff;box-shadow:0 0 0 3px rgba(155,123,255,.12)}
+.trackRow{border-color:color-mix(in srgb,#9b7bff 40%,var(--border));background:linear-gradient(100deg,rgba(155,123,255,.09),var(--card) 68%)}
+.chapterRow{border-color:color-mix(in srgb,#52d9f4 30%,var(--border));background:color-mix(in srgb,#52d9f4 4%,var(--card))}
+.activityRow{border-color:color-mix(in srgb,#4de0a5 24%,var(--border));background:color-mix(in srgb,#4de0a5 3%,var(--card))}
+.trackRow .nodeType{color:#b8a3ff}
+.chapterRow .nodeType{color:#52d9f4}
+.activityRow .nodeType{color:#4de0a5}
+.nodeAddButton{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:0 0 auto;min-height:32px;padding:0 9px;border:1px solid color-mix(in srgb,#9b7bff 35%,var(--border));border-radius:8px;background:rgba(139,92,246,.09);color:var(--foreground);font:inherit;font-size:10px;font-weight:650;white-space:nowrap;cursor:pointer}
+.nodeAddButton:hover{border-color:#9b7bff;background:rgba(139,92,246,.16)}
+.nodeSettings{margin-top:7px;border-top:1px solid color-mix(in srgb,var(--border) 80%,transparent);padding-top:5px}
+.nodeSettings>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:28px;cursor:pointer;list-style:none;color:var(--muted-foreground);font-size:10px}
+.nodeSettings>summary::-webkit-details-marker{display:none}
+.nodeSettings>summary span{font-size:9px;color:var(--muted-foreground);opacity:.8}
+.nodeSettings[open]>summary{margin-bottom:8px;color:var(--foreground)}
+.nodeSettingsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.nodeSettingsGrid label{display:flex;flex-direction:column;gap:5px;min-width:0;color:var(--muted-foreground);font-size:10px}
+.nodeSettingsGrid input,.nodeSettingsGrid select,.nodeSettingsGrid textarea{width:100%;min-width:0;min-height:34px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--foreground);padding:7px 9px;font:inherit;font-size:11px;outline:none}
+.nodeSettingsGrid textarea{min-height:64px;resize:vertical;line-height:1.7}
+.nodeSettingsGrid input:focus,.nodeSettingsGrid select:focus,.nodeSettingsGrid textarea:focus{border-color:#9b7bff;box-shadow:0 0 0 3px rgba(155,123,255,.1)}
+.nodeSettingsGrid .nodeDescription{grid-column:1/-1}
+.draftTreeChildren{gap:7px;margin-inline-start:22px;padding-inline-start:13px;border-inline-start:1px dashed color-mix(in srgb,#9b7bff 42%,var(--border))}
+.accountNotice{margin:-7px 0 14px;padding:10px 12px;border:1px solid rgba(245,158,11,.28);border-radius:9px;background:rgba(245,158,11,.07);color:#eabf69;font-size:10px;line-height:1.8}
+.advancedSettings{margin:0 0 15px;border:1px solid var(--border);border-radius:10px;background:color-mix(in srgb,var(--surface-secondary) 24%,var(--card));padding:0 12px}
+.advancedSettings>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:39px;cursor:pointer;list-style:none;color:var(--foreground);font-size:11px;font-weight:650}
+.advancedSettings>summary::-webkit-details-marker{display:none}
+.advancedSettings>summary span{font-size:10px;font-weight:450;color:var(--muted-foreground)}
+.advancedSettings[open]{padding-bottom:12px}
+.advancedSettings[open]>summary{margin-bottom:10px;border-bottom:1px solid var(--border)}
+.advancedSettings .formGrid{gap:9px}
+.advancedSettings textarea{min-height:64px}
+@media(max-width:700px){
+ .nodeTitleLine{display:grid;grid-template-columns:minmax(0,1fr) 32px;gap:7px}
+ .nodeTitleLine .nodeType{grid-column:1/-1;grid-row:1;padding:0}
+ .nodeTitleLine>input{grid-column:1;grid-row:2}
+ .nodeTitleLine>.nodeAddButton{grid-column:1;grid-row:3;width:100%}
+ .nodeTitleLine>.removeNode{grid-column:2;grid-row:2}
+ .nodeSettingsGrid{grid-template-columns:1fr}
+ .nodeSettingsGrid .nodeDescription{grid-column:auto}
+ .draftTreeChildren{margin-inline-start:11px;padding-inline-start:8px}
+ .advancedSettings>summary{align-items:flex-start;flex-direction:column;justify-content:center;padding:8px 0;gap:2px}
+}
+
+.nodeExpandButton{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border:1px solid var(--border);border-radius:8px;background:var(--surface-secondary);color:var(--muted-foreground);cursor:pointer;transition:transform .18s,border-color .18s,color .18s}
+.nodeExpandButton[aria-expanded="true"]{color:#a78bfa;border-color:color-mix(in srgb,#9b7bff 45%,var(--border))}
+.nodeExpandButton[aria-expanded="true"] svg{transform:rotate(180deg)}
+.nodeExpandButton svg{transition:transform .18s}
+.nodeExpandButton:hover{border-color:#9b7bff;color:var(--foreground)}
+.removeNode:disabled{opacity:.3;cursor:not-allowed}
+@media(max-width:700px){
+ .nodeTitleLine>.nodeExpandButton{grid-column:2;grid-row:3}
+}

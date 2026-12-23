@@ -18,6 +18,7 @@ type Progress = { is_completed: boolean; completed_count: number };
 type PreviewTreeNode = {
   id: string;
   title: string;
+  description?: string;
   eyebrow?: string;
   code?: string;
   branch?: string;
@@ -40,6 +41,7 @@ function buildPreviewTree(paths: Path[]): PreviewTreeNode[] {
           return {
             id: node.id,
             title: node.title,
+            description: node.description ?? undefined,
             eyebrow: node.node_type === "section" ? "LEARNING TRACK" : node.node_type === "chapter" ? "SUBJECT" : undefined,
             branch: nodeBranch,
             children: buildChildren(node.id, nodeBranch, nextAncestors)
@@ -85,6 +87,7 @@ function renderPreviewTree(
                 <span className={styles.previewNodeInfo}>
                   <span className={styles.previewNodeEyebrow}>{node.eyebrow}</span>
                   <span className={isRoot ? styles.previewRootLabel : styles.previewChildLabel}>{node.title}</span>
+                  {node.description ? <span className={styles.previewNodeDescription}>{node.description}</span> : null}
                 </span>
                 <span className={styles.previewNodeCount}>{isRoot ? `${fa(node.children?.length ?? 0)} مسیر` : `${fa(node.children?.length ?? 0)} زیرشاخه`}</span>
                 <ChevronDown size={16} className={styles.previewChevron} aria-hidden="true" />
@@ -100,6 +103,7 @@ function renderPreviewTree(
                 />
                 <span className={styles.previewLeafDot} aria-hidden="true" />
                 <span className={styles.previewChildLabel}>{node.title}</span>
+                {node.description ? <span className={styles.previewLeafDescription}>{node.description}</span> : null}
                 {node.code ? <span className={styles.previewLeafCode}>{node.code}</span> : null}
                 <span className={styles.previewLeafType}>{checkedNodes.has(node.id) ? "انجام‌شده" : "واحد آموزشی"}</span>
               </label>
@@ -237,6 +241,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
                 <span className={styles.groupCount}>{fa(finished)} / {fa(leafNodes.length)}</span>
                 <ChevronDown size={15} className={styles.chevron} />
               </button>
+              {node.description ? <p className={styles.groupDescription}>{node.description}</p> : null}
               {expanded && <div className={styles.children} data-multiple={childCount > 1 ? "true" : "false"}>{renderNode(path, node.id, depth + 1, nextAncestors)}</div>}
             </div>
           </div>
@@ -259,6 +264,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
                 <span className={styles.typeLabel}>{labels[node.node_type] ?? "فعالیت"}</span>
                 <strong>{node.title}</strong>
               </div>
+              {node.description ? <p className={styles.activityDescription}>{node.description}</p> : null}
               <div className={styles.activityMeta}>
                 {node.estimated_minutes && node.estimated_minutes > 0
                   ? <span><Clock3 size={11} />{fa(node.estimated_minutes)} دقیقه</span>

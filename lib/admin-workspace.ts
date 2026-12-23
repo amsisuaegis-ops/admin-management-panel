@@ -20,7 +20,7 @@ modules:{key:"modules",title:"ماژول‌ها",singular:"ماژول",descripti
 {key:"audience",label:"مخاطب",type:"select",options:choices([["admin","مدیریت"],["student","هنرجو"],["both","هر دو"]])},{key:"version",label:"نسخه"},{key:"owner",label:"مسئول ماژول"}]},
 banners:{key:"banners",title:"تبلیغات و بنرها",singular:"بنر",description:"مدیریت بنرهای زمان‌بندی‌شده برای داشبورد و پرتال هنرجویان؛ نمایش فقط برای بنرهای منتشرشده و در بازه معتبر.",allowDelete:true,statuses:choices([["draft","پیش‌نویس"],["scheduled","زمان‌بندی‌شده"],["published","منتشرشده"],["paused","متوقف"],["archived","بایگانی"]]),fields:[
 {key:"image_url",label:"نشانی تصویر",type:"url"},{key:"alt_text",label:"متن جایگزین تصویر"},{key:"target_url",label:"لینک مقصد",type:"url"},
-{key:"position",label:"محل نمایش",type:"select",options:choices([["home_top","بالای داشبورد"],["home_middle","پایین داشبورد"],["student_portal","پرتال هنرجو"]])},
+{key:"position",label:"محل نمایش",type:"select",required:true,options:choices([["home_top","بالای داشبورد"],["home_middle","پایین داشبورد"],["student_portal","پرتال هنرجو"]])},
 {key:"cta_label",label:"متن دکمه"},{key:"starts_local",label:"شروع نمایش",type:"date"},{key:"ends_local",label:"پایان نمایش",type:"date"}]}
 };
 export const workspaceStatusLabel=(config:WorkspaceModuleConfig,status:string)=>config.statuses.find(x=>x.value===status)?.label??status;

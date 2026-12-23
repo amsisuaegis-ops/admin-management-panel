@@ -23,6 +23,8 @@ if(["amount_toman","session_count","validity_days","progress"].includes(field)){
 else{if(raw.length>500)return {error:"طول یکی از فیلدها بیش از حد مجاز است."};payload[field]=raw;}}
 if(key==="pricing"&&!Number.isSafeInteger(payload.amount_toman))return {error:"مبلغ تعرفه الزامی است."};
 if(key==="orders"&&!payload.order_code)return {error:"کد سفارش الزامی است."};
+if(key==="orders"&&!payload.payment_status)payload.payment_status="unpaid";
+if(key==="banners"&&!payload.position)return {error:"محل نمایش بنر را انتخاب کنید."};
 if(key==="orders"&&payload.student_id&&!uuid(String(payload.student_id)))return {error:"پرونده هنرجوی انتخاب‌شده معتبر نیست."};
 if(key==="orders"&&payload.pricing_record_id&&!uuid(String(payload.pricing_record_id)))return {error:"تعرفه انتخاب‌شده معتبر نیست."};
 if(key==="orders"&&typeof payload.phone==="string"&&payload.phone){payload.phone=normalizeDigits(payload.phone);if(!/^[0-9+() -]{7,24}$/.test(payload.phone))return {error:"شماره تماس معتبر نیست."};}

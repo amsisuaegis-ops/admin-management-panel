@@ -18,6 +18,7 @@ type Progress = { is_completed: boolean; completed_count: number };
 type PreviewTreeNode = {
   id: string;
   title: string;
+  description?: string;
   eyebrow?: string;
   code?: string;
   branch?: string;
@@ -40,6 +41,7 @@ function buildPreviewTree(paths: Path[]): PreviewTreeNode[] {
           return {
             id: node.id,
             title: node.title,
+            description: node.description ?? undefined,
             eyebrow: node.node_type === "section" ? "LEARNING TRACK" : node.node_type === "chapter" ? "SUBJECT" : undefined,
             branch: nodeBranch,
             children: buildChildren(node.id, nodeBranch, nextAncestors)
@@ -100,6 +102,7 @@ function renderPreviewTree(
                 />
                 <span className={styles.previewLeafDot} aria-hidden="true" />
                 <span className={styles.previewChildLabel}>{node.title}</span>
+                {node.description ? <span className={styles.previewLeafDescription}>{node.description}</span> : null}
                 {node.code ? <span className={styles.previewLeafCode}>{node.code}</span> : null}
                 <span className={styles.previewLeafType}>{checkedNodes.has(node.id) ? "انجام‌شده" : "واحد آموزشی"}</span>
               </label>

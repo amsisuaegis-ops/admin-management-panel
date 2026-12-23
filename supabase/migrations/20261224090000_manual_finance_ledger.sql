@@ -75,3 +75,27 @@ on conflict do nothing;
 
 comment on table public.finance_transactions is
   'Manual admin cashbook. amount_toman stores whole Iranian tomans; no payment gateway or bank sync.';
+
+create or replace function public.finance_summary()
+returns table (
+  income_toman bigint,
+  expense_toman bigint,
+  transaction_count bigint
+)
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  select
+    coalesce(sum(amount_toman) filter (where transaction_type = 'income'), 0)::bigint,
+    coalesce(sum(amount_toman) filter (where transaction_type = 'expense'), 0)::bigint,
+    count(*)::bigint
+  from public.finance_transactions;
+$$;
+
+revoke all on function public.finance_summary() from public, anon;
+grant execute on function public.finance_summary() to authenticated;
+
+comment on function public.finance_summary() is
+  'Returns exact totals across all finance rows visible under the caller RLS policies.';

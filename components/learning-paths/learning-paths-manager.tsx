@@ -422,13 +422,19 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       setError("ساختار باید حداقل یک دوره و برای هر دوره دست‌کم یک فصل داشته باشد.");
       return;
     }
-    const formData = new FormData(event.currentTarget);
-    const titles = [pathTitle, ...additionalPathTitles].map(title => title.trim()).filter(Boolean);
-    const normalizedTitles = titles.map(title => title.toLocaleLowerCase());
-    if (!titles.length || titles.some(title => title.length < 2 || title.length > 160)) {
-      setError("برای هر برنامه عنوانی بین ۲ تا ۱۶۰ نویسه وارد کن.");
+    if (!selectedStudentId) {
+      setError("ابتدا هنرجو را انتخاب کن.");
       return;
     }
+    const formData = new FormData(event.currentTarget);
+    formData.set("student_id", selectedStudentId);
+    const titles = [pathTitle, ...additionalPathTitles].map(title => title.trim());
+    const invalidTitleIndex = titles.findIndex(title => title.length < 2 || title.length > 160);
+    if (invalidTitleIndex !== -1) {
+      setError(`عنوان برنامه شماره ${fa(invalidTitleIndex + 1)} باید بین ۲ تا ۱۶۰ نویسه باشد.`);
+      return;
+    }
+    const normalizedTitles = titles.map(title => title.toLocaleLowerCase());
     if (new Set(normalizedTitles).size !== normalizedTitles.length) {
       setError("عنوان برنامه‌ها باید با یکدیگر متفاوت باشند.");
       return;
@@ -553,7 +559,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
 
       {showBuilder && <section className={`panel ${styles.builder}`}>
         <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><Target size={17}/></span><div><h2>{editingPathId ? "ویرایش برنامه" : "برنامه جدید"}</h2></div></div></div>
-        <form onSubmit={submit}>
+        <form onSubmit={submit} noValidate>
           <div className={`${styles.formGrid} ${styles.basicFields}`}>
             <label>هنرجو
               {editingPathId && <input type="hidden" name="student_id" value={selectedStudentId}/>}

@@ -1,4 +1,15 @@
 -- Expand the learning tree to support lessons as real nested groups.
+-- Editors may add and remove nodes on paths they are authorized to update.
+drop policy if exists "learning_path_nodes_insert_editor" on public.learning_path_nodes;
+create policy "learning_path_nodes_insert_editor" on public.learning_path_nodes for insert to authenticated
+with check (
+  (select private.has_permission('learning_paths.update'))
+  and exists (select 1 from public.learning_paths lp where lp.id = learning_path_nodes.path_id)
+);
+drop policy if exists "learning_path_nodes_delete_editor" on public.learning_path_nodes;
+create policy "learning_path_nodes_delete_editor" on public.learning_path_nodes for delete to authenticated
+using ((select private.has_permission('learning_paths.update')));
+
 -- Add a safe update RPC that preserves node IDs and refuses to remove nodes with recorded progress.
 
 create or replace function public.create_learning_path(

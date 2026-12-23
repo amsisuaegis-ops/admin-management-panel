@@ -478,8 +478,8 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
           <div className={styles.trackSetup}>
             <div className={styles.trackSetupHeading}><strong>دوره‌های آموزشی</strong><span>هر تعداد دوره مانند Network+، Linux یا درس‌های دیگر اضافه کن.</span></div>
             <div className={styles.trackSetupGrid}>
-              <label><span>Network+</span><input type="number" min="1" max="99" value={networkCount} onChange={e=>setNetworkCount(e.target.value)} aria-label="تعداد فصل‌های Network+"/><small>فصل آموزشی</small></label>
-              <label><span>Linux</span><input type="number" min="1" max="99" value={linuxCount} onChange={e=>setLinuxCount(e.target.value)} aria-label="تعداد فصل‌های Linux"/><small>فصل آموزشی</small></label>
+              <label><span>{nodes.filter(node => node.node_type === "section" && node.parent_id === null)[0]?.title ?? "دوره اول"}</span><input type="number" min="1" max="99" value={networkCount} onChange={e=>setNetworkCount(e.target.value)} aria-label="تعداد فصل‌های Network+"/><small>فصل آموزشی</small></label>
+              <label><span>{nodes.filter(node => node.node_type === "section" && node.parent_id === null)[1]?.title ?? "دوره دوم"}</span><input type="number" min="1" max="99" value={linuxCount} onChange={e=>setLinuxCount(e.target.value)} aria-label="تعداد فصل‌های Linux"/><small>فصل آموزشی</small></label>
               <button type="button" className="button button-light" onClick={updateStandardStructure}>به‌روزرسانی تعداد فصل‌ها</button><button type="button" className="button button-light" onClick={addTrack}><Plus size={14}/> افزودن دوره</button>
             </div>
           </div>

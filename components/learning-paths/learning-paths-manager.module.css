@@ -1822,3 +1822,13 @@
     transition: none;
   }
 }
+
+
+/* Keyboard and pointer affordance for opening a learning-path card. */
+.pathCard[role="group"] {
+  cursor: pointer;
+}
+.pathCard[role="group"]:focus-visible {
+  outline: 2px solid var(--primary, #a78bfa);
+  outline-offset: 3px;
+}

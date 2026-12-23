@@ -61,6 +61,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
   const [showBuilder, setShowBuilder] = useState(false);
   const [editingPathId, setEditingPathId] = useState<string | null>(null);
   const [selectedCourses, setSelectedCourses] = useState<string[]>(["Network+", "Linux"]);
+  const [courseInput, setCourseInput] = useState("");
   const [chaptersPerCourse, setChaptersPerCourse] = useState("16");
 
   function createStandardStructure(courseNames = selectedCourses, chapterTotal = Number(chaptersPerCourse)) {
@@ -79,6 +80,39 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     }
     setNodes(next);
     setExpandedDraftNodes(new Set());
+    setError("");
+  }
+
+  function addCourseFromInput() {
+    const title = courseInput.trim().replace(/\\s+/g, " ");
+    if (!title) return;
+    if (selectedCourses.some(course => course.localeCompare(title, undefined, { sensitivity: "base" }) === 0)) {
+      setError("این دوره قبلاً به ساختار اضافه شده است.");
+      return;
+    }
+    const chapterTotal = Number(chaptersPerCourse);
+    if (!Number.isInteger(chapterTotal) || chapterTotal < 1 || chapterTotal > 99) {
+      setError("تعداد فصل باید عددی بین ۱ تا ۹۹ باشد.");
+      return;
+    }
+    const currentTrackCount = nodes.filter(node => node.node_type === "section" && node.parent_id === null).length;
+    if (nodes.length + chapterTotal + 1 > 200 || currentTrackCount >= 99) {
+      setError("با این تعداد فصل، سقف ۲۰۰ گره برنامه رد می‌شود. تعداد فصل‌ها را کمتر کن.");
+      return;
+    }
+    const track = emptyNode("section");
+    track.title = title;
+    const additions: NodeDraft[] = [track];
+    for (let index = 1; index <= chapterTotal; index += 1) {
+      const chapter = emptyNode("chapter");
+      chapter.title = `فصل ${fa(index)}`;
+      chapter.parent_id = track.id;
+      additions.push(chapter);
+    }
+    setNodes(current => [...current, ...additions]);
+    setSelectedCourses(current => [...current, title]);
+    setExpandedDraftNodes(current => new Set(current).add(track.id));
+    setCourseInput("");
     setError("");
   }
 
@@ -399,14 +433,13 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
               <label className={styles.quickSetupField}>عنوان اصلی مسیر
                 <input value={pathTitle} onChange={e => setPathTitle(e.target.value)} placeholder="Course Roadmap" maxLength={160}/>
               </label>
-              <fieldset className={styles.quickSetupFieldset}><legend>انتخاب دوره‌ها</legend>
-                <div className={styles.courseChoices}>
-                  {["Network+", "Linux"].map(course => <label key={course} className={styles.courseChoice}>
-                    <input type="checkbox" checked={selectedCourses.includes(course)} onChange={e => setSelectedCourses(current => e.target.checked ? [...current, course] : current.filter(item => item !== course))}/>
-                    <span>{course}</span>
-                  </label>)}
+              <label className={styles.quickSetupField}>افزودن دوره به درخت
+                <div className={styles.courseEntry}>
+                  <input value={courseInput} onChange={e => setCourseInput(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); addCourseFromInput(); } }} placeholder="مثلاً CCNA، Python، Network+..." maxLength={100} aria-label="نام دوره جدید"/>
+                  <button type="button" className={styles.addCourseButton} onClick={addCourseFromInput} disabled={!courseInput.trim()}><Plus size={14}/> افزودن</button>
                 </div>
-              </fieldset>
+                <small>نام دوره را بنویس و Enter بزن؛ همان لحظه همراه فصل‌ها به درخت اضافه می‌شود.</small>
+              </label>
               <label className={styles.quickSetupField}>تعداد فصل برای هر دوره
                 <input type="number" min="1" max="99" inputMode="numeric" value={chaptersPerCourse} onChange={e => setChaptersPerCourse(e.target.value)} />
                 <small>برای هر دوره انتخاب‌شده، همین تعداد فصل ساخته می‌شود.</small>

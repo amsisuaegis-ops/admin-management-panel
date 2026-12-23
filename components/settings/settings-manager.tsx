@@ -60,7 +60,7 @@ export default function SettingsManager() {
             const Icon = choice.icon;
             const selected = theme === choice.id;
             return <button key={choice.id} type="button" onClick={() => saveThemePreference(choice.id)} aria-pressed={selected}
-              style={{ display: "flex", alignItems: "center", gap: 12, textAlign: "right", padding: 16, minHeight: 82, borderRadius: 12, border: selected ? "1px solid var(--purple)" : "1px solid var(--line)", background: selected ? "var(--purple-soft)" : "var(--surface)", color: "var(--text)" }}>
+              className={`settings-theme-option ${selected ? "is-selected" : ""}`}>
               <span style={{ width: 38, height: 38, display: "grid", placeItems: "center", borderRadius: 10, background: "var(--bg)" }}><Icon size={18}/></span>
               <span style={{ flex: 1 }}><strong style={{ display: "block", fontSize: 13 }}>{choice.title}</strong><small style={{ display: "block", marginTop: 4, color: "var(--muted)", fontSize: 11 }}>{choice.description}</small></span>
               {selected && <Check size={16} color="var(--purple)"/>}

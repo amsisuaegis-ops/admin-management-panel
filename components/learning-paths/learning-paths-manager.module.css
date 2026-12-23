@@ -1425,3 +1425,100 @@
 @media(prefers-reduced-motion:reduce){
   .courseChapterRow,.courseChapterRow .applyChapterButton,.nodeAddButton,.nodeExpandButton,.pathCard{transition:none}
 }
+
+
+/* Compact workspace pass: reduce vertical rhythm without removing controls. */
+.builder{
+  margin-bottom:16px;
+  padding:clamp(12px,1.5vw,18px);
+  border-radius:14px;
+  box-shadow:0 8px 24px rgba(0,0,0,.07),inset 0 1px 0 rgba(255,255,255,.035);
+}
+.sectionHeading{margin-bottom:11px;padding-bottom:9px;gap:8px}
+.sectionHeading>div{gap:8px}
+.sectionIcon{width:32px;height:32px;border-radius:8px}
+.sectionHeading h2{font-size:13px;margin:0 0 2px}
+.sectionHeading p{font-size:10px;line-height:1.5}
+.basicFields{gap:9px;margin-bottom:12px}
+.basicFields>label,.programTitlesField{padding:10px;gap:6px;border-radius:10px}
+.basicFields>label input,.basicFields>label select,.programTitlesField>input,.additionalProgramTitle>input{min-height:36px;padding:7px 9px;font-size:11px}
+.programTitlesField{font-size:11px}
+.addProgramTitle{min-height:30px}
+.advancedSettings{border-radius:10px}
+.advancedSettings>summary{min-height:39px;padding-inline:11px;font-size:11px}
+.nodeBuilder{padding-top:12px}
+.nodeBuilder>.sectionHeading{margin-bottom:9px}
+.quickSetup{margin-bottom:9px;padding:9px 10px;border-radius:10px}
+.quickSetupField{gap:5px;font-size:10px}
+.courseEntry{gap:7px}
+.courseEntry input,.templateSelect{min-height:35px;padding:7px 9px;font-size:11px}
+.templateButton,.addCourseButton{min-height:34px;padding:0 10px;font-size:10px}
+.courseChapterSetup{padding:10px;margin-top:9px;border-radius:11px}
+.courseChapterHeader{padding-bottom:7px;margin-bottom:7px}
+.courseChapterHeader strong{font-size:11px}
+.courseChapterList{gap:7px}
+.courseChapterRow{grid-template-columns:minmax(0,1fr) minmax(88px,112px) auto;gap:8px;padding:8px 9px;border-radius:9px}
+.courseChapterIdentity{gap:7px;min-width:0}
+.courseChapterIndex{width:23px;height:23px;flex:none;font-size:10px}
+.courseChapterIdentity strong{font-size:11px;overflow-wrap:anywhere}
+.courseChapterRow .numeric-wheel-trigger,.courseChapterRow .applyChapterButton{min-height:34px}
+.courseChapterRow .applyChapterButton{padding-inline:10px;font-size:10px}
+.nodeEditor{margin-top:9px;border-radius:10px}
+.nodeEditor>summary{min-height:38px;padding-inline:11px;font-size:11px}
+.nodeEditor .nodeList{padding:8px;gap:6px}
+.nodeRow{gap:7px;padding:8px 9px;border-radius:9px}
+.nodeIndex{flex-basis:23px;height:23px;font-size:10px}
+.nodeType{flex-basis:52px;font-size:9px}
+.nodeFields{gap:5px}
+.nodeTitleLine{gap:6px}
+.nodeTitleLine>input{min-height:34px;padding:6px 8px;font-size:11px}
+.nodeAddButton,.nodeExpandButton{min-height:29px;padding:4px 7px;font-size:10px}
+.removeNode{width:27px;height:27px}
+.nodeSettings{margin-top:2px}
+.nodeSettings>summary{min-height:29px;font-size:10px}
+.nodeSettingsGrid{gap:7px;padding:8px}
+.nodeSettingsGrid label{gap:4px;font-size:10px}
+.nodeSettingsGrid input,.nodeSettingsGrid select,.nodeSettingsGrid textarea{min-height:32px;padding:6px 8px;font-size:10px}
+.draftTreeChildren{margin-inline-start:16px;padding-inline-start:9px}
+.studentPreview{margin-top:9px;border-radius:10px}
+.studentPreview>summary{min-height:39px;padding-inline:11px}
+.studentPreview>summary strong{font-size:11px}
+.studentPreview>summary span{font-size:10px}
+.formFooter{margin-top:12px;padding-top:11px;gap:9px}
+.formFooter>span{font-size:10px;line-height:1.6}
+.formFooter .button{min-height:36px;padding-inline:12px;font-size:11px}
+.formFooterActions{gap:7px}
+.listHeading{margin-bottom:8px}
+.listHeading h2{font-size:14px}
+.libraryToolbar{margin-bottom:8px;padding:6px}
+.pathGrid{gap:9px}
+.pathCard{padding:11px;border-radius:11px}
+.pathCard h3{margin:8px 0 2px;font-size:13px}
+.studentName{margin-bottom:8px;font-size:10px}
+.pathStats{gap:5px;margin-bottom:9px}
+.pathStats>span{min-height:37px;padding:6px 3px;font-size:9px}
+.progressMeta{padding-top:8px}
+.pathDetails{margin-top:8px;padding-inline:8px}
+.pathDetails>summary{min-height:34px}
+.pathActions{gap:6px;margin-top:9px;padding-top:8px}
+.pathActions .button{min-height:32px;padding:6px 8px;font-size:10px}
+@media(max-width:760px){
+  .pathGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .courseChapterRow{grid-template-columns:minmax(0,1fr) minmax(78px,100px) auto}
+}
+@media(max-width:560px){
+  .builder{padding:11px}
+  .basicFields{gap:7px}
+  .courseChapterRow{grid-template-columns:minmax(0,1fr) 82px;gap:6px;padding:8px}
+  .courseChapterRow .numeric-wheel-trigger{grid-column:2;grid-row:1}
+  .courseChapterRow .applyChapterButton{grid-column:1/-1;grid-row:2;min-height:32px}
+  .nodeEditor .nodeList{padding:6px}
+  .nodeRow{padding:7px}
+  .studentPreview>summary{gap:7px}
+  .formFooterActions{display:grid;grid-template-columns:1fr 1fr}
+  .formFooterActions button{width:100%;justify-content:center;padding-inline:7px}
+  .pathGrid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  .builder:before{animation:none}
+}

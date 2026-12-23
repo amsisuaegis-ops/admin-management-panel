@@ -81,7 +81,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       next.push(item);
     }
     setNodes(next);
-    setExpandedDraftNodes(new Set([network.id, linux.id]));
+    setExpandedDraftNodes(new Set());
     setError("");
   }
 
@@ -129,7 +129,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       };
     });
     setNodes(savedNodes);
-    setExpandedDraftNodes(new Set(savedNodes.filter(node => groupTypes.includes(node.node_type)).map(node => node.id)));
+    setExpandedDraftNodes(new Set(savedNodes.filter(node => node.node_type === "section" && node.parent_id === null).map(node => node.id)));
     setShowBuilder(true); setMessage(""); setError("");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -195,15 +195,15 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
         <div className={styles.draftTreeItem} key={node.id} data-last={index === children.length - 1 ? "true" : "false"}>
           <article className={`${styles.nodeRow} ${isTrack ? styles.trackRow : isChapter ? styles.chapterRow : styles.activityRow}`} data-node-kind={isTrack ? "track" : isChapter ? "chapter" : "activity"}>
             <span className={styles.nodeBranch} aria-hidden="true">{index === children.length - 1 ? "└──" : "├──"}</span>
-            <span className={styles.nodeIndex}>{fa(nodes.indexOf(node) + 1)}</span>
+            <span className={styles.nodeIndex}>{fa(index + 1)}</span>
             <div className={styles.nodeFields}>
               <div className={styles.nodeTitleLine}>
-                <span className={styles.nodeType}>{isTrack ? "دوره آموزشی" : isChapter ? "فصل" : isLesson ? "درس" : (nodeTypes.find(type => type.value === node.node_type)?.label ?? "فعالیت")}</span>
-                <input aria-label="عنوان مورد" value={node.title} onChange={e => updateNode(node.id, { title: e.target.value })} placeholder={isTrack ? "نام مسیر آموزشی" : isChapter ? "نام فصل" : "عنوان فعالیت"} />
-                {isTrack && <button type="button" className={styles.nodeAddButton} onClick={() => addChapter(node.id)}><Plus size={13}/> افزودن فصل</button>}
-                {isChapter && <button type="button" className={styles.nodeAddButton} onClick={() => addLesson(node.id)}><Plus size={13}/> افزودن درس</button>}
-                {isLesson && <button type="button" className={styles.nodeAddButton} onClick={() => addActivity(node.id)}><Plus size={13}/> افزودن فعالیت</button>}
-                {isGroup && childCount > 0 && <button type="button" className={styles.nodeExpandButton} aria-expanded={isExpanded} aria-label={isExpanded ? "جمع‌کردن زیرمجموعه‌ها" : "نمایش زیرمجموعه‌ها"} onClick={() => setExpandedDraftNodes(current => { const next = new Set(current); if (next.has(node.id)) next.delete(node.id); else next.add(node.id); return next; })}><ChevronDown size={15}/></button>}
+                <span className={styles.nodeType}>{isTrack ? "دوره" : isChapter ? "فصل" : isLesson ? "درس" : (nodeTypes.find(type => type.value === node.node_type)?.label ?? "فعالیت")}</span>
+                <input aria-label="عنوان مورد" value={node.title} onChange={e => updateNode(node.id, { title: e.target.value })} placeholder={isTrack ? "نام دوره" : isChapter ? "نام فصل" : isLesson ? "نام درس" : "عنوان فعالیت"} />
+                {isTrack && <button type="button" className={styles.nodeAddButton} onClick={() => addChapter(node.id)}><Plus size={13}/> فصل</button>}
+                {isChapter && <button type="button" className={styles.nodeAddButton} onClick={() => addLesson(node.id)}><Plus size={13}/> درس</button>}
+                {isLesson && <button type="button" className={styles.nodeAddButton} onClick={() => addActivity(node.id)}><Plus size={13}/> فعالیت</button>}
+                {isGroup && childCount > 0 && <button type="button" className={styles.nodeExpandButton} aria-expanded={isExpanded} aria-label={isExpanded ? "جمع‌کردن زیرمجموعه‌ها" : "نمایش زیرمجموعه‌ها"} onClick={() => setExpandedDraftNodes(current => { const next = new Set(current); if (next.has(node.id)) next.delete(node.id); else next.add(node.id); return next; })}><span>{fa(childCount)}</span><ChevronDown size={14}/></button>}
                 <button type="button" className={styles.removeNode} disabled={(isTrack && nodes.filter(item => item.node_type === "section" && item.parent_id === null).length <= 1) || (isChapter && nodes.filter(item => item.parent_id === node.parent_id && item.node_type === "chapter").length <= 1)} title={isTrack && nodes.filter(item => item.node_type === "section" && item.parent_id === null).length <= 1 ? "حداقل یک دوره باید باقی بماند" : isChapter && nodes.filter(item => item.parent_id === node.parent_id && item.node_type === "chapter").length <= 1 ? "هر دوره باید حداقل یک فصل داشته باشد" : "حذف مورد"} onClick={() => removeNode(node.id)} aria-label="حذف مورد و زیرمجموعه‌ها"><Trash2 size={15}/></button>
               </div>
               <details className={styles.nodeSettings}>
@@ -268,12 +268,6 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       }
     }
     setNodes(current => current.filter(node => !removed.has(node.id)));
-    if (target?.node_type === "chapter" && target.parent_id) {
-      const tracks = nodes.filter(node => node.node_type === "section" && node.parent_id === null);
-      const remaining = Math.max(0, nodes.filter(node => node.parent_id === target.parent_id && node.node_type === "chapter").length - 1);
-      if (tracks[0]?.id === target.parent_id) setNetworkCount(String(remaining));
-      else setLinuxCount(String(remaining));
-    }
   }
 
   const serializedNodes = useMemo(() => nodes.map((node, position) => ({
@@ -306,8 +300,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       setShowBuilder(false);
       setPathTitle("");
       setSelectedStudentId("");
-      setNetworkCount("20");
-      setLinuxCount("15");
+      setExpandedDraftNodes(new Set());
       formElement.reset();
       router.refresh();
     });

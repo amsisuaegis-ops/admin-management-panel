@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 
 import AdminShell from "@/components/layout/admin-shell";
 import LearningPathsManager from "@/components/learning-paths/learning-paths-manager";
+import RoadmapLibrary from "@/components/learning-paths/roadmap-library";
 import { createClient } from "@/lib/supabase/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -19,17 +20,22 @@ export default async function LearningPathsPage() {
   }
   const db = supabase as unknown as SupabaseClient;
 
-  const [studentsResult, pathsResult] = await Promise.all([
+  const [studentsResult, pathsResult, roadmapsResult] = await Promise.all([
     db.from("students").select("id,first_name,last_name,student_code,status,auth_user_id").eq("status", "active").order("first_name").limit(300),
-    db.from("learning_paths").select("id,student_id,title,description,category,status,starts_on,ends_on,created_at,students(first_name,last_name,student_code),learning_path_nodes(id,parent_id,title,description,node_type,completion_mode,target_count,unit_label,estimated_minutes,position,learning_path_progress(is_completed,completed_count,student_id))").order("created_at", { ascending: false }).limit(100)
+    db.from("learning_paths").select("id,student_id,title,description,category,status,starts_on,ends_on,created_at,students(first_name,last_name,student_code),learning_path_nodes(id,parent_id,title,description,node_type,completion_mode,target_count,unit_label,estimated_minutes,position,learning_path_progress(is_completed,completed_count,student_id))").order("created_at", { ascending: false }).limit(100),
+    db.from("learning_roadmaps").select("id,name,description,status,created_at,learning_roadmap_nodes(id,parent_id,title,description,node_type,estimated_minutes,position)").order("created_at", { ascending: false }).limit(200)
   ]);
 
   return (
     <AdminShell activeSection="اهداف و مسیر یادگیری">
+      <RoadmapLibrary
+        roadmaps={(roadmapsResult.data ?? []) as never[]}
+        loadError={roadmapsResult.error ? "کتابخانه مسیرهای اصلی بارگذاری نشد. وضعیت Migration و دسترسی learning_paths.read را بررسی کنید." : null}
+      />
       <LearningPathsManager
         students={(studentsResult.data ?? []) as never[]}
         paths={(pathsResult.data ?? []) as never[]}
-        loadError={studentsResult.error || pathsResult.error ? "دریافت اطلاعات کامل نشد. دسترسی دیتابیس و Migration مسیر یادگیری را بررسی کنید." : null}
+        loadError={studentsResult.error || pathsResult.error ? "دریافت اطلاعات برنامه‌های هنرجویان کامل نشد. دسترسی دیتابیس و Migration مسیر یادگیری را بررسی کنید." : null}
       />
     </AdminShell>
   );

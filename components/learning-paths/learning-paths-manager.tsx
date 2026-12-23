@@ -100,7 +100,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     }
     const roots = nodes.filter(node => node.node_type === "section" && node.parent_id === null);
     if (roots.length < 2) {
-      createStandardStructure();
+      setError("برای تنظیم تعداد فصل‌های دو دورهٔ اول، ابتدا یک دورهٔ دوم اضافه کن.");
       return;
     }
     const currentRoots = nodes.filter(node => node.node_type === "section" && node.parent_id === null);
@@ -233,7 +233,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     setExpandedDraftNodes(current => new Set(current).add(trackId));
     const tracks = nodes.filter(node => node.node_type === "section" && node.parent_id === null);
     if (tracks[0]?.id === trackId) setNetworkCount(String(currentCount + 1));
-    else setLinuxCount(String(currentCount + 1));
+    else if (tracks[1]?.id === trackId) setLinuxCount(String(currentCount + 1));
     setError("");
   }
 

@@ -100,7 +100,7 @@ begin
      or p_description is not null and char_length(p_description) > 2000
      or p_category not in ('academic', 'skill', 'personal', 'professional', 'language', 'other')
      or p_starts_on is not null and p_ends_on is not null and p_ends_on < p_starts_on
-     or jsonb_typeof(p_nodes) <> 'array' then raise exception 'invalid_learning_path'; end if;
+     or p_nodes is null or jsonb_typeof(p_nodes) <> 'array' then raise exception 'invalid_learning_path'; end if;
   v_count := jsonb_array_length(p_nodes);
   if v_count < 1 or v_count > 200 then raise exception 'invalid_learning_path_nodes'; end if;
 

@@ -28,7 +28,7 @@ export default function ReportsManager({ metrics, generatedAt, canExport, hasErr
   }
 
   return (
-    <div className="content">
+    <div className="content reports-content">
       <section className="welcome-row">
         <div>
           <div className="eyebrow"><span className="live-dot" /> گزارش مبتنی بر داده‌های واقعی</div>
@@ -43,7 +43,7 @@ export default function ReportsManager({ metrics, generatedAt, canExport, hasErr
       </section>}
       <section className="metrics-grid" aria-label="شاخص‌های گزارش">
         {metrics.map((metric) => (
-          <article className="metric-card" key={metric.label}>
+          <article className="metric-card report-metric" key={metric.label}>
             <div className="metric-top"><div className="metric-icon violet"><FileBarChart2 size={18}/></div></div>
             <p className="metric-label">{metric.label}</p>
             <div className="metric-value">{metric.value === null ? "—" : new Intl.NumberFormat("fa-IR").format(metric.value)}</div>

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowDownLeft, Bell, CircleHelp, Command, Menu, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun, X } from "lucide-react";
+import { ArrowDownLeft, Bell, CircleHelp, Command, Menu, Monitor, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun, X } from "lucide-react";
 import SignOutButton from "@/components/auth/sign-out-button";
 import { navGroups } from "@/lib/dashboard-data";
 import { getRequiredPermission } from "@/lib/auth/route-permissions";
@@ -64,10 +64,13 @@ const quickLinks: { label: NavigationLabel; description: string }[] = [
   { label: "گزارش‌ها", description: "گزارش‌های مدیریتی" }
 ];
 
+type ThemeMode = "dark" | "light" | "system";
+const THEME_STORAGE_KEY = "nova-admin-theme";
+
 export default function AdminShell({ children, activeSection }: { children: React.ReactNode; activeSection: string }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [darkMode, setDarkMode] = useState(true);
+  const [themeMode, setThemeMode] = useState<ThemeMode>("dark");
   const [searchQuery, setSearchQuery] = useState("");
   const [helpOpen, setHelpOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -108,8 +111,39 @@ export default function AdminShell({ children, activeSection }: { children: Reac
     .filter((group) => group.items.length > 0), [allowedPaths]);
 
   useEffect(() => {
-    document.body.dataset.theme = darkMode ? "dark" : "light";
-  }, [darkMode]);
+    try {
+      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved === "dark" || saved === "light" || saved === "system") setThemeMode(saved);
+    } catch {
+      // Keep the default dark theme when browser storage is unavailable.
+    }
+  }, []);
+
+  useEffect(() => {
+    const applyTheme = () => {
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.body.dataset.theme = themeMode === "system" ? (prefersDark ? "dark" : "light") : themeMode;
+    };
+
+    applyTheme();
+    if (themeMode !== "system") return;
+
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    media.addEventListener("change", applyTheme);
+    return () => media.removeEventListener("change", applyTheme);
+  }, [themeMode]);
+
+  function cycleThemeMode() {
+    setThemeMode(current => {
+      const next: ThemeMode = current === "dark" ? "light" : current === "light" ? "system" : "dark";
+      try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, next);
+      } catch {
+        // Theme still changes for this session if storage is unavailable.
+      }
+      return next;
+    });
+  }
 
   const searchResults = useMemo(() => {
     const query = searchQuery.trim().toLocaleLowerCase("fa");
@@ -171,8 +205,8 @@ export default function AdminShell({ children, activeSection }: { children: Reac
             <div className="breadcrumb"><span>مرکز مدیریت</span><span className="crumb-slash">/</span><strong>{activeSection}</strong></div>
           </div>
           <div className="topbar-left">
-            <button className="icon-button theme-toggle" type="button" onClick={() => setDarkMode((current) => !current)} aria-label={darkMode ? "فعال‌کردن پوسته روشن" : "فعال‌کردن پوسته تیره"} aria-pressed={darkMode} title={darkMode ? "پوسته روشن" : "پوسته تیره"}>
-              {darkMode ? <Sun size={18}/> : <Moon size={18}/>}
+            <button className="icon-button theme-toggle" type="button" onClick={cycleThemeMode} aria-label={`پوسته فعلی: ${themeMode === "dark" ? "تیره" : themeMode === "light" ? "روشن" : "سیستمی"}؛ برای تغییر کلیک کنید`} title={`پوسته: ${themeMode === "dark" ? "تیره" : themeMode === "light" ? "روشن" : "هماهنگ با دستگاه"}`}>
+              {themeMode === "dark" ? <Sun size={18}/> : themeMode === "light" ? <Moon size={18}/> : <Monitor size={18}/>}
             </button>
             <div className="shell-search-wrap">
               <div className="search-box" role="search">

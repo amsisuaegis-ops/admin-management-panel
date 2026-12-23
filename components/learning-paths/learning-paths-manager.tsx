@@ -170,11 +170,11 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
     setPathDescription(path.description ?? ""); setPathCategory(path.category);
     setStartsOn(path.starts_on ?? ""); setEndsOn(path.ends_on ?? "");
     const orderedNodes = (path.learning_path_nodes ?? []).slice().sort((a, b) => a.position - b.position);
-    const trackTitles = new Map(orderedNodes.filter(node => node.node_type === "section" && node.parent_id === null).map((node, index) => [
+    const trackTitles = new Map<string, string>(orderedNodes.filter(node => node.node_type === "section" && node.parent_id === null).map((node, index) => [
       node.id, /^(?:learning\\s*track|زیرشاخه)(?:\\s*[۰-۹0-9]+)?$/i.test(node.title.trim())
         ? index === 0 ? "Network+" : index === 1 ? "Linux" : `دوره آموزشی ${fa(index + 1)}`
         : node.title
-    ]));
+    ] as const));
     const chapterIndexes = new Map<string, number>();
     const savedNodes = orderedNodes.map(node => {
       let title = node.title;

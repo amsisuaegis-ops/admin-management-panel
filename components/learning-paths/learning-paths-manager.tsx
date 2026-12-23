@@ -422,13 +422,19 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       setError("ساختار باید حداقل یک دوره و برای هر دوره دست‌کم یک فصل داشته باشد.");
       return;
     }
-    const formData = new FormData(event.currentTarget);
-    const titles = [pathTitle, ...additionalPathTitles].map(title => title.trim()).filter(Boolean);
-    const normalizedTitles = titles.map(title => title.toLocaleLowerCase());
-    if (!titles.length || titles.some(title => title.length < 2 || title.length > 160)) {
-      setError("برای هر برنامه عنوانی بین ۲ تا ۱۶۰ نویسه وارد کن.");
+    if (!selectedStudentId) {
+      setError("ابتدا هنرجو را انتخاب کن.");
       return;
     }
+    const formData = new FormData(event.currentTarget);
+    formData.set("student_id", selectedStudentId);
+    const titles = [pathTitle, ...additionalPathTitles].map(title => title.trim());
+    const invalidTitleIndex = titles.findIndex(title => title.length < 2 || title.length > 160);
+    if (invalidTitleIndex !== -1) {
+      setError(`عنوان برنامه شماره ${fa(invalidTitleIndex + 1)} باید بین ۲ تا ۱۶۰ نویسه باشد.`);
+      return;
+    }
+    const normalizedTitles = titles.map(title => title.toLocaleLowerCase());
     if (new Set(normalizedTitles).size !== normalizedTitles.length) {
       setError("عنوان برنامه‌ها باید با یکدیگر متفاوت باشند.");
       return;
@@ -441,29 +447,37 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     if (editingPathId) formData.set("path_id", editingPathId);
     startTransition(async () => {
       let savedCount = 0;
-      for (let index = 0; index < titles.length; index += 1) {
-        const itemData = new FormData();
-        formData.forEach((value, key) => itemData.append(key, value));
-        itemData.set("title", titles[index]);
-        if (index > 0) {
-          itemData.delete("path_id");
-          const idMap = new Map<string, string>(serializedNodes.map(node => [node.id, crypto.randomUUID()] as const));
-          const independentNodes = serializedNodes.map(node => ({
-            ...node,
-            id: idMap.get(node.id)!,
-            parent_id: node.parent_id ? idMap.get(node.parent_id) ?? null : null
-          }));
-          itemData.set("nodes_json", JSON.stringify(independentNodes));
+      try {
+        for (let index = 0; index < titles.length; index += 1) {
+          const itemData = new FormData();
+          formData.forEach((value, key) => itemData.append(key, value));
+          itemData.set("title", titles[index]);
+          if (index > 0) {
+            itemData.delete("path_id");
+            const idMap = new Map<string, string>(serializedNodes.map(node => [node.id, crypto.randomUUID()] as const));
+            const independentNodes = serializedNodes.map(node => ({
+              ...node,
+              id: idMap.get(node.id)!,
+              parent_id: node.parent_id ? idMap.get(node.parent_id) ?? null : null
+            }));
+            itemData.set("nodes_json", JSON.stringify(independentNodes));
+          }
+          const result = await createLearningPath(itemData);
+          if (result.error) {
+            setError(savedCount
+              ? `${fa(savedCount)} برنامه ذخیره شد؛ ثبت برنامه «${titles[index]}» ناموفق بود: ${result.error}`
+              : result.error);
+            if (savedCount) router.refresh();
+            return;
+          }
+          savedCount += 1;
         }
-        const result = await createLearningPath(itemData);
-        if (result.error) {
-          setError(savedCount
-            ? `${fa(savedCount)} برنامه ذخیره شد؛ ثبت برنامه «${titles[index]}» ناموفق بود: ${result.error}`
-            : result.error);
-          if (savedCount) router.refresh();
-          return;
-        }
-        savedCount += 1;
+      } catch {
+        setError(savedCount
+          ? `${fa(savedCount)} برنامه ذخیره شد؛ ارتباط هنگام ذخیره برنامه بعدی قطع شد. فهرست را تازه‌سازی و برنامه‌های باقی‌مانده را جداگانه ثبت کن.`
+          : "ذخیره برنامه به‌دلیل خطای ارتباط با سرور انجام نشد. اطلاعات فرم حفظ شده است؛ دوباره تلاش کن.");
+        router.refresh();
+        return;
       }
       setMessage(titles.length > 1
         ? `${fa(savedCount)} برنامه مستقل برای هنرجو ذخیره شد.`
@@ -553,7 +567,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
 
       {showBuilder && <section className={`panel ${styles.builder}`}>
         <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><Target size={17}/></span><div><h2>{editingPathId ? "ویرایش برنامه" : "برنامه جدید"}</h2></div></div></div>
-        <form onSubmit={submit}>
+        <form onSubmit={submit} noValidate>
           <div className={`${styles.formGrid} ${styles.basicFields}`}>
             <label>هنرجو
               {editingPathId && <input type="hidden" name="student_id" value={selectedStudentId}/>}

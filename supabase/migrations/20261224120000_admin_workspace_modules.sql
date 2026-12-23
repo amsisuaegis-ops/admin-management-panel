@@ -11,6 +11,8 @@ create table public.admin_workspace_records (
   starts_at timestamptz,
   ends_at timestamptz,
   created_by uuid not null references auth.users(id) on delete restrict,
+  student_id uuid references public.students(id) on delete set null,
+  pricing_record_id uuid references public.admin_workspace_records(id) on delete set null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint admin_workspace_records_status_by_module check (
@@ -35,6 +37,7 @@ create table public.admin_workspace_records (
     ), false)) and
     (module_key <> 'modules' or coalesce(payload->>'module_key','') ~ '^[a-z][a-z0-9_]{1,63}$')
   ),
+  constraint admin_workspace_records_order_links check (module_key = 'orders' or (student_id is null and pricing_record_id is null)),
   constraint admin_workspace_records_date_range check (
     starts_at is null or ends_at is null or ends_at > starts_at
   )
@@ -152,9 +155,9 @@ using (
 
 revoke all on public.admin_workspace_records from anon,authenticated;
 grant select on public.admin_workspace_records to authenticated;
-grant insert(module_key,title,description,payload,status,sort_order,starts_at,ends_at,created_by)
+grant insert(module_key,title,description,payload,status,sort_order,starts_at,ends_at,created_by,student_id,pricing_record_id)
   on public.admin_workspace_records to authenticated;
-grant update(title,description,payload,status,sort_order,starts_at,ends_at)
+grant update(title,description,payload,status,sort_order,starts_at,ends_at,student_id,pricing_record_id)
   on public.admin_workspace_records to authenticated;
 grant delete on public.admin_workspace_records to authenticated;
 
@@ -164,3 +167,31 @@ for each row execute function private.audit_row_change();
 
 comment on table public.admin_workspace_records is
   'Permission-gated operational records for pricing, orders, projects, module catalog and promotional banners. Module-specific values are validated by server actions and stored in payload.';
+
+create or replace function public.is_workspace_module_enabled(p_module_key text)
+returns boolean language sql stable security definer set search_path = ''
+as $$
+ select auth.uid() is not null and p_module_key ~ '^[a-z][a-z0-9_]{1,63}$'
+ and private.has_permission(p_module_key || '.read')
+ and not exists(select 1 from public.admin_workspace_records r where r.module_key='modules' and r.status='inactive' and r.payload->>'module_key'=p_module_key);
+$$;
+revoke all on function public.is_workspace_module_enabled(text) from public, anon;
+grant execute on function public.is_workspace_module_enabled(text) to authenticated;
+
+create or replace function public.get_published_workspace_banners(p_position text default null)
+returns table(id uuid,title text,description text,image_url text,alt_text text,target_url text,position text,cta_label text)
+language sql stable security definer set search_path = ''
+as $$
+ select r.id,r.title,r.description,
+ case when r.payload->>'image_url' ~* '^https?://' then r.payload->>'image_url' else null end,
+ r.payload->>'alt_text',
+ case when r.payload->>'target_url' ~* '^https?://' then r.payload->>'target_url' else null end,
+ r.payload->>'position',r.payload->>'cta_label'
+ from public.admin_workspace_records r
+ where auth.uid() is not null and r.module_key='banners' and r.status='published'
+ and (p_position is null or r.payload->>'position'=p_position)
+ and (r.starts_at is null or r.starts_at<=now()) and (r.ends_at is null or r.ends_at>=now())
+ order by r.sort_order asc,r.created_at desc limit 20;
+$$;
+revoke all on function public.get_published_workspace_banners(text) from public, anon;
+grant execute on function public.get_published_workspace_banners(text) to authenticated;

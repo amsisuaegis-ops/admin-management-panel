@@ -124,21 +124,27 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
           ? { ...node, title: `فصل ${fa(index + 1)}` }
           : node
       );
-      const retainedIds = new Set(retained.map(node => node.id));
-      const retainedActivities = nodes.filter(node => node.parent_id && retainedIds.has(node.parent_id));
+      const collectDescendants = (parentId: string): NodeDraft[] =>
+        nodes.filter(node => node.parent_id === parentId).flatMap(node => [node, ...collectDescendants(node.id)]);
+      const retainedTree = retained.flatMap(chapter => [chapter, ...collectDescendants(chapter.id)]);
       const added = Array.from({ length: Math.max(0, count - retained.length) }, (_, index) => {
         const item = emptyNode("chapter");
         item.title = `فصل ${fa(retained.length + index + 1)}`;
         item.parent_id = root.id;
         return item;
       });
-      return [...retained, ...added, ...retainedActivities];
+      return [...retainedTree, ...added];
+    };
+    const collectTrackTree = (root: NodeDraft): NodeDraft[] => {
+      const collect = (parentId: string): NodeDraft[] =>
+        nodes.filter(node => node.parent_id === parentId).flatMap(node => [node, ...collect(node.id)]);
+      return [root, ...collect(root.id)];
     };
     setNodes(currentRoots.flatMap((root, index) => index === 0
       ? [root, ...syncChildren(root, networkTotal)]
       : index === 1
         ? [root, ...syncChildren(root, linuxTotal)]
-        : [root, ...nodes.filter(node => node.parent_id === root.id)]));
+        : collectTrackTree(root)));
     setError("");
   }
 

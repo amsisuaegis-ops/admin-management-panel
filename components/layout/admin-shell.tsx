@@ -7,6 +7,7 @@ import SignOutButton from "@/components/auth/sign-out-button";
 import { navGroups } from "@/lib/dashboard-data";
 import { getRequiredPermission } from "@/lib/auth/route-permissions";
 import { createClient } from "@/lib/supabase/client";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 type NavigationLabel =
   | "داشبورد"
@@ -100,6 +101,7 @@ export default function AdminShell({ children, activeSection }: { children: Reac
   const [helpOpen, setHelpOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [allowedPaths, setAllowedPaths] = useState<string[]>([]);
+  const [disabledPaths, setDisabledPaths] = useState<string[]>([]);
 
   useEffect(() => {
     let active = true;
@@ -107,6 +109,7 @@ export default function AdminShell({ children, activeSection }: { children: Reac
     async function loadNavigationPermissions() {
       try {
         const supabase = createClient();
+        const db = supabase as unknown as SupabaseClient;
         const paths = Array.from(new Set(navGroups.flatMap((group) =>
           group.items.map((item) => routeByLabel[item.label as NavigationLabel] ?? "/access-denied")
         )));
@@ -120,6 +123,10 @@ export default function AdminShell({ children, activeSection }: { children: Reac
         }));
 
         if (active) setAllowedPaths(checks.filter((item) => item.allowed).map((item) => item.path));
+        const { data: disabledModules } = await db.from("admin_workspace_records").select("payload").eq("module_key", "modules").eq("status", "inactive").limit(200);
+        const routeByModule: Record<string,string> = {students:"/students",terms:"/terms",classes:"/classes",sports:"/sports",pricing:"/pricing",enrollment_requests:"/enrollment-requests",exercises:"/exercises",learning_paths:"/learning-paths",announcements:"/announcements",reminders:"/reminders",banners:"/banners",telegram:"/telegram",finance:"/finance",reports:"/reports",settings:"/settings",users:"/users",roles:"/roles",projects:"/projects",orders:"/orders",audit:"/activity"};
+        const hidden=(disabledModules??[]).map((row)=>{const payload=row.payload as Record<string,unknown>|null;return typeof payload?.module_key==="string"?routeByModule[payload.module_key]:undefined;}).filter((path):path is string=>Boolean(path));
+        if(active)setDisabledPaths(hidden);
       } catch {
         if (active) setAllowedPaths([]);
       }
@@ -131,9 +138,9 @@ export default function AdminShell({ children, activeSection }: { children: Reac
 
   const visibleNavGroups = useMemo(() => navGroups
     .map((group) => ({ ...group, items: group.items.filter((item) =>
-      allowedPaths.includes(routeByLabel[item.label as NavigationLabel] ?? "/access-denied")
+      allowedPaths.includes(routeByLabel[item.label as NavigationLabel] ?? "/access-denied") && !disabledPaths.includes(routeByLabel[item.label as NavigationLabel] ?? "/access-denied")
     ) }))
-    .filter((group) => group.items.length > 0), [allowedPaths]);
+    .filter((group) => group.items.length > 0), [allowedPaths, disabledPaths]);
 
   useEffect(() => {
     const applyTheme = () => {
@@ -204,7 +211,7 @@ export default function AdminShell({ children, activeSection }: { children: Reac
             </button>
             {helpOpen && <div className="shell-help-popover">
               <strong>راهنمای سریع</strong>
-              {quickLinks.filter((item) => allowedPaths.includes(routeByLabel[item.label])).map((item) => <Link key={item.label} href={routeByLabel[item.label as NavigationLabel] ?? "/access-denied"} onClick={() => { setHelpOpen(false); setSidebarOpen(false); }}>
+              {quickLinks.filter((item) => allowedPaths.includes(routeByLabel[item.label]) && !disabledPaths.includes(routeByLabel[item.label])).map((item) => <Link key={item.label} href={routeByLabel[item.label as NavigationLabel] ?? "/access-denied"} onClick={() => { setHelpOpen(false); setSidebarOpen(false); }}>
                 <span>{item.label}</span><small>{item.description}</small>
               </Link>)}
               <p>راهنمای جامع و آموزش گام‌به‌گام هنوز به پنل متصل نشده است.</p>

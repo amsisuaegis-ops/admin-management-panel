@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import StudentTraining from "@/components/student-portal/student-training";
+import PublishedBanners from "@/components/shared/published-banners";
 
 export default async function MyTrainingPage() {
   const supabase = await createClient();
@@ -63,10 +64,13 @@ export default async function MyTrainingPage() {
   }
 
   return (
+    <>
+    <PublishedBanners position="student_portal" />
     <StudentTraining
       student={student as never}
       programs={(programs ?? []) as never[]}
       completions={(completions ?? []) as never[]}
     />
+    </>
   );
 }

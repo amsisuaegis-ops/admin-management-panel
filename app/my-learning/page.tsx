@@ -6,6 +6,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import StudentLearning from "@/components/student-portal/student-learning";
 import SignOutButton from "@/components/auth/sign-out-button";
 import Link from "next/link";
+import PublishedBanners from "@/components/shared/published-banners";
 
 export default async function MyLearningPage() {
   const supabase = await createClient();
@@ -24,6 +25,7 @@ export default async function MyLearningPage() {
 
   return (
     <main className="student-portal" dir="rtl">
+      <PublishedBanners position="student_portal" />
       <header className="student-portal-header">
         <div className="student-portal-brand">
           <span className="student-portal-mark">N</span>

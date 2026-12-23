@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpenCheck, Plus, Trash2, FolderTree, Archive, Send, ChevronDown, Target, Search, Layers3 } from "lucide-react";
 import { createLearningPath, updateLearningPathStatus } from "@/app/learning-paths/actions";
@@ -24,7 +24,57 @@ const emptyNode = (type = "chapter"): NodeDraft => ({
   id: crypto.randomUUID(), parent_id: null, title: "", description: "", node_type: type,
   completion_mode: groupTypes.includes(type) ? null : "checkbox", target_count: "", unit_label: "", estimated_minutes: ""
 });
+
 const fa = (n: number) => n.toLocaleString("fa-IR");
+
+function ChapterCountPicker({ value, onChange, label }: { value: string; onChange: (value: string) => void; label: string }) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const parsed = Number(value);
+  const selected = Number.isInteger(parsed) ? Math.min(99, Math.max(0, parsed)) : 0;
+  const values = Array.from({ length: 100 }, (_, index) => index);
+
+  useEffect(() => {
+    const element = scroller.current;
+    const active = element?.querySelector<HTMLElement>(`[data-count="${selected}"]`);
+    if (element && active) element.scrollTo({ top: active.offsetTop - element.clientHeight / 2 + active.clientHeight / 2, behavior: "smooth" });
+  }, [selected]);
+
+  function syncFromScroll() {
+    const element = scroller.current;
+    if (!element) return;
+    const center = element.scrollTop + element.clientHeight / 2;
+    const items = Array.from(element.querySelectorAll<HTMLElement>("[data-count]"));
+    let nearest = 0;
+    let distance = Number.POSITIVE_INFINITY;
+    for (const item of items) {
+      const itemCenter = item.offsetTop + item.offsetHeight / 2;
+      const delta = Math.abs(itemCenter - center);
+      if (delta < distance) { distance = delta; nearest = Number(item.dataset.count); }
+    }
+    if (String(nearest) !== value) onChange(String(nearest));
+  }
+
+  return (
+    <div className={styles.chapterPicker} role="group" aria-label={label}>
+      <span className={styles.chapterPickerLabel}>تعداد موردنظر</span>
+      <div className={styles.chapterPickerShell}>
+        <span className={styles.chapterPickerHint} aria-hidden="true">فصل</span>
+        <div className={styles.chapterPickerWindow} ref={scroller} onScroll={syncFromScroll} tabIndex={0} aria-label={label}>
+          {values.map(number => (
+            <button type="button" key={number} data-count={number} aria-pressed={selected === number} className={selected === number ? styles.chapterPickerActive : styles.chapterPickerItem} onClick={() => onChange(String(number))}>
+              {fa(number)}
+            </button>
+          ))}
+        </div>
+        <span className={styles.chapterPickerFadeTop} aria-hidden="true"/>
+        <span className={styles.chapterPickerFadeBottom} aria-hidden="true"/>
+        <span className={styles.chapterPickerSelection} aria-hidden="true"/>
+      </div>
+      <span className={styles.chapterPickerRange}>۰ — ۹۹</span>
+    </div>
+  );
+}
+
 
 function pathProgress(nodes: ExistingNode[], studentId: string) {
   const activities = nodes.filter(node => !groupTypes.includes(node.node_type));
@@ -459,10 +509,11 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
                       <strong>{track.title}</strong>
                       <span className={styles.courseChapterCurrent}>{fa(count)} فصل فعلی</span>
                     </div>
-                    <label className={styles.courseChapterInput}>
-                      <span>تعداد موردنظر</span>
-                      <input aria-label={`تعداد فصل دوره ${track.title}`} type="number" min="0" max="99" inputMode="numeric" value={chapterCounts[track.id] ?? String(count)} onChange={event => setChapterCounts(current => ({ ...current, [track.id]: event.target.value }))}/>
-                    </label>
+                    <ChapterCountPicker
+                      label={`تعداد فصل دوره ${track.title}`}
+                      value={chapterCounts[track.id] ?? String(count)}
+                      onChange={nextValue => setChapterCounts(current => ({ ...current, [track.id]: nextValue }))}
+                    />
                     <button type="button" className={styles.applyChapterButton} onClick={() => applyChapterCount(track.id)}>اعمال تعداد</button>
                   </div>;
                 })}

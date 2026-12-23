@@ -23,6 +23,8 @@ describe("admin workspace modules release contract", () => {
     assert.ok(migration.includes("admin_workspace_records_payload_by_module"));
     assert.ok(migration.includes("admin_workspace_records_order_code_uidx"));
     assert.ok(migration.includes("admin_workspace_records_module_key_uidx"));
+    assert.ok(migration.includes("private.validate_admin_workspace_record_links"));
+    assert.ok(migration.includes("Order pricing must reference an active pricing record"));
   });
 
   it("enforces module-scoped RLS and least-privilege table grants", () => {

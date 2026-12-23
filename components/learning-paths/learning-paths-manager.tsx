@@ -129,7 +129,6 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
       };
     });
     setNodes(savedNodes);
-    const roots = savedNodes.filter(node => node.node_type === "section" && node.parent_id === null);
     setExpandedDraftNodes(new Set(savedNodes.filter(node => groupTypes.includes(node.node_type)).map(node => node.id)));
     setShowBuilder(true); setMessage(""); setError("");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -375,7 +374,8 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
         <form onSubmit={submit}>
           <div className={`${styles.formGrid} ${styles.basicFields}`}>
             <label>هنرجو
-              {editingPathId && <input type="hidden" name="student_id" value={selectedStudentId}/>}\n              <select name="student_id" required disabled={Boolean(editingPathId)} value={selectedStudentId} onChange={e => setSelectedStudentId(e.target.value)}>
+              {editingPathId && <input type="hidden" name="student_id" value={selectedStudentId}/>}
+              <select name="student_id" required disabled={Boolean(editingPathId)} value={selectedStudentId} onChange={e => setSelectedStudentId(e.target.value)}>
                 <option value="" disabled>انتخاب هنرجو</option>
                 {students.map(student => <option key={student.id} value={student.id}>{student.first_name} {student.last_name} — {student.student_code}{!student.auth_user_id ? " · بدون حساب فعال" : ""}</option>)}
               </select>
@@ -406,7 +406,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
             {nodes.length ? (
               <details open className={styles.nodeEditor}><summary>{pathTitle || "Course Roadmap"} <span>{fa(nodes.filter(node => node.node_type === "section" && node.parent_id === null).length)} مسیر · {fa(nodes.filter(node => node.node_type === "chapter").length)} فصل · {fa(nodes.filter(node => !groupTypes.includes(node.node_type)).length)} فعالیت</span></summary><div className={styles.nodeList}>{renderDraftNodes()}</div></details>
             ) : (
-              <div className={styles.treeEmpty}><FolderTree size={20}/><strong>ساختار آماده نیست</strong><span>تعداد فصل‌ها را وارد و ساختار را به‌روزرسانی کنید.</span></div>
+              <div className={styles.treeEmpty}><FolderTree size={20}/><strong>ساختار آماده نیست</strong><span>از دکمهٔ افزودن دوره، فصل، درس یا فعالیت استفاده کن.</span></div>
             )}
             <details className={styles.studentPreview}>
               <summary><strong>پیش‌نمایش پنل هنرجو</strong><span>برای مشاهدهٔ نسخه نهایی باز کن</span></summary>

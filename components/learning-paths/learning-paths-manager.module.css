@@ -1522,3 +1522,303 @@
 @media(prefers-reduced-motion:reduce){
   .builder:before{animation:none}
 }
+
+/* Final usability refinement: compact course controls, cards and live preview. */
+.courseChapterSetup {
+  padding: 10px;
+  gap: 8px;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: none;
+}
+.courseChapterHeader {
+  padding: 0 1px 7px;
+}
+.courseChapterHeader strong {
+  font-size: 11px;
+  font-weight: 700;
+}
+.courseChapterList {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.courseChapterRow {
+  grid-template-columns: minmax(0, 1fr) 92px auto;
+  gap: 8px;
+  min-height: 52px;
+  padding: 8px;
+  border-radius: 9px;
+  background: var(--card);
+  box-shadow: none;
+}
+.courseChapterRow:hover {
+  box-shadow: none;
+  background: var(--card);
+}
+.courseChapterRow .numeric-stepper-field {
+  position: relative;
+  gap: 0;
+}
+.courseChapterRow .numeric-stepper-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.courseChapterRow .numeric-wheel-trigger {
+  width: 100%;
+  min-height: 35px;
+  height: 35px;
+  padding-inline: 8px;
+  border-radius: 7px;
+  box-shadow: none;
+}
+.courseChapterRow .applyChapterButton {
+  min-height: 35px;
+  padding-inline: 10px;
+  border-radius: 7px;
+  box-shadow: none;
+}
+.courseChapterIdentity {
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 5px;
+}
+.courseChapterIndex {
+  width: 22px;
+  height: 22px;
+}
+.nodeEditor,
+.studentPreview,
+.pathCard {
+  border-radius: 10px;
+  box-shadow: none;
+}
+.nodeEditor:before,
+.studentPreview:before {
+  display: none;
+}
+.nodeEditor {
+  background: var(--surface);
+}
+.nodeEditor > summary {
+  min-height: 35px;
+}
+.studentPreview {
+  background: var(--surface);
+}
+.studentPreview > summary {
+  min-height: 36px;
+  padding-inline: 10px;
+}
+.studentPreview[open] {
+  padding-bottom: 8px;
+}
+.studentPreview[open] > summary {
+  margin-bottom: 8px;
+}
+.studentPreview > :global(.previewOnly) {
+  margin: 0;
+  padding: 0 8px 8px;
+}
+.studentPreview :global(.previewTree) {
+  width: 100%;
+  max-width: none;
+  padding: 10px;
+  border-radius: 10px;
+  box-shadow: none;
+}
+.studentPreview :global(.previewRootToggle) {
+  width: 100%;
+  min-height: 48px;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  box-shadow: none;
+}
+.studentPreview :global(.previewNodeIcon) {
+  width: 29px;
+  height: 29px;
+  flex-basis: 29px;
+  border-radius: 7px;
+}
+.studentPreview :global(.previewRootLabel) {
+  font-size: 13px;
+}
+.studentPreview :global(.previewNodeEyebrow) {
+  font-size: 8px;
+  letter-spacing: .8px;
+}
+.studentPreview :global(.previewNodeCount) {
+  padding: 3px 6px;
+  font-size: 8px;
+}
+.studentPreview :global(.previewChildren) {
+  row-gap: 6px;
+  margin-block-start: 6px;
+  margin-inline-end: 22px;
+  padding-inline-end: 16px;
+}
+.studentPreview :global(.previewChildToggle) {
+  min-height: 39px;
+  gap: 7px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  box-shadow: none;
+}
+.studentPreview :global(.previewChildToggle .previewNodeIcon) {
+  width: 25px;
+  height: 25px;
+  flex-basis: 25px;
+}
+.studentPreview :global(.previewChildLabel) {
+  font-size: 11px;
+}
+.studentPreview :global(.previewLeaf) {
+  min-height: 30px;
+  gap: 6px;
+  padding: 5px 7px;
+  border-radius: 7px;
+}
+.studentPreview :global(.previewLeafType) {
+  font-size: 8px;
+}
+.pathGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.pathCard {
+  padding: 11px;
+  background: var(--card);
+}
+.pathCard:hover {
+  transform: none;
+  box-shadow: none;
+}
+.pathTop {
+  gap: 6px;
+}
+.pathCard h3 {
+  margin-top: 7px;
+  font-size: 13px;
+}
+.studentName {
+  margin-bottom: 7px;
+}
+.pathStats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  margin-bottom: 8px;
+}
+.pathStats > span {
+  min-width: 0;
+  min-height: 29px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 6px;
+  border-radius: 6px;
+  font-size: 9px;
+  white-space: normal;
+  text-align: center;
+}
+.progressMeta {
+  margin-top: 2px;
+}
+.pathDetails {
+  margin-top: 7px;
+}
+.pathDetails[open] .existingTree {
+  max-height: 220px;
+}
+.pathActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.pathActions .button {
+  min-height: 31px;
+  flex: 1 1 auto;
+  padding-inline: 8px;
+}
+.programTitlesField {
+  gap: 7px;
+  padding: 10px;
+  border-radius: 9px;
+  box-shadow: none;
+}
+.programTitlesField > input,
+.additionalProgramTitle > input {
+  min-height: 35px;
+  border-radius: 7px;
+}
+.additionalProgramTitle {
+  grid-template-columns: 22px minmax(0, 1fr) 28px;
+  gap: 6px;
+}
+.additionalProgramIndex {
+  width: 22px;
+  height: 22px;
+}
+.removeProgramTitle {
+  width: 27px;
+  height: 27px;
+}
+.addProgramTitle {
+  min-height: 31px;
+  padding-inline: 9px;
+  border-radius: 7px;
+}
+@media (max-width: 900px) {
+  .courseChapterList {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 650px) {
+  .courseChapterRow {
+    grid-template-columns: minmax(0, 1fr) 82px;
+    gap: 7px;
+    padding: 8px;
+  }
+  .courseChapterIdentity {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .courseChapterRow .numeric-stepper-field {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .courseChapterRow .applyChapterButton {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+  }
+  .pathGrid {
+    grid-template-columns: 1fr;
+  }
+  .studentPreview > :global(.previewOnly) {
+    padding-inline: 6px;
+  }
+  .studentPreview :global(.previewTree) {
+    padding: 8px;
+  }
+  .studentPreview :global(.previewRootToggle) {
+    min-height: 44px;
+  }
+  .pathActions .button {
+    flex: 1 1 calc(50% - 5px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .courseChapterRow,
+  .pathCard,
+  .studentPreview :global(.previewRootToggle),
+  .studentPreview :global(.previewChildToggle) {
+    transition: none;
+  }
+}

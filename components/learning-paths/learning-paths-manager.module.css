@@ -402,3 +402,13 @@
 .generateStructure{min-height:40px;gap:7px;padding-inline:12px;white-space:nowrap;font-size:10px;box-shadow:0 0 16px rgba(139,92,246,.12)}
 @media(max-width:850px){.quickSetup{grid-template-columns:1fr 1fr}.generateStructure{width:100%}}
 @media(max-width:560px){.quickSetup{grid-template-columns:1fr;padding:10px;gap:10px}.quickSetupFieldset{min-height:unset}.generateStructure{min-height:42px}}
+
+
+/* Custom course entry that inserts directly into the live tree */
+.courseEntry{display:flex;align-items:center;gap:7px;min-width:0}
+.courseEntry>input{flex:1;min-width:0;min-height:40px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--foreground);font:inherit;font-size:12px;outline:none}
+.courseEntry>input:focus{border-color:#9b7bff;box-shadow:0 0 0 3px rgba(155,123,255,.12)}
+.addCourseButton{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:0 0 auto;min-height:40px;padding:0 11px;border:1px solid color-mix(in srgb,#9b7bff 42%,var(--border));border-radius:9px;background:rgba(139,92,246,.12);color:var(--foreground);font:inherit;font-size:10px;font-weight:650;cursor:pointer;white-space:nowrap}
+.addCourseButton:hover:not(:disabled){border-color:#9b7bff;background:rgba(139,92,246,.2)}
+.addCourseButton:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:560px){.courseEntry{align-items:stretch}.courseEntry>input{width:100%}.addCourseButton{padding-inline:9px}}

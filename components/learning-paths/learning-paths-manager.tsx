@@ -54,6 +54,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [pathTitle, setPathTitle] = useState("");
+  const [additionalPathTitles, setAdditionalPathTitles] = useState<string[]>([]);
   const [pathDescription, setPathDescription] = useState("");
   const [pathCategory, setPathCategory] = useState("academic");
   const [startsOn, setStartsOn] = useState("");
@@ -190,7 +191,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   }
 
   function openExistingPath(path: Path) {
-    setEditingPathId(path.id); setPathTitle(path.title); setSelectedStudentId(path.student_id);
+    setEditingPathId(path.id); setPathTitle(path.title); setAdditionalPathTitles([]); setSelectedStudentId(path.student_id);
     setPathDescription(path.description ?? ""); setPathCategory(path.category);
     setStartsOn(path.starts_on ?? ""); setEndsOn(path.ends_on ?? "");
     const orderedNodes = (path.learning_path_nodes ?? []).slice().sort((a, b) => a.position - b.position);
@@ -234,6 +235,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     setEditingPathId(null);
     setPathDescription(""); setPathCategory("academic"); setStartsOn(""); setEndsOn("");
     setPathTitle("برنامه یادگیری جدید");
+    setAdditionalPathTitles([]);
     setSelectedStudentId("");
     setChapterCounts({});
     setSelectedTemplateId("");
@@ -421,28 +423,70 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       return;
     }
     const formData = new FormData(event.currentTarget);
+    const titles = [pathTitle, ...additionalPathTitles].map(title => title.trim()).filter(Boolean);
+    const normalizedTitles = titles.map(title => title.toLocaleLowerCase());
+    if (!titles.length || titles.some(title => title.length < 2 || title.length > 160)) {
+      setError("برای هر برنامه عنوانی بین ۲ تا ۱۶۰ نویسه وارد کن.");
+      return;
+    }
+    if (new Set(normalizedTitles).size !== normalizedTitles.length) {
+      setError("عنوان برنامه‌ها باید با یکدیگر متفاوت باشند.");
+      return;
+    }
+    if (editingPathId && titles.length !== 1) {
+      setError("برای ویرایش، فقط یک عنوان برنامه مجاز است.");
+      return;
+    }
     formData.set("nodes_json", JSON.stringify(serializedNodes));
     if (editingPathId) formData.set("path_id", editingPathId);
     startTransition(async () => {
-      const result = await createLearningPath(formData);
-      if (result.error) { setError(result.error); return; }
-      setMessage(addAnother
-        ? "برنامه ذخیره شد. فرم برنامه بعدی آماده است؛ برنامه قبلی مستقل باقی می‌ماند."
-        : result.success ?? "مسیر ذخیره شد.");
+      let savedCount = 0;
+      for (let index = 0; index < titles.length; index += 1) {
+        const itemData = new FormData();
+        formData.forEach((value, key) => itemData.append(key, value));
+        itemData.set("title", titles[index]);
+        if (index > 0) {
+          itemData.delete("path_id");
+          const idMap = new Map<string, string>(serializedNodes.map(node => [node.id, crypto.randomUUID()] as const));
+          const independentNodes = serializedNodes.map(node => ({
+            ...node,
+            id: idMap.get(node.id)!,
+            parent_id: node.parent_id ? idMap.get(node.parent_id) ?? null : null
+          }));
+          itemData.set("nodes_json", JSON.stringify(independentNodes));
+        }
+        const result = await createLearningPath(itemData);
+        if (result.error) {
+          setError(savedCount
+            ? `${fa(savedCount)} برنامه ذخیره شد؛ ثبت برنامه «${titles[index]}» ناموفق بود: ${result.error}`
+            : result.error);
+          if (savedCount) router.refresh();
+          return;
+        }
+        savedCount += 1;
+      }
+      setMessage(titles.length > 1
+        ? `${fa(savedCount)} برنامه مستقل برای هنرجو ذخیره شد.`
+        : addAnother
+          ? "برنامه ذخیره شد. فرم برنامه بعدی آماده است؛ برنامه قبلی مستقل باقی می‌ماند."
+          : "برنامه اختصاصی هنرجو ذخیره شد.");
       setNodes([]);
       setEditingPathId(null);
       setPathDescription(""); setPathCategory("academic"); setStartsOn(""); setEndsOn("");
+      setAdditionalPathTitles([]);
       setSelectedTemplateId("");
       setCourseInput("");
       setExpandedDraftNodes(new Set());
       if (addAnother) {
         setPathTitle("برنامه یادگیری جدید");
+        setAdditionalPathTitles([]);
         setChapterCounts({});
         createStandardStructure(["Network+", "Linux"]);
         setShowBuilder(true);
       } else {
         setShowBuilder(false);
         setPathTitle("");
+        setAdditionalPathTitles([]);
         setSelectedStudentId("");
       }
       router.refresh();
@@ -518,7 +562,19 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
                 {students.map(student => <option key={student.id} value={student.id}>{student.first_name} {student.last_name} — {student.student_code}{!student.auth_user_id ? " · بدون حساب فعال" : ""}</option>)}
               </select>
             </label>
-            <label>عنوان برنامه اختصاصی هنرجو<input name="title" required minLength={2} maxLength={160} value={pathTitle} onChange={e => setPathTitle(e.target.value)} placeholder="مثلاً برنامه یادگیری Network+"/></label>
+            <div className={styles.programTitlesField}>
+              <label htmlFor="primary-program-title">عنوان برنامه اختصاصی هنرجو</label>
+              <input id="primary-program-title" name="title" required minLength={2} maxLength={160} value={pathTitle} onChange={e => setPathTitle(e.target.value)} placeholder="مثلاً Network+"/>
+              {!editingPathId && additionalPathTitles.map((title, index) => (
+                <div className={styles.additionalProgramTitle} key={index}>
+                  <span className={styles.additionalProgramIndex}>{fa(index + 2)}</span>
+                  <input aria-label={`عنوان برنامه اختصاصی ${index + 2}`} required minLength={2} maxLength={160} value={title} onChange={event => setAdditionalPathTitles(current => current.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} placeholder="عنوان برنامه بعدی"/>
+                  <button type="button" className={styles.removeProgramTitle} onClick={() => setAdditionalPathTitles(current => current.filter((_, itemIndex) => itemIndex !== index))} aria-label="حذف عنوان برنامه">×</button>
+                </div>
+              ))}
+              {!editingPathId && <button type="button" className={styles.addProgramTitle} disabled={additionalPathTitles.length >= 19} onClick={() => setAdditionalPathTitles(current => [...current, ""])}><Plus size={14}/> افزودن عنوان برنامه</button>}
+              {!editingPathId && additionalPathTitles.length > 0 && <span className={styles.programTitleHint}>هر عنوان پس از ذخیره، یک برنامه مستقل برای همین هنرجو می‌شود.</span>}
+            </div>
           </div>
           {selectedStudentId && !students.find(student => student.id === selectedStudentId)?.auth_user_id && (
             <div className={styles.accountNotice} role="status">این هنرجو هنوز حساب ورود فعال ندارد. می‌توانی مسیر را به‌صورت پیش‌نویس ذخیره کنی؛ برای انتشار و نمایش در پنل هنرجو ابتدا باید حساب او فعال شود.</div>

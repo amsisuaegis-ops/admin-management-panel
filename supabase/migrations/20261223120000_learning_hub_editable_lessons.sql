@@ -100,13 +100,13 @@ begin
     if v_parent_id is null and v_item->>'node_type' <> 'section' then
       raise exception 'invalid_learning_node_parent';
     end if;
-    if v_parent_id is not null and not exists (
-      select 1 from public.learning_path_nodes
-      where id = v_parent_id and path_id = p_path_id and node_type in ('chapter', 'section', 'lesson')
-    ) and not (v_parent_id = any(v_ids) and exists (
-      select 1 from jsonb_array_elements(p_nodes) prior
-      where prior->>'id' = v_parent_id::text and prior->>'node_type' in ('chapter', 'section', 'lesson')
-    )) then raise exception 'invalid_learning_node_parent'; end if;
+    if v_parent_id is not null and (
+      not (v_parent_id = any(v_ids))
+      or not exists (
+        select 1 from public.learning_path_nodes
+        where id = v_parent_id and path_id = p_path_id and node_type in ('chapter', 'section', 'lesson')
+      )
+    ) then raise exception 'invalid_learning_node_parent'; end if;
 
     insert into public.learning_path_nodes(
       id, path_id, parent_id, title, description, node_type, completion_mode,

@@ -413,28 +413,38 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const addAnother = (event.nativeEvent as SubmitEvent).submitter?.getAttribute("data-save-mode") === "add-next";
     setMessage(""); setError("");
     const trackRoots = nodes.filter(node => node.node_type === "section" && node.parent_id === null);
     if (trackRoots.length < 1 || trackRoots.some(track => !nodes.some(node => node.parent_id === track.id && node.node_type === "chapter"))) {
       setError("ساختار باید حداقل یک دوره و برای هر دوره دست‌کم یک فصل داشته باشد.");
       return;
     }
-    const formElement = event.currentTarget;
-    const formData = new FormData(formElement);
+    const formData = new FormData(event.currentTarget);
     formData.set("nodes_json", JSON.stringify(serializedNodes));
     if (editingPathId) formData.set("path_id", editingPathId);
     startTransition(async () => {
       const result = await createLearningPath(formData);
       if (result.error) { setError(result.error); return; }
-      setMessage(result.success ?? "مسیر ذخیره شد.");
+      setMessage(addAnother
+        ? "برنامه ذخیره شد. فرم برنامه بعدی آماده است؛ برنامه قبلی مستقل باقی می‌ماند."
+        : result.success ?? "مسیر ذخیره شد.");
       setNodes([]);
       setEditingPathId(null);
       setPathDescription(""); setPathCategory("academic"); setStartsOn(""); setEndsOn("");
-      setShowBuilder(false);
-      setPathTitle("");
-      setSelectedStudentId("");
+      setSelectedTemplateId("");
+      setCourseInput("");
       setExpandedDraftNodes(new Set());
-      formElement.reset();
+      if (addAnother) {
+        setPathTitle("برنامه یادگیری جدید");
+        setChapterCounts({});
+        createStandardStructure(["Network+", "Linux"]);
+        setShowBuilder(true);
+      } else {
+        setShowBuilder(false);
+        setPathTitle("");
+        setSelectedStudentId("");
+      }
       router.refresh();
     });
   }
@@ -599,7 +609,13 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
               />
             </details>
           </div>
-          <div className={styles.formFooter}><button className="button button-primary" type="submit" disabled={pending || !nodes.length}><Send size={15}/>{pending ? "در حال ذخیره..." : editingPathId ? "ذخیره تغییرات" : "ذخیره برنامه"}</button></div>
+          <div className={styles.formFooter}>
+            <span>هر برنامه جداگانه ذخیره می‌شود و ساختار و پیشرفت مستقل دارد.</span>
+            <div className={styles.formFooterActions}>
+              <button className="button button-light" type="submit" data-save-mode="add-next" disabled={pending || !nodes.length || Boolean(editingPathId)} title={editingPathId ? "برای افزودن برنامه جدید، ابتدا ویرایش را ذخیره کن." : "ذخیره این برنامه و بازکردن فرم برنامه بعدی"}><Plus size={15}/>ذخیره و افزودن برنامه بعدی</button>
+              <button className="button button-primary" type="submit" disabled={pending || !nodes.length}><Send size={15}/>{pending ? "در حال ذخیره..." : editingPathId ? "ذخیره تغییرات" : "ذخیره برنامه"}</button>
+            </div>
+          </div>
         </form>
       </section>}
 

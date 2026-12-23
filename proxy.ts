@@ -115,6 +115,20 @@ export async function proxy(request: NextRequest) {
     return redirectWithCookies(request, "/access-denied", supabaseResponse);
   }
 
+  const workspaceModuleByPath: Record<string,string> = {
+    "/students":"students","/terms":"terms","/classes":"classes","/sports":"sports",
+    "/pricing":"pricing","/enrollment-requests":"enrollment_requests","/exercises":"exercises",
+    "/learning-paths":"learning_paths","/announcements":"announcements","/reminders":"reminders",
+    "/banners":"banners","/telegram":"telegram","/finance":"finance","/reports":"reports",
+    "/settings":"settings","/users":"users","/roles":"roles","/projects":"projects",
+    "/orders":"orders","/activity":"audit"
+  };
+  const moduleKey=Object.entries(workspaceModuleByPath).find(([route])=>pathname===route||pathname.startsWith(route+"/"))?.[1];
+  if(moduleKey){
+    const {data:moduleEnabled,error:moduleError}=await supabase.rpc("is_workspace_module_enabled",{p_module_key:moduleKey});
+    if(moduleError||moduleEnabled!==true)return redirectWithCookies(request,"/access-denied",supabaseResponse);
+  }
+
   return supabaseResponse;
 }
 

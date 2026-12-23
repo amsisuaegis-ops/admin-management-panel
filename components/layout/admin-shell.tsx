@@ -138,7 +138,7 @@ export default function AdminShell({ children, activeSection }: { children: Reac
     .map((group) => ({ ...group, items: group.items.filter((item) =>
       allowedPaths.includes(routeByLabel[item.label as NavigationLabel] ?? "/access-denied") && !disabledPaths.includes(routeByLabel[item.label as NavigationLabel] ?? "/access-denied")
     ) }))
-    .filter((group) => group.items.length > 0), [allowedPaths]);
+    .filter((group) => group.items.length > 0), [allowedPaths, disabledPaths]);
 
   useEffect(() => {
     const applyTheme = () => {

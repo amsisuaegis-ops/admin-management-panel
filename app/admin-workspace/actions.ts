@@ -24,7 +24,10 @@ if(key==="orders"&&!payload.order_code)return {error:"کد سفارش الزام
 if(key==="orders"&&payload.student_id&&!uuid(String(payload.student_id)))return {error:"پرونده هنرجوی انتخاب‌شده معتبر نیست."};
 if(key==="orders"&&payload.pricing_record_id&&!uuid(String(payload.pricing_record_id)))return {error:"تعرفه انتخاب‌شده معتبر نیست."};
 if(key==="orders"&&typeof payload.phone==="string"&&payload.phone&&!/^[0-9+() -]{7,24}$/.test(payload.phone))return {error:"شماره تماس معتبر نیست."};
-if(key==="modules"&&(typeof payload.module_key!=="string"||!/^[a-z][a-z0-9_]{1,63}$/.test(payload.module_key)))return {error:"شناسه فنی ماژول معتبر نیست."};
+if(key==="modules"&&(typeof payload.module_key!=="string"||!["students","terms","classes","sports","pricing","enrollment_requests","exercises","learning_paths","announcements","reminders","banners","telegram","finance","reports","settings","users","roles","projects","orders","audit"].includes(payload.module_key)))return {error:"شناسه فنی ماژول معتبر نیست."};
+if(key==="orders"&&payload.payment_status&&!["unpaid","pending","paid","refunded"].includes(String(payload.payment_status)))return {error:"وضعیت پرداخت معتبر نیست."};
+if(key==="orders"&&payload.payment_method&&!["cash","card","bank_transfer","other"].includes(String(payload.payment_method)))return {error:"روش پرداخت معتبر نیست."};
+if(key==="banners"&&payload.position&&!["home_top","home_middle","sidebar","student_portal","custom"].includes(String(payload.position)))return {error:"محل نمایش بنر معتبر نیست."};
 return {payload};}
 export async function saveWorkspaceRecord(form:FormData):Promise<Result>{
 const key=val(form,"module_key") as WorkspaceModuleKey;const id=val(form,"id");const title=val(form,"title");const description=val(form,"description");const status=val(form,"status");const sort=Number(val(form,"sort_order")||"0");

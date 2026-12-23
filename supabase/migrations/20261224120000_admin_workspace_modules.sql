@@ -45,6 +45,9 @@ create table public.admin_workspace_records (
 
 create index admin_workspace_records_module_status_idx
   on public.admin_workspace_records(module_key,status,sort_order,created_at desc);
+create unique index admin_workspace_records_order_code_uidx
+  on public.admin_workspace_records ((payload->>'order_code'))
+  where module_key='orders';
 create index admin_workspace_records_created_by_idx
   on public.admin_workspace_records(created_by);
 create index admin_workspace_records_payload_gin_idx
@@ -57,12 +60,23 @@ for each row execute function private.set_updated_at();
 alter table public.admin_workspace_records enable row level security;
 
 insert into public.app_permissions(permission_key,module,description) values
+  ('pricing.read','pricing','مشاهده تعرفه‌ها'),
   ('pricing.create','pricing','ایجاد تعرفه'),
   ('pricing.update','pricing','ویرایش یا بایگانی تعرفه'),
   ('pricing.delete','pricing','حذف تعرفه'),
   ('modules.create','modules','ایجاد ماژول'),
   ('modules.update','modules','ویرایش و فعال‌سازی ماژول‌ها'),
   ('modules.delete','modules','حذف ماژول'),
+  ('orders.read','orders','مشاهده سفارش‌ها'),
+  ('orders.create','orders','ایجاد سفارش'),
+  ('orders.update','orders','ویرایش سفارش'),
+  ('orders.delete','orders','حذف سفارش'),
+  ('projects.read','projects','مشاهده پروژه‌ها'),
+  ('projects.create','projects','ایجاد پروژه'),
+  ('projects.update','projects','ویرایش پروژه'),
+  ('projects.delete','projects','حذف پروژه'),
+  ('modules.read','modules','مشاهده ماژول‌ها'),
+  ('banners.read','banners','مشاهده بنرها'),
   ('banners.create','banners','ایجاد بنر'),
   ('banners.update','banners','ویرایش و انتشار بنر'),
   ('banners.delete','banners','حذف بنر')

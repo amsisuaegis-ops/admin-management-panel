@@ -467,7 +467,7 @@ export default function LearningPathsManager({ students, paths, loadError }: { s
                   <input value={courseInput} onChange={e => setCourseInput(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); addCourseFromInput(); } }} placeholder="مثلاً CCNA، Python، Network+..." maxLength={100} aria-label="نام دوره جدید"/>
                   <button type="button" className={styles.addCourseButton} onClick={addCourseFromInput} disabled={!courseInput.trim()}><Plus size={14}/> افزودن</button>
                 </div>
-                <small>نام دوره را بنویس و Enter بزن؛ همان لحظه همراه فصل‌ها به درخت اضافه می‌شود.</small>
+                <small>نام دوره را وارد کن؛ دوره فوراً با صفر فصل به درخت اضافه می‌شود. تعداد فصل هر دوره را جداگانه در بخش بالا تعیین کن.</small>
               </label>
 
             </div>}

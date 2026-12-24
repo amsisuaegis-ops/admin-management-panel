@@ -157,6 +157,7 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
       }
     }
     setNodes(current => current.filter(node => !removed.has(node.id)));
+    setError("");
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -179,11 +180,11 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
       try {
         const result = await saveLearningRoadmap(formData);
         if (result.error) { setError(result.error); return; }
-        setMessage(result.success ?? "مسیر ذخیره شد.");
+        setMessage(result.success ?? "مجموعه آموزشی ذخیره شد.");
         resetEditor();
         router.refresh();
       } catch {
-        setError("ارتباط با سرور هنگام ذخیره مسیر اصلی برقرار نشد. اطلاعات فرم حفظ شده است؛ دوباره تلاش کن.");
+        setError("ارتباط با سرور هنگام ذخیره مجموعه آموزشی برقرار نشد. اطلاعات فرم حفظ شده است؛ دوباره تلاش کن.");
       }
     });
   }
@@ -194,7 +195,7 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
     startTransition(async () => {
       const result = await archiveLearningRoadmap(id);
       if (result.error) setError(result.error);
-      else { setMessage(result.success ?? "مسیر بایگانی شد."); if (editingId === id) resetEditor(); router.refresh(); }
+      else { setMessage(result.success ?? "مجموعه آموزشی بایگانی شد."); if (editingId === id) resetEditor(); router.refresh(); }
     });
   }
 
@@ -202,7 +203,7 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
   const countByType = {
     courses: courses.length,
     chapters: nodes.filter(node => node.node_type === "chapter").length,
-    lessons: nodes.filter(node => node.node_type === "lesson").length
+    episodes: nodes.filter(node => node.node_type === "lesson").length
   };
 
   return (
@@ -226,7 +227,7 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
         <form className={styles.editor} onSubmit={submit}>
           <div className={styles.editorHeader}>
             <div><strong>{editingId ? "ویرایش مجموعه آموزشی" : "تعریف مجموعه آموزشی"}</strong><span>ساختار: مجموعه ← درس ← فصل ← قسمت</span></div>
-            <div className={styles.counts}><span>{fa(countByType.courses)} درس</span><span>{fa(countByType.chapters)} فصل</span><span>{fa(countByType.lessons)} قسمت</span></div>
+            <div className={styles.counts}><span>{fa(countByType.courses)} درس</span><span>{fa(countByType.chapters)} فصل</span><span>{fa(countByType.episodes)} قسمت</span></div>
           </div>
           <div className={styles.fields}>
             <label>عنوان مجموعه آموزشی<input value={name} onChange={event => setName(event.target.value)} minLength={2} maxLength={120} required placeholder="مثلاً LEARNING HUB"/></label>

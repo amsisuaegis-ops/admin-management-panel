@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { LockKeyhole, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -26,10 +26,16 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [configurationError, setConfigurationError] = useState(false);
+
+  useEffect(() => {
+    setConfigurationError(new URLSearchParams(window.location.search).get("error") === "configuration");
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorMessage("");
+    if (configurationError) return;
     setIsSubmitting(true);
     let supabase: ReturnType<typeof createClient> | null = null;
 
@@ -118,9 +124,10 @@ export default function LoginPage() {
           <p>نوع حساب خود را انتخاب کنید.</p>
         </div>
         <div className="auth-mode-switch" role="group" aria-label="نوع حساب">
-          <button type="button" className={mode === "admin" ? "active" : ""} onClick={() => { setMode("admin"); setErrorMessage(""); }}>مدیر و کارکنان</button>
-          <button type="button" className={mode === "student" ? "active" : ""} onClick={() => { setMode("student"); setErrorMessage(""); }}>هنرجو</button>
+          <button type="button" aria-pressed={mode === "admin"} className={mode === "admin" ? "active" : ""} onClick={() => { setMode("admin"); setErrorMessage(""); }}>مدیر و کارکنان</button>
+          <button type="button" aria-pressed={mode === "student"} className={mode === "student" ? "active" : ""} onClick={() => { setMode("student"); setErrorMessage(""); }}>هنرجو</button>
         </div>
+        {configurationError && <p className="auth-error" role="alert">پیکربندی سرویس احراز هویت کامل نیست. مدیر سامانه باید تنظیمات اتصال Supabase را در محیط اجرا بررسی کند؛ پس از اصلاح تنظیمات، صفحه را دوباره بارگذاری کنید.</p>}
         <form className="auth-form" onSubmit={handleSubmit}>
           {mode === "admin" ? <>
             <label htmlFor="email">ایمیل حساب کاربری</label>

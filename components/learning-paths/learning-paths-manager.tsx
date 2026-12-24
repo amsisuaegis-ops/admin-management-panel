@@ -7,6 +7,7 @@ import { createLearningPath, restoreLearningPath, updateLearningPathStatus } fro
 import StudentLearning from "@/components/student-portal/student-learning";
 import NumericStepper from "@/components/shared/numeric-stepper";
 import styles from "./learning-paths-manager.module.css";
+import { getLearningPathRestoreStatus } from "@/lib/learning-path-status";
 
 type Student = { id: string; first_name: string; last_name: string; student_code: string; auth_user_id: string | null };
 type NodeDraft = { id: string; parent_id: string | null; title: string; description: string; node_type: string; completion_mode: "checkbox" | "count" | null; target_count: string; unit_label: string; estimated_minutes: string };
@@ -771,6 +772,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       <div className={styles.pathGrid}>
         {filteredPaths.map(path => {
           const pathNodes = path.learning_path_nodes ?? [];
+          const restoreStatus = getLearningPathRestoreStatus(path.status);
           const progress = pathProgress(pathNodes, path.student_id);
           const pathCounts = {
             courses: pathNodes.filter(node => node.node_type === "section" && node.parent_id === null).length,
@@ -806,7 +808,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
             <div className={styles.progressTrack}><i style={{width:`${progress.percent}%`}}/></div>
             {progress.total > 0 && <div className={styles.progressFoot}>{fa(progress.done)} از {fa(progress.total)} واحد</div>}
             <details className={styles.pathDetails}><summary><span>ساختار مسیر</span><small>{fa(pathNodes.length)} مورد</small><ChevronDown size={14}/></summary><div className={styles.existingTree}>{renderExistingNodes(pathNodes)}</div></details>
-            <div className={styles.pathActions}>{path.status !== "archived" && <button type="button" className="button button-light" disabled={pending} onClick={()=>openExistingPath(path)}>ویرایش ساختار</button>}{path.status === "draft" && <button type="button" className="button button-primary" disabled={pending} onClick={()=>changeStatus(path.id,"published")}><Send size={14}/> انتشار</button>}{path.status !== "archived" && <button type="button" className="button button-light" disabled={pending} onClick={()=>changeStatus(path.id,"archived")}><Archive size={14}/> بایگانی</button>}{path.status === "archived" && <button type="button" className="button button-light" disabled={pending} onClick={()=>restorePath(path.id)}><RotateCcw size={14}/> بازگردانی به پیش‌نویس</button>}</div>
+            <div className={styles.pathActions}>{path.status !== "archived" && <button type="button" className="button button-light" disabled={pending} onClick={()=>openExistingPath(path)}>ویرایش ساختار</button>}{path.status === "draft" && <button type="button" className="button button-primary" disabled={pending} onClick={()=>changeStatus(path.id,"published")}><Send size={14}/> انتشار</button>}{path.status !== "archived" && <button type="button" className="button button-light" disabled={pending} onClick={()=>changeStatus(path.id,"archived")}><Archive size={14}/> بایگانی</button>}{restoreStatus === "draft" && <button type="button" className="button button-light" disabled={pending} onClick={()=>restorePath(path.id)}><RotateCcw size={14}/> بازگردانی به پیش‌نویس</button>}</div>
           </article>;
         })}
         {!filteredPaths.length && <div className={`panel ${styles.emptyList}`}><BookOpenCheck size={25}/><strong>{paths.length ? "نتیجه‌ای پیدا نشد" : "هنوز مسیری تعریف نشده است"}</strong><span>{paths.length ? "عبارت جست‌وجو یا فیلتر وضعیت را تغییر دهید." : "اولین هدف آموزشی یا مهارتی را از فرم بالا بسازید."}</span></div>}

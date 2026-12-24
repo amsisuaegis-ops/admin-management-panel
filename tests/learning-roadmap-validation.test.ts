@@ -10,7 +10,7 @@ describe("reusable learning roadmap validation", () => {
   it("requires at least one course and one chapter", () => {
     assert.match(getReusableRoadmapStructureError([]) ?? "", /حداقل یک درس و یک فصل/);
     assert.match(getReusableRoadmapStructureError([node("c1", null, "course")]) ?? "", /حداقل یک درس و یک فصل/);
-    assert.match(getReusableRoadmapStructureError([node("ch1", null, "chapter")]) ?? "", /حداقل یک درس در ریشه/);
+    assert.match(getReusableRoadmapStructureError([node("ch1", null, "chapter"), node("ch2", null, "chapter")]) ?? "", /حداقل یک درس در ریشه/);
   });
 
   it("requires every course to contain a chapter", () => {

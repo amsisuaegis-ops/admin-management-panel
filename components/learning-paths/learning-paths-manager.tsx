@@ -68,7 +68,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   const [chapterCounts, setChapterCounts] = useState<Record<string, string>>({});
   const [selectedTemplateId, setSelectedTemplateId] = useState("");
 
-  function createStandardStructure(courseNames = ["Network+", "Linux", "Plan 1"]) {
+  function createStandardStructure(courseNames: string[]) {
     const next: NodeDraft[] = [];
     const counts: Record<string, string> = {};
     const expanded = new Set<string>();

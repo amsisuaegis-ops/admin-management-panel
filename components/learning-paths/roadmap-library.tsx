@@ -2,8 +2,8 @@
 
 import { useMemo, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Archive, BookOpen, ChevronDown, ChevronUp, FolderTree, Layers3, Plus, Save, Search, Trash2, X } from "lucide-react";
-import { archiveLearningRoadmap, saveLearningRoadmap } from "@/app/learning-paths/roadmap-actions";
+import { Archive, BookOpen, ChevronDown, ChevronUp, FolderTree, Layers3, Plus, RotateCcw, Save, Search, Trash2, X } from "lucide-react";
+import { archiveLearningRoadmap, restoreLearningRoadmap, saveLearningRoadmap } from "@/app/learning-paths/roadmap-actions";
 import styles from "./roadmap-library.module.css";
 
 type RoadmapNode = {
@@ -219,6 +219,21 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
     });
   }
 
+  function restore(id: string) {
+    setError("");
+    setMessage("");
+    startTransition(async () => {
+      try {
+        const result = await restoreLearningRoadmap(id);
+        if (result.error) { setError(result.error); return; }
+        setMessage(result.success ?? "مجموعه آموزشی بازگردانی شد.");
+        router.refresh();
+      } catch {
+        setError("ارتباط با سرور هنگام بازگردانی مجموعه برقرار نشد. دوباره تلاش کن.");
+      }
+    });
+  }
+
   const courses = nodes.filter(node => node.node_type === "course" && !node.parent_id);
   const countByType = {
     courses: courses.length,
@@ -398,6 +413,7 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
               <div className={styles.cardActions}>
                 {roadmap.status === "active" && <button type="button" onClick={() => editRoadmap(roadmap)}>ویرایش</button>}
                 {roadmap.status === "active" && (archiveConfirmId === roadmap.id ? <span className={styles.archiveConfirm}><span>بایگانی شود؟</span><button type="button" disabled={pending} onClick={() => archive(roadmap.id)}>{pending ? "در حال انجام..." : "بله، بایگانی کن"}</button><button type="button" disabled={pending} onClick={() => setArchiveConfirmId(null)}>انصراف</button></span> : <button type="button" className={styles.archiveButton} disabled={pending} onClick={() => setArchiveConfirmId(roadmap.id)}><Archive size={14}/> بایگانی</button>)}
+                {roadmap.status === "archived" && <button type="button" className={styles.archiveButton} disabled={pending} onClick={() => restore(roadmap.id)}><RotateCcw size={14}/> بازگردانی به فعال</button>}
               </div>
             </article>
           );

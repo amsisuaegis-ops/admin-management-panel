@@ -1872,3 +1872,9 @@
  .formFooterActions{width:100%}
  .formFooterActions .button{flex:1}
 }
+
+.moreActions{position:relative}
+.moreActions>summary{cursor:pointer;list-style:none;color:var(--muted-foreground);font-size:10px;padding:7px 9px;border:1px solid var(--border);border-radius:8px}
+.moreActions>summary::-webkit-details-marker{display:none}
+.moreActions[open]{display:grid;gap:7px}
+.moreActions .button{white-space:nowrap}

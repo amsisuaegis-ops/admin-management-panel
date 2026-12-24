@@ -1837,3 +1837,38 @@
 .templateLibraryLink{display:inline-flex;align-items:center;width:fit-content;margin-top:7px;color:#c4b5fd;font-size:11px;font-weight:700;text-decoration:none;border-bottom:1px solid color-mix(in srgb,#a78bfa 55%,transparent);transition:color .16s,border-color .16s}
 .templateLibraryLink:hover{color:#ddd6fe;border-color:#ddd6fe}
 .templateLibraryLink:focus-visible{outline:2px solid #a78bfa;outline-offset:3px;border-radius:3px}
+
+
+/* Minimal learning workspace: reduce visual noise and keep secondary controls collapsed. */
+.module-heading{margin-bottom:16px}
+.headingActions{gap:8px}
+.createPathButton{min-height:36px;padding-inline:12px}
+.builder{margin-bottom:16px;padding:18px}
+.builder .sectionHeading{margin-bottom:10px}
+.basicFields{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:10px;margin-bottom:12px}
+.advancedSettings{margin-bottom:10px}
+.nodeBuilder{padding-top:12px}
+.nodeBuilder>.sectionHeading{margin-bottom:9px}
+.courseChapterSetup{margin:0 0 10px;padding:0 11px;border:1px solid var(--border);border-radius:10px;background:color-mix(in srgb,var(--surface-secondary) 22%,var(--card))}
+.courseChapterHeader{display:flex;align-items:center;justify-content:space-between;min-height:38px;margin:0;padding:0;font-size:11px}
+.courseChapterList{padding-bottom:10px}
+.nodeEditor{margin-top:9px}
+.studentPreview{margin-top:9px}
+.formFooter{margin-top:12px;padding-top:12px}
+.formFooter>span{font-size:10px;color:var(--muted-foreground)}
+.formFooterActions{gap:8px}
+.listHeading{margin:0 0 9px}
+.listHeading h2{font-size:14px}
+.libraryToolbar{margin-bottom:9px}
+.pathGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pathCard{padding:14px}
+.pathCard h3{font-size:13px}
+.pathStats{gap:7px;flex-wrap:wrap}
+.pathActions{flex-wrap:wrap}
+@media(max-width:700px){
+ .builder{padding:13px}
+ .basicFields{grid-template-columns:1fr}
+ .pathGrid{grid-template-columns:1fr}
+ .formFooterActions{width:100%}
+ .formFooterActions .button{flex:1}
+}

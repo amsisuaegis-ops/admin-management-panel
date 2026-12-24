@@ -188,7 +188,7 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
   };
 
   return (
-    <section className={styles.library}>
+    <section id="learning-roadmap-library" className={styles.library}>
       <div className={styles.heading}>
         <div className={styles.headingTitle}>
           <span className={styles.icon}><Layers3 size={18}/></span>

@@ -1832,3 +1832,8 @@
   outline: 2px solid var(--primary, #a78bfa);
   outline-offset: 3px;
 }
+
+
+.templateLibraryLink{display:inline-flex;align-items:center;width:fit-content;margin-top:7px;color:#c4b5fd;font-size:11px;font-weight:700;text-decoration:none;border-bottom:1px solid color-mix(in srgb,#a78bfa 55%,transparent);transition:color .16s,border-color .16s}
+.templateLibraryLink:hover{color:#ddd6fe;border-color:#ddd6fe}
+.templateLibraryLink:focus-visible{outline:2px solid #a78bfa;outline-offset:3px;border-radius:3px}

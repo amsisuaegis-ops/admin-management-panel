@@ -68,7 +68,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   const [chapterCounts, setChapterCounts] = useState<Record<string, string>>({});
   const [selectedTemplateId, setSelectedTemplateId] = useState("");
 
-  function createStandardStructure(courseNames = ["Network+", "Linux"]) {
+  function createStandardStructure(courseNames = ["Network+", "Linux", "Plan 1"]) {
     const next: NodeDraft[] = [];
     const counts: Record<string, string> = {};
     const expanded = new Set<string>();
@@ -228,7 +228,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     setChapterCounts({});
     setSelectedTemplateId("");
     setCourseInput("");
-    createStandardStructure(["Network+", "Linux"]);
+    createStandardStructure(["Network+", "Linux", "Plan 1"]);
     setShowBuilder(true);
   }
 
@@ -491,7 +491,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
         setPathTitle("برنامه یادگیری جدید");
         setAdditionalPathTitles([]);
         setChapterCounts({});
-        createStandardStructure(["Network+", "Linux"]);
+        createStandardStructure(["Network+", "Linux", "Plan 1"]);
         setShowBuilder(true);
       } else {
         setShowBuilder(false);
@@ -606,7 +606,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
           </details>
 
           <div className={styles.nodeBuilder}>
-            {!editingPathId && roadmaps.some(roadmap => roadmap.status === "active") && (
+            {!editingPathId && (roadmaps.some(roadmap => roadmap.status === "active") ? (
               <div className={styles.quickSetup}>
                 <label className={styles.quickSetupField}>استفاده از مسیر اصلی
                   <div className={styles.courseEntry}>
@@ -618,7 +618,12 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
                   </div>
                 </label>
               </div>
-            )}
+            ) : (
+              <div className={styles.accountNotice} role="status">
+                کتابخانه مسیرهای اصلی هنوز قالب فعالی ندارد. ساختار فعلی این برنامه مستقل است؛ برای استفاده مجدد از قالب‌ها، ابتدا یک مسیر اصلی در کتابخانه بالای صفحه بساز و ذخیره کن.
+                <a className={styles.templateLibraryLink} href="#learning-roadmap-library">رفتن به کتابخانه مسیرهای اصلی</a>
+              </div>
+            ))}
             <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>ساختار آموزشی</h2></div></div></div>
             {!editingPathId && <div className={styles.quickSetup}>
               <label className={styles.quickSetupField}>افزودن دوره

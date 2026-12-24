@@ -183,8 +183,8 @@ export default function AdminShell({ children, activeSection }: { children: Reac
           <div className="workspace-copy"><strong>فضای کاری اصلی</strong><small>پلن سازمانی</small></div>
         </div>
         <nav className="navigation" aria-label="منوی اصلی">
-          {visibleNavGroups.map(group => <section className="nav-group" key={group.title}>
-            <p className="nav-heading">{group.title}</p>
+          {visibleNavGroups.map(group => <details className="nav-group" key={group.title} open={group.items.some(item => item.label === activeSection)}>
+            <summary className="nav-heading" style={{ cursor: "pointer", listStyle: "none" }}>{group.title}</summary>
             {group.items.map(item => {
               const Icon = item.icon;
               const href = routeByLabel[item.label as NavigationLabel] ?? "/access-denied";
@@ -192,7 +192,7 @@ export default function AdminShell({ children, activeSection }: { children: Reac
                 <Icon size={18}/><span>{item.label}</span>
               </Link>;
             })}
-          </section>)}
+          </details>)}
         </nav>
         <div className="sidebar-bottom">
           <div className="help-card">

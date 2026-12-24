@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Archive, BookOpen, ChevronDown, ChevronUp, FolderTree, Layers3, Plus, RotateCcw, Save, Search, Trash2, X } from "lucide-react";
 import { archiveLearningRoadmap, restoreLearningRoadmap, saveLearningRoadmap } from "@/app/learning-paths/roadmap-actions";
 import styles from "./roadmap-library.module.css";
+import { getLearningRoadmapRestoreStatus } from "@/lib/learning-path-status";
 
 type RoadmapNode = {
   id: string;
@@ -347,6 +348,7 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
       <div className={styles.cards}>
         {activeRoadmaps.map(roadmap => {
           const items = roadmap.learning_roadmap_nodes ?? [];
+          const restoreStatus = getLearningRoadmapRestoreStatus(roadmap.status);
           const coursesCount = items.filter(node => node.node_type === "course").length;
           const chaptersCount = items.filter(node => node.node_type === "chapter").length;
           const episodesCount = items.filter(node => node.node_type === "lesson").length;
@@ -413,7 +415,7 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
               <div className={styles.cardActions}>
                 {roadmap.status === "active" && <button type="button" onClick={() => editRoadmap(roadmap)}>ویرایش</button>}
                 {roadmap.status === "active" && (archiveConfirmId === roadmap.id ? <span className={styles.archiveConfirm}><span>بایگانی شود؟</span><button type="button" disabled={pending} onClick={() => archive(roadmap.id)}>{pending ? "در حال انجام..." : "بله، بایگانی کن"}</button><button type="button" disabled={pending} onClick={() => setArchiveConfirmId(null)}>انصراف</button></span> : <button type="button" className={styles.archiveButton} disabled={pending} onClick={() => setArchiveConfirmId(roadmap.id)}><Archive size={14}/> بایگانی</button>)}
-                {roadmap.status === "archived" && <button type="button" className={styles.archiveButton} disabled={pending} onClick={() => restore(roadmap.id)}><RotateCcw size={14}/> بازگردانی به فعال</button>}
+                {restoreStatus === "active" && <button type="button" className={styles.archiveButton} disabled={pending} onClick={() => restore(roadmap.id)}><RotateCcw size={14}/> بازگردانی به فعال</button>}
               </div>
             </article>
           );

@@ -1878,3 +1878,18 @@
 .moreActions>summary::-webkit-details-marker{display:none}
 .moreActions[open]{display:grid;gap:7px}
 .moreActions .button{white-space:nowrap}
+
+
+/* Learning paths command-center overview: clear totals without adding filter ambiguity. */
+.listHeading{align-items:flex-end}
+.listHeading>div{display:grid;gap:3px}
+.listHeading>div p{margin:0;color:var(--muted-foreground);font-size:10px;line-height:1.6}
+.visibleCount{color:var(--muted-foreground);font-size:10px;white-space:nowrap}
+.pathOverview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.overviewStat{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);box-shadow:inset 0 1px 0 rgba(255,255,255,.025)}
+.overviewStat span{min-width:0;color:var(--muted-foreground);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.overviewStat strong{font-size:17px;line-height:1.2;font-variant-numeric:tabular-nums}
+.pathDetails>summary{display:flex;align-items:center;gap:7px}
+.pathDetails>summary small{margin-inline-start:auto;color:var(--muted-foreground);font-size:9px;font-weight:600}
+@media(max-width:700px){.pathOverview{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.overviewStat{padding:8px 9px}.visibleCount{font-size:9px}}
+@media(max-width:420px){.listHeading{align-items:flex-start;flex-direction:column;gap:5px}}

@@ -1233,6 +1233,17 @@
   transform: translateY(0);
 }
 
+.previewRootToggle:disabled,
+.previewChildToggle:disabled {
+  cursor: default;
+  opacity: .82;
+}
+
+.previewRootToggle:disabled:hover,
+.previewChildToggle:disabled:hover {
+  transform: none;
+}
+
 .previewBranchContent {
   width: max-content;
   max-width: calc(100% - 12px);
@@ -1275,14 +1286,6 @@
   background: linear-gradient(90deg, var(--preview-network), var(--branch-color, var(--preview-network)));
   content: "";
   transform: translateY(-50%);
-}
-
-.previewChildren > .previewNode[data-branch="linux"] {
-  --branch-color: var(--preview-linux);
-}
-
-.previewChildren > .previewNode[data-branch="network"] {
-  --branch-color: var(--preview-network);
 }
 
 .previewLeaf {
@@ -1476,24 +1479,16 @@
     0 0 15px color-mix(in srgb, var(--branch-color, var(--preview-network)) 22%, transparent);
 }
 
-.previewNode[data-branch="study"] > .previewBranchContent > .previewChildren::before {
+.previewNode[data-branch="path"] > .previewBranchContent > .previewChildren::before {
   background: linear-gradient(
     180deg,
     var(--preview-root) 0%,
     var(--preview-network) 52%,
-    var(--preview-linux) 100%
+    var(--preview-root) 100%
   );
   box-shadow:
     0 0 8px color-mix(in srgb, var(--preview-root) 42%, transparent),
     0 0 16px color-mix(in srgb, var(--preview-network) 24%, transparent);
-}
-
-.previewNode[data-branch="network"] > .previewBranchContent .previewChildren {
-  --branch-color: var(--preview-network);
-}
-
-.previewNode[data-branch="linux"] > .previewBranchContent .previewChildren {
-  --branch-color: var(--preview-linux);
 }
 
 .previewChildren > .previewNode::before {
@@ -1506,14 +1501,6 @@
   background-size: 220% 100%;
   animation: studyNeonBranch 3s ease-in-out infinite;
   box-shadow: 0 0 8px color-mix(in srgb, var(--branch-color, var(--preview-network)) 52%, transparent);
-}
-
-.previewChildren > .previewNode[data-branch="network"] {
-  --branch-color: var(--preview-network);
-}
-
-.previewChildren > .previewNode[data-branch="linux"] {
-  --branch-color: var(--preview-linux);
 }
 
 @keyframes studyNeonRail {

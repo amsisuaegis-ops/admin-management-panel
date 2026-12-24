@@ -242,8 +242,9 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     if (!courseIds.length || courseIds.some(id => !sourceNodes.some(node => node.node_type === "chapter" && node.parent_id === id))) {
       setError("برای تخصیص مجموعه، هر درس باید دست‌کم یک فصل داشته باشد."); return;
     }
-    if (!sourceNodes.some(node => node.node_type === "lesson")) {
-      setError("برای تخصیص به هنرجو، دست‌کم یک قسمت آموزشی به مجموعه اضافه کن."); return;
+    const chapterIds = sourceNodes.filter(node => node.node_type === "chapter").map(node => node.id);
+    if (!chapterIds.length || chapterIds.some(id => !sourceNodes.some(node => node.node_type === "lesson" && node.parent_id === id))) {
+      setError("برای تخصیص مجموعه، هر فصل باید دست‌کم یک قسمت آموزشی داشته باشد."); return;
     }
 
     const newIds = new Map<string, string>(sourceNodes.map(node => [node.id, crypto.randomUUID()] as const));

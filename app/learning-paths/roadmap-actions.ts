@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { getReusableRoadmapStructureError } from "@/lib/learning-roadmap-validation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 type Result = { success?: string; error?: string };
@@ -76,6 +77,9 @@ export async function saveLearningRoadmap(formData: FormData): Promise<Result> {
     seen.set(id, node);
     nodes.push(node);
   }
+
+  const structureError = getReusableRoadmapStructureError(nodes);
+  if (structureError) return { error: structureError };
 
   const supabase = await createClient();
   const db = supabase as unknown as SupabaseClient;

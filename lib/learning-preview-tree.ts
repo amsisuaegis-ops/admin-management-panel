@@ -73,9 +73,10 @@ export function buildLearningPreviewTree(paths: LearningPreviewPath[]): Learning
     const children = (childrenByParent.get(null) ?? []).map(buildNode);
     const orphanedNodes = sourceNodes.filter(node => !visited.has(node.id));
     if (orphanedNodes.length) {
-      const orphanChildren = orphanedNodes
-        .filter(node => !visited.has(node.id))
-        .map(buildNode);
+      const orphanChildren: LearningPreviewTreeNode[] = [];
+      for (const node of orphanedNodes) {
+        if (!visited.has(node.id)) orphanChildren.push(buildNode(node));
+      }
       children.push({
         id: `${path.id}:structure-warning`, title: "موارد خارج از ساختار",
         description: "این موارد والد معتبر ندارند یا در یک چرخه قرار گرفته‌اند و باید در مدیریت یادگیری اصلاح شوند.",

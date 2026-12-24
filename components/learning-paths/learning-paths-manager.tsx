@@ -183,27 +183,17 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     setPathDescription(path.description ?? ""); setPathCategory(path.category);
     setStartsOn(path.starts_on ?? ""); setEndsOn(path.ends_on ?? "");
     const orderedNodes = (path.learning_path_nodes ?? []).slice().sort((a, b) => a.position - b.position);
-    const trackTitles = new Map<string, string>(orderedNodes.filter(node => node.node_type === "section" && node.parent_id === null).map((node, index) => [
-      node.id, /^(?:learning\s*track|زیرشاخه)(?:\s*[۰-۹0-9]+)?$/i.test(node.title.trim())
-        ? index === 0 ? "Network+" : index === 1 ? "Linux" : `درس آموزشی ${fa(index + 1)}`
-        : node.title
-    ] as const));
-    const chapterIndexes = new Map<string, number>();
-    const savedNodes = orderedNodes.map(node => {
-      let title = node.title;
-      if (node.node_type === "section" && trackTitles.has(node.id)) title = trackTitles.get(node.id)!;
-      if (node.node_type === "chapter" && /^(?:chapter|subtopic|زیرشاخه|فصل جدید)(?:\s*[۰-۹0-9]+)?$/i.test(title.trim())) {
-        const index = (chapterIndexes.get(node.parent_id ?? "") ?? 0) + 1;
-        chapterIndexes.set(node.parent_id ?? "", index);
-        title = `فصل ${fa(index)}`;
-      }
-      return {
-        id: node.id, parent_id: node.parent_id, title, description: node.description ?? "",
-        node_type: node.node_type, completion_mode: node.completion_mode === "count" ? "count" as const : node.completion_mode === "checkbox" ? "checkbox" as const : null,
-        target_count: node.target_count == null ? "" : String(node.target_count), unit_label: node.unit_label ?? "",
-        estimated_minutes: node.estimated_minutes == null ? "" : String(node.estimated_minutes)
-      };
-    });
+    const savedNodes = orderedNodes.map(node => ({
+      id: node.id,
+      parent_id: node.parent_id,
+      title: node.title,
+      description: node.description ?? "",
+      node_type: node.node_type,
+      completion_mode: node.completion_mode === "count" ? "count" as const : node.completion_mode === "checkbox" ? "checkbox" as const : null,
+      target_count: node.target_count == null ? "" : String(node.target_count),
+      unit_label: node.unit_label ?? "",
+      estimated_minutes: node.estimated_minutes == null ? "" : String(node.estimated_minutes)
+    }));
     setNodes(savedNodes);
     setChapterCounts(Object.fromEntries(
       savedNodes
@@ -554,20 +544,14 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     const children = items
       .filter(node => node.parent_id === parentId && !ancestors.has(node.id))
       .sort((a, b) => a.position - b.position);
-    const parent = parentId ? items.find(item => item.id === parentId) : null;
     return children.map((node, index) => {
       const nextAncestors = new Set(ancestors);
       nextAncestors.add(node.id);
       const typeLabel = nodeTypes.find(type => type.value === node.node_type)?.label
         ?? (node.node_type === "chapter" ? "فصل آموزشی" : "فعالیت");
-      const genericTitle = /^(?:زیرشاخه(?:\s*[۰-۹0-9]+)?|learning\s*track(?:\s*[۰-۹0-9]+)?|subtopic|chapter|فصل\s*جدید)$/i.test(node.title.trim());
-      const displayTitle = !node.title.trim()
-        ? `${typeLabel} بدون عنوان ${fa(index + 1)}`
-        : genericTitle && node.node_type === "section"
-          ? (index === 0 ? "Network+" : index === 1 ? "Linux" : `مسیر آموزشی ${fa(index + 1)}`)
-          : genericTitle && node.node_type === "chapter" && parent?.node_type === "section"
-            ? `فصل ${fa(index + 1)}`
-            : node.title;
+      const displayTitle = node.title.trim()
+        ? node.title
+        : `${typeLabel} بدون عنوان ${fa(index + 1)}`;
       return (
         <div className={styles.existingNode} key={node.id} data-last={index === children.length - 1 ? "true" : "false"}>
           <div className={styles.existingNodeLine} style={{ paddingInlineStart: depth * 15 }}>
@@ -634,7 +618,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
             </label>
             <div className={styles.programTitlesField}>
               <label htmlFor="primary-program-title">عنوان برنامه اختصاصی هنرجو</label>
-              <input id="primary-program-title" name="title" required minLength={2} maxLength={160} value={pathTitle} onChange={e => setPathTitle(e.target.value)} placeholder="مثلاً Network+"/>
+              <input id="primary-program-title" name="title" required minLength={2} maxLength={160} value={pathTitle} onChange={e => setPathTitle(e.target.value)} placeholder="عنوان برنامه یادگیری را وارد کنید"/>
               {!editingPathId && additionalPathTitles.map((title, index) => (
                 <div className={styles.additionalProgramTitle} key={index}>
                   <span className={styles.additionalProgramIndex}>{fa(index + 2)}</span>
@@ -688,7 +672,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
             {!editingPathId && <div className={styles.quickSetup}>
               <label className={styles.quickSetupField}>افزودن درس
                 <div className={styles.courseEntry}>
-                  <input value={courseInput} onChange={e => setCourseInput(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); addCourseFromInput(); } }} placeholder="مثلاً Network+، Linux، Python..." maxLength={100} aria-label="نام درس جدید"/>
+                  <input value={courseInput} onChange={e => setCourseInput(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); addCourseFromInput(); } }} placeholder="نام درس یا دوره را وارد کنید" maxLength={100} aria-label="نام درس جدید"/>
                   <button type="button" className={styles.addCourseButton} onClick={addCourseFromInput} disabled={!courseInput.trim()}><Plus size={14}/> افزودن</button>
                 </div>
               </label>
@@ -730,7 +714,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
                 studentId={selectedStudentId || "preview"}
                 paths={[{
                   id: editingPathId || "learning-hub-preview",
-                  title: pathTitle || "LEARNING HUB",
+                  title: pathTitle || "برنامه یادگیری جدید",
                   description: pathDescription || null,
                   category: pathCategory,
                   starts_on: startsOn || null,

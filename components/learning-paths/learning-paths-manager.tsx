@@ -553,8 +553,8 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   return (
     <div className="content">
       <div className="module-heading">
-        <div><div className="eyebrow"><span className="live-dot"/> طراحی هدف و برنامه آموزشی</div><h1>اهداف و مسیر یادگیری</h1><p className="module-subtitle">هدف‌های ماهانه، فصل‌ها، سرفصل‌ها و فعالیت‌های قابل پیگیری هر هنرجو</p></div>
-        <div className={styles.headingActions}><div className={styles.headingMark}><BookOpenCheck size={22}/><span>Learning paths</span></div><button type="button" className={styles.createPathButton} onClick={openBuilder}><Plus size={15}/>{showBuilder ? "بستن ویرایشگر" : "مسیر جدید"}</button></div>
+        <div><h1>برنامه‌های یادگیری</h1></div>
+        <div className={styles.headingActions}><button type="button" className={styles.createPathButton} onClick={openBuilder}><Plus size={15}/>{showBuilder ? "بستن فرم" : "برنامه جدید"}</button></div>
       </div>
 
       {message && <div className="student-alert student-alert-success" role="status">{message}</div>}
@@ -634,8 +634,8 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
               </label>
 
             </div>}
-            <div className={styles.courseChapterSetup}>
-              <div className={styles.courseChapterHeader}>
+            <details className={styles.courseChapterSetup}>
+              <summary className={styles.courseChapterHeader} style={{ cursor: "pointer", listStyle: "none" }}>
                 <div><strong>تعداد فصل هر دوره</strong></div>
               </div>
               <div className={styles.courseChapterList}>
@@ -657,13 +657,13 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
                   </div>;
                 })}
               </div>
-            </div>
+            </details>
             {nodes.length ? (
-              <details open className={styles.nodeEditor}><summary>ویرایش درخت آموزشی <span>{fa(nodes.length)} مورد</span></summary><div className={styles.nodeList}>{renderDraftNodes()}</div></details>
+              <details className={styles.nodeEditor}><summary>ویرایش درخت آموزشی <span>{fa(nodes.length)} مورد</span></summary><div className={styles.nodeList}>{renderDraftNodes()}</div></details>
             ) : (
               <div className={styles.treeEmpty}><FolderTree size={20}/><strong>ساختار آماده نیست</strong><span>از دکمهٔ افزودن دوره، فصل، درس یا فعالیت استفاده کن.</span></div>
             )}
-            <details open className={styles.studentPreview}>
+            <details className={styles.studentPreview}>
               <summary><strong>پیش‌نمایش هنرجو</strong><span>نمایش زنده ساختار</span></summary>
               <StudentLearning
                 readOnly
@@ -681,16 +681,15 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
             </details>
           </div>
           <div className={styles.formFooter}>
-            <span>هر برنامه جداگانه ذخیره می‌شود و ساختار و پیشرفت مستقل دارد.</span>
+            <span>ساختار و پیشرفت هر برنامه مستقل ذخیره می‌شود.</span>
             <div className={styles.formFooterActions}>
-              <button className="button button-light" type="submit" data-save-mode="add-next" disabled={pending || !nodes.length || Boolean(editingPathId)} title={editingPathId ? "برای افزودن برنامه جدید، ابتدا ویرایش را ذخیره کن." : "ذخیره این برنامه و بازکردن فرم برنامه بعدی"}><Plus size={15}/>ذخیره و افزودن برنامه بعدی</button>
               <button className="button button-primary" type="submit" disabled={pending || !nodes.length}><Send size={15}/>{pending ? "در حال ذخیره..." : editingPathId ? "ذخیره تغییرات" : "ذخیره برنامه"}</button>
             </div>
           </div>
         </form>
       </section>}
 
-      <div className={styles.listHeading}><div><h2>برنامه‌های اختصاصی هنرجویان</h2></div><span>{fa(paths.length)} برنامه</span></div>
+      <div className={styles.listHeading}><div><h2>برنامه‌های هنرجویان</h2></div><span>{fa(filteredPaths.length)} از {fa(paths.length)}</span></div>
       <div className={styles.libraryToolbar}>
         <label className={styles.searchBox}><Search size={16}/><input value={pathQuery} onChange={e=>setPathQuery(e.target.value)} placeholder="جست‌وجوی عنوان مسیر یا هنرجو..." aria-label="جست‌وجوی مسیرها"/></label>
         <label className={styles.filterBox}><Layers3 size={15}/><select value={pathStatusFilter} onChange={e=>setPathStatusFilter(e.target.value)} aria-label="فیلتر وضعیت مسیر"><option value="active">مسیرهای فعال</option><option value="all">همه وضعیت‌ها</option><option value="published">منتشرشده</option><option value="draft">پیش‌نویس</option><option value="archived">بایگانی‌شده</option></select></label>

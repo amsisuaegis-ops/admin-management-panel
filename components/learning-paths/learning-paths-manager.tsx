@@ -2,8 +2,8 @@
 
 import { useMemo, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { BookOpenCheck, Plus, Trash2, FolderTree, Archive, Send, ChevronDown, Target, Search, Layers3 } from "lucide-react";
-import { createLearningPath, updateLearningPathStatus } from "@/app/learning-paths/actions";
+import { BookOpenCheck, Plus, Trash2, FolderTree, Archive, RotateCcw, Send, ChevronDown, Target, Search, Layers3 } from "lucide-react";
+import { createLearningPath, restoreLearningPath, updateLearningPathStatus } from "@/app/learning-paths/actions";
 import StudentLearning from "@/components/student-portal/student-learning";
 import NumericStepper from "@/components/shared/numeric-stepper";
 import styles from "./learning-paths-manager.module.css";
@@ -232,10 +232,6 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     if (!courseIds.length || courseIds.some(id => !sourceNodes.some(node => node.node_type === "chapter" && node.parent_id === id))) {
       setError("برای تخصیص مجموعه، هر درس باید دست‌کم یک فصل داشته باشد."); return;
     }
-    const chapterIds = sourceNodes.filter(node => node.node_type === "chapter").map(node => node.id);
-    if (!chapterIds.length || chapterIds.some(id => !sourceNodes.some(node => node.node_type === "lesson" && node.parent_id === id))) {
-      setError("برای تخصیص مجموعه، هر فصل باید دست‌کم یک قسمت آموزشی داشته باشد."); return;
-    }
 
     const newIds = new Map<string, string>(sourceNodes.map(node => [node.id, crypto.randomUUID()] as const));
     const mappedNodes: NodeDraft[] = sourceNodes.map(node => ({
@@ -260,7 +256,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     if (template.description) setPathDescription(template.description);
     setCourseInput("");
     setError("");
-    setMessage("ساختار مجموعه آموزشی بارگذاری شد. قسمت‌ها به فعالیت‌های قابل پیگیری تبدیل شدند؛ هنرجو را انتخاب و برنامه را ذخیره کن.");
+    setMessage("ساختار مجموعه آموزشی بارگذاری شد. قسمت‌های موجود به فعالیت‌های قابل پیگیری تبدیل شدند؛ فصل‌های بدون قسمت را می‌توانی در همین ویرایشگر تکمیل کنی.");
   }
 
   function updateNode(id: string, patch: Partial<NodeDraft>) {
@@ -414,8 +410,8 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     const addAnother = (event.nativeEvent as SubmitEvent).submitter?.getAttribute("data-save-mode") === "add-next";
     setMessage(""); setError("");
     const trackRoots = nodes.filter(node => node.node_type === "section" && node.parent_id === null);
-    if (trackRoots.length < 1 || trackRoots.some(track => !nodes.some(node => node.parent_id === track.id && node.node_type === "chapter"))) {
-      setError("ساختار باید حداقل یک درس و برای هر درس دست‌کم یک فصل داشته باشد.");
+    if (trackRoots.length < 1) {
+      setError("ساختار باید حداقل یک درس آموزشی داشته باشد.");
       return;
     }
     const unnamedNode = nodes.find(node => !node.title.trim());
@@ -537,6 +533,15 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       const result = await updateLearningPathStatus(id, status);
       if (result.error) setError(result.error);
       else { setMessage(result.success ?? "وضعیت به‌روزرسانی شد."); router.refresh(); }
+    });
+  }
+
+  function restorePath(id: string) {
+    setMessage(""); setError("");
+    startTransition(async () => {
+      const result = await restoreLearningPath(id);
+      if (result.error) setError(result.error);
+      else { setMessage(result.success ?? "برنامه به‌صورت پیش‌نویس بازگردانده شد."); router.refresh(); }
     });
   }
 
@@ -801,7 +806,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
             <div className={styles.progressTrack}><i style={{width:`${progress.percent}%`}}/></div>
             {progress.total > 0 && <div className={styles.progressFoot}>{fa(progress.done)} از {fa(progress.total)} واحد</div>}
             <details className={styles.pathDetails}><summary><span>ساختار مسیر</span><small>{fa(pathNodes.length)} مورد</small><ChevronDown size={14}/></summary><div className={styles.existingTree}>{renderExistingNodes(pathNodes)}</div></details>
-            <div className={styles.pathActions}>{path.status !== "archived" && <button type="button" className="button button-light" disabled={pending} onClick={()=>openExistingPath(path)}>ویرایش ساختار</button>}{path.status === "draft" && <button type="button" className="button button-primary" disabled={pending} onClick={()=>changeStatus(path.id,"published")}><Send size={14}/> انتشار</button>}{path.status !== "archived" && <button type="button" className="button button-light" disabled={pending} onClick={()=>changeStatus(path.id,"archived")}><Archive size={14}/> بایگانی</button>}</div>
+            <div className={styles.pathActions}>{path.status !== "archived" && <button type="button" className="button button-light" disabled={pending} onClick={()=>openExistingPath(path)}>ویرایش ساختار</button>}{path.status === "draft" && <button type="button" className="button button-primary" disabled={pending} onClick={()=>changeStatus(path.id,"published")}><Send size={14}/> انتشار</button>}{path.status !== "archived" && <button type="button" className="button button-light" disabled={pending} onClick={()=>changeStatus(path.id,"archived")}><Archive size={14}/> بایگانی</button>}{path.status === "archived" && <button type="button" className="button button-light" disabled={pending} onClick={()=>restorePath(path.id)}><RotateCcw size={14}/> بازگردانی به پیش‌نویس</button>}</div>
           </article>;
         })}
         {!filteredPaths.length && <div className={`panel ${styles.emptyList}`}><BookOpenCheck size={25}/><strong>{paths.length ? "نتیجه‌ای پیدا نشد" : "هنوز مسیری تعریف نشده است"}</strong><span>{paths.length ? "عبارت جست‌وجو یا فیلتر وضعیت را تغییر دهید." : "اولین هدف آموزشی یا مهارتی را از فرم بالا بسازید."}</span></div>}

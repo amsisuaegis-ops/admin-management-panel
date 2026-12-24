@@ -1017,8 +1017,7 @@
 /* Read-only learning tree: roots on the right, descendants branch left. */
 .previewOnly {
   --preview-root: #b69cff;
-  --preview-network: #38bdf8;
-  --preview-linux: #34d399;
+  --preview-branch: #38bdf8;
   --preview-muted: var(--muted-foreground);
   box-sizing: border-box;
   width: 100%;
@@ -1040,7 +1039,7 @@
   border-radius: 18px;
   background:
     radial-gradient(ellipse at 95% 0%, color-mix(in srgb, var(--preview-root) 11%, transparent), transparent 48%),
-    radial-gradient(ellipse at 5% 100%, color-mix(in srgb, var(--preview-network) 7%, transparent), transparent 42%),
+    radial-gradient(ellipse at 5% 100%, color-mix(in srgb, var(--preview-branch) 7%, transparent), transparent 42%),
     var(--card);
   box-shadow: 0 12px 34px color-mix(in srgb, #000 12%, transparent);
   color: var(--foreground);
@@ -1052,7 +1051,7 @@
   inset-block: 0;
   inset-inline-end: 0;
   width: 3px;
-  background: linear-gradient(180deg, var(--preview-root), var(--preview-network) 55%, var(--preview-linux));
+  background: linear-gradient(180deg, var(--preview-root), var(--preview-branch) 55%, var(--preview-root));
   content: "";
   opacity: .9;
 }
@@ -1128,7 +1127,7 @@
   min-height: 60px;
   padding: 9px 11px;
   border-radius: 11px;
-  background: color-mix(in srgb, var(--preview-branch, var(--preview-network)) 5%, var(--card));
+  background: color-mix(in srgb, var(--preview-branch, var(--preview-branch)) 5%, var(--card));
 }
 
 .previewNodeIcon {
@@ -1147,9 +1146,9 @@
   width: 35px;
   height: 35px;
   flex-basis: 35px;
-  border-color: color-mix(in srgb, var(--branch-color, var(--preview-network)) 38%, transparent);
-  background: color-mix(in srgb, var(--branch-color, var(--preview-network)) 11%, var(--card));
-  color: var(--branch-color, var(--preview-network));
+  border-color: color-mix(in srgb, var(--branch-color, var(--preview-branch)) 38%, transparent);
+  background: color-mix(in srgb, var(--branch-color, var(--preview-branch)) 11%, var(--card));
+  color: var(--branch-color, var(--preview-branch));
 }
 
 .previewNodeInfo {
@@ -1205,9 +1204,9 @@
 }
 
 .previewChildToggle .previewNodeCount {
-  border-color: color-mix(in srgb, var(--branch-color, var(--preview-network)) 25%, transparent);
-  background: color-mix(in srgb, var(--branch-color, var(--preview-network)) 8%, var(--card));
-  color: var(--branch-color, var(--preview-network));
+  border-color: color-mix(in srgb, var(--branch-color, var(--preview-branch)) 25%, transparent);
+  background: color-mix(in srgb, var(--branch-color, var(--preview-branch)) 8%, var(--card));
+  color: var(--branch-color, var(--preview-branch));
 }
 
 .previewChevron {
@@ -1224,7 +1223,7 @@
 
 .previewRootToggle:focus-visible,
 .previewChildToggle:focus-visible {
-  outline: 2px solid var(--preview-network);
+  outline: 2px solid var(--preview-branch);
   outline-offset: 4px;
 }
 
@@ -1266,8 +1265,8 @@
   inset-inline-end: 0;
   width: 2px;
   border-radius: 99px;
-  background: linear-gradient(180deg, var(--preview-network), var(--preview-linux));
-  box-shadow: 0 0 9px color-mix(in srgb, var(--preview-network) 35%, transparent);
+  background: linear-gradient(180deg, var(--preview-branch), var(--preview-root));
+  box-shadow: 0 0 9px color-mix(in srgb, var(--preview-branch) 35%, transparent);
   content: "";
 }
 
@@ -1283,7 +1282,7 @@
   width: 25px;
   height: 2px;
   border-radius: 99px;
-  background: linear-gradient(90deg, var(--preview-network), var(--branch-color, var(--preview-network)));
+  background: linear-gradient(90deg, var(--preview-branch), var(--branch-color, var(--preview-branch)));
   content: "";
   transform: translateY(-50%);
 }
@@ -1295,9 +1294,9 @@
   align-items: center;
   gap: 9px;
   padding: 7px 10px;
-  border: 1px solid color-mix(in srgb, var(--branch-color, var(--preview-network)) 28%, var(--border));
+  border: 1px solid color-mix(in srgb, var(--branch-color, var(--preview-branch)) 28%, var(--border));
   border-radius: 9px;
-  background: color-mix(in srgb, var(--branch-color, var(--preview-network)) 5%, var(--card));
+  background: color-mix(in srgb, var(--branch-color, var(--preview-branch)) 5%, var(--card));
 }
 
 .previewLeaf {
@@ -1306,17 +1305,17 @@
 }
 
 .previewLeaf:hover {
-  border-color: color-mix(in srgb, var(--branch-color, var(--preview-network)) 58%, var(--border));
+  border-color: color-mix(in srgb, var(--branch-color, var(--preview-branch)) 58%, var(--border));
 }
 
 .previewLeafChecked {
-  border-color: color-mix(in srgb, var(--branch-color, var(--preview-network)) 62%, var(--border));
-  background: color-mix(in srgb, var(--branch-color, var(--preview-network)) 12%, var(--card));
+  border-color: color-mix(in srgb, var(--branch-color, var(--preview-branch)) 62%, var(--border));
+  background: color-mix(in srgb, var(--branch-color, var(--preview-branch)) 12%, var(--card));
 }
 
 .previewLeafChecked .previewChildLabel {
   text-decoration: line-through;
-  text-decoration-color: color-mix(in srgb, var(--branch-color, var(--preview-network)) 70%, transparent);
+  text-decoration-color: color-mix(in srgb, var(--branch-color, var(--preview-branch)) 70%, transparent);
   opacity: .78;
 }
 
@@ -1325,12 +1324,12 @@
   height: 16px;
   flex: 0 0 16px;
   margin: 0;
-  accent-color: var(--branch-color, var(--preview-network));
+  accent-color: var(--branch-color, var(--preview-branch));
   cursor: pointer;
 }
 
 .previewLeafCheckbox:focus-visible {
-  outline: 2px solid var(--branch-color, var(--preview-network));
+  outline: 2px solid var(--branch-color, var(--preview-branch));
   outline-offset: 3px;
 }
 
@@ -1339,16 +1338,16 @@
   height: 7px;
   flex: 0 0 7px;
   border-radius: 50%;
-  background: var(--branch-color, var(--preview-network));
-  box-shadow: 0 0 8px color-mix(in srgb, var(--branch-color, var(--preview-network)) 55%, transparent);
+  background: var(--branch-color, var(--preview-branch));
+  box-shadow: 0 0 8px color-mix(in srgb, var(--branch-color, var(--preview-branch)) 55%, transparent);
 }
 
 .previewLeafCode {
   padding: 3px 6px;
-  border: 1px solid color-mix(in srgb, var(--branch-color, var(--preview-network)) 25%, transparent);
+  border: 1px solid color-mix(in srgb, var(--branch-color, var(--preview-branch)) 25%, transparent);
   border-radius: 5px;
-  background: color-mix(in srgb, var(--branch-color, var(--preview-network)) 9%, var(--card));
-  color: var(--branch-color, var(--preview-network));
+  background: color-mix(in srgb, var(--branch-color, var(--preview-branch)) 9%, var(--card));
+  color: var(--branch-color, var(--preview-branch));
   direction: ltr;
   font: 750 8px/1.4 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   letter-spacing: .6px;
@@ -1468,39 +1467,39 @@
 .previewChildren::before {
   background: linear-gradient(
     180deg,
-    var(--branch-color, var(--preview-network)) 0%,
-    color-mix(in srgb, var(--branch-color, var(--preview-network)) 30%, white) 48%,
-    var(--branch-color, var(--preview-network)) 100%
+    var(--branch-color, var(--preview-branch)) 0%,
+    color-mix(in srgb, var(--branch-color, var(--preview-branch)) 30%, white) 48%,
+    var(--branch-color, var(--preview-branch)) 100%
   );
   background-size: 100% 220%;
   animation: studyNeonRail 3.8s linear infinite;
   box-shadow:
-    0 0 7px color-mix(in srgb, var(--branch-color, var(--preview-network)) 48%, transparent),
-    0 0 15px color-mix(in srgb, var(--branch-color, var(--preview-network)) 22%, transparent);
+    0 0 7px color-mix(in srgb, var(--branch-color, var(--preview-branch)) 48%, transparent),
+    0 0 15px color-mix(in srgb, var(--branch-color, var(--preview-branch)) 22%, transparent);
 }
 
 .previewNode[data-branch="path"] > .previewBranchContent > .previewChildren::before {
   background: linear-gradient(
     180deg,
     var(--preview-root) 0%,
-    var(--preview-network) 52%,
+    var(--preview-branch) 52%,
     var(--preview-root) 100%
   );
   box-shadow:
     0 0 8px color-mix(in srgb, var(--preview-root) 42%, transparent),
-    0 0 16px color-mix(in srgb, var(--preview-network) 24%, transparent);
+    0 0 16px color-mix(in srgb, var(--preview-branch) 24%, transparent);
 }
 
 .previewChildren > .previewNode::before {
   background: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--branch-color, var(--preview-network)) 30%, transparent),
-    var(--branch-color, var(--preview-network)),
-    color-mix(in srgb, var(--branch-color, var(--preview-network)) 30%, transparent)
+    color-mix(in srgb, var(--branch-color, var(--preview-branch)) 30%, transparent),
+    var(--branch-color, var(--preview-branch)),
+    color-mix(in srgb, var(--branch-color, var(--preview-branch)) 30%, transparent)
   );
   background-size: 220% 100%;
   animation: studyNeonBranch 3s ease-in-out infinite;
-  box-shadow: 0 0 8px color-mix(in srgb, var(--branch-color, var(--preview-network)) 52%, transparent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--branch-color, var(--preview-branch)) 52%, transparent);
 }
 
 @keyframes studyNeonRail {

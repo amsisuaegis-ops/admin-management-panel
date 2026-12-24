@@ -544,7 +544,6 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     const children = items
       .filter(node => node.parent_id === parentId && !ancestors.has(node.id))
       .sort((a, b) => a.position - b.position);
-    const parent = parentId ? items.find(item => item.id === parentId) : null;
     return children.map((node, index) => {
       const nextAncestors = new Set(ancestors);
       nextAncestors.add(node.id);

@@ -550,6 +550,13 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     return matchesQuery && (pathStatusFilter === "all" || (pathStatusFilter === "active" ? path.status !== "archived" : path.status === pathStatusFilter));
   }), [paths, pathQuery, pathStatusFilter]);
 
+  const pathStatusCounts = useMemo(() => ({
+    total: paths.length,
+    published: paths.filter(path => path.status === "published").length,
+    draft: paths.filter(path => path.status === "draft").length,
+    archived: paths.filter(path => path.status === "archived").length
+  }), [paths]);
+
   return (
     <div className="content">
       <div className="module-heading">
@@ -693,10 +700,22 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
         </form>
       </section>}
 
-      <div className={styles.listHeading}><div><h2>برنامه‌های هنرجویان</h2></div><span>{fa(filteredPaths.length)} از {fa(paths.length)}</span></div>
+      <div className={styles.listHeading}>
+        <div>
+          <h2>برنامه‌های هنرجویان</h2>
+          <p>وضعیت و پیشرفت برنامه‌های اختصاصی هنرجویان</p>
+        </div>
+        <span className={styles.visibleCount}>نمایش {fa(filteredPaths.length)} از {fa(paths.length)} برنامه</span>
+      </div>
+      <div className={styles.pathOverview} aria-label="خلاصه وضعیت برنامه‌ها">
+        <div className={styles.overviewStat}><span>کل برنامه‌ها</span><strong>{fa(pathStatusCounts.total)}</strong></div>
+        <div className={styles.overviewStat}><span>منتشرشده</span><strong>{fa(pathStatusCounts.published)}</strong></div>
+        <div className={styles.overviewStat}><span>پیش‌نویس</span><strong>{fa(pathStatusCounts.draft)}</strong></div>
+        <div className={styles.overviewStat}><span>بایگانی‌شده</span><strong>{fa(pathStatusCounts.archived)}</strong></div>
+      </div>
       <div className={styles.libraryToolbar}>
         <label className={styles.searchBox}><Search size={16}/><input value={pathQuery} onChange={e=>setPathQuery(e.target.value)} placeholder="جست‌وجوی عنوان مسیر یا هنرجو..." aria-label="جست‌وجوی مسیرها"/></label>
-        <label className={styles.filterBox}><Layers3 size={15}/><select value={pathStatusFilter} onChange={e=>setPathStatusFilter(e.target.value)} aria-label="فیلتر وضعیت مسیر"><option value="active">مسیرهای فعال</option><option value="all">همه وضعیت‌ها</option><option value="published">منتشرشده</option><option value="draft">پیش‌نویس</option><option value="archived">بایگانی‌شده</option></select></label>
+        <label className={styles.filterBox}><Layers3 size={15}/><select value={pathStatusFilter} onChange={e=>setPathStatusFilter(e.target.value)} aria-label="فیلتر وضعیت مسیر"><option value="active">غیربایگانی‌شده‌ها</option><option value="all">همه وضعیت‌ها</option><option value="published">منتشرشده</option><option value="draft">پیش‌نویس</option><option value="archived">بایگانی‌شده</option></select></label>
         <span className={styles.resultCount}>{fa(filteredPaths.length)} نتیجه</span>
       </div>
       <div className={styles.pathGrid}>
@@ -735,7 +754,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
             <div className={styles.progressMeta}><span>پیشرفت</span><strong>{fa(progress.percent)}٪</strong></div>
             <div className={styles.progressTrack}><i style={{width:`${progress.percent}%`}}/></div>
             {progress.total > 0 && <div className={styles.progressFoot}>{fa(progress.done)} از {fa(progress.total)} واحد</div>}
-            <details className={styles.pathDetails}><summary>ساختار مسیر <ChevronDown size={14}/></summary><div className={styles.existingTree}>{renderExistingNodes(pathNodes)}</div></details>
+            <details className={styles.pathDetails}><summary><span>ساختار مسیر</span><small>{fa(pathNodes.length)} مورد</small><ChevronDown size={14}/></summary><div className={styles.existingTree}>{renderExistingNodes(pathNodes)}</div></details>
             <div className={styles.pathActions}>{path.status !== "archived" && <button type="button" className="button button-light" disabled={pending} onClick={()=>openExistingPath(path)}>ویرایش ساختار</button>}{path.status === "draft" && <button type="button" className="button button-primary" disabled={pending} onClick={()=>changeStatus(path.id,"published")}><Send size={14}/> انتشار</button>}{path.status !== "archived" && <button type="button" className="button button-light" disabled={pending} onClick={()=>changeStatus(path.id,"archived")}><Archive size={14}/> بایگانی</button>}</div>
           </article>;
         })}

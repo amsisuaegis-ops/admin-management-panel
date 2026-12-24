@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Archive, BookOpen, ChevronDown, ChevronUp, FolderTree, Layers3, Plus, Save, Trash2, X } from "lucide-react";
+import { Archive, BookOpen, ChevronDown, ChevronUp, FolderTree, Layers3, Plus, Save, Search, Trash2, X } from "lucide-react";
 import { archiveLearningRoadmap, saveLearningRoadmap } from "@/app/learning-paths/roadmap-actions";
 import styles from "./roadmap-library.module.css";
 
@@ -29,6 +29,13 @@ type DraftNode = Omit<RoadmapNode, "description" | "estimated_minutes"> & {
 };
 
 const fa = (value: number) => value.toLocaleString("fa-IR");
+const normalizeSearch = (value: string) => value
+  .toLocaleLowerCase("fa")
+  .replace(/[يى]/g, "ی")
+  .replace(/ك/g, "ک")
+  .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+  .replace(/\s+/g, " ")
+  .trim();
 const makeNode = (node_type: DraftNode["node_type"], parent_id: string | null, title: string): DraftNode => ({
   id: crypto.randomUUID(), parent_id, title, description: "", node_type, estimated_minutes: "", position: 0
 });
@@ -41,14 +48,20 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
   const [description, setDescription] = useState("");
   const [nodes, setNodes] = useState<DraftNode[]>([]);
   const [showArchived, setShowArchived] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [archiveConfirmId, setArchiveConfirmId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
 
-  const activeRoadmaps = useMemo(
-    () => roadmaps.filter(item => showArchived || item.status === "active"),
-    [roadmaps, showArchived]
-  );
+  const activeRoadmaps = useMemo(() => {
+    const query = normalizeSearch(searchTerm);
+    return roadmaps.filter(item => {
+      const visibleStatus = showArchived || item.status === "active";
+      const searchable = normalizeSearch(`${item.name} ${item.description ?? ""}`);
+      return visibleStatus && (!query || searchable.includes(query));
+    });
+  }, [roadmaps, showArchived, searchTerm]);
 
   function resetEditor() {
     setEditorOpen(false);
@@ -193,9 +206,16 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
     setError("");
     setMessage("");
     startTransition(async () => {
-      const result = await archiveLearningRoadmap(id);
-      if (result.error) setError(result.error);
-      else { setMessage(result.success ?? "مجموعه آموزشی بایگانی شد."); if (editingId === id) resetEditor(); router.refresh(); }
+      try {
+        const result = await archiveLearningRoadmap(id);
+        if (result.error) { setError(result.error); return; }
+        setArchiveConfirmId(null);
+        setMessage(result.success ?? "مجموعه آموزشی بایگانی شد.");
+        if (editingId === id) resetEditor();
+        router.refresh();
+      } catch {
+        setError("ارتباط با سرور هنگام بایگانی مجموعه برقرار نشد. دوباره تلاش کن.");
+      }
     });
   }
 
@@ -211,12 +231,19 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
       <div className={styles.heading}>
         <div className={styles.headingTitle}>
           <span className={styles.icon}><Layers3 size={18}/></span>
-          <div><h2>مدیریت مجموعه‌های آموزشی</h2><p>ساخت و سازمان‌دهی مستقل مجموعه‌ها، درس‌ها، فصل‌ها و قسمت‌ها</p></div>
+          <div><span className={styles.eyebrow}>کتابخانه یادگیری</span><h2>مجموعه‌های آموزشی</h2><p>ساختار دوره‌ها را یک‌جا بساز، مرتب کن و مدیریت کن.</p></div>
         </div>
         <button type="button" className={styles.primaryButton} onClick={toggleEditor}>
           {editorOpen ? <X size={15}/> : <Plus size={15}/>}
           {editorOpen ? "بستن ویرایشگر" : "مجموعه آموزشی جدید"}
         </button>
+      </div>
+
+      <div className={styles.overview} aria-label="خلاصه مجموعه‌های آموزشی">
+        <div className={styles.metric}><span>کل مجموعه‌ها</span><strong>{fa(roadmaps.length)}</strong></div>
+        <div className={styles.metric}><span>مجموعه‌های فعال</span><strong>{fa(roadmaps.filter(item => item.status === "active").length)}</strong></div>
+        <div className={styles.metric}><span>بایگانی‌شده</span><strong>{fa(roadmaps.filter(item => item.status === "archived").length)}</strong></div>
+        <div className={styles.metric}><span>مجموع گره‌های آموزشی</span><strong>{fa(roadmaps.reduce((sum, item) => sum + (item.learning_roadmap_nodes?.length ?? 0), 0))}</strong></div>
       </div>
 
       {loadError && <div className={styles.error} role="alert">{loadError}</div>}
@@ -230,7 +257,7 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
             <div className={styles.counts}><span>{fa(countByType.courses)} درس</span><span>{fa(countByType.chapters)} فصل</span><span>{fa(countByType.episodes)} قسمت</span></div>
           </div>
           <div className={styles.fields}>
-            <label>عنوان مجموعه آموزشی<input value={name} onChange={event => setName(event.target.value)} minLength={2} maxLength={120} required placeholder="مثلاً LEARNING HUB"/></label>
+            <label>عنوان مجموعه آموزشی<input value={name} onChange={event => setName(event.target.value)} minLength={2} maxLength={120} required placeholder="مثلاً مبانی شبکه"/></label>
             <label>توضیحات مجموعه<textarea value={description} onChange={event => setDescription(event.target.value)} maxLength={1500} rows={2} placeholder="هدف و توضیحات مجموعه آموزشی (اختیاری)"/></label>
           </div>
           <div className={styles.treeHeader}>
@@ -296,8 +323,11 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
       )}
 
       <div className={styles.listHeader}>
-        <div><strong>مجموعه‌های تعریف‌شده</strong><span>{fa(roadmaps.length)} مجموعه</span></div>
-        <label><input type="checkbox" checked={showArchived} onChange={event => setShowArchived(event.target.checked)}/> نمایش بایگانی‌شده‌ها</label>
+        <div className={styles.listTitle}><strong>همه مجموعه‌ها</strong><span>{fa(activeRoadmaps.length)} مورد نمایش</span></div>
+        <div className={styles.listTools}>
+          <label className={styles.searchBox}><Search size={15}/><input type="search" value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder="جست‌وجوی نام یا توضیحات..." aria-label="جست‌وجوی مجموعه‌های آموزشی"/></label>
+          <label className={styles.archiveToggle}><input type="checkbox" checked={showArchived} onChange={event => setShowArchived(event.target.checked)}/> بایگانی‌شده‌ها</label>
+        </div>
       </div>
       <div className={styles.cards}>
         {activeRoadmaps.map(roadmap => {
@@ -340,12 +370,12 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
               </details>
               <div className={styles.cardActions}>
                 {roadmap.status === "active" && <button type="button" onClick={() => editRoadmap(roadmap)}>ویرایش</button>}
-                {roadmap.status === "active" && <button type="button" className={styles.archiveButton} disabled={pending} onClick={() => archive(roadmap.id)}><Archive size={14}/> بایگانی</button>}
+                {roadmap.status === "active" && (archiveConfirmId === roadmap.id ? <span className={styles.archiveConfirm}><span>بایگانی شود؟</span><button type="button" disabled={pending} onClick={() => archive(roadmap.id)}>{pending ? "در حال انجام..." : "بله، بایگانی کن"}</button><button type="button" disabled={pending} onClick={() => setArchiveConfirmId(null)}>انصراف</button></span> : <button type="button" className={styles.archiveButton} disabled={pending} onClick={() => setArchiveConfirmId(roadmap.id)}><Archive size={14}/> بایگانی</button>)}
               </div>
             </article>
           );
         })}
-        {!activeRoadmaps.length && <div className={styles.emptyList}>هنوز مجموعه آموزشی ثبت نشده است.</div>}
+        {!activeRoadmaps.length && <div className={styles.emptyList}><BookOpen size={22}/><strong>{searchTerm.trim() ? "نتیجه‌ای پیدا نشد" : showArchived ? "مجموعه‌ای در این فهرست نیست" : "هنوز مجموعه آموزشی نساخته‌ای"}</strong><span>{searchTerm.trim() ? "نام یا توضیحات را با عبارت دیگری جست‌وجو کن." : "اولین مجموعه را بساز و درس‌ها و فصل‌هایش را به‌تدریج اضافه کن."}</span>{searchTerm.trim() ? <button type="button" className={styles.addButton} onClick={() => setSearchTerm("")}>پاک کردن جست‌وجو</button> : !showArchived && <button type="button" className={styles.addButton} onClick={startNew}><Plus size={14}/> ساخت اولین مجموعه</button>}</div>}
       </div>
     </section>
   );

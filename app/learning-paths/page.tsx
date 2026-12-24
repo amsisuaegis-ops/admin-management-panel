@@ -28,18 +28,10 @@ export default async function LearningPathsPage() {
 
   return (
     <AdminShell activeSection="مدیریت یادگیری">
-      <details open className="panel" style={{ marginBottom: 16, padding: "0 16px" }}>
-        <summary style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, minHeight: 54, cursor: "pointer", listStyle: "none", fontWeight: 650 }}>
-          <span>مجموعه‌های آموزشی</span>
-          <span style={{ color: "var(--muted-foreground)", fontSize: 12 }}>{(roadmapsResult.data ?? []).filter((item: { status?: string }) => item.status === "active").length.toLocaleString("fa-IR")} مجموعه فعال</span>
-        </summary>
-        <div style={{ paddingBottom: 16 }}>
-          <RoadmapLibrary
-            roadmaps={(roadmapsResult.data ?? []) as never[]}
-            loadError={roadmapsResult.error ? "مجموعه‌های آموزشی بارگذاری نشد. وضعیت Migration و دسترسی learning_paths.read را بررسی کنید." : null}
-          />
-        </div>
-      </details>
+      <RoadmapLibrary
+        roadmaps={(roadmapsResult.data ?? []) as never[]}
+        loadError={roadmapsResult.error ? "مجموعه‌های آموزشی بارگذاری نشد. وضعیت Migration و دسترسی learning_paths.read را بررسی کنید." : null}
+      />
       <LearningPathsManager
         students={(studentsResult.data ?? []) as never[]}
         paths={(pathsResult.data ?? []) as never[]}

@@ -1,0 +1,18 @@
+.workspace{display:grid;gap:12px;min-width:0}
+.header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.header>div:first-child{min-width:0}
+.eyebrow{display:block;margin-bottom:3px;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.09em}
+.header h1{margin:0;color:var(--text);font-size:17px;font-weight:850;line-height:1.5}
+.header p{margin:3px 0 0;color:var(--muted);font-size:11px;line-height:1.7}
+.summary{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px}
+.summary span{display:inline-flex;align-items:center;gap:5px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:9px;white-space:nowrap}
+.summary strong{color:var(--text);font-size:13px;font-weight:850}
+.tabs{display:flex;gap:5px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.tab,.activeTab{display:flex;align-items:center;justify-content:center;gap:7px;min-height:37px;padding:7px 12px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--muted);font:inherit;font-size:11px;font-weight:700;cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease}
+.tab small,.activeTab small{display:grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:5px;background:var(--bg);color:inherit;font-size:9px}
+.activeTab{border-color:color-mix(in srgb,var(--primary,#8b5cf6) 30%,var(--line));background:color-mix(in srgb,var(--primary,#8b5cf6) 10%,var(--surface));color:var(--text)}
+.tab:hover{background:var(--bg);color:var(--text)}
+.tab:focus-visible,.activeTab:focus-visible{outline:2px solid var(--primary,#8b5cf6);outline-offset:2px}
+.workspace section[hidden]{display:none}
+@media(max-width:600px){.header{align-items:stretch;flex-direction:column;gap:9px;padding:10px}.summary{justify-content:flex-start}.tabs{display:grid;grid-template-columns:1fr 1fr}.tab,.activeTab{gap:5px;padding:7px 5px;font-size:10px}.header h1{font-size:15px}.header p{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.tab,.activeTab{transition:none}}

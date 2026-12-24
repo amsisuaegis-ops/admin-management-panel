@@ -8,7 +8,7 @@ export const navGroups = [
     { label: "کلاس‌ها و جلسات", icon: ClipboardList },
     { label: "سبک‌های ورزشی", icon: Dumbbell },
     { label: "تمرین‌ها", icon: BookOpen },
-    { label: "اهداف و مسیر یادگیری", icon: BookOpenCheck }
+    { label: "مدیریت یادگیری", icon: BookOpenCheck }
   ] },
   { title: "ثبت‌نام و مالی", items: [
     { label: "درخواست‌های ثبت‌نام", icon: FileBarChart },

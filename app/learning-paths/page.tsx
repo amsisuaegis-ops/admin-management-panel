@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 
 import AdminShell from "@/components/layout/admin-shell";
 import LearningPathsManager from "@/components/learning-paths/learning-paths-manager";
+import LearningWorkspace from "@/components/learning-paths/learning-workspace";
 import RoadmapLibrary from "@/components/learning-paths/roadmap-library";
 import { createClient } from "@/lib/supabase/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -26,17 +27,28 @@ export default async function LearningPathsPage() {
     db.from("learning_roadmaps").select("id,name,description,status,created_at,learning_roadmap_nodes(id,parent_id,title,description,node_type,estimated_minutes,position)").order("created_at", { ascending: false }).limit(200)
   ]);
 
+  const roadmaps = roadmapsResult.data ?? [];
+  const paths = pathsResult.data ?? [];
+
   return (
     <AdminShell activeSection="مدیریت یادگیری">
-      <RoadmapLibrary
-        roadmaps={(roadmapsResult.data ?? []) as never[]}
-        loadError={roadmapsResult.error ? "مجموعه‌های آموزشی بارگذاری نشد. وضعیت Migration و دسترسی learning_paths.read را بررسی کنید." : null}
-      />
-      <LearningPathsManager
-        students={(studentsResult.data ?? []) as never[]}
-        paths={(pathsResult.data ?? []) as never[]}
-        roadmaps={(roadmapsResult.data ?? []) as never[]}
-        loadError={studentsResult.error || pathsResult.error ? "دریافت اطلاعات برنامه‌های هنرجویان کامل نشد. دسترسی دیتابیس و Migration مسیر یادگیری را بررسی کنید." : null}
+      <LearningWorkspace
+        collectionCount={roadmaps.length}
+        programCount={paths.length}
+        collections={
+          <RoadmapLibrary
+            roadmaps={roadmaps as never[]}
+            loadError={roadmapsResult.error ? "مجموعه‌های آموزشی بارگذاری نشد. وضعیت Migration و دسترسی learning_paths.read را بررسی کنید." : null}
+          />
+        }
+        studentPrograms={
+          <LearningPathsManager
+            students={(studentsResult.data ?? []) as never[]}
+            paths={paths as never[]}
+            roadmaps={roadmaps as never[]}
+            loadError={studentsResult.error || pathsResult.error ? "دریافت اطلاعات برنامه‌های هنرجویان کامل نشد. دسترسی دیتابیس و Migration مسیر یادگیری را بررسی کنید." : null}
+          />
+        }
       />
     </AdminShell>
   );

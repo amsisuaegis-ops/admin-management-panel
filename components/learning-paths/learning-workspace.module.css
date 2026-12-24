@@ -16,3 +16,33 @@
 .workspace section[hidden]{display:none}
 @media(max-width:600px){.header{align-items:stretch;flex-direction:column;gap:9px;padding:10px}.summary{justify-content:flex-start}.tabs{display:grid;grid-template-columns:1fr 1fr}.tab,.activeTab{gap:5px;padding:7px 5px;font-size:10px}.header h1{font-size:15px}.header p{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.tab,.activeTab{transition:none}}
+
+
+/* Dark neon treatment scoped to the learning workspace. */
+body[data-theme="dark"] .workspace{gap:10px}
+body[data-theme="dark"] .header{
+  border-color:#2b414c;
+  background:linear-gradient(125deg,rgba(98,242,189,.075),rgba(167,139,250,.045) 58%,#101923 100%);
+  box-shadow:0 10px 28px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.025);
+}
+body[data-theme="dark"] .eyebrow{color:#62f2bd}
+body[data-theme="dark"] .header h1{color:#effaf6}
+body[data-theme="dark"] .summary span{
+  border-color:#304451;background:rgba(15,27,36,.78);color:#9eb2bc;
+}
+body[data-theme="dark"] .summary strong{color:#8affd0}
+body[data-theme="dark"] .tabs{
+  border-color:#293d49;
+  background:rgba(13,22,31,.94);
+  box-shadow:inset 0 1px rgba(255,255,255,.025);
+}
+body[data-theme="dark"] .tab{color:#91a5af}
+body[data-theme="dark"] .tab:hover{background:rgba(98,242,189,.055);color:#d9f7eb}
+body[data-theme="dark"] .tab small,
+body[data-theme="dark"] .activeTab small{background:#1b2c36;color:#a8c0c6}
+body[data-theme="dark"] .activeTab{
+  border-color:rgba(98,242,189,.28);
+  background:linear-gradient(110deg,rgba(98,242,189,.14),rgba(98,242,189,.045));
+  color:#a0f8d7;
+  box-shadow:inset 0 0 0 1px rgba(98,242,189,.035),0 0 18px rgba(98,242,189,.045);
+}

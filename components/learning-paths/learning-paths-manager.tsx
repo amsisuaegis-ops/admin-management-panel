@@ -540,29 +540,37 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     });
   }
 
-  function renderExistingNodes(items: ExistingNode[], parentId: string | null = null, depth = 0, ancestors = new Set<string>()): ReactNode {
+  function renderExistingNodes(items: ExistingNode[], parentId: string | null = null, ancestors = new Set<string>()): ReactNode {
     const children = items
       .filter(node => node.parent_id === parentId && !ancestors.has(node.id))
       .sort((a, b) => a.position - b.position);
-    return children.map((node, index) => {
-      const nextAncestors = new Set(ancestors);
-      nextAncestors.add(node.id);
-      const typeLabel = nodeTypes.find(type => type.value === node.node_type)?.label
-        ?? (node.node_type === "chapter" ? "فصل آموزشی" : "فعالیت");
-      const displayTitle = node.title.trim()
-        ? node.title
-        : `${typeLabel} بدون عنوان ${fa(index + 1)}`;
-      return (
-        <div className={styles.existingNode} key={node.id} data-last={index === children.length - 1 ? "true" : "false"}>
-          <div className={styles.existingNodeLine} style={{ paddingInlineStart: depth * 15 }}>
-            <span>{index === children.length - 1 ? "└" : "├"}</span>
-            <small>{typeLabel}</small>
-            <strong>{displayTitle}</strong>
-          </div>
-          {renderExistingNodes(items, node.id, depth + 1, nextAncestors)}
-        </div>
-      );
-    });
+    if (!children.length) return null;
+
+    return (
+      <ul className={styles.treeBranch}>
+        {children.map((node, index) => {
+          const nextAncestors = new Set(ancestors);
+          nextAncestors.add(node.id);
+          const typeLabel = nodeTypes.find(type => type.value === node.node_type)?.label
+            ?? (node.node_type === "chapter" ? "فصل آموزشی" : "فعالیت");
+          const displayTitle = node.title.trim()
+            ? node.title
+            : `${typeLabel} بدون عنوان ${fa(index + 1)}`;
+          const childCount = items.filter(item => item.parent_id === node.id).length;
+
+          return (
+            <li className={styles.treeItem} key={node.id}>
+              <div className={styles.treeNode} title={displayTitle}>
+                <span className={styles.treeType}>{typeLabel}</span>
+                <strong className={styles.treeTitle}>{displayTitle}</strong>
+                {childCount > 0 && <small className={styles.treeMeta}>{fa(childCount)} زیرمجموعه</small>}
+              </div>
+              {renderExistingNodes(items, node.id, nextAncestors)}
+            </li>
+          );
+        })}
+      </ul>
+    );
   }
 
   const filteredPaths = useMemo(() => paths.filter(path => {
@@ -581,7 +589,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
 
   return (
     <div className="content">
-      <div className="module-heading">
+      <div className={styles.moduleHeading}>
         <div><h1>برنامه‌های یادگیری</h1></div>
         <div className={styles.headingActions}><button type="button" className={styles.createPathButton} onClick={openBuilder}><Plus size={15}/>{showBuilder ? "بستن فرم" : "برنامه جدید"}</button></div>
       </div>

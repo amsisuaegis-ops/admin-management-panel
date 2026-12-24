@@ -99,3 +99,167 @@
 @media(max-width:700px){.overview{grid-template-columns:repeat(2,minmax(0,1fr))}.heading,.editorHeader,.footer{align-items:stretch;flex-direction:column}.heading .primaryButton,.footer .primaryButton{width:100%}.fields{grid-template-columns:1fr}.listTools{justify-content:stretch;flex-direction:column;align-items:stretch}.searchBox{width:100%}.cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}}
 @media(max-width:480px){.heading{padding:11px}.headingTitle{align-items:flex-start}.icon{width:35px;height:35px}.editor{padding:10px}.editorHeader{gap:8px}.treeHeader{align-items:flex-start;flex-wrap:wrap}.nodeLine{gap:5px;flex-wrap:wrap}.nodeLine input{flex:1 1 130px}.nodeType{min-width:44px}.lesson{flex-wrap:nowrap}.lesson .minutes{max-width:66px}.children{margin-left:5px;padding-left:7px}.course{padding:9px}.chapter{padding:8px}.cards{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.primaryButton,.addButton,.addButtonSmall,.addChapter,.cardActions button,.card{transition:none}}
+
+
+/* Compact library workspace: information-dense without removing controls. */
+.library{gap:8px;margin:4px 0 14px}
+.heading{padding:9px 12px;border-radius:10px;box-shadow:none}
+.icon{width:32px;height:32px;border-radius:8px}
+.eyebrow{margin-bottom:1px;font-size:9px}
+.heading h2{font-size:13px}
+.heading p{margin-top:2px;font-size:10px;line-height:1.45}
+.primaryButton{min-height:32px;padding:5px 9px;font-size:10px;box-shadow:none}
+.overview{gap:6px}
+.metric{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:8px;background:var(--surface);box-shadow:none}
+.metric span{font-size:9px}
+.metric strong{font-size:15px}
+.editor{gap:8px;padding:10px;border-radius:10px;box-shadow:none}
+.editorHeader{padding-bottom:7px}
+.editorHeader strong{font-size:12px}
+.editorHeader span,.counts span,.listTitle span{font-size:9px}
+.fields{gap:8px}
+.fields label{gap:4px;font-size:10px}
+.fields input,.fields textarea,.nodeLine input,.description,.lesson input{min-height:33px;padding:6px 8px;border-radius:7px;font-size:10px}
+.fields textarea{min-height:33px}
+.treeHeader{padding:6px 9px;border-radius:8px}
+.treeHeader strong{font-size:10px}
+.addButton,.addButtonSmall,.addChapter{min-height:29px;padding:4px 8px;font-size:10px}
+.tree{gap:6px}
+.course{padding:8px;border-radius:9px;box-shadow:none}
+.nodeLine{gap:5px}
+.nodeType{min-width:42px;font-size:9px}
+.iconButton{width:26px;height:26px;border-radius:7px}
+.description{min-height:27px;margin-top:4px}
+.children{gap:6px;margin-top:6px;padding-left:8px}
+.chapter{padding:7px;border-radius:8px}
+.lessons{gap:4px;margin-top:5px}
+.lesson{gap:5px;padding:4px;border-radius:7px}
+.lesson input{min-height:28px}
+.emptyTree,.emptyList{gap:6px;padding:14px 10px}
+.footer{gap:8px;padding-top:8px}
+.footer>span{font-size:9px;line-height:1.5}
+.listHeader{gap:8px;padding:7px 9px;border-radius:9px}
+.listTitle strong{font-size:11px}
+.listTools{gap:8px}
+.searchBox{min-height:30px;width:min(100%,240px)}
+.searchBox input{font-size:9px}
+.archiveToggle{font-size:9px}
+.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.card{gap:6px;padding:9px;border-radius:9px;box-shadow:none}
+.cardTop{font-size:8px}
+.card h3{font-size:12px;line-height:1.4}
+.card p{font-size:9px;line-height:1.5}
+.cardStats{gap:4px}
+.cardStats span{padding:2px 5px;font-size:8px}
+.preview{padding-inline:7px}
+.preview summary{min-height:27px;font-size:9px}
+.preview>div{gap:5px;padding-bottom:6px}
+.previewCourse{gap:4px;padding:5px;font-size:9px}
+.cardActions{gap:5px;padding-top:6px}
+.cardActions button{min-height:27px;padding:4px 7px;font-size:9px}
+.archiveConfirm{font-size:9px}
+@media(max-width:760px){
+ .overview{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .fields{grid-template-columns:1fr 1fr}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .heading,.editorHeader,.footer{align-items:center;flex-direction:row}
+ .heading .primaryButton,.footer .primaryButton{width:auto}
+}
+@media(max-width:560px){
+ .overview{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .fields{grid-template-columns:1fr}
+ .cards{grid-template-columns:1fr}
+ .heading{align-items:flex-start}
+ .heading .primaryButton{width:auto}
+ .editor{padding:8px}
+ .nodeLine{flex-wrap:wrap}
+ .nodeLine input{flex:1 1 120px}
+ .footer{align-items:stretch;flex-direction:column}
+ .footer .primaryButton{width:100%}
+ .listHeader{align-items:stretch}
+ .listTools{min-width:0}
+ .searchBox{width:100%}
+}
+
+
+/* Compact semantic tree used by collection-card structure previews. */
+.preview > summary {
+  min-height: 29px;
+  gap: 6px;
+}
+.preview > summary > small {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-size: 8px;
+  font-weight: 600;
+}
+.previewTree,
+.previewTreeChildren {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.previewTree {
+  max-height: 150px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 6px 2px 3px;
+  border-top: 1px solid var(--line);
+}
+.previewTreeItem {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.previewTreeChildren {
+  margin: 3px 10px 3px 0;
+  padding-inline-start: 10px;
+  border-inline-start: 1px solid color-mix(in srgb, #8b5cf6 30%, var(--line));
+}
+.previewTreeNode {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 23px;
+  padding: 3px 5px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+.previewTreeType {
+  flex: 0 0 auto;
+  padding: 2px 4px;
+  border-radius: 4px;
+  color: var(--muted);
+  background: var(--bg);
+  font-size: 8px;
+  line-height: 1.35;
+}
+.previewTreeTitle {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 9px;
+  font-weight: 650;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.previewTreeNode > small {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 7px;
+  white-space: nowrap;
+}
+@media(max-width:560px) {
+  .previewTree { max-height: 135px; }
+  .previewTreeNode { min-height: 22px; gap: 4px; }
+  .previewTreeTitle { font-size: 8px; }
+  .previewTreeType { font-size: 7px; }
+}

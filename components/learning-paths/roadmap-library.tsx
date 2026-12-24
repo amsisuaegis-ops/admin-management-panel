@@ -357,16 +357,43 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
               <h3>{roadmap.name}</h3>
               {roadmap.description && <p>{roadmap.description}</p>}
               <div className={styles.cardStats}><span>{fa(coursesCount)} درس</span><span>{fa(chaptersCount)} فصل</span><span>{fa(episodesCount)} قسمت</span></div>
-              <details className={styles.preview}><summary>نمایش ساختار <ChevronDown size={14}/></summary>
-                <div>{items.filter(node => node.node_type === "course").sort((a,b)=>a.position-b.position).map(course => (
-                  <div className={styles.previewCourse} key={course.id}><strong>{course.title}</strong>
-                    {items.filter(node => node.parent_id === course.id).sort((a,b)=>a.position-b.position).map(chapter => (
-                      <div className={styles.previewChapter} key={chapter.id}><span>{chapter.title}</span>
-                        {items.filter(node => node.parent_id === chapter.id).sort((a,b)=>a.position-b.position).map(lesson => <small key={lesson.id}>{lesson.title}</small>)}
-                      </div>
-                    ))}
-                  </div>
-                ))}</div>
+              <details className={styles.preview}><summary><span>نمایش ساختار درختی</span><small>{fa(items.length)} گره</small><ChevronDown size={14}/></summary>
+                <ul className={styles.previewTree}>
+                  {items.filter(node => node.node_type === "course" && !node.parent_id).sort((a,b)=>a.position-b.position).map(course => {
+                    const chapters = items.filter(node => node.node_type === "chapter" && node.parent_id === course.id).sort((a,b)=>a.position-b.position);
+                    return (
+                      <li className={styles.previewTreeItem} key={course.id}>
+                        <div className={styles.previewTreeNode}>
+                          <span className={styles.previewTreeType}>درس</span>
+                          <strong className={styles.previewTreeTitle}>{course.title.trim() || "بدون عنوان"}</strong>
+                          {chapters.length > 0 && <small>{fa(chapters.length)} فصل</small>}
+                        </div>
+                        {chapters.length > 0 && <ul className={styles.previewTreeChildren}>
+                          {chapters.map(chapter => {
+                            const lessons = items.filter(node => node.node_type === "lesson" && node.parent_id === chapter.id).sort((a,b)=>a.position-b.position);
+                            return (
+                              <li className={styles.previewTreeItem} key={chapter.id}>
+                                <div className={styles.previewTreeNode}>
+                                  <span className={styles.previewTreeType}>فصل</span>
+                                  <strong className={styles.previewTreeTitle}>{chapter.title.trim() || "بدون عنوان"}</strong>
+                                  {lessons.length > 0 && <small>{fa(lessons.length)} قسمت</small>}
+                                </div>
+                                {lessons.length > 0 && <ul className={styles.previewTreeChildren}>
+                                  {lessons.map(lesson => <li className={styles.previewTreeItem} key={lesson.id}>
+                                    <div className={styles.previewTreeNode}>
+                                      <span className={styles.previewTreeType}>قسمت</span>
+                                      <strong className={styles.previewTreeTitle}>{lesson.title.trim() || "بدون عنوان"}</strong>
+                                    </div>
+                                  </li>)}
+                                </ul>}
+                              </li>
+                            );
+                          })}
+                        </ul>}
+                      </li>
+                    );
+                  })}
+                </ul>
               </details>
               <div className={styles.cardActions}>
                 {roadmap.status === "active" && <button type="button" onClick={() => editRoadmap(roadmap)}>ویرایش</button>}

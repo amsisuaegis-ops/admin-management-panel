@@ -94,11 +94,11 @@ export async function saveLearningRoadmap(formData: FormData): Promise<Result> {
     if (message.includes("learning_roadmaps_name_lower_uidx") || message.includes("duplicate key")) {
       return { error: "مجموعه دیگری با همین عنوان وجود دارد." };
     }
-    if (message.includes("learning_roadmap_not_found")) return { error: "مسیر پیدا نشد یا بایگانی شده است." };
-    if (message.includes("learning_roadmap_requires_course_chapter") || message.includes("invalid_learning_roadmap_hierarchy")) {
-      return { error: "ساختار دوره، فصل و درس معتبر نیست." };
+    if (message.includes("learning_roadmap_not_found")) return { error: "مجموعه آموزشی پیدا نشد یا بایگانی شده است." };
+    if (message.includes("invalid_learning_roadmap_hierarchy")) {
+      return { error: "ساختار درس، فصل و قسمت معتبر نیست." };
     }
-    return { error: "ذخیره مسیر اصلی انجام نشد. اطلاعات را بررسی و دوباره تلاش کنید." };
+    return { error: "ذخیره مجموعه آموزشی انجام نشد. اطلاعات را بررسی و دوباره تلاش کنید." };
   }
 
   revalidatePath("/learning-paths");

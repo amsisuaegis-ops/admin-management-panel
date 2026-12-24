@@ -581,7 +581,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
 
   return (
     <div className="content">
-      <div className="module-heading">
+      <div className={styles.moduleHeading}>
         <div><h1>برنامه‌های یادگیری</h1></div>
         <div className={styles.headingActions}><button type="button" className={styles.createPathButton} onClick={openBuilder}><Plus size={15}/>{showBuilder ? "بستن فرم" : "برنامه جدید"}</button></div>
       </div>

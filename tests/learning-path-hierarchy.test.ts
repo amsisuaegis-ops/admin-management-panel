@@ -21,6 +21,17 @@ describe("learning path hierarchy validation", () => {
     );
   });
 
+  it("accepts a completable episode directly under a chapter", () => {
+    assert.equal(
+      getLearningPathHierarchyError([
+        node("course", null, "section"),
+        node("chapter", "course", "chapter"),
+        node("episode", "chapter", "episode"),
+      ]),
+      null,
+    );
+  });
+
   it("keeps legacy activities directly under chapters valid", () => {
     assert.equal(
       getLearningPathHierarchyError([

@@ -59,7 +59,7 @@ export async function createLearningPath(formData: FormData): Promise<Result> {
     if (!uuid.test(node.id) || ids.has(node.id)) return { error: "شناسه یکی از سرفصل‌ها معتبر یا یکتا نیست." };
     ids.add(node.id);
     if (!node.title || node.title.length > 180 || node.description.length > 1500) return { error: "عنوان یا توضیحات یکی از موارد معتبر نیست." };
-    if (!["chapter", "section", "video", "lesson", "task", "practice", "reading", "project", "milestone"].includes(node.node_type)) return { error: "نوع یکی از سرفصل‌ها معتبر نیست." };
+    if (!["chapter", "section", "video", "lesson", "episode", "task", "practice", "reading", "project", "milestone"].includes(node.node_type)) return { error: "نوع یکی از سرفصل‌ها معتبر نیست." };
     if (!["chapter", "section", "lesson"].includes(node.node_type)) {
       if (node.completion_mode === "count") {
         if (!Number.isInteger(node.target_count) || (node.target_count ?? 0) < 1 || (node.target_count ?? 0) > 10000) return { error: "تعداد هدف باید بین ۱ تا ۱۰٬۰۰۰ باشد." };

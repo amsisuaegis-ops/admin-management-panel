@@ -15,8 +15,8 @@ type Path = { id: string; student_id: string; title: string; description: string
 type RoadmapTemplate = { id: string; name: string; description: string | null; status: string; learning_roadmap_nodes: { id: string; parent_id: string | null; title: string; description: string | null; node_type: "course" | "chapter" | "lesson"; estimated_minutes: number | null; position: number }[] };
 
 const nodeTypes = [
-  { value: "chapter", label: "فصل آموزشی" }, { value: "section", label: "دوره آموزشی" },
-  { value: "video", label: "ویدئو" }, { value: "lesson", label: "درس" },
+  { value: "chapter", label: "فصل آموزشی" }, { value: "section", label: "درس آموزشی" },
+  { value: "video", label: "ویدئو" }, { value: "lesson", label: "بخش" }, { value: "episode", label: "قسمت آموزشی" },
   { value: "task", label: "فعالیت" }, { value: "practice", label: "تمرین" },
   { value: "reading", label: "مطالعه" }, { value: "project", label: "پروژه" },
   { value: "milestone", label: "مرحله" }
@@ -68,7 +68,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   const [chapterCounts, setChapterCounts] = useState<Record<string, string>>({});
   const [selectedTemplateId, setSelectedTemplateId] = useState("");
 
-  function createStandardStructure(courseNames = ["Network+", "Linux", "Plan 1"]) {
+  function createStandardStructure(courseNames: string[]) {
     const next: NodeDraft[] = [];
     const counts: Record<string, string> = {};
     const expanded = new Set<string>();
@@ -92,12 +92,12 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     const title = courseInput.trim().replace(/\s+/g, " ");
     if (!title) return;
     if (nodes.some(node => node.node_type === "section" && node.parent_id === null && node.title.localeCompare(title, undefined, { sensitivity: "base" }) === 0)) {
-      setError("این دوره قبلاً به ساختار اضافه شده است.");
+      setError("این درس قبلاً به ساختار اضافه شده است.");
       return;
     }
     const currentTrackCount = nodes.filter(node => node.node_type === "section" && node.parent_id === null).length;
     if (nodes.length > 198 || currentTrackCount >= 99) {
-      setError("حداکثر ۹۹ دوره و ۲۰۰ گره در کل برنامه مجاز است.");
+      setError("حداکثر ۹۹ درس و ۲۰۰ گره در کل برنامه مجاز است.");
       return;
     }
     const track = emptyNode("section");
@@ -118,7 +118,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     const current = nodes.filter(node => node.parent_id === trackId && node.node_type === "chapter");
 
     if (!rawDesired.trim() || !Number.isInteger(desired) || desired < 1 || desired > 99) {
-      setError("تعداد فصل هر دوره باید عددی بین ۱ تا ۹۹ باشد.");
+      setError("تعداد فصل هر درس باید عددی بین ۱ تا ۹۹ باشد.");
       return;
     }
     const removedIds = new Set(current.slice(desired).map(chapter => chapter.id));
@@ -135,7 +135,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
 
     const removedContent = nodes.some(node => removedIds.has(node.id) && node.node_type !== "chapter");
     if (removedContent) {
-      setError("فصل‌های انتهایی که درس یا فعالیت دارند قابل حذف خودکار نیستند. ابتدا محتوای آن فصل‌ها را در درخت جابه‌جا یا حذف کن.");
+      setError("فصل‌های انتهایی که بخش یا قسمت دارند قابل حذف خودکار نیستند. ابتدا محتوای آن فصل‌ها را در درخت جابه‌جا یا حذف کن.");
       return;
     }
 
@@ -156,7 +156,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     if (!removedIds.size && !additions.length) {
       setChapterCounts(currentCounts => ({ ...currentCounts, [trackId]: String(desired) }));
       setError("");
-      setMessage("تعداد فصل‌های این دوره با مقدار انتخاب‌شده برابر است.");
+      setMessage("تعداد فصل‌های این درس با مقدار انتخاب‌شده برابر است.");
       return;
     }
 
@@ -165,14 +165,14 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     setExpandedDraftNodes(currentExpanded => new Set(currentExpanded).add(trackId));
     setError("");
     setMessage(desired > current.length
-      ? fa(additions.length) + " فصل به دوره اضافه شد."
-      : fa(removedIds.size) + " فصل خالی از انتهای دوره حذف شد.");
+      ? fa(additions.length) + " فصل به درس اضافه شد."
+      : fa(removedIds.size) + " فصل خالی از انتهای درس حذف شد.");
   }
 
 
   function addLesson(chapterId: string) {
     if (nodes.length >= 200) { setError("حداکثر ۲۰۰ گره در هر برنامه مجاز است."); return; }
-    const item = emptyNode("lesson"); item.title = "درس جدید"; item.parent_id = chapterId;
+    const item = emptyNode("lesson"); item.title = "بخش جدید"; item.parent_id = chapterId;
     setNodes(current => [...current, item]);
     setExpandedDraftNodes(current => new Set(current).add(chapterId));
     setError("");
@@ -185,7 +185,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     const orderedNodes = (path.learning_path_nodes ?? []).slice().sort((a, b) => a.position - b.position);
     const trackTitles = new Map<string, string>(orderedNodes.filter(node => node.node_type === "section" && node.parent_id === null).map((node, index) => [
       node.id, /^(?:learning\s*track|زیرشاخه)(?:\s*[۰-۹0-9]+)?$/i.test(node.title.trim())
-        ? index === 0 ? "Network+" : index === 1 ? "Linux" : `دوره آموزشی ${fa(index + 1)}`
+        ? index === 0 ? "Network+" : index === 1 ? "Linux" : `درس آموزشی ${fa(index + 1)}`
         : node.title
     ] as const));
     const chapterIndexes = new Map<string, number>();
@@ -228,16 +228,24 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     setChapterCounts({});
     setSelectedTemplateId("");
     setCourseInput("");
-    createStandardStructure(["Network+", "Linux", "Plan 1"]);
+    createStandardStructure([]);
     setShowBuilder(true);
   }
 
   function applyRoadmapTemplate() {
     const template = roadmaps.find(item => item.id === selectedTemplateId && item.status === "active");
-    if (!template) { setError("مسیر اصلی انتخاب‌شده در دسترس نیست."); return; }
+    if (!template) { setError("مجموعه آموزشی انتخاب‌شده در دسترس نیست."); return; }
     const sourceNodes = [...(template.learning_roadmap_nodes ?? [])].sort((a, b) => a.position - b.position);
-    if (!sourceNodes.length) { setError("این مسیر اصلی هنوز ساختار آموزشی ندارد."); return; }
-    if (sourceNodes.length > 200) { setError("این مسیر اصلی بیش از ۲۰۰ گره دارد و برای برنامه اختصاصی هنرجو قابل بارگذاری نیست."); return; }
+    if (!sourceNodes.length) { setError("این مجموعه آموزشی هنوز ساختار ندارد."); return; }
+    if (sourceNodes.length > 200) { setError("این مجموعه بیش از ۲۰۰ گره دارد و برای برنامه اختصاصی هنرجو قابل بارگذاری نیست."); return; }
+    const courseIds = sourceNodes.filter(node => node.node_type === "course").map(node => node.id);
+    if (!courseIds.length || courseIds.some(id => !sourceNodes.some(node => node.node_type === "chapter" && node.parent_id === id))) {
+      setError("برای تخصیص مجموعه، هر درس باید دست‌کم یک فصل داشته باشد."); return;
+    }
+    const chapterIds = sourceNodes.filter(node => node.node_type === "chapter").map(node => node.id);
+    if (!chapterIds.length || chapterIds.some(id => !sourceNodes.some(node => node.node_type === "lesson" && node.parent_id === id))) {
+      setError("برای تخصیص مجموعه، هر فصل باید دست‌کم یک قسمت آموزشی داشته باشد."); return;
+    }
 
     const newIds = new Map<string, string>(sourceNodes.map(node => [node.id, crypto.randomUUID()] as const));
     const mappedNodes: NodeDraft[] = sourceNodes.map(node => ({
@@ -245,7 +253,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       parent_id: node.parent_id ? newIds.get(node.parent_id) ?? null : null,
       title: node.title,
       description: node.description ?? "",
-      node_type: node.node_type === "course" ? "section" : node.node_type,
+      node_type: node.node_type === "course" ? "section" : node.node_type === "lesson" ? "episode" : node.node_type,
       completion_mode: null,
       target_count: "",
       unit_label: "",
@@ -262,7 +270,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     if (template.description) setPathDescription(template.description);
     setCourseInput("");
     setError("");
-    setMessage("ساختار مسیر اصلی بارگذاری شد. هنرجو را انتخاب کن و برنامه اختصاصی را ذخیره کن.");
+    setMessage("ساختار مجموعه آموزشی بارگذاری شد. قسمت‌ها به فعالیت‌های قابل پیگیری تبدیل شدند؛ هنرجو را انتخاب و برنامه را ذخیره کن.");
   }
 
   function updateNode(id: string, patch: Partial<NodeDraft>) {
@@ -317,13 +325,13 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
             <span className={styles.nodeIndex}>{fa(index + 1)}</span>
             <div className={styles.nodeFields}>
               <div className={styles.nodeTitleLine}>
-                <span className={styles.nodeType}>{isTrack ? "دوره" : isChapter ? "فصل" : isLesson ? "درس" : (nodeTypes.find(type => type.value === node.node_type)?.label ?? "فعالیت")}</span>
-                <input aria-label="عنوان مورد" aria-invalid={!node.title.trim()} value={node.title} onChange={e => updateNode(node.id, { title: e.target.value })} placeholder={isTrack ? "نام دوره" : isChapter ? "نام فصل" : isLesson ? "نام درس" : "عنوان فعالیت"} />
+                <span className={styles.nodeType}>{isTrack ? "درس" : isChapter ? "فصل" : isLesson ? "بخش" : (nodeTypes.find(type => type.value === node.node_type)?.label ?? "فعالیت")}</span>
+                <input aria-label="عنوان مورد" aria-invalid={!node.title.trim()} value={node.title} onChange={e => updateNode(node.id, { title: e.target.value })} placeholder={isTrack ? "نام درس" : isChapter ? "نام فصل" : isLesson ? "نام بخش" : node.node_type === "episode" ? "عنوان قسمت" : "عنوان فعالیت"} />
                 {isTrack && <button type="button" className={styles.nodeAddButton} onClick={() => addChapter(node.id)}><Plus size={13}/> فصل</button>}
-                {isChapter && <button type="button" className={styles.nodeAddButton} onClick={() => addLesson(node.id)}><Plus size={13}/> درس</button>}
+                {isChapter && <button type="button" className={styles.nodeAddButton} onClick={() => addLesson(node.id)}><Plus size={13}/> بخش</button>}
                 {isLesson && <button type="button" className={styles.nodeAddButton} onClick={() => addActivity(node.id)}><Plus size={13}/> فعالیت</button>}
                 {isGroup && childCount > 0 && <button type="button" className={styles.nodeExpandButton} aria-expanded={isExpanded} aria-label={isExpanded ? "جمع‌کردن زیرمجموعه‌ها" : "نمایش زیرمجموعه‌ها"} onClick={() => setExpandedDraftNodes(current => { const next = new Set(current); if (next.has(node.id)) next.delete(node.id); else next.add(node.id); return next; })}><span>{fa(childCount)}</span><ChevronDown size={14}/></button>}
-                <button type="button" className={styles.removeNode} disabled={isTrack && nodes.filter(item => item.node_type === "section" && item.parent_id === null).length <= 1} title={isTrack && nodes.filter(item => item.node_type === "section" && item.parent_id === null).length <= 1 ? "حداقل یک دوره باید باقی بماند" : "حذف مورد"} onClick={() => removeNode(node.id)} aria-label="حذف مورد و زیرمجموعه‌ها"><Trash2 size={15}/></button>
+                <button type="button" className={styles.removeNode} disabled={isTrack && nodes.filter(item => item.node_type === "section" && item.parent_id === null).length <= 1} title={isTrack && nodes.filter(item => item.node_type === "section" && item.parent_id === null).length <= 1 ? "حداقل یک درس باید باقی بماند" : "حذف مورد"} onClick={() => removeNode(node.id)} aria-label="حذف مورد و زیرمجموعه‌ها"><Trash2 size={15}/></button>
               </div>
               <details className={styles.nodeSettings}>
                 <summary>{isGroup ? "توضیحات و تنظیمات بخش" : "جزئیات فعالیت و روش پیگیری"} <span>{childCount ? `${fa(childCount)} زیرمجموعه` : "ویرایش جزئیات"}</span></summary>
@@ -368,7 +376,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   function removeNode(id: string) {
     const target = nodes.find(node => node.id === id);
     if (target?.node_type === "section" && nodes.filter(node => node.node_type === "section" && node.parent_id === null).length <= 1) {
-      setError("حداقل یک دوره آموزشی باید در برنامه باقی بماند.");
+      setError("حداقل یک درس آموزشی باید در برنامه باقی بماند.");
       return;
     }
     if (target?.node_type === "chapter" && target.parent_id) {
@@ -405,8 +413,8 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     total: nodes.length,
     courses: nodes.filter(node => node.node_type === "section" && node.parent_id === null).length,
     chapters: nodes.filter(node => node.node_type === "chapter").length,
-    lessons: nodes.filter(node => node.node_type === "lesson").length,
-    activities: nodes.filter(node => !groupTypes.includes(node.node_type)).length,
+    episodes: nodes.filter(node => node.node_type === "episode").length,
+    activities: nodes.filter(node => !groupTypes.includes(node.node_type) && node.node_type !== "episode").length,
     minutes: nodes.reduce((sum, node) => sum + (Number.isFinite(Number(node.estimated_minutes)) ? Number(node.estimated_minutes) : 0), 0),
     unnamed: nodes.filter(node => !node.title.trim()).length
   }), [nodes]);
@@ -417,12 +425,12 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     setMessage(""); setError("");
     const trackRoots = nodes.filter(node => node.node_type === "section" && node.parent_id === null);
     if (trackRoots.length < 1 || trackRoots.some(track => !nodes.some(node => node.parent_id === track.id && node.node_type === "chapter"))) {
-      setError("ساختار باید حداقل یک دوره و برای هر دوره دست‌کم یک فصل داشته باشد.");
+      setError("ساختار باید حداقل یک درس و برای هر درس دست‌کم یک فصل داشته باشد.");
       return;
     }
     const unnamedNode = nodes.find(node => !node.title.trim());
     if (unnamedNode) {
-      setError("همه عنوان‌های درخت آموزشی را تکمیل کن؛ هیچ دوره، فصل، درس یا فعالیتی نباید بدون عنوان ذخیره شود.");
+      setError("همه عنوان‌های درخت آموزشی را تکمیل کن؛ هیچ درس، فصل، بخش یا قسمتی نباید بدون عنوان ذخیره شود.");
       setExpandedDraftNodes(new Set(nodes.map(node => node.id)));
       return;
     }
@@ -521,7 +529,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
         setPathTitle("برنامه یادگیری جدید");
         setAdditionalPathTitles([]);
         setChapterCounts({});
-        createStandardStructure(["Network+", "Linux", "Plan 1"]);
+        createStandardStructure([]);
         setShowBuilder(true);
       } else {
         setShowBuilder(false);
@@ -606,14 +614,14 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
             <span className={draftStats.unnamed ? styles.builderNeedsAttention : styles.builderReady}>{draftStats.unnamed ? `${fa(draftStats.unnamed)} عنوان ناقص` : "ساختار آماده ویرایش"}</span>
           </div>
           <div className={styles.builderMetrics}>
-            <div><strong>{fa(draftStats.courses)}</strong><span>دوره</span></div>
+            <div><strong>{fa(draftStats.courses)}</strong><span>درس</span></div>
             <div><strong>{fa(draftStats.chapters)}</strong><span>فصل</span></div>
-            <div><strong>{fa(draftStats.lessons)}</strong><span>درس</span></div>
+            <div><strong>{fa(draftStats.episodes)}</strong><span>قسمت</span></div>
             <div><strong>{fa(draftStats.activities)}</strong><span>فعالیت</span></div>
             <div><strong>{fa(draftStats.total)}</strong><span>کل گره‌ها</span></div>
             <div><strong>{fa(draftStats.minutes)}</strong><span>دقیقه تخمینی</span></div>
           </div>
-          {!editingPathId && <p className={styles.builderHint}>ساختار پایه شامل Network+، Linux و Plan 1 است؛ می‌توانی دوره‌ها و فصل‌ها را تغییر بدهی یا از قالب اصلی استفاده کنی.</p>}
+          {!editingPathId && <p className={styles.builderHint}>ساختار برنامه را مستقل بساز یا یک مجموعه آموزشی ذخیره‌شده را بارگذاری کن؛ درس‌ها، فصل‌ها و قسمت‌ها پس از بارگذاری قابل ویرایش‌اند.</p>}
         </div>
         <form onSubmit={submit} noValidate>
           <div className={`${styles.formGrid} ${styles.basicFields}`}>
@@ -660,10 +668,10 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
           <div className={styles.nodeBuilder}>
             {!editingPathId && (roadmaps.some(roadmap => roadmap.status === "active") ? (
               <div className={styles.quickSetup}>
-                <label className={styles.quickSetupField}>استفاده از مسیر اصلی
+                <label className={styles.quickSetupField}>استفاده از مجموعه آموزشی
                   <div className={styles.courseEntry}>
-                    <select className={styles.templateSelect} value={selectedTemplateId} onChange={event => setSelectedTemplateId(event.target.value)} aria-label="انتخاب مسیر اصلی">
-                      <option value="">انتخاب قالب مسیر</option>
+                    <select className={styles.templateSelect} value={selectedTemplateId} onChange={event => setSelectedTemplateId(event.target.value)} aria-label="انتخاب مجموعه آموزشی">
+                      <option value="">انتخاب مجموعه آموزشی</option>
                       {roadmaps.filter(roadmap => roadmap.status === "active").map(roadmap => <option key={roadmap.id} value={roadmap.id}>{roadmap.name}</option>)}
                     </select>
                     <button type="button" className={styles.templateButton} onClick={applyRoadmapTemplate} disabled={!selectedTemplateId}>بارگذاری ساختار</button>
@@ -672,15 +680,15 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
               </div>
             ) : (
               <div className={styles.accountNotice} role="status">
-                کتابخانه مسیرهای اصلی هنوز قالب فعالی ندارد. ساختار فعلی این برنامه مستقل است؛ برای استفاده مجدد از قالب‌ها، ابتدا یک مسیر اصلی در کتابخانه بالای صفحه بساز و ذخیره کن.
-                <a className={styles.templateLibraryLink} href="#learning-roadmap-library">رفتن به کتابخانه مسیرهای اصلی</a>
+                کتابخانه مجموعه‌های آموزشی هنوز مجموعه فعالی ندارد. ساختار فعلی این برنامه مستقل است؛ برای استفاده مجدد از قالب‌ها، ابتدا یک مجموعه آموزشی در کتابخانه بالای صفحه بساز و ذخیره کن.
+                <a className={styles.templateLibraryLink} href="#learning-roadmap-library">رفتن به مجموعه‌های آموزشی</a>
               </div>
             ))}
             <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>ساختار آموزشی</h2></div></div></div>
             {!editingPathId && <div className={styles.quickSetup}>
-              <label className={styles.quickSetupField}>افزودن دوره
+              <label className={styles.quickSetupField}>افزودن درس
                 <div className={styles.courseEntry}>
-                  <input value={courseInput} onChange={e => setCourseInput(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); addCourseFromInput(); } }} placeholder="مثلاً CCNA، Python، Network+..." maxLength={100} aria-label="نام دوره جدید"/>
+                  <input value={courseInput} onChange={e => setCourseInput(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); addCourseFromInput(); } }} placeholder="مثلاً Network+، Linux، Python..." maxLength={100} aria-label="نام درس جدید"/>
                   <button type="button" className={styles.addCourseButton} onClick={addCourseFromInput} disabled={!courseInput.trim()}><Plus size={14}/> افزودن</button>
                 </div>
               </label>
@@ -713,7 +721,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
             {nodes.length ? (
               <details className={styles.nodeEditor}><summary>ویرایش درخت آموزشی <span>{fa(nodes.length)} مورد</span></summary><div className={styles.nodeList}>{renderDraftNodes()}</div></details>
             ) : (
-              <div className={styles.treeEmpty}><FolderTree size={20}/><strong>ساختار آماده نیست</strong><span>از دکمهٔ افزودن دوره، فصل، درس یا فعالیت استفاده کن.</span></div>
+              <div className={styles.treeEmpty}><FolderTree size={20}/><strong>ساختار آماده نیست</strong><span>از دکمهٔ افزودن درس، فصل، بخش یا قسمت استفاده کن.</span></div>
             )}
             <details className={styles.studentPreview}>
               <summary><strong>پیش‌نمایش هنرجو</strong><span>نمایش زنده ساختار</span></summary>
@@ -771,7 +779,8 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
             courses: pathNodes.filter(node => node.node_type === "section" && node.parent_id === null).length,
             chapters: pathNodes.filter(node => node.node_type === "chapter").length,
             lessons: pathNodes.filter(node => node.node_type === "lesson").length,
-            activities: pathNodes.filter(node => !groupTypes.includes(node.node_type)).length
+            episodes: pathNodes.filter(node => node.node_type === "episode").length,
+            activities: pathNodes.filter(node => !groupTypes.includes(node.node_type) && node.node_type !== "episode").length
           };
           return <article
             className={`panel ${styles.pathCard}`}
@@ -794,7 +803,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
             <h3>{path.title}</h3>
             <p className={styles.studentName}>{path.students ? `${path.students.first_name} ${path.students.last_name} · ${path.students.student_code}` : "هنرجو"}</p>
             <div className={styles.pathStats} aria-label="آمار ساختار مسیر">
-              <span>{fa(pathCounts.courses)} دوره</span><span>{fa(pathCounts.chapters)} فصل</span><span>{fa(pathCounts.lessons)} درس</span><span>{fa(pathCounts.activities)} فعالیت</span>
+              <span>{fa(pathCounts.courses)} درس</span><span>{fa(pathCounts.chapters)} فصل</span><span>{fa(pathCounts.lessons)} بخش</span><span>{fa(pathCounts.episodes)} قسمت</span><span>{fa(pathCounts.activities)} فعالیت</span>
             </div>
             <div className={styles.progressMeta}><span>پیشرفت</span><strong>{fa(progress.percent)}٪</strong></div>
             <div className={styles.progressTrack}><i style={{width:`${progress.percent}%`}}/></div>

@@ -42,7 +42,7 @@ function buildPreviewTree(paths: Path[]): PreviewTreeNode[] {
             id: node.id,
             title: node.title,
             description: node.description ?? undefined,
-            eyebrow: node.node_type === "section" ? "دوره آموزشی" : node.node_type === "chapter" ? "فصل" : node.node_type === "lesson" ? "درس" : undefined,
+            eyebrow: node.node_type === "section" ? "درس آموزشی" : node.node_type === "chapter" ? "فصل" : node.node_type === "lesson" ? "بخش" : undefined,
             branch: nodeBranch,
             children: buildChildren(node.id, nodeBranch, nextAncestors)
           };
@@ -121,7 +121,7 @@ function renderPreviewTree(
 }
 
 const groups = ["chapter", "section", "lesson"];
-const labels: Record<string, string> = { chapter: "فصل", section: "LEARNING TRACK", video: "فصل / قسمت", lesson: "درس", task: "فعالیت", practice: "تمرین", reading: "مطالعه", project: "پروژه", milestone: "مرحله" };
+const labels: Record<string, string> = { chapter: "فصل", section: "درس", video: "ویدئو", lesson: "بخش", episode: "قسمت آموزشی", task: "فعالیت", practice: "تمرین", reading: "مطالعه", project: "پروژه", milestone: "مرحله" };
 const fa = (n: number) => (Number.isFinite(n) ? Math.max(0, n) : 0).toLocaleString("fa-IR");
 
 function buildInitial(nodes: Node[], studentId: string) {
@@ -448,12 +448,12 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
           </div>
           <div className={styles.treeHeading}>
             <h3>ساختار مسیر</h3>
-            <span>{fa(paths.reduce((sum, path) => sum + (path.learning_path_nodes ?? []).filter(node => node.parent_id === null).length, 0))} مسیر اصلی</span>
+            <span>{fa(paths.reduce((sum, path) => sum + (path.learning_path_nodes ?? []).filter(node => node.parent_id === null).length, 0))} درس</span>
           </div>
           <div className={styles.treeTools}>
             <span>{fa(roadmapStats.activities)} واحد آموزشی</span>
             <button type="button" onClick={() => setExpandedNodes(new Set())} disabled={expandedNodes.size === 0}>جمع‌کردن همه</button>
-            <button type="button" onClick={() => setExpandedNodes(new Set(rootNodeIds))} disabled={rootNodeIds.length === 0 || rootNodeIds.every(id => expandedNodes.has(id))}>نمایش دوره‌ها</button>
+            <button type="button" onClick={() => setExpandedNodes(new Set(rootNodeIds))} disabled={rootNodeIds.length === 0 || rootNodeIds.every(id => expandedNodes.has(id))}>نمایش درس‌ها</button>
           </div>
           <div className={styles.tree}>
             <div className={styles.treeBranches} data-multiple="true">

@@ -86,6 +86,7 @@ begin
     v_type := v_item->>'node_type';
 
     if v_node_id is null
+       or v_node_id = any(v_keep_ids)
        or v_type is null
        or v_type not in ('course', 'chapter', 'lesson')
        or char_length(btrim(coalesce(v_item->>'title', ''))) not between 1 and 180

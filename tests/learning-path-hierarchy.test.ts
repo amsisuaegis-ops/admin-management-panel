@@ -56,7 +56,7 @@ describe("learning path hierarchy validation", () => {
         node("course", null, "section"),
         node("lesson", "course", "lesson"),
       ]) ?? "",
-      /دوره، فصل، درس/,
+      /درس، فصل، بخش و قسمت/,
     );
   });
 
@@ -68,7 +68,7 @@ describe("learning path hierarchy validation", () => {
         node("task", "chapter", "task"),
         node("nested", "task", "practice"),
       ]) ?? "",
-      /دوره، فصل، درس/,
+      /درس، فصل، بخش و قسمت/,
     );
   });
 

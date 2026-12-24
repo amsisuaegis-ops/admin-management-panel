@@ -499,7 +499,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
           router.refresh();
         }
         setError(savedCount
-          ? `${fa(savedCount)} برنامه ذخیره شد؛ ارتباط هنگام ذخیره برنامه بعدی قطع شد. عنوان‌های ذخیره‌نشده در فرم باقی ماندند؛ دوباره تلاش کن.`
+          ? `${fa(savedCount)} برنامه ذخیره شد؛ ارتباط هنگام ذخیره و تخصیص بعدی قطع شد. عنوان‌های ذخیره‌نشده در فرم باقی ماندند؛ دوباره تلاش کن.`
           : "ذخیره برنامه به‌دلیل خطای ارتباط با سرور انجام نشد. اطلاعات فرم حفظ شده است؛ دوباره تلاش کن.");
         return;
       }
@@ -590,8 +590,8 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   return (
     <div className="content">
       <div className={styles.moduleHeading}>
-        <div><h1>برنامه‌های یادگیری</h1></div>
-        <div className={styles.headingActions}><button type="button" className={styles.createPathButton} onClick={openBuilder}><Plus size={15}/>{showBuilder ? "بستن فرم" : "برنامه جدید"}</button></div>
+        <div><h1>برنامه‌های هنرجویان</h1></div>
+        <div className={styles.headingActions}><button type="button" className={styles.createPathButton} onClick={openBuilder}><Plus size={15}/>{showBuilder ? "بستن فرم" : "تخصیص برنامه"}</button></div>
       </div>
 
       {message && <div className="student-alert student-alert-success" role="status">{message}</div>}
@@ -599,7 +599,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       {loadError && <div className="student-alert student-alert-error" role="alert">{loadError}</div>}
 
       {showBuilder && <section className={`panel ${styles.builder}`}>
-        <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><Target size={17}/></span><div><h2>{editingPathId ? "ویرایش برنامه" : "برنامه جدید"}</h2><p>{editingPathId ? "مشخصات و ساختار برنامه اختصاصی را بازبینی کن." : "هنرجو، عنوان و ساختار را مشخص کن؛ پیش از ذخیره، همه بخش‌ها قابل بازبینی هستند."}</p></div></div></div>
+        <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><Target size={17}/></span><div><h2>{editingPathId ? "ویرایش برنامه هنرجو" : "تخصیص برنامه به هنرجو"}</h2><p>{editingPathId ? "مشخصات و ساختار برنامه اختصاصی را بازبینی کن." : "یک مجموعه محتوایی را انتخاب یا ساختار اختصاصی بساز؛ سپس آن را به هنرجو تخصیص بده."}</p></div></div></div>
         <div className={styles.builderOverview} aria-live="polite">
           <div className={styles.builderOverviewTop}>
             <strong>نمای زنده ساختار</strong>
@@ -613,7 +613,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
             <div><strong>{fa(draftStats.total)}</strong><span>کل گره‌ها</span></div>
             <div><strong>{fa(draftStats.minutes)}</strong><span>دقیقه تخمینی</span></div>
           </div>
-          {!editingPathId && <p className={styles.builderHint}>ساختار برنامه را مستقل بساز یا یک مجموعه آموزشی ذخیره‌شده را بارگذاری کن؛ درس‌ها، فصل‌ها و قسمت‌ها پس از بارگذاری قابل ویرایش‌اند.</p>}
+          {!editingPathId && <p className={styles.builderHint}>این برنامه یک نسخه مستقل برای هنرجو است؛ می‌توانی از مجموعه کتابخانه شروع کنی یا ساختار اختصاصی بسازی.</p>}
         </div>
         <form onSubmit={submit} noValidate>
           <div className={`${styles.formGrid} ${styles.basicFields}`}>
@@ -660,13 +660,13 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
           <div className={styles.nodeBuilder}>
             {!editingPathId && (roadmaps.some(roadmap => roadmap.status === "active") ? (
               <div className={styles.quickSetup}>
-                <label className={styles.quickSetupField}>استفاده از مجموعه آموزشی
+                <label className={styles.quickSetupField}>شروع از مجموعه محتوا
                   <div className={styles.courseEntry}>
                     <select className={styles.templateSelect} value={selectedTemplateId} onChange={event => setSelectedTemplateId(event.target.value)} aria-label="انتخاب مجموعه آموزشی">
                       <option value="">انتخاب مجموعه آموزشی</option>
                       {roadmaps.filter(roadmap => roadmap.status === "active").map(roadmap => <option key={roadmap.id} value={roadmap.id}>{roadmap.name}</option>)}
                     </select>
-                    <button type="button" className={styles.templateButton} onClick={applyRoadmapTemplate} disabled={!selectedTemplateId}>بارگذاری ساختار</button>
+                    <button type="button" className={styles.templateButton} onClick={applyRoadmapTemplate} disabled={!selectedTemplateId}>استفاده از این مجموعه</button>
                   </div>
                 </label>
               </div>
@@ -733,7 +733,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
             </details>
           </div>
           <div className={styles.formFooter}>
-            <span>ساختار و پیشرفت هر برنامه مستقل ذخیره می‌شود.</span>
+            <span>برنامه به هنرجوی انتخاب‌شده اختصاص می‌یابد؛ پیشرفت او مستقل از مجموعه محتوایی ثبت می‌شود.</span>
             <div className={styles.formFooterActions}>
               {!editingPathId && <details className={styles.moreActions}>
                 <summary>عملیات بیشتر</summary>

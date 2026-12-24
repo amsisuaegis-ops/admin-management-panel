@@ -231,11 +231,11 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
       <div className={styles.heading}>
         <div className={styles.headingTitle}>
           <span className={styles.icon}><Layers3 size={18}/></span>
-          <div><span className={styles.eyebrow}>کتابخانه یادگیری</span><h2>مجموعه‌های آموزشی</h2><p>ساختار دوره‌ها را یک‌جا بساز، مرتب کن و مدیریت کن.</p></div>
+          <div><span className={styles.eyebrow}>کتابخانه یادگیری</span><h2>مجموعه‌های آموزشی</h2><p>محتوای پایه را یک‌بار طراحی کن و در برنامه هنرجویان دوباره به‌کار ببر.</p></div>
         </div>
         <button type="button" className={styles.primaryButton} onClick={toggleEditor}>
           {editorOpen ? <X size={15}/> : <Plus size={15}/>}
-          {editorOpen ? "بستن ویرایشگر" : "مجموعه آموزشی جدید"}
+          {editorOpen ? "بستن ویرایشگر" : "ساخت مجموعه"}
         </button>
       </div>
 

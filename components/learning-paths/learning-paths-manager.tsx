@@ -683,6 +683,10 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
           <div className={styles.formFooter}>
             <span>ساختار و پیشرفت هر برنامه مستقل ذخیره می‌شود.</span>
             <div className={styles.formFooterActions}>
+              {!editingPathId && <details className={styles.moreActions}>
+                <summary>عملیات بیشتر</summary>
+                <button className="button button-light" type="submit" data-save-mode="add-next" disabled={pending || !nodes.length}>ذخیره و افزودن برنامه بعدی</button>
+              </details>}
               <button className="button button-primary" type="submit" disabled={pending || !nodes.length}><Send size={15}/>{pending ? "در حال ذخیره..." : editingPathId ? "ذخیره تغییرات" : "ذخیره برنامه"}</button>
             </div>
           </div>

@@ -263,3 +263,112 @@
   .previewTreeTitle { font-size: 8px; }
   .previewTreeType { font-size: 7px; }
 }
+
+
+/* Dark neon treatment for the reusable learning-content library. */
+body[data-theme="dark"] .heading,
+body[data-theme="dark"] .editor,
+body[data-theme="dark"] .listHeader{
+  border-color:#2b414d;
+  background:linear-gradient(145deg,rgba(98,242,189,.045),rgba(167,139,250,.035) 55%,#101923);
+  box-shadow:0 10px 25px rgba(0,0,0,.17),inset 0 1px rgba(255,255,255,.025);
+}
+body[data-theme="dark"] .icon{
+  border-color:rgba(98,242,189,.24);
+  background:rgba(98,242,189,.09);
+  color:#72f5c4;
+}
+body[data-theme="dark"] .eyebrow{color:#72f5c4}
+body[data-theme="dark"] .primaryButton{
+  border-color:rgba(139,255,208,.58);
+  background:linear-gradient(120deg,#82f7ca,#42d8a5);
+  color:#06170f;
+  box-shadow:0 5px 16px rgba(65,220,166,.14);
+}
+body[data-theme="dark"] .primaryButton:hover:not(:disabled){
+  background:linear-gradient(120deg,#a0ffda,#59e6b4);
+  box-shadow:0 7px 20px rgba(65,220,166,.2),0 0 0 3px rgba(98,242,189,.06);
+}
+body[data-theme="dark"] .metric{
+  border-color:#2b414d;
+  background:linear-gradient(135deg,rgba(98,242,189,.055),#101923 70%);
+}
+body[data-theme="dark"] .metric strong{color:#8affd0}
+body[data-theme="dark"] .treeHeader{
+  border-color:#304652;background:#14222c;
+}
+body[data-theme="dark"] .course{
+  border-color:rgba(167,139,250,.3);
+  background:linear-gradient(125deg,rgba(167,139,250,.085),#111c27 65%);
+}
+body[data-theme="dark"] .chapter{
+  border-color:rgba(105,169,255,.24);
+  background:linear-gradient(125deg,rgba(105,169,255,.065),#14212b 70%);
+}
+body[data-theme="dark"] .nodeType{color:#8affd0}
+body[data-theme="dark"] .chapter .nodeType{color:#9db7ff}
+body[data-theme="dark"] .children{border-color:rgba(98,242,189,.35)}
+body[data-theme="dark"] .lessons{border-color:rgba(20,184,166,.48)}
+body[data-theme="dark"] .lesson{
+  border-color:#2b4a4b;background:#14252b;
+}
+body[data-theme="dark"] .fields input,
+body[data-theme="dark"] .fields textarea,
+body[data-theme="dark"] .nodeLine input,
+body[data-theme="dark"] .description,
+body[data-theme="dark"] .lesson input,
+body[data-theme="dark"] .searchBox{
+  border-color:#304653;background:#101c26;color:#edf5f4;
+}
+body[data-theme="dark"] .addButton,
+body[data-theme="dark"] .addButtonSmall,
+body[data-theme="dark"] .addChapter,
+body[data-theme="dark"] .cardActions button{
+  border-color:#3a4d5a;background:#172630;color:#c9e8dd;
+}
+body[data-theme="dark"] .addButton:hover,
+body[data-theme="dark"] .addButtonSmall:hover,
+body[data-theme="dark"] .addChapter:hover,
+body[data-theme="dark"] .cardActions button:hover{
+  border-color:rgba(98,242,189,.48);background:rgba(98,242,189,.09);color:#8affd0;
+}
+body[data-theme="dark"] .card{
+  border-color:#2b414d;
+  background:radial-gradient(ellipse at 100% 0%,rgba(98,242,189,.055),transparent 42%),linear-gradient(150deg,#14212b,#101820);
+  box-shadow:0 9px 24px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.025);
+}
+body[data-theme="dark"] .card:before{background:linear-gradient(90deg,#62f2bd,#a78bfa,transparent)}
+body[data-theme="dark"] .card:hover{
+  border-color:rgba(98,242,189,.38);
+  box-shadow:0 12px 28px rgba(0,0,0,.24),0 0 20px rgba(98,242,189,.055);
+}
+body[data-theme="dark"] .card h3{color:#f0faf6}
+body[data-theme="dark"] .active{
+  border-color:rgba(98,242,189,.24);background:rgba(98,242,189,.09);color:#80f2c7;
+}
+body[data-theme="dark"] .archived{border-color:#34434e;background:#1a2731;color:#9eafb8}
+body[data-theme="dark"] .preview{border-color:#30434f;background:#0d171f}
+body[data-theme="dark"] .previewTree{border-color:#293d49}
+body[data-theme="dark"] .previewTreeNode{
+  border-color:#304653;background:#14232d;
+}
+body[data-theme="dark"] .previewTreeType{
+  background:rgba(98,242,189,.09);color:#8debc9;
+}
+body[data-theme="dark"] .previewTreeTitle{color:#e4f2ee}
+body[data-theme="dark"] .previewTreeChildren{border-color:rgba(98,242,189,.3)}
+body[data-theme="dark"] .cardActions{border-color:#2b3d48}
+body[data-theme="dark"] .emptyTree,
+body[data-theme="dark"] .emptyList{border-color:#344956;background:rgba(16,25,35,.6)}
+body[data-theme="dark"] .emptyTree strong,
+body[data-theme="dark"] .emptyList strong{color:#eaf5f1}
+body[data-theme="dark"] .footer{border-color:#2b3d48}
+body[data-theme="dark"] .counts span,
+body[data-theme="dark"] .cardStats span,
+body[data-theme="dark"] .listTitle span{
+  border-color:#30434f;background:#172630;color:#a9c0c4;
+}
+@media(prefers-reduced-motion:reduce){
+  body[data-theme="dark"] .card,
+  body[data-theme="dark"] .primaryButton{transition:none}
+}

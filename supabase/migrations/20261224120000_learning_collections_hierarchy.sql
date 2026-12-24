@@ -196,7 +196,16 @@ begin
   if coalesce(array_length(v_course_ids, 1), 0) <> 2
      or (select count(*) from public.learning_roadmap_nodes where roadmap_id = v_collection_id) <> 5
      or (select count(*) from public.learning_roadmap_nodes where roadmap_id = v_collection_id and node_type = 'chapter' and title = 'فصل ۱') <> 2
+     or (select count(*) from public.learning_roadmap_nodes where roadmap_id = v_collection_id and node_type = 'chapter' and parent_id = v_course_ids[1]) <> 1
+     or (select count(*) from public.learning_roadmap_nodes where roadmap_id = v_collection_id and node_type = 'chapter' and parent_id = v_course_ids[2]) <> 1
      or (select count(*) from public.learning_roadmap_nodes where roadmap_id = v_collection_id and node_type = 'lesson' and title = 'درس ۱') <> 1
+     or (select count(*) from public.learning_roadmap_nodes l
+          join public.learning_roadmap_nodes c on c.id = l.parent_id
+         where l.roadmap_id = v_collection_id
+           and l.node_type = 'lesson'
+           and l.title = 'درس ۱'
+           and c.node_type = 'chapter'
+           and c.parent_id = v_course_ids[1]) <> 1
      or (select title from public.learning_roadmap_nodes where id = v_course_ids[1]) <> 'دوره جدید'
      or (select title from public.learning_roadmap_nodes where id = v_course_ids[2]) <> 'دوره ۲' then
     return;

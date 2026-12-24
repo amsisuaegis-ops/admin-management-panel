@@ -1127,7 +1127,7 @@
   min-height: 60px;
   padding: 9px 11px;
   border-radius: 11px;
-  background: color-mix(in srgb, var(--preview-branch, var(--preview-branch)) 5%, var(--card));
+  background: color-mix(in srgb, var(--preview-branch) 5%, var(--card));
 }
 
 .previewNodeIcon {

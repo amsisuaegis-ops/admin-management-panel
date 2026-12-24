@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, useTransition, type ReactNode } from "rea
 import { useRouter } from "next/navigation";
 import { BookOpen, Check, ChevronDown, Circle, Clock3, FolderTree, GraduationCap, Minus, Plus } from "lucide-react";
 import { setLearningPathProgress } from "@/app/my-learning/actions";
+import { buildLearningPreviewTree, type LearningPreviewTreeNode } from "@/lib/learning-preview-tree";
 import styles from "./student-learning.module.css";
 
 type Node = {
@@ -15,10 +16,9 @@ type Node = {
 type Path = { id: string; title: string; description: string | null; category: string; starts_on: string | null; ends_on: string | null; learning_path_nodes: Node[] };
 type Progress = { is_completed: boolean; completed_count: number };
 
-import { buildLearningPreviewTree } from "@/lib/learning-preview-tree";
 
 function renderPreviewTree(
-  nodes: PreviewTreeNode[],
+  nodes: LearningPreviewTreeNode[],
   expandedNodes: Set<string>,
   onToggle: (id: string) => void,
   checkedNodes: Set<string>,
@@ -80,7 +80,6 @@ function renderPreviewTree(
       })}
     </ul>
   );
-}
 }
 
 const groups = ["chapter", "section", "lesson"];

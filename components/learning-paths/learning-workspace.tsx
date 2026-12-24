@@ -20,7 +20,7 @@ export default function LearningWorkspace({
   const [activeView, setActiveView] = useState<"collections" | "programs">("collections");
 
   return (
-    <main className={styles.workspace}>
+    <div className={styles.workspace}>
       <header className={styles.header}>
         <div>
           <span className={styles.eyebrow}>LEARNING MANAGEMENT</span>
@@ -64,6 +64,6 @@ export default function LearningWorkspace({
       <section id="student-programs-panel" hidden={activeView !== "programs"}>
         {studentPrograms}
       </section>
-    </main>
+    </div>
   );
 }

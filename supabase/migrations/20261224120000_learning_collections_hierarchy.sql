@@ -1,4 +1,19 @@
 -- Align the reusable learning library with the collection -> course -> chapter -> episode model.
+-- Existing collection editors must be able to add nodes as well as update them.
+drop policy if exists "learning_roadmap_nodes_create_manager" on public.learning_roadmap_nodes;
+create policy "learning_roadmap_nodes_create_manager" on public.learning_roadmap_nodes
+for insert to authenticated
+with check (
+  (
+    (select private.has_permission('learning_paths.create'))
+    or (select private.has_permission('learning_paths.update'))
+  )
+  and exists (
+    select 1 from public.learning_roadmaps r
+     where r.id = learning_roadmap_nodes.roadmap_id
+  )
+);
+
 -- A collection, course, or chapter may be saved before its children are added.
 -- Existing node IDs are retained when a collection is edited.
 

@@ -135,7 +135,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
 
     const removedContent = nodes.some(node => removedIds.has(node.id) && node.node_type !== "chapter");
     if (removedContent) {
-      setError("فصل‌های انتهایی که درس یا فعالیت دارند قابل حذف خودکار نیستند. ابتدا محتوای آن فصل‌ها را در درخت جابه‌جا یا حذف کن.");
+      setError("فصل‌های انتهایی که بخش یا قسمت دارند قابل حذف خودکار نیستند. ابتدا محتوای آن فصل‌ها را در درخت جابه‌جا یا حذف کن.");
       return;
     }
 
@@ -721,7 +721,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
             {nodes.length ? (
               <details className={styles.nodeEditor}><summary>ویرایش درخت آموزشی <span>{fa(nodes.length)} مورد</span></summary><div className={styles.nodeList}>{renderDraftNodes()}</div></details>
             ) : (
-              <div className={styles.treeEmpty}><FolderTree size={20}/><strong>ساختار آماده نیست</strong><span>از دکمهٔ افزودن درس، فصل، درس یا فعالیت استفاده کن.</span></div>
+              <div className={styles.treeEmpty}><FolderTree size={20}/><strong>ساختار آماده نیست</strong><span>از دکمهٔ افزودن درس، فصل، بخش یا قسمت استفاده کن.</span></div>
             )}
             <details className={styles.studentPreview}>
               <summary><strong>پیش‌نمایش هنرجو</strong><span>نمایش زنده ساختار</span></summary>
@@ -803,7 +803,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
             <h3>{path.title}</h3>
             <p className={styles.studentName}>{path.students ? `${path.students.first_name} ${path.students.last_name} · ${path.students.student_code}` : "هنرجو"}</p>
             <div className={styles.pathStats} aria-label="آمار ساختار مسیر">
-              <span>{fa(pathCounts.courses)} درس</span><span>{fa(pathCounts.chapters)} فصل</span><span>{fa(pathCounts.lessons)} درس</span><span>{fa(pathCounts.activities)} فعالیت</span>
+              <span>{fa(pathCounts.courses)} درس</span><span>{fa(pathCounts.chapters)} فصل</span><span>{fa(pathCounts.lessons)} بخش</span><span>{fa(pathCounts.episodes)} قسمت</span><span>{fa(pathCounts.activities)} فعالیت</span>
             </div>
             <div className={styles.progressMeta}><span>پیشرفت</span><strong>{fa(progress.percent)}٪</strong></div>
             <div className={styles.progressTrack}><i style={{width:`${progress.percent}%`}}/></div>

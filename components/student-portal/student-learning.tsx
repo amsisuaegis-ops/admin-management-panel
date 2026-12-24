@@ -21,8 +21,6 @@ function renderPreviewTree(
   nodes: LearningPreviewTreeNode[],
   expandedNodes: Set<string>,
   onToggle: (id: string) => void,
-  checkedNodes: Set<string>,
-  onCheck: (id: string, checked: boolean) => void,
   level = 1
 ): ReactNode {
   return (
@@ -55,20 +53,13 @@ function renderPreviewTree(
                 {hasChildren ? <ChevronDown size={16} className={styles.previewChevron} aria-hidden="true" /> : null}
               </button>
             ) : (
-              <label className={`${styles.previewLeaf} ${checkedNodes.has(node.id) ? styles.previewLeafChecked : ""}`}>
-                <input
-                  className={styles.previewLeafCheckbox}
-                  type="checkbox"
-                  checked={checkedNodes.has(node.id)}
-                  onChange={event => onCheck(node.id, event.target.checked)}
-                  aria-label={`علامت‌گذاری ${node.title} به‌عنوان انجام‌شده`}
-                />
+              <div className={styles.previewLeaf}>
                 <span className={styles.previewLeafDot} aria-hidden="true" />
                 <span className={styles.previewNodeEyebrow}>{node.eyebrow}</span>
                 <span className={styles.previewChildLabel}>{node.title}</span>
                 {node.description ? <span className={styles.previewLeafDescription}>{node.description}</span> : null}
-                <span className={styles.previewLeafType}>{checkedNodes.has(node.id) ? "انجام‌شده" : "واحد آموزشی"}</span>
-              </label>
+                <span className={styles.previewLeafType}>واحد آموزشی</span>
+              </div>
             )}
             {isGroup && hasChildren && expanded ? (
               <div id={`preview-branch-${node.id}`} className={styles.previewBranchContent}>
@@ -113,7 +104,6 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
         .map(node => node.id)
     ]).filter(id => !collapsedPreviewNodes.has(id))
   ), [paths, collapsedPreviewNodes]);
-  const [checkedPreviewNodes, setCheckedPreviewNodes] = useState<Set<string>>(() => new Set());
   const rootNodeIds = useMemo(() => paths.flatMap(path => [path.id, ...(path.learning_path_nodes ?? []).filter(node => node.parent_id === null).map(node => node.id)]), [paths]);
   const [pendingId, setPendingId] = useState("");
   const [error, setError] = useState("");
@@ -375,13 +365,6 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
               else next.add(id);
               return next;
             }),
-            checkedPreviewNodes,
-            (id, checked) => setCheckedPreviewNodes(current => {
-              const next = new Set(current);
-              if (checked) next.add(id);
-              else next.delete(id);
-              return next;
-            })
           )}
         </div>
       </div>

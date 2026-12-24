@@ -2177,3 +2177,91 @@
     font-size: 7px;
   }
 }
+
+
+/* Dark neon treatment for student programs and their hierarchy editor. */
+body[data-theme="dark"] .builder,
+body[data-theme="dark"] .pathCard,
+body[data-theme="dark"] .overviewTile,
+body[data-theme="dark"] .overviewStat,
+body[data-theme="dark"] .libraryToolbar,
+body[data-theme="dark"] .nodeEditor,
+body[data-theme="dark"] .studentPreview,
+body[data-theme="dark"] .courseChapterSetup,
+body[data-theme="dark"] .patternBuilder,
+body[data-theme="dark"] .nodeControls,
+body[data-theme="dark"] .builderOverview{
+  border-color:#2b414d;
+  background:linear-gradient(145deg,rgba(98,242,189,.045),rgba(167,139,250,.025) 55%,#101923);
+  box-shadow:0 9px 24px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.02);
+}
+body[data-theme="dark"] .sectionIcon{
+  background:rgba(98,242,189,.1);color:#72f5c4;
+}
+body[data-theme="dark"] .createPathButton,
+body[data-theme="dark"] .templateButton,
+body[data-theme="dark"] .patternButton{
+  border-color:rgba(98,242,189,.28);
+  background:rgba(98,242,189,.085);
+  color:#91f5cf;
+}
+body[data-theme="dark"] .createPathButton:hover,
+body[data-theme="dark"] .templateButton:hover,
+body[data-theme="dark"] .patternButton:hover{
+  border-color:rgba(98,242,189,.52);
+  background:rgba(98,242,189,.14);
+  box-shadow:0 0 16px rgba(98,242,189,.055);
+}
+body[data-theme="dark"] .overviewTile,
+body[data-theme="dark"] .overviewStat{background:#121f29}
+body[data-theme="dark"] .overviewTile strong,
+body[data-theme="dark"] .overviewStat strong{color:#8affd0}
+body[data-theme="dark"] .nodeRow{
+  border-color:#304451;background:#14222c;
+}
+body[data-theme="dark"] .nodeRow:hover{border-color:rgba(98,242,189,.3)}
+body[data-theme="dark"] .nodeIndex{background:#20323b;color:#8debc9}
+body[data-theme="dark"] .nodeBranch,
+body[data-theme="dark"] .nodeType{color:#82eec5}
+body[data-theme="dark"] .draftTreeChildren{border-color:rgba(98,242,189,.34)}
+body[data-theme="dark"] .treeNode{
+  border-color:#304653;background:#14232d;
+}
+body[data-theme="dark"] .treeType{
+  background:rgba(98,242,189,.09);color:#8debc9;
+}
+body[data-theme="dark"] .treeTitle{color:#e4f2ee}
+body[data-theme="dark"] .treeItem > .treeBranch{border-color:rgba(98,242,189,.3)}
+body[data-theme="dark"] .pathCard{
+  background:radial-gradient(ellipse at 100% 0%,rgba(98,242,189,.045),transparent 44%),#111c26;
+}
+body[data-theme="dark"] .pathCard:hover{
+  border-color:rgba(98,242,189,.32);
+  box-shadow:0 12px 28px rgba(0,0,0,.22),0 0 18px rgba(98,242,189,.045);
+}
+body[data-theme="dark"] .pathCard h3{color:#f0faf6}
+body[data-theme="dark"] .studentName{color:#9eb2bc}
+body[data-theme="dark"] .pathDetails{border-color:#2b3e4a}
+body[data-theme="dark"] .progressTrack{background:#263944}
+body[data-theme="dark"] .progressTrack i{background:linear-gradient(90deg,#62f2bd,#a78bfa)}
+body[data-theme="dark"] .published{background:rgba(98,242,189,.1);color:#83f0c7}
+body[data-theme="dark"] .draft{background:rgba(245,178,111,.12);color:#f0bd83}
+body[data-theme="dark"] .archived,
+body[data-theme="dark"] .category{background:#1b2a34;color:#a9bac2}
+body[data-theme="dark"] .formGrid input,
+body[data-theme="dark"] .formGrid select,
+body[data-theme="dark"] .formGrid textarea,
+body[data-theme="dark"] .nodeControls select,
+body[data-theme="dark"] .nodeFields input,
+body[data-theme="dark"] .patternControls input,
+body[data-theme="dark"] .patternControls select,
+body[data-theme="dark"] .nodeParent select{
+  border-color:#304653;background:#101c26;color:#edf5f4;
+}
+body[data-theme="dark"] .pathActions{border-color:#2b3d48}
+@media(prefers-reduced-motion:reduce){
+  body[data-theme="dark"] .pathCard,
+  body[data-theme="dark"] .createPathButton,
+  body[data-theme="dark"] .templateButton,
+  body[data-theme="dark"] .patternButton{transition:none}
+}

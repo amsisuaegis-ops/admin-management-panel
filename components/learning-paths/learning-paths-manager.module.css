@@ -1840,7 +1840,7 @@
 
 
 /* Minimal learning workspace: reduce visual noise and keep secondary controls collapsed. */
-.module-heading{margin-bottom:16px}
+.moduleHeading{margin-bottom:16px}
 .headingActions{gap:8px}
 .createPathButton{min-height:36px;padding-inline:12px}
 .builder{margin-bottom:16px;padding:18px}
@@ -1998,8 +1998,8 @@
 
 
 /* Compact learning command center: denser sections and scannable student plans. */
-.module-heading{margin:0 0 8px;min-height:34px}
-.module-heading h1{font-size:17px}
+.moduleHeading{margin:0 0 8px;min-height:34px}
+.moduleHeading h1{font-size:17px}
 .headingActions{gap:6px}
 .createPathButton{min-height:32px;padding-inline:10px;font-size:10px}
 .builder{margin-bottom:10px;padding:12px;border-radius:11px;box-shadow:none}

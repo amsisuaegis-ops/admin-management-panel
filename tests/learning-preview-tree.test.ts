@@ -53,6 +53,7 @@ describe("learning preview tree", () => {
     ]);
     assert.equal(result.children.length, 1);
     assert.equal(result.children[0].eyebrow, "ساختار نیازمند بررسی");
-    assert.equal(result.children[0].children.length, 3);
+    assert.equal(result.children[0].children.length, 2);
+    assert.equal(result.children[0].children[1].children.length, 1);
   });
 });

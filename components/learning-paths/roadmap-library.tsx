@@ -36,6 +36,7 @@ const makeNode = (node_type: DraftNode["node_type"], parent_id: string | null, t
 export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Roadmap[]; loadError?: string | null }) {
   const router = useRouter();
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [editorOpen, setEditorOpen] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [nodes, setNodes] = useState<DraftNode[]>([]);
@@ -50,6 +51,7 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
   );
 
   function resetEditor() {
+    setEditorOpen(false);
     setEditingId(null);
     setName("");
     setDescription("");
@@ -59,26 +61,23 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
 
   function startNew() {
     resetEditor();
-    const course = makeNode("course", null, "دوره جدید");
-    const chapter = makeNode("chapter", course.id, "فصل ۱");
-    setNodes([course, chapter]);
+    setEditorOpen(true);
     setMessage("");
   }
 
   function toggleEditor() {
-    if (editingId || nodes.length) resetEditor();
+    if (editorOpen) resetEditor();
     else startNew();
   }
 
   function createFirstCourse() {
     if (nodes.some(node => node.node_type === "course")) return;
-    const course = makeNode("course", null, "دوره جدید");
-    const chapter = makeNode("chapter", course.id, "فصل ۱");
-    setNodes(current => [...current, course, chapter]);
+    setNodes(current => [...current, makeNode("course", null, "")]);
   }
 
   function editRoadmap(roadmap: Roadmap) {
     const ordered = [...(roadmap.learning_roadmap_nodes ?? [])].sort((a, b) => a.position - b.position);
+    setEditorOpen(true);
     setEditingId(roadmap.id);
     setName(roadmap.name);
     setDescription(roadmap.description ?? "");
@@ -96,30 +95,20 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
   }
 
   function addCourse() {
-    if (nodes.length > 198) { setError("برای افزودن دوره و فصل پیش‌فرض، دست‌کم دو جای خالی در ساختار لازم است."); return; }
-    if (nodes.filter(node => node.node_type === "course").length >= 99) {
-      setError("حداکثر ۹۹ دوره در هر مسیر مجاز است.");
-      return;
-    }
-    const course = makeNode("course", null, `دوره ${fa(nodes.filter(node => node.node_type === "course").length + 1)}`);
-    const chapter = makeNode("chapter", course.id, "فصل ۱");
-    setNodes(current => [...current, course, chapter]);
+    if (nodes.length >= 2000) { setError("حداکثر ۲۰۰۰ گره در هر مجموعه آموزشی مجاز است."); return; }
+    setNodes(current => [...current, makeNode("course", null, "")]);
     setError("");
   }
 
   function addChapter(courseId: string) {
-    if (nodes.length >= 200) { setError("حداکثر ۲۰۰ گره در هر مسیر اصلی مجاز است."); return; }
-    const count = nodes.filter(node => node.node_type === "chapter" && node.parent_id === courseId).length;
-    if (count >= 99) { setError("حداکثر ۹۹ فصل برای هر دوره مجاز است."); return; }
-    setNodes(current => [...current, makeNode("chapter", courseId, `فصل ${fa(count + 1)}`)]);
+    if (nodes.length >= 2000) { setError("حداکثر ۲۰۰۰ گره در هر مجموعه آموزشی مجاز است."); return; }
+    setNodes(current => [...current, makeNode("chapter", courseId, "")]);
     setError("");
   }
 
-  function addLesson(chapterId: string) {
-    if (nodes.length >= 200) { setError("حداکثر ۲۰۰ گره در هر مسیر اصلی مجاز است."); return; }
-    const count = nodes.filter(node => node.node_type === "lesson" && node.parent_id === chapterId).length;
-    if (count >= 200) { setError("حداکثر ۲۰۰ درس برای هر فصل مجاز است."); return; }
-    setNodes(current => [...current, makeNode("lesson", chapterId, `درس ${fa(count + 1)}`)]);
+  function addEpisode(chapterId: string) {
+    if (nodes.length >= 2000) { setError("حداکثر ۲۰۰۰ گره در هر مجموعه آموزشی مجاز است."); return; }
+    setNodes(current => [...current, makeNode("lesson", chapterId, "")]);
     setError("");
   }
 
@@ -153,10 +142,7 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
     formData.set("name", name);
     formData.set("description", description);
     formData.set("nodes_json", JSON.stringify(normalized));
-    if (courses.length === 0 || courses.some(course => !normalized.some(node => node.parent_id === course.id && node.node_type === "chapter"))) {
-      setError("برای ذخیره مسیر، حداقل یک دوره و برای هر دوره دست‌کم یک فصل لازم است.");
-      return;
-    }
+
     startTransition(async () => {
       try {
         const result = await saveLearningRoadmap(formData);
@@ -192,11 +178,11 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
       <div className={styles.heading}>
         <div className={styles.headingTitle}>
           <span className={styles.icon}><Layers3 size={18}/></span>
-          <div><h2>کتابخانه مسیرهای اصلی</h2><p>قالب‌های مستقل و قابل استفاده مجدد؛ جدا از برنامه‌های اختصاصی هنرجویان</p></div>
+          <div><h2>مدیریت مجموعه‌های آموزشی</h2><p>ساخت و سازمان‌دهی مستقل مجموعه‌ها، درس‌ها، فصل‌ها و قسمت‌ها</p></div>
         </div>
         <button type="button" className={styles.primaryButton} onClick={toggleEditor}>
-          {editingId || nodes.length ? <X size={15}/> : <Plus size={15}/>}
-          {editingId || nodes.length ? "بستن ویرایشگر" : "مسیر اصلی جدید"}
+          {editorOpen ? <X size={15}/> : <Plus size={15}/>}
+          {editorOpen ? "بستن ویرایشگر" : "مجموعه آموزشی جدید"}
         </button>
       </div>
 
@@ -204,19 +190,19 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
       {message && <div className={styles.success} role="status">{message}</div>}
       {error && <div className={styles.error} role="alert">{error}</div>}
 
-      {(nodes.length > 0 || editingId) && (
+      {editorOpen && (
         <form className={styles.editor} onSubmit={submit}>
           <div className={styles.editorHeader}>
-            <div><strong>{editingId ? "ویرایش مسیر اصلی" : "تعریف مسیر اصلی"}</strong><span>ساختار ثابت: دوره ← فصل ← درس</span></div>
-            <div className={styles.counts}><span>{fa(countByType.courses)} دوره</span><span>{fa(countByType.chapters)} فصل</span><span>{fa(countByType.lessons)} درس</span></div>
+            <div><strong>{editingId ? "ویرایش مجموعه آموزشی" : "تعریف مجموعه آموزشی"}</strong><span>ساختار: مجموعه ← درس ← فصل ← قسمت</span></div>
+            <div className={styles.counts}><span>{fa(countByType.courses)} درس</span><span>{fa(countByType.chapters)} فصل</span><span>{fa(countByType.lessons)} قسمت</span></div>
           </div>
           <div className={styles.fields}>
-            <label>نام مسیر اصلی<input value={name} onChange={event => setName(event.target.value)} minLength={2} maxLength={120} required placeholder="مثلاً Help Study یا Chill Study"/></label>
-            <label>توضیحات مسیر<textarea value={description} onChange={event => setDescription(event.target.value)} maxLength={1500} rows={2} placeholder="هدف و کاربرد این مسیر اصلی..."/></label>
+            <label>عنوان مجموعه آموزشی<input value={name} onChange={event => setName(event.target.value)} minLength={2} maxLength={120} required placeholder="مثلاً LEARNING HUB"/></label>
+            <label>توضیحات مجموعه<textarea value={description} onChange={event => setDescription(event.target.value)} maxLength={1500} rows={2} placeholder="هدف و توضیحات مجموعه آموزشی (اختیاری)"/></label>
           </div>
           <div className={styles.treeHeader}>
-            <strong><FolderTree size={16}/> ساختار مسیر</strong>
-            <button type="button" className={styles.addButton} onClick={addCourse}><Plus size={14}/> افزودن دوره</button>
+            <strong><FolderTree size={16}/> ساختار مجموعه</strong>
+            <button type="button" className={styles.addButton} onClick={addCourse}><Plus size={14}/> افزودن درس</button>
           </div>
           <div className={styles.tree}>
             {courses.map((course, courseIndex) => {
@@ -224,53 +210,54 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
               return (
                 <article className={styles.course} key={course.id}>
                   <div className={styles.nodeLine}>
-                    <span className={styles.nodeType}>دوره {fa(courseIndex + 1)}</span>
-                    <input aria-label="نام دوره" value={course.title} onChange={event => updateNode(course.id, { title: event.target.value })} maxLength={180}/>
-                    <button type="button" className={styles.iconButton} onClick={() => removeNode(course.id)} aria-label="حذف دوره و زیرمجموعه‌ها"><Trash2 size={15}/></button>
+                    <span className={styles.nodeType}>درس {fa(courseIndex + 1)}</span>
+                    <input aria-label="عنوان درس" value={course.title} onChange={event => updateNode(course.id, { title: event.target.value })} maxLength={180} placeholder="عنوان درس را وارد کنید" required/>
+                    <button type="button" className={styles.iconButton} onClick={() => removeNode(course.id)} aria-label="حذف درس و زیرمجموعه‌ها"><Trash2 size={15}/></button>
                   </div>
-                  <textarea className={styles.description} value={course.description} onChange={event => updateNode(course.id, { description: event.target.value })} maxLength={1500} rows={1} placeholder="توضیحات دوره (اختیاری)"/>
+                  <textarea className={styles.description} value={course.description} onChange={event => updateNode(course.id, { description: event.target.value })} maxLength={1500} rows={1} placeholder="توضیحات درس (اختیاری)"/>
                   <div className={styles.children}>
                     {chapters.map((chapter, chapterIndex) => {
-                      const lessons = nodes.filter(node => node.node_type === "lesson" && node.parent_id === chapter.id);
+                      const episodes = nodes.filter(node => node.node_type === "lesson" && node.parent_id === chapter.id);
                       return (
                         <div className={styles.chapter} key={chapter.id}>
                           <div className={styles.nodeLine}>
                             <span className={styles.nodeType}>فصل {fa(chapterIndex + 1)}</span>
-                            <input aria-label="نام فصل" value={chapter.title} onChange={event => updateNode(chapter.id, { title: event.target.value })} maxLength={180}/>
-                            <button type="button" className={styles.addButtonSmall} onClick={() => addLesson(chapter.id)}><Plus size={13}/> درس</button>
-                            <button type="button" className={styles.iconButton} onClick={() => removeNode(chapter.id)} aria-label="حذف فصل و درس‌ها"><Trash2 size={14}/></button>
+                            <input aria-label="عنوان فصل" value={chapter.title} onChange={event => updateNode(chapter.id, { title: event.target.value })} maxLength={180} placeholder="عنوان فصل را وارد کنید" required/>
+                            <button type="button" className={styles.addButtonSmall} onClick={() => addEpisode(chapter.id)}><Plus size={13}/> قسمت</button>
+                            <button type="button" className={styles.iconButton} onClick={() => removeNode(chapter.id)} aria-label="حذف فصل و قسمت‌ها"><Trash2 size={14}/></button>
                           </div>
                           <textarea className={styles.description} value={chapter.description} onChange={event => updateNode(chapter.id, { description: event.target.value })} maxLength={1500} rows={1} placeholder="توضیحات فصل (اختیاری)"/>
                           <div className={styles.lessons}>
-                            {lessons.map((lesson, lessonIndex) => (
+                            {episodes.map((lesson, lessonIndex) => (
                               <div className={styles.lesson} key={lesson.id}>
-                                <span>درس {fa(lessonIndex + 1)}</span>
-                                <input aria-label="نام درس" value={lesson.title} onChange={event => updateNode(lesson.id, { title: event.target.value })} maxLength={180}/>
-                                <input className={styles.minutes} aria-label="زمان تخمینی درس به دقیقه" type="number" min="1" max="100000" value={lesson.estimated_minutes} onChange={event => updateNode(lesson.id, { estimated_minutes: event.target.value })} placeholder="دقیقه"/>
-                                <button type="button" className={styles.iconButton} onClick={() => removeNode(lesson.id)} aria-label="حذف درس"><Trash2 size={14}/></button>
+                                <span>قسمت {fa(lessonIndex + 1)}</span>
+                                <input aria-label="عنوان قسمت" value={lesson.title} onChange={event => updateNode(lesson.id, { title: event.target.value })} maxLength={180} placeholder="عنوان قسمت را وارد کنید" required/>
+                                <input className={styles.minutes} aria-label="زمان تخمینی قسمت به دقیقه" type="number" min="1" max="100000" value={lesson.estimated_minutes} onChange={event => updateNode(lesson.id, { estimated_minutes: event.target.value })} placeholder="دقیقه"/>
+                                <button type="button" className={styles.iconButton} onClick={() => removeNode(lesson.id)} aria-label="حذف قسمت"><Trash2 size={14}/></button>
                               </div>
                             ))}
-                            {!lessons.length && <span className={styles.emptyHint}>هنوز درسی به این فصل اضافه نشده است.</span>}
+                            {!episodes.length && <span className={styles.emptyHint}>هنوز قسمتی به این فصل اضافه نشده است.</span>}
                           </div>
                         </div>
                       );
                     })}
-                    <button type="button" className={styles.addChapter} onClick={() => addChapter(course.id)}><Plus size={14}/> افزودن فصل به این دوره</button>
+                    {!chapters.length && <span className={styles.emptyHint}>هنوز فصلی به این درس اضافه نشده است.</span>}
+                    <button type="button" className={styles.addChapter} onClick={() => addChapter(course.id)}><Plus size={14}/> افزودن فصل به این درس</button>
                   </div>
                 </article>
               );
             })}
-            {!courses.length && <div className={styles.emptyTree}><BookOpen size={22}/><strong>هنوز دوره‌ای وجود ندارد</strong><span>برای شروع، یک دوره اضافه کن.</span><button type="button" className={styles.addButton} onClick={createFirstCourse}><Plus size={14}/> ایجاد اولین دوره</button></div>}
+            {!courses.length && <div className={styles.emptyTree}><BookOpen size={22}/><strong>هنوز درسی به این مجموعه اضافه نشده است</strong><span>می‌توانی ابتدا مجموعه را ذخیره کنی و بعداً درس‌ها را اضافه کنی.</span><button type="button" className={styles.addButton} onClick={createFirstCourse}><Plus size={14}/> افزودن اولین درس</button></div>}
           </div>
           <div className={styles.footer}>
-            <span>با بایگانی مسیر، اطلاعات و ساختار آن حذف نمی‌شود.</span>
-            <button type="submit" className={styles.primaryButton} disabled={pending || name.trim().length < 2 || !courses.length}><Save size={15}/>{pending ? "در حال ذخیره..." : "ذخیره مسیر اصلی"}</button>
+            <span>ذخیره مجموعه بدون درس، فصل یا قسمت هم امکان‌پذیر است؛ ساختار را می‌توانی بعداً کامل کنی.</span>
+            <button type="submit" className={styles.primaryButton} disabled={pending || name.trim().length < 2}><Save size={15}/>{pending ? "در حال ذخیره..." : "ذخیره مجموعه آموزشی"}</button>
           </div>
         </form>
       )}
 
       <div className={styles.listHeader}>
-        <div><strong>مسیرهای تعریف‌شده</strong><span>{fa(roadmaps.length)} مسیر</span></div>
+        <div><strong>مجموعه‌های تعریف‌شده</strong><span>{fa(roadmaps.length)} مجموعه</span></div>
         <label><input type="checkbox" checked={showArchived} onChange={event => setShowArchived(event.target.checked)}/> نمایش بایگانی‌شده‌ها</label>
       </div>
       <div className={styles.cards}>
@@ -278,14 +265,14 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
           const items = roadmap.learning_roadmap_nodes ?? [];
           const coursesCount = items.filter(node => node.node_type === "course").length;
           const chaptersCount = items.filter(node => node.node_type === "chapter").length;
-          const lessonsCount = items.filter(node => node.node_type === "lesson").length;
+          const episodesCount = items.filter(node => node.node_type === "lesson").length;
           return (
             <article
               className={styles.card}
               key={roadmap.id}
               role="group"
               tabIndex={roadmap.status === "active" ? 0 : -1}
-              aria-label={`مسیر اصلی ${roadmap.name}؛ برای ویرایش روی کارت کلیک کن`}
+              aria-label={`مجموعه آموزشی ${roadmap.name}؛ برای ویرایش روی کارت کلیک کن`}
               onClick={event => {
                 const target = event.target as HTMLElement;
                 if (target.closest("button, a, input, select, textarea, summary, details")) return;
@@ -300,7 +287,7 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
               <div className={styles.cardTop}><span className={roadmap.status === "active" ? styles.active : styles.archived}>{roadmap.status === "active" ? "فعال" : "بایگانی‌شده"}</span><span>{new Date(roadmap.created_at).toLocaleDateString("fa-IR")}</span></div>
               <h3>{roadmap.name}</h3>
               {roadmap.description && <p>{roadmap.description}</p>}
-              <div className={styles.cardStats}><span>{fa(coursesCount)} دوره</span><span>{fa(chaptersCount)} فصل</span><span>{fa(lessonsCount)} درس</span></div>
+              <div className={styles.cardStats}><span>{fa(coursesCount)} درس</span><span>{fa(chaptersCount)} فصل</span><span>{fa(episodesCount)} قسمت</span></div>
               <details className={styles.preview}><summary>نمایش ساختار <ChevronDown size={14}/></summary>
                 <div>{items.filter(node => node.node_type === "course").sort((a,b)=>a.position-b.position).map(course => (
                   <div className={styles.previewCourse} key={course.id}><strong>{course.title}</strong>
@@ -319,7 +306,7 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
             </article>
           );
         })}
-        {!activeRoadmaps.length && <div className={styles.emptyList}>هنوز مسیر اصلی ثبت نشده است.</div>}
+        {!activeRoadmaps.length && <div className={styles.emptyList}>هنوز مجموعه آموزشی ثبت نشده است.</div>}
       </div>
     </section>
   );

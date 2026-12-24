@@ -139,8 +139,8 @@ export default function LoginPage() {
           <label htmlFor="password">گذرواژه</label>
           <input id="password" type="password" dir="ltr" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} placeholder="گذرواژه حساب"/>
           {errorMessage && <p className="auth-error" role="alert">{errorMessage}</p>}
-          <button type="submit" className="button button-primary auth-submit" disabled={isSubmitting}>
-            {isSubmitting ? "در حال بررسی..." : "ورود امن"}
+          <button type="submit" className="button button-primary auth-submit" disabled={isSubmitting || configurationError}>
+            {isSubmitting ? "در حال بررسی..." : configurationError ? "ورود موقتاً غیرفعال است" : "ورود امن"}
           </button>
         </form>
         <div className="auth-footnote">

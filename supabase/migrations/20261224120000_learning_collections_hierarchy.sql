@@ -232,3 +232,24 @@ begin
   );
 end;
 $$;
+
+
+-- Student-assigned learning paths need a dedicated completable episode type.
+-- The master collection's legacy "lesson" nodes are mapped to this leaf type on assignment.
+alter table public.learning_path_nodes
+  drop constraint if exists learning_path_nodes_node_type_check;
+alter table public.learning_path_nodes
+  add constraint learning_path_nodes_node_type_check
+  check (node_type in ('chapter', 'section', 'video', 'lesson', 'episode', 'task', 'practice', 'reading', 'project', 'milestone'));
+
+alter table public.learning_path_nodes
+  drop constraint if exists learning_path_nodes_completion_shape;
+alter table public.learning_path_nodes
+  add constraint learning_path_nodes_completion_shape check (
+    (node_type in ('chapter', 'section', 'lesson') and completion_mode is null and target_count is null)
+    or (node_type not in ('chapter', 'section', 'lesson') and completion_mode = 'checkbox' and target_count is null)
+    or (node_type not in ('chapter', 'section', 'lesson') and completion_mode = 'count' and target_count is not null)
+  );
+
+comment on column public.learning_path_nodes.node_type is
+  'Node type; episode is a completable leaf, while lesson remains a structural group.';

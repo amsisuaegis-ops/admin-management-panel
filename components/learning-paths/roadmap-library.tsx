@@ -6,6 +6,7 @@ import { Archive, BookOpen, ChevronDown, ChevronUp, FolderTree, Layers3, Plus, R
 import { archiveLearningRoadmap, restoreLearningRoadmap, saveLearningRoadmap } from "@/app/learning-paths/roadmap-actions";
 import styles from "./roadmap-library.module.css";
 import { getLearningRoadmapRestoreStatus } from "@/lib/learning-path-status";
+import { getReusableRoadmapStructureError } from "@/lib/learning-roadmap-validation";
 
 type RoadmapNode = {
   id: string;
@@ -184,6 +185,8 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
       estimated_minutes: node.estimated_minutes.trim() ? Number(node.estimated_minutes) : null,
       position
     }));
+    const structureError = getReusableRoadmapStructureError(normalized);
+    if (structureError) { setError(structureError); return; }
     const formData = new FormData();
     formData.set("roadmap_id", editingId ?? "");
     formData.set("name", name);
@@ -332,7 +335,7 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
             {!courses.length && <div className={styles.emptyTree}><BookOpen size={22}/><strong>هنوز درسی به این مجموعه اضافه نشده است</strong><span>می‌توانی ابتدا مجموعه را ذخیره کنی و بعداً درس‌ها را اضافه کنی.</span><button type="button" className={styles.addButton} onClick={createFirstCourse}><Plus size={14}/> افزودن اولین درس</button></div>}
           </div>
           <div className={styles.footer}>
-            <span>ذخیره مجموعه بدون درس، فصل یا قسمت هم امکان‌پذیر است؛ ساختار را می‌توانی بعداً کامل کنی.</span>
+            <span>برای ذخیره، هر درس باید دست‌کم یک فصل داشته باشد؛ افزودن قسمت اختیاری است و می‌توانی محتوای فصل‌ها را بعداً تکمیل کنی.</span>
             <button type="submit" className={styles.primaryButton} disabled={pending || name.trim().length < 2}><Save size={15}/>{pending ? "در حال ذخیره..." : "ذخیره مجموعه آموزشی"}</button>
           </div>
         </form>

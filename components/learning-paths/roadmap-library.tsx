@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Archive, BookOpen, ChevronDown, FolderTree, Layers3, Plus, Save, Trash2, X } from "lucide-react";
+import { Archive, BookOpen, ChevronDown, ChevronUp, FolderTree, Layers3, Plus, Save, Trash2, X } from "lucide-react";
 import { archiveLearningRoadmap, saveLearningRoadmap } from "@/app/learning-paths/roadmap-actions";
 import styles from "./roadmap-library.module.css";
 
@@ -92,6 +92,38 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
 
   function updateNode(id: string, patch: Partial<DraftNode>) {
     setNodes(current => current.map(node => node.id === id ? { ...node, ...patch } : node));
+  }
+
+  function moveNode(id: string, direction: -1 | 1) {
+    setNodes(current => {
+      const target = current.find(node => node.id === id);
+      if (!target) return current;
+
+      const childrenByParent = new Map<string | null, DraftNode[]>();
+      for (const node of current) {
+        const siblings = childrenByParent.get(node.parent_id) ?? [];
+        siblings.push(node);
+        childrenByParent.set(node.parent_id, siblings);
+      }
+
+      const siblings = childrenByParent.get(target.parent_id) ?? [];
+      const index = siblings.findIndex(node => node.id === id);
+      const nextIndex = index + direction;
+      if (index < 0 || nextIndex < 0 || nextIndex >= siblings.length) return current;
+
+      [siblings[index], siblings[nextIndex]] = [siblings[nextIndex], siblings[index]];
+
+      const ordered: DraftNode[] = [];
+      const visit = (parentId: string | null) => {
+        for (const child of childrenByParent.get(parentId) ?? []) {
+          ordered.push(child);
+          visit(child.id);
+        }
+      };
+      visit(null);
+      return ordered.length === current.length ? ordered : current;
+    });
+    setError("");
   }
 
   function addCourse() {
@@ -212,6 +244,8 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
                   <div className={styles.nodeLine}>
                     <span className={styles.nodeType}>درس {fa(courseIndex + 1)}</span>
                     <input aria-label="عنوان درس" value={course.title} onChange={event => updateNode(course.id, { title: event.target.value })} maxLength={180} placeholder="عنوان درس را وارد کنید" required/>
+                    <button type="button" className={styles.iconButton} onClick={() => moveNode(course.id, -1)} disabled={courseIndex === 0} aria-label="انتقال درس به بالا"><ChevronUp size={14}/></button>
+                    <button type="button" className={styles.iconButton} onClick={() => moveNode(course.id, 1)} disabled={courseIndex === courses.length - 1} aria-label="انتقال درس به پایین"><ChevronDown size={14}/></button>
                     <button type="button" className={styles.iconButton} onClick={() => removeNode(course.id)} aria-label="حذف درس و زیرمجموعه‌ها"><Trash2 size={15}/></button>
                   </div>
                   <textarea className={styles.description} value={course.description} onChange={event => updateNode(course.id, { description: event.target.value })} maxLength={1500} rows={1} placeholder="توضیحات درس (اختیاری)"/>
@@ -223,6 +257,8 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
                           <div className={styles.nodeLine}>
                             <span className={styles.nodeType}>فصل {fa(chapterIndex + 1)}</span>
                             <input aria-label="عنوان فصل" value={chapter.title} onChange={event => updateNode(chapter.id, { title: event.target.value })} maxLength={180} placeholder="عنوان فصل را وارد کنید" required/>
+                            <button type="button" className={styles.iconButton} onClick={() => moveNode(chapter.id, -1)} disabled={chapterIndex === 0} aria-label="انتقال فصل به بالا"><ChevronUp size={13}/></button>
+                            <button type="button" className={styles.iconButton} onClick={() => moveNode(chapter.id, 1)} disabled={chapterIndex === chapters.length - 1} aria-label="انتقال فصل به پایین"><ChevronDown size={13}/></button>
                             <button type="button" className={styles.addButtonSmall} onClick={() => addEpisode(chapter.id)}><Plus size={13}/> قسمت</button>
                             <button type="button" className={styles.iconButton} onClick={() => removeNode(chapter.id)} aria-label="حذف فصل و قسمت‌ها"><Trash2 size={14}/></button>
                           </div>
@@ -233,6 +269,8 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
                                 <span>قسمت {fa(lessonIndex + 1)}</span>
                                 <input aria-label="عنوان قسمت" value={lesson.title} onChange={event => updateNode(lesson.id, { title: event.target.value })} maxLength={180} placeholder="عنوان قسمت را وارد کنید" required/>
                                 <input className={styles.minutes} aria-label="زمان تخمینی قسمت به دقیقه" type="number" min="1" max="100000" value={lesson.estimated_minutes} onChange={event => updateNode(lesson.id, { estimated_minutes: event.target.value })} placeholder="دقیقه"/>
+                                <button type="button" className={styles.iconButton} onClick={() => moveNode(lesson.id, -1)} disabled={lessonIndex === 0} aria-label="انتقال قسمت به بالا"><ChevronUp size={13}/></button>
+                                <button type="button" className={styles.iconButton} onClick={() => moveNode(lesson.id, 1)} disabled={lessonIndex === episodes.length - 1} aria-label="انتقال قسمت به پایین"><ChevronDown size={13}/></button>
                                 <button type="button" className={styles.iconButton} onClick={() => removeNode(lesson.id)} aria-label="حذف قسمت"><Trash2 size={14}/></button>
                               </div>
                             ))}

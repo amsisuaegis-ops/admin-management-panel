@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getLearningPathHierarchyError } from "@/lib/learning-path-hierarchy";
-import { getLearningPathRestoreStatus } from "@/lib/learning-path-status";
 
 type Result = { success?: string; error?: string };
 
@@ -119,7 +118,6 @@ export async function updateLearningPathStatus(pathId: string, status: "publishe
 
 export async function restoreLearningPath(pathId: string): Promise<Result> {
   if (!uuid.test(pathId)) return { error: "شناسه مسیر معتبر نیست." };
-  if (getLearningPathRestoreStatus("archived") !== "draft") return { error: "فقط برنامه بایگانی‌شده قابل بازگردانی است." };
   const supabase = await createClient();
   const db = supabase as unknown as SupabaseClient;
   const { data, error } = await db.rpc("restore_learning_path", { p_path_id: pathId });

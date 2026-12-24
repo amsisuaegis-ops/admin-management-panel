@@ -318,7 +318,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
             <div className={styles.nodeFields}>
               <div className={styles.nodeTitleLine}>
                 <span className={styles.nodeType}>{isTrack ? "دوره" : isChapter ? "فصل" : isLesson ? "درس" : (nodeTypes.find(type => type.value === node.node_type)?.label ?? "فعالیت")}</span>
-                <input aria-label="عنوان مورد" value={node.title} onChange={e => updateNode(node.id, { title: e.target.value })} placeholder={isTrack ? "نام دوره" : isChapter ? "نام فصل" : isLesson ? "نام درس" : "عنوان فعالیت"} />
+                <input aria-label="عنوان مورد" aria-invalid={!node.title.trim()} value={node.title} onChange={e => updateNode(node.id, { title: e.target.value })} placeholder={isTrack ? "نام دوره" : isChapter ? "نام فصل" : isLesson ? "نام درس" : "عنوان فعالیت"} />
                 {isTrack && <button type="button" className={styles.nodeAddButton} onClick={() => addChapter(node.id)}><Plus size={13}/> فصل</button>}
                 {isChapter && <button type="button" className={styles.nodeAddButton} onClick={() => addLesson(node.id)}><Plus size={13}/> درس</button>}
                 {isLesson && <button type="button" className={styles.nodeAddButton} onClick={() => addActivity(node.id)}><Plus size={13}/> فعالیت</button>}
@@ -401,6 +401,16 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     estimated_minutes: node.estimated_minutes ? Number(node.estimated_minutes) : null, position
   })), [nodes]);
 
+  const draftStats = useMemo(() => ({
+    total: nodes.length,
+    courses: nodes.filter(node => node.node_type === "section" && node.parent_id === null).length,
+    chapters: nodes.filter(node => node.node_type === "chapter").length,
+    lessons: nodes.filter(node => node.node_type === "lesson").length,
+    activities: nodes.filter(node => !groupTypes.includes(node.node_type)).length,
+    minutes: nodes.reduce((sum, node) => sum + (Number.isFinite(Number(node.estimated_minutes)) ? Number(node.estimated_minutes) : 0), 0),
+    unnamed: nodes.filter(node => !node.title.trim()).length
+  }), [nodes]);
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const addAnother = (event.nativeEvent as SubmitEvent).submitter?.getAttribute("data-save-mode") === "add-next";
@@ -408,6 +418,26 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     const trackRoots = nodes.filter(node => node.node_type === "section" && node.parent_id === null);
     if (trackRoots.length < 1 || trackRoots.some(track => !nodes.some(node => node.parent_id === track.id && node.node_type === "chapter"))) {
       setError("ساختار باید حداقل یک دوره و برای هر دوره دست‌کم یک فصل داشته باشد.");
+      return;
+    }
+    const unnamedNode = nodes.find(node => !node.title.trim());
+    if (unnamedNode) {
+      setError("همه عنوان‌های درخت آموزشی را تکمیل کن؛ هیچ دوره، فصل، درس یا فعالیتی نباید بدون عنوان ذخیره شود.");
+      setExpandedDraftNodes(new Set(nodes.map(node => node.id)));
+      return;
+    }
+    const invalidCountNode = nodes.find(node => node.completion_mode === "count" && (!Number.isInteger(Number(node.target_count)) || Number(node.target_count) < 1 || Number(node.target_count) > 10000 || !node.unit_label.trim()));
+    if (invalidCountNode) {
+      setError("برای فعالیت‌های شمارشی، تعداد هدف بین ۱ تا ۱۰٬۰۰۰ و واحد شمارش را مشخص کن.");
+      return;
+    }
+    const invalidDurationNode = nodes.find(node => node.estimated_minutes.trim() && (!Number.isInteger(Number(node.estimated_minutes)) || Number(node.estimated_minutes) < 1 || Number(node.estimated_minutes) > 100000));
+    if (invalidDurationNode) {
+      setError("زمان تخمینی هر فعالیت باید عدد صحیحی بین ۱ تا ۱۰۰٬۰۰۰ دقیقه باشد.");
+      return;
+    }
+    if (startsOn && endsOn && endsOn < startsOn) {
+      setError("تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد.");
       return;
     }
     if (!selectedStudentId) {
@@ -569,7 +599,22 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       {loadError && <div className="student-alert student-alert-error" role="alert">{loadError}</div>}
 
       {showBuilder && <section className={`panel ${styles.builder}`}>
-        <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><Target size={17}/></span><div><h2>{editingPathId ? "ویرایش برنامه" : "برنامه جدید"}</h2></div></div></div>
+        <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><Target size={17}/></span><div><h2>{editingPathId ? "ویرایش برنامه" : "برنامه جدید"}</h2><p>{editingPathId ? "مشخصات و ساختار برنامه اختصاصی را بازبینی کن." : "هنرجو، عنوان و ساختار را مشخص کن؛ پیش از ذخیره، همه بخش‌ها قابل بازبینی هستند."}</p></div></div></div>
+        <div className={styles.builderOverview} aria-live="polite">
+          <div className={styles.builderOverviewTop}>
+            <strong>نمای زنده ساختار</strong>
+            <span className={draftStats.unnamed ? styles.builderNeedsAttention : styles.builderReady}>{draftStats.unnamed ? `${fa(draftStats.unnamed)} عنوان ناقص` : "ساختار آماده ویرایش"}</span>
+          </div>
+          <div className={styles.builderMetrics}>
+            <div><strong>{fa(draftStats.courses)}</strong><span>دوره</span></div>
+            <div><strong>{fa(draftStats.chapters)}</strong><span>فصل</span></div>
+            <div><strong>{fa(draftStats.lessons)}</strong><span>درس</span></div>
+            <div><strong>{fa(draftStats.activities)}</strong><span>فعالیت</span></div>
+            <div><strong>{fa(draftStats.total)}</strong><span>کل گره‌ها</span></div>
+            <div><strong>{fa(draftStats.minutes)}</strong><span>دقیقه تخمینی</span></div>
+          </div>
+          {!editingPathId && <p className={styles.builderHint}>ساختار پایه شامل Network+، Linux و Plan 1 است؛ می‌توانی دوره‌ها و فصل‌ها را تغییر بدهی یا از قالب اصلی استفاده کنی.</p>}
+        </div>
         <form onSubmit={submit} noValidate>
           <div className={`${styles.formGrid} ${styles.basicFields}`}>
             <label>هنرجو

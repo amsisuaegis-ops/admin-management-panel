@@ -63,7 +63,7 @@ function renderPreviewTree(
             )}
             {isGroup && hasChildren && expanded ? (
               <div id={`preview-branch-${node.id}`} className={styles.previewBranchContent}>
-                {renderPreviewTree(children, expandedNodes, onToggle, checkedNodes, onCheck, level + 1)}
+                {renderPreviewTree(children, expandedNodes, onToggle, level + 1)}
               </div>
             ) : null}
           </li>

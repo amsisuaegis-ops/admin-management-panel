@@ -13,7 +13,7 @@ export default async function LearningPathsPage() {
     return (
       <main className="route-state" role="alert">
         <h1>نشست ورود تأیید نشد</h1>
-        <p>برای نمایش اهداف و مسیر یادگیری، نشست مدیریتی معتبر لازم است. لطفاً دوباره وارد پنل شوید.</p>
+        <p>برای نمایش مدیریت یادگیری، نشست مدیریتی معتبر لازم است. لطفاً دوباره وارد پنل شوید.</p>
         <a className="button button-primary" href="/login?next=%2Flearning-paths">ورود دوباره به پنل</a>
       </main>
     );
@@ -27,8 +27,8 @@ export default async function LearningPathsPage() {
   ]);
 
   return (
-    <AdminShell activeSection="اهداف و مسیر یادگیری">
-      <details className="panel" style={{ marginBottom: 16, padding: "0 16px" }}>
+    <AdminShell activeSection="مدیریت یادگیری">
+      <details open className="panel" style={{ marginBottom: 16, padding: "0 16px" }}>
         <summary style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, minHeight: 54, cursor: "pointer", listStyle: "none", fontWeight: 650 }}>
           <span>مجموعه‌های آموزشی</span>
           <span style={{ color: "var(--muted-foreground)", fontSize: 12 }}>{(roadmapsResult.data ?? []).filter((item: { status?: string }) => item.status === "active").length.toLocaleString("fa-IR")} مجموعه فعال</span>

@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getLearningRoadmapRestoreStatus } from "@/lib/learning-path-status";
 import { createClient } from "@/lib/supabase/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -128,7 +127,6 @@ export async function restoreLearningRoadmap(roadmapId: string): Promise<Result>
   const db = supabase as unknown as SupabaseClient;
   const { data: user } = await supabase.auth.getUser();
   if (!user.user) return { error: "برای مدیریت مجموعه‌های آموزشی باید وارد پنل شوید." };
-  if (!getLearningRoadmapRestoreStatus("archived")) return { error: "فقط مجموعه بایگانی‌شده قابل بازگردانی است." };
 
   const { data, error } = await db.rpc("restore_learning_roadmap", { p_roadmap_id: roadmapId });
   if (error || data !== true) {

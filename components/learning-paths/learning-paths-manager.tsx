@@ -7,6 +7,7 @@ import { createLearningPath, updateLearningPathStatus } from "@/app/learning-pat
 import StudentLearning from "@/components/student-portal/student-learning";
 import NumericStepper from "@/components/shared/numeric-stepper";
 import styles from "./learning-paths-manager.module.css";
+import { resolveTemplatePathTitle } from "@/lib/learning-path-template";
 
 type Student = { id: string; first_name: string; last_name: string; student_code: string; auth_user_id: string | null };
 type NodeDraft = { id: string; parent_id: string | null; title: string; description: string; node_type: string; completion_mode: "checkbox" | "count" | null; target_count: string; unit_label: string; estimated_minutes: string };
@@ -54,6 +55,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [pathTitle, setPathTitle] = useState("");
+  const [pathTitleManuallyEdited, setPathTitleManuallyEdited] = useState(false);
   const [additionalPathTitles, setAdditionalPathTitles] = useState<string[]>([]);
   const [pathDescription, setPathDescription] = useState("");
   const [pathCategory, setPathCategory] = useState("academic");
@@ -223,6 +225,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     setEditingPathId(null);
     setPathDescription(""); setPathCategory("academic"); setStartsOn(""); setEndsOn("");
     setPathTitle("برنامه یادگیری جدید");
+    setPathTitleManuallyEdited(false);
     setAdditionalPathTitles([]);
     setSelectedStudentId("");
     setChapterCounts({});
@@ -258,7 +261,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     setNodes(mappedNodes);
     setChapterCounts(counts);
     setExpandedDraftNodes(new Set(mappedNodes.filter(node => node.node_type === "section").map(node => node.id)));
-    setPathTitle(template.name);
+    setPathTitle(currentTitle => resolveTemplatePathTitle(currentTitle, pathTitleManuallyEdited, template.name));
     if (template.description) setPathDescription(template.description);
     setCourseInput("");
     setError("");
@@ -519,6 +522,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       setExpandedDraftNodes(new Set());
       if (addAnother) {
         setPathTitle("برنامه یادگیری جدید");
+        setPathTitleManuallyEdited(false);
         setAdditionalPathTitles([]);
         setChapterCounts({});
         createStandardStructure(["Network+", "Linux", "Plan 1"]);
@@ -526,6 +530,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       } else {
         setShowBuilder(false);
         setPathTitle("");
+        setPathTitleManuallyEdited(false);
         setAdditionalPathTitles([]);
         setSelectedStudentId("");
       }
@@ -626,7 +631,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
             </label>
             <div className={styles.programTitlesField}>
               <label htmlFor="primary-program-title">عنوان برنامه اختصاصی هنرجو</label>
-              <input id="primary-program-title" name="title" required minLength={2} maxLength={160} value={pathTitle} onChange={e => setPathTitle(e.target.value)} placeholder="مثلاً Network+"/>
+              <input id="primary-program-title" name="title" required minLength={2} maxLength={160} value={pathTitle} onChange={e => { setPathTitle(e.target.value); setPathTitleManuallyEdited(true); }} placeholder="مثلاً Network+"/>
               {!editingPathId && additionalPathTitles.map((title, index) => (
                 <div className={styles.additionalProgramTitle} key={index}>
                   <span className={styles.additionalProgramIndex}>{fa(index + 2)}</span>

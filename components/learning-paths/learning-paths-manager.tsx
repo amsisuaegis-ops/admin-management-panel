@@ -183,27 +183,17 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     setPathDescription(path.description ?? ""); setPathCategory(path.category);
     setStartsOn(path.starts_on ?? ""); setEndsOn(path.ends_on ?? "");
     const orderedNodes = (path.learning_path_nodes ?? []).slice().sort((a, b) => a.position - b.position);
-    const trackTitles = new Map<string, string>(orderedNodes.filter(node => node.node_type === "section" && node.parent_id === null).map((node, index) => [
-      node.id, /^(?:learning\s*track|زیرشاخه)(?:\s*[۰-۹0-9]+)?$/i.test(node.title.trim())
-        ? index === 0 ? "Network+" : index === 1 ? "Linux" : `درس آموزشی ${fa(index + 1)}`
-        : node.title
-    ] as const));
-    const chapterIndexes = new Map<string, number>();
-    const savedNodes = orderedNodes.map(node => {
-      let title = node.title;
-      if (node.node_type === "section" && trackTitles.has(node.id)) title = trackTitles.get(node.id)!;
-      if (node.node_type === "chapter" && /^(?:chapter|subtopic|زیرشاخه|فصل جدید)(?:\s*[۰-۹0-9]+)?$/i.test(title.trim())) {
-        const index = (chapterIndexes.get(node.parent_id ?? "") ?? 0) + 1;
-        chapterIndexes.set(node.parent_id ?? "", index);
-        title = `فصل ${fa(index)}`;
-      }
-      return {
-        id: node.id, parent_id: node.parent_id, title, description: node.description ?? "",
-        node_type: node.node_type, completion_mode: node.completion_mode === "count" ? "count" as const : node.completion_mode === "checkbox" ? "checkbox" as const : null,
-        target_count: node.target_count == null ? "" : String(node.target_count), unit_label: node.unit_label ?? "",
-        estimated_minutes: node.estimated_minutes == null ? "" : String(node.estimated_minutes)
-      };
-    });
+    const savedNodes = orderedNodes.map(node => ({
+      id: node.id,
+      parent_id: node.parent_id,
+      title: node.title,
+      description: node.description ?? "",
+      node_type: node.node_type,
+      completion_mode: node.completion_mode === "count" ? "count" as const : node.completion_mode === "checkbox" ? "checkbox" as const : null,
+      target_count: node.target_count == null ? "" : String(node.target_count),
+      unit_label: node.unit_label ?? "",
+      estimated_minutes: node.estimated_minutes == null ? "" : String(node.estimated_minutes)
+    }));
     setNodes(savedNodes);
     setChapterCounts(Object.fromEntries(
       savedNodes

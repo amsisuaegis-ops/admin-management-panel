@@ -115,3 +115,17 @@ export async function updateLearningPathStatus(pathId: string, status: "publishe
   revalidatePath("/my-learning");
   return { success: status === "published" ? "مسیر منتشر شد." : "مسیر بایگانی شد." };
 }
+
+export async function restoreLearningPath(pathId: string): Promise<Result> {
+  if (!uuid.test(pathId)) return { error: "شناسه مسیر معتبر نیست." };
+  const supabase = await createClient();
+  const db = supabase as unknown as SupabaseClient;
+  const { data, error } = await db.rpc("restore_learning_path", { p_path_id: pathId });
+  if (error || data !== true) {
+    if (error?.message.includes("not_authorized")) return { error: "دسترسی بازگردانی برنامه را ندارید." };
+    return { error: "بازگردانی برنامه انجام نشد." };
+  }
+  revalidatePath("/learning-paths");
+  revalidatePath("/my-learning");
+  return { success: "برنامه به‌صورت پیش‌نویس بازگردانده شد؛ برای نمایش به هنرجو باید دوباره منتشر شود." };
+}

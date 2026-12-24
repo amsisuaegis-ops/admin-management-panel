@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { getReusableRoadmapStructureError } from "@/lib/learning-roadmap-validation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 type Result = { success?: string; error?: string };
@@ -77,6 +78,9 @@ export async function saveLearningRoadmap(formData: FormData): Promise<Result> {
     nodes.push(node);
   }
 
+  const structureError = getReusableRoadmapStructureError(nodes);
+  if (structureError) return { error: structureError };
+
   const supabase = await createClient();
   const db = supabase as unknown as SupabaseClient;
   const { data: user } = await supabase.auth.getUser();
@@ -119,4 +123,20 @@ export async function archiveLearningRoadmap(roadmapId: string): Promise<Result>
   }
   revalidatePath("/learning-paths");
   return { success: "مجموعه آموزشی بایگانی شد؛ اطلاعات آن حذف نشده است." };
+}
+
+export async function restoreLearningRoadmap(roadmapId: string): Promise<Result> {
+  if (!uuid.test(roadmapId)) return { error: "شناسه مجموعه آموزشی معتبر نیست." };
+  const supabase = await createClient();
+  const db = supabase as unknown as SupabaseClient;
+  const { data: user } = await supabase.auth.getUser();
+  if (!user.user) return { error: "برای مدیریت مجموعه‌های آموزشی باید وارد پنل شوید." };
+
+  const { data, error } = await db.rpc("restore_learning_roadmap", { p_roadmap_id: roadmapId });
+  if (error || data !== true) {
+    if (error?.message.includes("not_authorized")) return { error: "دسترسی بازگردانی مجموعه آموزشی را ندارید." };
+    return { error: "بازگردانی مجموعه آموزشی انجام نشد." };
+  }
+  revalidatePath("/learning-paths");
+  return { success: "مجموعه آموزشی به فهرست فعال بازگردانده شد." };
 }

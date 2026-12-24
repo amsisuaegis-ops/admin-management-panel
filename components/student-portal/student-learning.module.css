@@ -1299,40 +1299,6 @@
   background: color-mix(in srgb, var(--branch-color, var(--preview-branch)) 5%, var(--card));
 }
 
-.previewLeaf {
-  cursor: pointer;
-  transition: border-color .18s ease, background .18s ease;
-}
-
-.previewLeaf:hover {
-  border-color: color-mix(in srgb, var(--branch-color, var(--preview-branch)) 58%, var(--border));
-}
-
-.previewLeafChecked {
-  border-color: color-mix(in srgb, var(--branch-color, var(--preview-branch)) 62%, var(--border));
-  background: color-mix(in srgb, var(--branch-color, var(--preview-branch)) 12%, var(--card));
-}
-
-.previewLeafChecked .previewChildLabel {
-  text-decoration: line-through;
-  text-decoration-color: color-mix(in srgb, var(--branch-color, var(--preview-branch)) 70%, transparent);
-  opacity: .78;
-}
-
-.previewLeafCheckbox {
-  width: 16px;
-  height: 16px;
-  flex: 0 0 16px;
-  margin: 0;
-  accent-color: var(--branch-color, var(--preview-branch));
-  cursor: pointer;
-}
-
-.previewLeafCheckbox:focus-visible {
-  outline: 2px solid var(--branch-color, var(--preview-branch));
-  outline-offset: 3px;
-}
-
 .previewLeafDot {
   width: 7px;
   height: 7px;

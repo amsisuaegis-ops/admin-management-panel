@@ -1995,3 +1995,81 @@
   .builderMetrics strong { font-size: 13px; }
   .builderMetrics span { font-size: 8px; }
 }
+
+
+/* Compact learning command center: denser sections and scannable student plans. */
+.module-heading{margin:0 0 8px;min-height:34px}
+.module-heading h1{font-size:17px}
+.headingActions{gap:6px}
+.createPathButton{min-height:32px;padding-inline:10px;font-size:10px}
+.builder{margin-bottom:10px;padding:12px;border-radius:11px;box-shadow:none}
+.sectionHeading{margin-bottom:9px}
+.sectionHeading h2{font-size:13px}
+.sectionHeading p{font-size:10px;line-height:1.55}
+.formGrid{gap:8px}
+.formGrid label{gap:5px;font-size:10px}
+.formGrid input,.formGrid select,.formGrid textarea{min-height:34px;padding:6px 8px;border-radius:7px;font-size:10px}
+.formGrid textarea{min-height:48px}
+.nodeBuilder{margin-top:12px;padding-top:10px}
+.nodeControls{padding:9px;gap:7px;border-radius:9px}
+.nodeControls select,.nodeControls .button{min-height:33px;font-size:10px}
+.patternBuilder{margin-top:8px;padding:9px;border-radius:9px}
+.patternHeading{margin-bottom:7px}
+.patternControls{gap:7px}
+.patternControls input,.patternControls select,.patternButton{min-height:33px;font-size:10px}
+.nodeList{gap:5px;margin-top:10px}
+.nodeRow{gap:6px;padding:7px 8px;border-radius:8px}
+.nodeFields{gap:5px}
+.nodeTitleLine{gap:5px}
+.nodeTitleLine>input{min-height:32px;padding:5px 7px;font-size:10px}
+.nodeSettings{margin-top:1px}
+.nodeSettings>summary{min-height:27px;font-size:9px}
+.formFooter{gap:8px;margin-top:10px;padding-top:9px}
+.formFooter>span{font-size:9px}
+.formFooterActions{gap:6px}
+.listHeading{margin:0 0 7px}
+.listHeading h2{font-size:13px}
+.listHeading p{font-size:10px}
+.visibleCount{font-size:9px}
+.pathOverview{gap:5px;margin:0 0 7px}
+.overviewStat{padding:6px 8px;border-radius:7px}
+.overviewStat span{font-size:9px}
+.overviewStat strong{font-size:14px}
+.libraryToolbar{gap:6px;margin-bottom:7px;padding:5px;border-radius:8px}
+.libraryToolbar .searchBox,.libraryToolbar .filterBox{min-height:30px}
+.libraryToolbar input,.libraryToolbar select{font-size:10px}
+.resultCount{font-size:9px}
+.pathGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.pathCard{padding:9px;border-radius:9px;box-shadow:none}
+.pathTop{gap:5px}
+.status,.category{padding:3px 6px;font-size:8px}
+.pathCard h3{margin:6px 0 2px;font-size:12px;line-height:1.45}
+.studentName{margin:0 0 6px;font-size:9px;line-height:1.45}
+.pathStats{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.pathStats>span{min-height:23px;padding:3px 5px;border-radius:5px;font-size:8px}
+.progressMeta{font-size:9px}
+.progressTrack{height:4px;margin:5px 0 3px}
+.progressFoot{font-size:8px}
+.pathDetails{margin-top:6px;padding-top:5px}
+.pathDetails summary{font-size:9px}
+.existingTree{gap:2px;padding-top:6px;font-size:9px}
+.existingNodeLine{min-height:21px;gap:5px}
+.existingNodeLine small{font-size:8px}
+.existingNodeLine strong{font-size:9px}
+.pathActions{gap:4px;margin-top:7px}
+.pathActions .button{min-height:27px;padding:4px 7px;font-size:9px}
+@media(max-width:760px){
+ .pathOverview{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .pathGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .formGrid{gap:7px}
+}
+@media(max-width:560px){
+ .pathOverview{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pathGrid{grid-template-columns:1fr}
+ .builder{padding:9px}
+ .formGrid{grid-template-columns:1fr}
+ .formFooter{align-items:stretch;flex-direction:column}
+ .formFooter .button{width:100%;justify-content:center}
+ .libraryToolbar{align-items:stretch;flex-direction:column}
+ .libraryToolbar .searchBox,.libraryToolbar .filterBox{width:100%}
+}

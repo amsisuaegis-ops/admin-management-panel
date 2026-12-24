@@ -28,10 +28,18 @@ export default async function LearningPathsPage() {
 
   return (
     <AdminShell activeSection="اهداف و مسیر یادگیری">
-      <RoadmapLibrary
-        roadmaps={(roadmapsResult.data ?? []) as never[]}
-        loadError={roadmapsResult.error ? "کتابخانه مسیرهای اصلی بارگذاری نشد. وضعیت Migration و دسترسی learning_paths.read را بررسی کنید." : null}
-      />
+      <details className="panel" style={{ marginBottom: 16, padding: "0 16px" }}>
+        <summary style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, minHeight: 54, cursor: "pointer", listStyle: "none", fontWeight: 650 }}>
+          <span>کتابخانه قالب‌های اصلی</span>
+          <span style={{ color: "var(--muted-foreground)", fontSize: 12 }}>{(roadmapsResult.data ?? []).filter((item: { status?: string }) => item.status === "active").length.toLocaleString("fa-IR")} قالب فعال</span>
+        </summary>
+        <div style={{ paddingBottom: 16 }}>
+          <RoadmapLibrary
+            roadmaps={(roadmapsResult.data ?? []) as never[]}
+            loadError={roadmapsResult.error ? "کتابخانه مسیرهای اصلی بارگذاری نشد. وضعیت Migration و دسترسی learning_paths.read را بررسی کنید." : null}
+          />
+        </div>
+      </details>
       <LearningPathsManager
         students={(studentsResult.data ?? []) as never[]}
         paths={(pathsResult.data ?? []) as never[]}

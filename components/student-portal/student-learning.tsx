@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition, type ReactNode } from "react";
+import { useMemo, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpen, Check, ChevronDown, Circle, Clock3, FolderTree, GraduationCap, Minus, Plus } from "lucide-react";
 import { setLearningPathProgress } from "@/app/my-learning/actions";
@@ -35,7 +35,7 @@ function renderPreviewTree(
         const expanded = expandedNodes.has(node.id);
         const BranchIcon = isRoot ? GraduationCap : node.node_type === "chapter" ? FolderTree : BookOpen;
         return (
-          <li className={styles.previewNode} key={node.id} data-branch={node.id} role="treeitem" aria-level={level} aria-selected={false} aria-expanded={isGroup && hasChildren ? expanded : undefined}>
+          <li className={styles.previewNode} key={node.id} data-branch={node.node_type} role="treeitem" aria-level={level} aria-selected={false} aria-expanded={isGroup && hasChildren ? expanded : undefined}>
             {isGroup ? (
               <button
                 type="button"

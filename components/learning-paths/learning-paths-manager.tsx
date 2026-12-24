@@ -413,7 +413,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     courses: nodes.filter(node => node.node_type === "section" && node.parent_id === null).length,
     chapters: nodes.filter(node => node.node_type === "chapter").length,
     episodes: nodes.filter(node => node.node_type === "episode").length,
-    activities: nodes.filter(node => !groupTypes.includes(node.node_type)).length,
+    activities: nodes.filter(node => !groupTypes.includes(node.node_type) && node.node_type !== "episode").length,
     minutes: nodes.reduce((sum, node) => sum + (Number.isFinite(Number(node.estimated_minutes)) ? Number(node.estimated_minutes) : 0), 0),
     unnamed: nodes.filter(node => !node.title.trim()).length
   }), [nodes]);

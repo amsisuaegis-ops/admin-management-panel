@@ -6,7 +6,7 @@ export type LearningPathHierarchyNode = {
 
 /**
  * Validates the persisted learning tree independently from the client UI.
- * Supported shape: course(section) -> chapter -> lesson -> activity.
+ * Supported shape: course(section) -> chapter -> episode or lesson -> activity.
  * Legacy activities directly under a chapter remain valid.
  */
 export function getLearningPathHierarchyError(

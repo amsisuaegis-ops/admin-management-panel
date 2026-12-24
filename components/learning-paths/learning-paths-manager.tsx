@@ -636,8 +636,8 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
             </div>}
             <details className={styles.courseChapterSetup}>
               <summary className={styles.courseChapterHeader} style={{ cursor: "pointer", listStyle: "none" }}>
-                <div><strong>تعداد فصل هر دوره</strong></div>
-              </div>
+                <strong>تنظیم تعداد فصل‌ها</strong>
+              </summary>
               <div className={styles.courseChapterList}>
                 {nodes.filter(node => node.node_type === "section" && node.parent_id === null).map((track, index) => {
                   return <div className={styles.courseChapterRow} key={track.id}>

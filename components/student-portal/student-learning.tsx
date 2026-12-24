@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useMemo, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpen, Check, ChevronDown, Circle, Clock3, GraduationCap, Minus, Network, Plus, Terminal } from "lucide-react";
 import { setLearningPathProgress } from "@/app/my-learning/actions";
@@ -142,7 +142,15 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
   const router = useRouter();
   const [progressByPath, setProgressByPath] = useState<Record<string, Record<string, Progress>>>(() => buildProgress(paths, studentId));
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(() => new Set());
-  const [expandedPreviewNodes, setExpandedPreviewNodes] = useState<Set<string>>(() => new Set(paths.map(path => path.id)));
+  const [collapsedPreviewNodes, setCollapsedPreviewNodes] = useState<Set<string>>(() => new Set());
+  const expandedPreviewNodes = useMemo(() => new Set(
+    paths.flatMap(path => [
+      path.id,
+      ...(path.learning_path_nodes ?? [])
+        .filter(node => (path.learning_path_nodes ?? []).some(child => child.parent_id === node.id))
+        .map(node => node.id)
+    ]).filter(id => !collapsedPreviewNodes.has(id))
+  ), [paths, collapsedPreviewNodes]);
   const [checkedPreviewNodes, setCheckedPreviewNodes] = useState<Set<string>>(() => new Set());
   const rootNodeIds = useMemo(() => paths.flatMap(path => [path.id, ...(path.learning_path_nodes ?? []).filter(node => node.parent_id === null).map(node => node.id)]), [paths]);
   const [pendingId, setPendingId] = useState("");
@@ -399,7 +407,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
           {renderPreviewTree(
             buildPreviewTree(paths),
             expandedPreviewNodes,
-            id => setExpandedPreviewNodes(current => {
+            id => setCollapsedPreviewNodes(current => {
               const next = new Set(current);
               if (next.has(id)) next.delete(id);
               else next.add(id);

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { getLearningPathHierarchyError } from "@/lib/learning-path-hierarchy";
 
 type Result = { success?: string; error?: string };
 
@@ -50,18 +51,15 @@ export async function createLearningPath(formData: FormData): Promise<Result> {
     };
   });
 
+  const hierarchyError = getLearningPathHierarchyError(normalized);
+  if (hierarchyError) return { error: hierarchyError };
+
   const ids = new Set<string>();
   for (const node of normalized) {
     if (!uuid.test(node.id) || ids.has(node.id)) return { error: "شناسه یکی از سرفصل‌ها معتبر یا یکتا نیست." };
     ids.add(node.id);
     if (!node.title || node.title.length > 180 || node.description.length > 1500) return { error: "عنوان یا توضیحات یکی از موارد معتبر نیست." };
     if (!["chapter", "section", "video", "lesson", "task", "practice", "reading", "project", "milestone"].includes(node.node_type)) return { error: "نوع یکی از سرفصل‌ها معتبر نیست." };
-    if (!node.parent_id && node.node_type !== "section") return { error: "فصل و فعالیت باید به یک عنوان والد متصل باشند؛ فقط عنوان اصلی می‌تواند ریشه باشد." };
-    if (node.parent_id && !ids.has(node.parent_id)) return { error: "ابتدا باید فصل یا بخش والد را تعریف کنید." };
-    if (node.parent_id) {
-      const parent = normalized.find(item => item.id === node.parent_id);
-      if (!parent || !["chapter", "section", "lesson"].includes(parent.node_type)) return { error: "هر فعالیت باید زیرمجموعه یک فصل یا بخش باشد." };
-    }
     if (!["chapter", "section", "lesson"].includes(node.node_type)) {
       if (node.completion_mode === "count") {
         if (!Number.isInteger(node.target_count) || (node.target_count ?? 0) < 1 || (node.target_count ?? 0) > 10000) return { error: "تعداد هدف باید بین ۱ تا ۱۰٬۰۰۰ باشد." };

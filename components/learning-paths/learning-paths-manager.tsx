@@ -16,7 +16,7 @@ type RoadmapTemplate = { id: string; name: string; description: string | null; s
 
 const nodeTypes = [
   { value: "chapter", label: "فصل آموزشی" }, { value: "section", label: "دوره آموزشی" },
-  { value: "video", label: "ویدئو" }, { value: "lesson", label: "درس" },
+  { value: "video", label: "ویدئو" }, { value: "lesson", label: "درس" }, { value: "episode", label: "قسمت آموزشی" },
   { value: "task", label: "فعالیت" }, { value: "practice", label: "تمرین" },
   { value: "reading", label: "مطالعه" }, { value: "project", label: "پروژه" },
   { value: "milestone", label: "مرحله" }
@@ -228,16 +228,23 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     setChapterCounts({});
     setSelectedTemplateId("");
     setCourseInput("");
-    createStandardStructure(["Network+", "Linux", "Plan 1"]);
+    createStandardStructure([]);
     setShowBuilder(true);
   }
 
   function applyRoadmapTemplate() {
     const template = roadmaps.find(item => item.id === selectedTemplateId && item.status === "active");
-    if (!template) { setError("مسیر اصلی انتخاب‌شده در دسترس نیست."); return; }
+    if (!template) { setError("مجموعه آموزشی انتخاب‌شده در دسترس نیست."); return; }
     const sourceNodes = [...(template.learning_roadmap_nodes ?? [])].sort((a, b) => a.position - b.position);
-    if (!sourceNodes.length) { setError("این مسیر اصلی هنوز ساختار آموزشی ندارد."); return; }
-    if (sourceNodes.length > 200) { setError("این مسیر اصلی بیش از ۲۰۰ گره دارد و برای برنامه اختصاصی هنرجو قابل بارگذاری نیست."); return; }
+    if (!sourceNodes.length) { setError("این مجموعه آموزشی هنوز ساختار ندارد."); return; }
+    if (sourceNodes.length > 200) { setError("این مجموعه بیش از ۲۰۰ گره دارد و برای برنامه اختصاصی هنرجو قابل بارگذاری نیست."); return; }
+    const courseIds = sourceNodes.filter(node => node.node_type === "course").map(node => node.id);
+    if (!courseIds.length || courseIds.some(id => !sourceNodes.some(node => node.node_type === "chapter" && node.parent_id === id))) {
+      setError("برای تخصیص مجموعه، هر درس باید دست‌کم یک فصل داشته باشد."); return;
+    }
+    if (!sourceNodes.some(node => node.node_type === "lesson")) {
+      setError("برای تخصیص به هنرجو، دست‌کم یک قسمت آموزشی به مجموعه اضافه کن."); return;
+    }
 
     const newIds = new Map<string, string>(sourceNodes.map(node => [node.id, crypto.randomUUID()] as const));
     const mappedNodes: NodeDraft[] = sourceNodes.map(node => ({
@@ -245,7 +252,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       parent_id: node.parent_id ? newIds.get(node.parent_id) ?? null : null,
       title: node.title,
       description: node.description ?? "",
-      node_type: node.node_type === "course" ? "section" : node.node_type,
+      node_type: node.node_type === "course" ? "section" : node.node_type === "lesson" ? "episode" : node.node_type,
       completion_mode: null,
       target_count: "",
       unit_label: "",
@@ -262,7 +269,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     if (template.description) setPathDescription(template.description);
     setCourseInput("");
     setError("");
-    setMessage("ساختار مسیر اصلی بارگذاری شد. هنرجو را انتخاب کن و برنامه اختصاصی را ذخیره کن.");
+    setMessage("ساختار مجموعه آموزشی بارگذاری شد. قسمت‌ها به فعالیت‌های قابل پیگیری تبدیل شدند؛ هنرجو را انتخاب و برنامه را ذخیره کن.");
   }
 
   function updateNode(id: string, patch: Partial<NodeDraft>) {
@@ -318,7 +325,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
             <div className={styles.nodeFields}>
               <div className={styles.nodeTitleLine}>
                 <span className={styles.nodeType}>{isTrack ? "دوره" : isChapter ? "فصل" : isLesson ? "درس" : (nodeTypes.find(type => type.value === node.node_type)?.label ?? "فعالیت")}</span>
-                <input aria-label="عنوان مورد" aria-invalid={!node.title.trim()} value={node.title} onChange={e => updateNode(node.id, { title: e.target.value })} placeholder={isTrack ? "نام دوره" : isChapter ? "نام فصل" : isLesson ? "نام درس" : "عنوان فعالیت"} />
+                <input aria-label="عنوان مورد" aria-invalid={!node.title.trim()} value={node.title} onChange={e => updateNode(node.id, { title: e.target.value })} placeholder={isTrack ? "نام دوره" : isChapter ? "نام فصل" : isLesson ? "نام درس" : node.node_type === "episode" ? "عنوان قسمت" : "عنوان فعالیت"} />
                 {isTrack && <button type="button" className={styles.nodeAddButton} onClick={() => addChapter(node.id)}><Plus size={13}/> فصل</button>}
                 {isChapter && <button type="button" className={styles.nodeAddButton} onClick={() => addLesson(node.id)}><Plus size={13}/> درس</button>}
                 {isLesson && <button type="button" className={styles.nodeAddButton} onClick={() => addActivity(node.id)}><Plus size={13}/> فعالیت</button>}
@@ -405,7 +412,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     total: nodes.length,
     courses: nodes.filter(node => node.node_type === "section" && node.parent_id === null).length,
     chapters: nodes.filter(node => node.node_type === "chapter").length,
-    lessons: nodes.filter(node => node.node_type === "lesson").length,
+    episodes: nodes.filter(node => node.node_type === "episode").length,
     activities: nodes.filter(node => !groupTypes.includes(node.node_type)).length,
     minutes: nodes.reduce((sum, node) => sum + (Number.isFinite(Number(node.estimated_minutes)) ? Number(node.estimated_minutes) : 0), 0),
     unnamed: nodes.filter(node => !node.title.trim()).length
@@ -521,7 +528,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
         setPathTitle("برنامه یادگیری جدید");
         setAdditionalPathTitles([]);
         setChapterCounts({});
-        createStandardStructure(["Network+", "Linux", "Plan 1"]);
+        createStandardStructure([]);
         setShowBuilder(true);
       } else {
         setShowBuilder(false);
@@ -608,12 +615,12 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
           <div className={styles.builderMetrics}>
             <div><strong>{fa(draftStats.courses)}</strong><span>دوره</span></div>
             <div><strong>{fa(draftStats.chapters)}</strong><span>فصل</span></div>
-            <div><strong>{fa(draftStats.lessons)}</strong><span>درس</span></div>
+            <div><strong>{fa(draftStats.episodes)}</strong><span>قسمت</span></div>
             <div><strong>{fa(draftStats.activities)}</strong><span>فعالیت</span></div>
             <div><strong>{fa(draftStats.total)}</strong><span>کل گره‌ها</span></div>
             <div><strong>{fa(draftStats.minutes)}</strong><span>دقیقه تخمینی</span></div>
           </div>
-          {!editingPathId && <p className={styles.builderHint}>ساختار پایه شامل Network+، Linux و Plan 1 است؛ می‌توانی دوره‌ها و فصل‌ها را تغییر بدهی یا از قالب اصلی استفاده کنی.</p>}
+          {!editingPathId && <p className={styles.builderHint}>ساختار برنامه را مستقل بساز یا یک مجموعه آموزشی ذخیره‌شده را بارگذاری کن؛ درس‌ها، فصل‌ها و قسمت‌ها پس از بارگذاری قابل ویرایش‌اند.</p>}
         </div>
         <form onSubmit={submit} noValidate>
           <div className={`${styles.formGrid} ${styles.basicFields}`}>
@@ -660,10 +667,10 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
           <div className={styles.nodeBuilder}>
             {!editingPathId && (roadmaps.some(roadmap => roadmap.status === "active") ? (
               <div className={styles.quickSetup}>
-                <label className={styles.quickSetupField}>استفاده از مسیر اصلی
+                <label className={styles.quickSetupField}>استفاده از مجموعه آموزشی
                   <div className={styles.courseEntry}>
-                    <select className={styles.templateSelect} value={selectedTemplateId} onChange={event => setSelectedTemplateId(event.target.value)} aria-label="انتخاب مسیر اصلی">
-                      <option value="">انتخاب قالب مسیر</option>
+                    <select className={styles.templateSelect} value={selectedTemplateId} onChange={event => setSelectedTemplateId(event.target.value)} aria-label="انتخاب مجموعه آموزشی">
+                      <option value="">انتخاب مجموعه آموزشی</option>
                       {roadmaps.filter(roadmap => roadmap.status === "active").map(roadmap => <option key={roadmap.id} value={roadmap.id}>{roadmap.name}</option>)}
                     </select>
                     <button type="button" className={styles.templateButton} onClick={applyRoadmapTemplate} disabled={!selectedTemplateId}>بارگذاری ساختار</button>
@@ -672,8 +679,8 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
               </div>
             ) : (
               <div className={styles.accountNotice} role="status">
-                کتابخانه مسیرهای اصلی هنوز قالب فعالی ندارد. ساختار فعلی این برنامه مستقل است؛ برای استفاده مجدد از قالب‌ها، ابتدا یک مسیر اصلی در کتابخانه بالای صفحه بساز و ذخیره کن.
-                <a className={styles.templateLibraryLink} href="#learning-roadmap-library">رفتن به کتابخانه مسیرهای اصلی</a>
+                کتابخانه مجموعه‌های آموزشی هنوز مجموعه فعالی ندارد. ساختار فعلی این برنامه مستقل است؛ برای استفاده مجدد از قالب‌ها، ابتدا یک مجموعه آموزشی در کتابخانه بالای صفحه بساز و ذخیره کن.
+                <a className={styles.templateLibraryLink} href="#learning-roadmap-library">رفتن به مجموعه‌های آموزشی</a>
               </div>
             ))}
             <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>ساختار آموزشی</h2></div></div></div>

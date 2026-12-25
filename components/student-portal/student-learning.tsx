@@ -110,11 +110,16 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
     }
     return new Set([...expanded].filter(id => !collapsedPreviewNodes.has(id)));
   }, [paths, collapsedPreviewNodes]);
-  const rootNodeIds = useMemo(() => paths.flatMap(path => [path.id, ...(path.learning_path_nodes ?? []).filter(node => node.parent_id === null).map(node => node.id)]), [paths]);
   const visibleNodeParentsByPath = useMemo(
     () => getLearningPreviewVisibleNodeParents(paths),
     [paths],
   );
+  const rootNodeIds = useMemo(() => paths.flatMap(path => [
+    path.id,
+    ...[...(visibleNodeParentsByPath.get(path.id) ?? new Map<string, string | null>())]
+      .filter(([, parentId]) => parentId === null)
+      .map(([nodeId]) => nodeId),
+  ]), [paths, visibleNodeParentsByPath]);
   const [pendingId, setPendingId] = useState("");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
@@ -373,7 +378,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
       }
     }
     return [path.id, { total, done, percent: total ? Math.round(done / total * 100) : 0, activities: leaves.length }];
-  })), [paths, progressByPath]);
+  })), [paths, progressByPath, visibleNodeParentsByPath]);
 
   const roadmapStats = Object.values(pathStats).reduce((sum, item) => ({
     total: sum.total + item.total,
@@ -439,7 +444,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
           </div>
           <div className={styles.treeHeading}>
             <h3>ساختار مسیر</h3>
-            <span>{fa(paths.reduce((sum, path) => sum + (path.learning_path_nodes ?? []).filter(node => node.parent_id === null).length, 0))} درس</span>
+            <span>{fa(rootNodeIds.length - paths.length)} درس</span>
           </div>
           <div className={styles.treeTools}>
             <span>{fa(roadmapStats.activities)} واحد آموزشی</span>

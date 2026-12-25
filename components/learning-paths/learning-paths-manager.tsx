@@ -247,7 +247,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     setPathTitle(template.name);
     setPathDescription(template.description ?? "");
     setPathCategory("academic");
-    setPathStatus("published");
+    setPathStatus("draft");
     setStartsOn("");
     setEndsOn("");
     setAdditionalPathTitles([]);

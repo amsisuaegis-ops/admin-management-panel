@@ -92,7 +92,7 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
   }
 
   function editRoadmap(roadmap: Roadmap) {
-    const ordered = [...(roadmap.learning_roadmap_nodes ?? [])].sort((a, b) => a.position - b.position);
+    const ordered = [...(roadmap.learning_roadmap_nodes ?? [])].filter(node => !node.is_archived).sort((a, b) => a.position - b.position);
     setEditorOpen(true);
     setEditingId(roadmap.id);
     setName(roadmap.name);
@@ -352,7 +352,7 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
       </div>
       <div className={styles.cards}>
         {activeRoadmaps.map(roadmap => {
-          const items = roadmap.learning_roadmap_nodes ?? [];
+          const items = (roadmap.learning_roadmap_nodes ?? []).filter(node => !node.is_archived);
           const restoreStatus = getLearningRoadmapRestoreStatus(roadmap.status);
           const coursesCount = items.filter(node => node.node_type === "course").length;
           const chaptersCount = items.filter(node => node.node_type === "chapter").length;

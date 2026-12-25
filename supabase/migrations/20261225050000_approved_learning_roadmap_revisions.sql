@@ -294,7 +294,11 @@ begin
 
   -- Upsert the master tree in parent-before-child order. Omitted source nodes are archived,
   -- never deleted, so historical references remain valid.
-  for v_item in select value from jsonb_array_elements(v_revision.snapshot) order by (value->>'position')::integer loop
+  for v_item in
+      select item.value
+        from jsonb_array_elements(v_revision.snapshot) with ordinality as item(value, ordinal)
+       order by item.ordinal
+  loop
     v_source_id := (v_item->>'id')::uuid;
     v_parent_source_id := nullif(v_item->>'parent_id', '')::uuid;
     insert into public.learning_roadmap_nodes(
@@ -334,7 +338,11 @@ begin
      where lp.source_roadmap_id = v_revision.roadmap_id
      for update
   loop
-    for v_item in select value from jsonb_array_elements(v_revision.snapshot) order by (value->>'position')::integer loop
+    for v_item in
+      select item.value
+        from jsonb_array_elements(v_revision.snapshot) with ordinality as item(value, ordinal)
+       order by item.ordinal
+  loop
       v_source_id := (v_item->>'id')::uuid;
       v_parent_source_id := nullif(v_item->>'parent_id', '')::uuid;
       v_node_type := case v_item->>'node_type'

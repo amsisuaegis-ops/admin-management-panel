@@ -363,6 +363,19 @@ begin
    where roadmap_id = p_source_roadmap_id and status = 'approved'
    order by revision_number desc limit 1;
   if v_revision_id is null then raise exception 'learning_roadmap_not_approved'; end if;
+  if exists (
+    select 1 from jsonb_array_elements(p_nodes) item
+     where nullif(item->>'source_roadmap_node_id', '') is not null
+       and not exists (
+         select 1 from public.learning_roadmap_nodes source
+          where source.id = (item->>'source_roadmap_node_id')::uuid
+            and source.roadmap_id = p_source_roadmap_id and not source.is_archived
+       )
+  ) or (
+    select count(*) <> count(distinct item->>'source_roadmap_node_id')
+      from jsonb_array_elements(p_nodes) item
+     where nullif(item->>'source_roadmap_node_id', '') is not null
+  ) then raise exception 'invalid_learning_roadmap_source_mapping'; end if;
 
   v_path_id := public.create_learning_path(
     p_student_id, p_title, p_description, p_category, p_status,

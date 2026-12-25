@@ -18,3 +18,17 @@ export function getStudentLearningRealtimePathFilters(pathIds: string[]): Array<
     { table: "learning_path_progress" as const, filter: `path_id=eq.${pathId}` },
   ]);
 }
+
+/**
+ * DELETE events cannot be filtered by Supabase Realtime. Scope their old-row
+ * payload locally after REPLICA IDENTITY FULL has made the scope column available.
+ */
+export function matchesStudentLearningRealtimeDelete(
+  oldRecord: unknown,
+  scopeKey: "path_id" | "student_id",
+  expectedValues: string[],
+): boolean {
+  if (!oldRecord || typeof oldRecord !== "object") return false;
+  const value = (oldRecord as Record<string, unknown>)[scopeKey];
+  return typeof value === "string" && expectedValues.includes(value);
+}

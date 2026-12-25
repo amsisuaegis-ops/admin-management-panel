@@ -260,7 +260,7 @@ begin
      and s.id = new.student_id
      and s.status = 'active'
      and lp.status = 'published'
-   for share of n;
+   for share of n, lp, s, p;
 
   if not found then
     raise exception 'learning_activity_not_available';

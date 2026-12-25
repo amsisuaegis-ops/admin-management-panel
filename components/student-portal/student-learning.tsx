@@ -96,14 +96,20 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
   const [progressByPath, setProgressByPath] = useState<Record<string, Record<string, Progress>>>(() => buildProgress(paths, studentId));
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(() => new Set());
   const [collapsedPreviewNodes, setCollapsedPreviewNodes] = useState<Set<string>>(() => new Set());
-  const expandedPreviewNodes = useMemo(() => new Set(
-    paths.flatMap(path => [
-      path.id,
-      ...(path.learning_path_nodes ?? [])
-        .filter(node => (path.learning_path_nodes ?? []).some(child => child.parent_id === node.id))
-        .map(node => node.id)
-    ]).filter(id => !collapsedPreviewNodes.has(id))
-  ), [paths, collapsedPreviewNodes]);
+  const expandedPreviewNodes = useMemo(() => {
+    const expanded = new Set<string>();
+    const visit = (nodes: LearningPreviewTreeNode[]) => {
+      for (const node of nodes) {
+        if (node.children.length) expanded.add(node.id);
+        visit(node.children);
+      }
+    };
+    for (const tree of buildLearningPreviewTree(paths)) {
+      expanded.add(tree.id);
+      visit(tree.children);
+    }
+    return new Set([...expanded].filter(id => !collapsedPreviewNodes.has(id)));
+  }, [paths, collapsedPreviewNodes]);
   const rootNodeIds = useMemo(() => paths.flatMap(path => [path.id, ...(path.learning_path_nodes ?? []).filter(node => node.parent_id === null).map(node => node.id)]), [paths]);
   const visibleNodeParentsByPath = useMemo(
     () => getLearningPreviewVisibleNodeParents(paths),

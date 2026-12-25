@@ -269,9 +269,9 @@ begin
            set parent_id = v_parent_path_node_id,
                title = btrim(v_item->>'title'),
                description = nullif(btrim(coalesce(v_item->>'description', '')), ''),
-               node_type = v_node_type,
-               completion_mode = v_completion_mode,
-               target_count = v_target,
+               node_type = case when exists (select 1 from public.learning_path_progress p where p.node_id = v_path_node_id) then node_type else v_node_type end,
+               completion_mode = case when exists (select 1 from public.learning_path_progress p where p.node_id = v_path_node_id) then completion_mode else v_completion_mode end,
+               target_count = case when exists (select 1 from public.learning_path_progress p where p.node_id = v_path_node_id) then target_count else v_target end,
                estimated_minutes = nullif(v_item->>'estimated_minutes', '')::integer,
                position = coalesce(nullif(v_item->>'position', '')::integer, 0),
                is_archived = false

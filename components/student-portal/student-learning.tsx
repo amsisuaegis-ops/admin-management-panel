@@ -149,12 +149,12 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
       visit(tree.children);
     }
     return new Set([...expanded].filter(id => !collapsedPreviewNodes.has(id)));
-  }, [paths, collapsedPreviewNodes]);
+  }, [activePaths, collapsedPreviewNodes]);
   const visibleNodeParentsByPath = useMemo(
     () => getLearningPreviewVisibleNodeParents(activePaths),
-    [paths],
+    [activePaths],
   );
-  const rootNodeIds = useMemo(() => paths.flatMap(path => [
+  const rootNodeIds = useMemo(() => activePaths.flatMap(path => [
     path.id,
     ...[...(visibleNodeParentsByPath.get(path.id) ?? new Map<string, string | null>())]
       .filter(([, parentId]) => parentId === null)
@@ -388,7 +388,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
     );
   }
 
-  const pathStats = useMemo(() => Object.fromEntries(paths.map(path => {
+  const pathStats = useMemo(() => Object.fromEntries(activePaths.map(path => {
     const nodes = path.learning_path_nodes ?? [];
     const visibleParents = visibleNodeParentsByPath.get(path.id) ?? new Map<string, string | null>();
     const visibleNodesById = new Map<string, Node>();
@@ -418,7 +418,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
       }
     }
     return [path.id, { total, done, percent: total ? Math.round(done / total * 100) : 0, activities: leaves.length }];
-  })), [paths, progressByPath, visibleNodeParentsByPath]);
+  })), [activePaths, progressByPath, visibleNodeParentsByPath]);
 
   const roadmapStats = Object.values(pathStats).reduce((sum, item) => ({
     total: sum.total + item.total,
@@ -493,7 +493,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
           </div>
           <div className={styles.tree}>
             <div className={styles.treeBranches} data-multiple="true">
-              {paths.map(path => renderPathRoot(path))}
+              {activePaths.map(path => renderPathRoot(path))}
             </div>
           </div>
         </section>

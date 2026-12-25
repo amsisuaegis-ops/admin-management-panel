@@ -14,9 +14,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: database-tests-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   migration-tests:

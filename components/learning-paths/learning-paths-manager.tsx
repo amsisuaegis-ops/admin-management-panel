@@ -14,7 +14,7 @@ type Student = { id: string; first_name: string; last_name: string; student_code
 type NodeDraft = { id: string; parent_id: string | null; title: string; description: string; node_type: string; completion_mode: "checkbox" | "count" | null; target_count: string; unit_label: string; estimated_minutes: string; source_roadmap_id?: string | null; source_roadmap_node_id?: string | null };
 type ExistingNode = { id: string; parent_id: string | null; title: string; description: string | null; node_type: string; completion_mode: string | null; target_count: number | null; unit_label: string | null; estimated_minutes: number | null; position: number; learning_path_progress?: { is_completed: boolean; completed_count: number; student_id: string }[] };
 type Path = { id: string; student_id: string; title: string; description: string | null; category: string; status: string; starts_on: string | null; ends_on: string | null; students: { first_name: string; last_name: string; student_code: string } | null; learning_path_nodes: ExistingNode[] };
-type RoadmapTemplate = { id: string; name: string; description: string | null; status: string; learning_roadmap_nodes: { id: string; parent_id: string | null; title: string; description: string | null; node_type: "course" | "chapter" | "lesson"; estimated_minutes: number | null; position: number }[] };
+type RoadmapTemplate = { id: string; name: string; description: string | null; status: string; learning_roadmap_nodes: { id: string; parent_id: string | null; title: string; description: string | null; node_type: "course" | "chapter" | "lesson"; estimated_minutes: number | null; position: number; is_archived?: boolean }[] };
 
 const nodeTypes = [
   { value: "chapter", label: "فصل آموزشی" }, { value: "section", label: "درس آموزشی" },
@@ -211,7 +211,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   function applyRoadmapTemplate() {
     const template = roadmaps.find(item => item.id === selectedTemplateId && item.status === "active");
     if (!template) { setError("مجموعه آموزشی انتخاب‌شده در دسترس نیست."); return; }
-    const sourceNodes = [...(template.learning_roadmap_nodes ?? [])].sort((a, b) => a.position - b.position);
+    const sourceNodes = [...(template.learning_roadmap_nodes ?? [])].filter(node => !node.is_archived).sort((a, b) => a.position - b.position);
     if (!sourceNodes.length) { setError("این مجموعه آموزشی هنوز ساختار ندارد."); return; }
     if (sourceNodes.length > 200) { setError("این مجموعه بیش از ۲۰۰ گره دارد و برای برنامه اختصاصی هنرجو قابل بارگذاری نیست."); return; }
     const courseIds = sourceNodes.filter(node => node.node_type === "course").map(node => node.id);

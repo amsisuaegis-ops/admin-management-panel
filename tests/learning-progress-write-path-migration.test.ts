@@ -15,6 +15,13 @@ describe("learning progress write-path migration", () => {
     );
   });
 
+  it("keeps the SECURITY DEFINER RPC unavailable to anonymous and PUBLIC callers", () => {
+    assert.match(
+      migration,
+      /revoke execute on function public\\.set_learning_path_progress\\(uuid, boolean, integer, text, text\\)\\s+from public, anon;/i,
+    );
+  });
+
   it("prevents authenticated clients from bypassing the RPC with direct writes", () => {
     assert.match(
       migration,

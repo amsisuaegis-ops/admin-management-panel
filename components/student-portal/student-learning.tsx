@@ -151,19 +151,16 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
 
   function renderNode(path: Path, parentId: string | null, depth = 0, ancestors = new Set<string>()): ReactNode {
     const visibleParents = visibleNodeParentsByPath.get(path.id) ?? new Map<string, string | null>();
-    const siblingIds = new Set<string>();
-    const children = (path.learning_path_nodes ?? [])
-      .filter(node => {
-        if (
-          node.parent_id !== parentId ||
-          !visibleParents.has(node.id) ||
-          visibleParents.get(node.id) !== parentId ||
-          ancestors.has(node.id) ||
-          siblingIds.has(node.id)
-        ) return false;
-        siblingIds.add(node.id);
-        return true;
-      })
+    const visibleNodesById = new Map<string, Node>();
+    for (const node of path.learning_path_nodes ?? []) {
+      if (
+        visibleParents.has(node.id) &&
+        visibleParents.get(node.id) === node.parent_id &&
+        !visibleNodesById.has(node.id)
+      ) visibleNodesById.set(node.id, node);
+    }
+    const children = [...visibleNodesById.values()]
+      .filter(node => node.parent_id === parentId && !ancestors.has(node.id))
       .sort((a, b) => a.position - b.position || a.title.localeCompare(b.title, "fa"));
     if (!children.length) return null;
 
@@ -171,15 +168,15 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
       const isLast = nodeIndex === children.length - 1;
       const nextAncestors = new Set(ancestors);
       nextAncestors.add(node.id);
-      const descendants = (path.learning_path_nodes ?? []).some(item => item.parent_id === node.id);
+      const descendants = [...visibleNodesById.values()].some(item => item.parent_id === node.id);
       const state = progressByPath[path.id]?.[node.id] ?? { is_completed: false, completed_count: 0 };
       const isGroup = groups.includes(node.node_type) || descendants;
 
       if (isGroup) {
-        const childCount = (path.learning_path_nodes ?? []).filter(item => item.parent_id === node.id).length;
+        const childCount = [...visibleNodesById.values()].filter(item => item.parent_id === node.id).length;
         const descendantIds = new Set<string>();
         const collect = (id: string, visited: Set<string>) => {
-          for (const item of path.learning_path_nodes ?? []) {
+          for (const item of visibleNodesById.values()) {
             if (item.parent_id !== id || visited.has(item.id)) continue;
             visited.add(item.id);
             descendantIds.add(item.id);
@@ -187,10 +184,10 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
           }
         };
         collect(node.id, new Set([node.id]));
-        const leafNodes = (path.learning_path_nodes ?? []).filter(item =>
+        const leafNodes = [...visibleNodesById.values()].filter(item =>
           descendantIds.has(item.id) &&
           !groups.includes(item.node_type) &&
-          !(path.learning_path_nodes ?? []).some(child => child.parent_id === item.id)
+          ![...visibleNodesById.values()].some(child => child.parent_id === item.id)
         );
         const finished = leafNodes.reduce((sum, item) =>
           sum + (progressByPath[path.id]?.[item.id]?.is_completed ? 1 : 0), 0

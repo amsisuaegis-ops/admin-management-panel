@@ -47,8 +47,20 @@ function getChildrenLabel(children: LearningPreviewTreeNode[], isRoot = false): 
 export function buildLearningPreviewTree(paths: LearningPreviewPath[]): LearningPreviewTreeNode[] {
   return paths.map(path => {
     const sourceNodes = path.learning_path_nodes ?? [];
-    const childrenByParent = new Map<string | null, LearningPreviewSourceNode[]>();
+    const seenIds = new Set<string>();
+    const uniqueNodes: LearningPreviewSourceNode[] = [];
+    const duplicateNodes: LearningPreviewSourceNode[] = [];
+
     for (const node of sourceNodes) {
+      if (seenIds.has(node.id)) duplicateNodes.push(node);
+      else {
+        seenIds.add(node.id);
+        uniqueNodes.push(node);
+      }
+    }
+
+    const childrenByParent = new Map<string | null, LearningPreviewSourceNode[]>();
+    for (const node of uniqueNodes) {
       const siblings = childrenByParent.get(node.parent_id) ?? [];
       siblings.push(node);
       childrenByParent.set(node.parent_id, siblings);
@@ -71,17 +83,32 @@ export function buildLearningPreviewTree(paths: LearningPreviewPath[]): Learning
     };
 
     const children = (childrenByParent.get(null) ?? []).map(buildNode);
-    const orphanedNodes = sourceNodes.filter(node => !visited.has(node.id));
-    if (orphanedNodes.length) {
-      const orphanChildren: LearningPreviewTreeNode[] = [];
-      for (const node of orphanedNodes) {
-        if (!visited.has(node.id)) orphanChildren.push(buildNode(node));
-      }
+    const warningChildren: LearningPreviewTreeNode[] = [];
+
+    const orphanedNodes = uniqueNodes.filter(node => !visited.has(node.id));
+    for (const node of orphanedNodes) {
+      if (!visited.has(node.id)) warningChildren.push(buildNode(node));
+    }
+
+    duplicateNodes.forEach((node, index) => {
+      warningChildren.push({
+        id: `${path.id}:duplicate:${index}`,
+        title: `شناسه تکراری: ${node.id}`,
+        description: `مورد «${node.title}» شناسه‌ای دارد که در همین مسیر بیش از یک بار استفاده شده است.`,
+        node_type: "structure-warning",
+        eyebrow: "شناسه تکراری",
+        childrenLabel: "مورد",
+        children: [],
+      });
+    });
+
+    if (warningChildren.length) {
       children.push({
-        id: `${path.id}:structure-warning`, title: "موارد خارج از ساختار",
-        description: "این موارد والد معتبر ندارند یا در یک چرخه قرار گرفته‌اند و باید در مدیریت یادگیری اصلاح شوند.",
+        id: `${path.id}:structure-warning`,
+        title: "موارد خارج از ساختار",
+        description: "این موارد والد معتبر ندارند، در چرخه قرار گرفته‌اند یا شناسه تکراری دارند و باید در مدیریت یادگیری اصلاح شوند.",
         node_type: "structure-warning", eyebrow: "ساختار نیازمند بررسی",
-        childrenLabel: "مورد", children: orphanChildren,
+        childrenLabel: "مورد", children: warningChildren,
       });
     }
 

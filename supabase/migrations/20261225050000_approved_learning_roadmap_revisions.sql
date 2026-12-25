@@ -72,7 +72,7 @@ where not exists (
 -- Link legacy student assignments only when the entire tree matches one master
 -- collection uniquely by exact normalized title, node type, and parent relation.
 -- Ambiguous, customized, or partial matches are deliberately left unlinked.
-do $
+do $$
 declare
   v_path record;
   v_source record;

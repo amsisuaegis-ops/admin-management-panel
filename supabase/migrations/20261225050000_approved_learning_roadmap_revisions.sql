@@ -142,7 +142,7 @@ begin
       v_mapping := v_mapping || jsonb_build_object(v_source.id::text, v_path_node_id);
     end loop;
 
-    if not v_valid or jsonb_object_length(v_mapping) <> v_source_count then
+    if not v_valid then
       continue;
     end if;
 

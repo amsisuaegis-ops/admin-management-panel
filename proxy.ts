@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-import { getRequiredPermission } from "@/lib/auth/route-permissions";
+import { getRequiredPermission, getUnauthorizedRedirect } from "@/lib/auth/route-permissions";
 
 function redirectWithCookies(
   request: NextRequest,
@@ -106,13 +106,18 @@ export async function proxy(request: NextRequest) {
   );
 
   if (authorizationError || authorized !== true) {
-    const { data: studentAccess } = await supabase.rpc("has_permission", {
-      required_permission: "student_portal.read"
-    });
-    if (studentAccess === true) {
-      return redirectWithCookies(request, "/my-training", supabaseResponse);
-    }
-    return redirectWithCookies(request, "/access-denied", supabaseResponse);
+    // Resolve the account's home area before denying the route. Manager access
+    // takes precedence so managers are sent back to the dashboard instead of
+    // being blocked by the student-portal permission check.
+    const [{ data: dashboardAccess }, { data: studentAccess }] = await Promise.all([
+      supabase.rpc("has_permission", { required_permission: "dashboard.read" }),
+      supabase.rpc("has_permission", { required_permission: "student_portal.read" })
+    ]);
+    const destination = getUnauthorizedRedirect(
+      dashboardAccess === true,
+      studentAccess === true
+    );
+    return redirectWithCookies(request, destination, supabaseResponse);
   }
 
   return supabaseResponse;

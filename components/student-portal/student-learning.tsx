@@ -4,7 +4,7 @@ import { useMemo, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpen, Check, ChevronDown, Circle, Clock3, FolderTree, GraduationCap, Minus, Plus } from "lucide-react";
 import { setLearningPathProgress } from "@/app/my-learning/actions";
-import { buildLearningPreviewTree, type LearningPreviewTreeNode } from "@/lib/learning-preview-tree";
+import { buildLearningPreviewTree, getLearningPreviewVisibleNodeParents, type LearningPreviewTreeNode } from "@/lib/learning-preview-tree";
 import styles from "./student-learning.module.css";
 
 type Node = {
@@ -105,6 +105,10 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
     ]).filter(id => !collapsedPreviewNodes.has(id))
   ), [paths, collapsedPreviewNodes]);
   const rootNodeIds = useMemo(() => paths.flatMap(path => [path.id, ...(path.learning_path_nodes ?? []).filter(node => node.parent_id === null).map(node => node.id)]), [paths]);
+  const visibleNodeParentsByPath = useMemo(
+    () => getLearningPreviewVisibleNodeParents(paths),
+    [paths],
+  );
   const [pendingId, setPendingId] = useState("");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
@@ -146,8 +150,20 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
   }
 
   function renderNode(path: Path, parentId: string | null, depth = 0, ancestors = new Set<string>()): ReactNode {
+    const visibleParents = visibleNodeParentsByPath.get(path.id) ?? new Map<string, string | null>();
+    const siblingIds = new Set<string>();
     const children = (path.learning_path_nodes ?? [])
-      .filter(node => node.parent_id === parentId && !ancestors.has(node.id))
+      .filter(node => {
+        if (
+          node.parent_id !== parentId ||
+          !visibleParents.has(node.id) ||
+          visibleParents.get(node.id) !== parentId ||
+          ancestors.has(node.id) ||
+          siblingIds.has(node.id)
+        ) return false;
+        siblingIds.add(node.id);
+        return true;
+      })
       .sort((a, b) => a.position - b.position || a.title.localeCompare(b.title, "fa"));
     if (!children.length) return null;
 
@@ -297,7 +313,8 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
 
   function renderPathRoot(path: Path): ReactNode {
     const expanded = expandedNodes.has(path.id);
-    const directChildren = (path.learning_path_nodes ?? []).filter(node => node.parent_id === null).length;
+    const visibleParents = visibleNodeParentsByPath.get(path.id) ?? new Map<string, string | null>();
+    const directChildren = [...visibleParents.values()].filter(parentId => parentId === null).length;
     return (
       <div className={styles.treeNode} key={path.id} data-last="true" data-depth={0}>
         <div className={styles.group} data-open={expanded ? "true" : "false"} data-path-root="true">
@@ -325,9 +342,19 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
 
   const pathStats = useMemo(() => Object.fromEntries(paths.map(path => {
     const nodes = path.learning_path_nodes ?? [];
-    const leaves = nodes.filter(node =>
+    const visibleParents = visibleNodeParentsByPath.get(path.id) ?? new Map<string, string | null>();
+    const visibleNodesById = new Map<string, Node>();
+    for (const node of nodes) {
+      if (
+        visibleParents.has(node.id) &&
+        visibleParents.get(node.id) === node.parent_id &&
+        !visibleNodesById.has(node.id)
+      ) visibleNodesById.set(node.id, node);
+    }
+    const visibleNodes = [...visibleNodesById.values()];
+    const leaves = visibleNodes.filter(node =>
       !groups.includes(node.node_type) &&
-      !nodes.some(child => child.parent_id === node.id)
+      !visibleNodes.some(child => child.parent_id === node.id)
     );
     let total = 0;
     let done = 0;

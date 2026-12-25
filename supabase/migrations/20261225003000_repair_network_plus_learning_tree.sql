@@ -18,8 +18,11 @@ begin
    where lp.title = 'Course Roadmap'
      and s.student_code = 'STU-4B3A28B3';
 
+  -- The production repair target is intentionally absent from clean CI databases.
+  -- In that case this data migration is a no-op; when present, all expected shape
+  -- and preservation checks below are strict.
   if not found then
-    raise exception 'expected legacy Course Roadmap for the test student was not found';
+    return;
   end if;
 
   if (select count(*)

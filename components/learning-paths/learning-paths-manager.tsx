@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpenCheck, Plus, Trash2, FolderTree, Archive, RotateCcw, Send, ChevronDown, Target, Search, Layers3 } from "lucide-react";
 import { createLearningPath, restoreLearningPath, updateLearningPathStatus } from "@/app/learning-paths/actions";
@@ -43,6 +43,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   const [additionalPathTitles, setAdditionalPathTitles] = useState<string[]>([]);
   const [pathDescription, setPathDescription] = useState("");
   const [pathCategory, setPathCategory] = useState("academic");
+  const [pathStatus, setPathStatus] = useState<"draft" | "published">("draft");
   const [startsOn, setStartsOn] = useState("");
   const [endsOn, setEndsOn] = useState("");
   const [selectedStudentId, setSelectedStudentId] = useState("");
@@ -197,7 +198,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       return;
     }
     setEditingPathId(null);
-    setPathDescription(""); setPathCategory("academic"); setStartsOn(""); setEndsOn("");
+    setPathDescription(""); setPathCategory("academic"); setPathStatus("draft"); setStartsOn(""); setEndsOn("");
     setPathTitle("برنامه یادگیری جدید");
     setAdditionalPathTitles([]);
     setSelectedStudentId("");
@@ -208,8 +209,8 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     setShowBuilder(true);
   }
 
-  function applyRoadmapTemplate() {
-    const template = roadmaps.find(item => item.id === selectedTemplateId && item.status === "active");
+  const loadRoadmapTemplate = useCallback((templateId: string) => {
+    const template = roadmaps.find(item => item.id === templateId && item.status === "active");
     if (!template) { setError("مجموعه آموزشی انتخاب‌شده در دسترس نیست."); return; }
     const sourceNodes = [...(template.learning_roadmap_nodes ?? [])].filter(node => !node.is_archived).sort((a, b) => a.position - b.position);
     if (!sourceNodes.length) { setError("این مجموعه آموزشی هنوز ساختار ندارد."); return; }
@@ -237,15 +238,38 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       mappedNodes.filter(node => node.node_type === "section" && node.parent_id === null)
         .map(course => [course.id, String(mappedNodes.filter(node => node.parent_id === course.id && node.node_type === "chapter").length)])
     );
+    setEditingPathId(null);
+    setSelectedStudentId("");
     setNodes(mappedNodes);
     setChapterCounts(counts);
-    setExpandedDraftNodes(new Set(mappedNodes.filter(node => node.node_type === "section").map(node => node.id)));
+    setExpandedDraftNodes(new Set(mappedNodes.filter(node => node.node_type === "section" || node.node_type === "chapter").map(node => node.id)));
+    setSelectedTemplateId(template.id);
     setPathTitle(template.name);
-    if (template.description) setPathDescription(template.description);
+    setPathDescription(template.description ?? "");
+    setPathCategory("academic");
+    setPathStatus("draft");
+    setStartsOn("");
+    setEndsOn("");
+    setAdditionalPathTitles([]);
     setCourseInput("");
+    setShowBuilder(true);
     setError("");
-    setMessage("ساختار مجموعه آموزشی بارگذاری شد. قسمت‌های موجود به فعالیت‌های قابل پیگیری تبدیل شدند؛ فصل‌های بدون قسمت را می‌توانی در همین ویرایشگر تکمیل کنی.");
+    setMessage("ساختار مجموعه بارگذاری شد. هنرجو را انتخاب کن؛ قسمت‌های موجود به فعالیت‌های قابل پیگیری تبدیل شده‌اند. فصل‌های بدون قسمت نیز در درخت حفظ می‌شوند.");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [roadmaps]);
+
+  function applyRoadmapTemplate() {
+    loadRoadmapTemplate(selectedTemplateId);
   }
+
+  useEffect(() => {
+    const handleAssignmentRequest = (event: Event) => {
+      const detail = (event as CustomEvent<{ roadmapId?: string }>).detail;
+      if (detail?.roadmapId) loadRoadmapTemplate(detail.roadmapId);
+    };
+    window.addEventListener("nova:assign-learning-roadmap", handleAssignmentRequest);
+    return () => window.removeEventListener("nova:assign-learning-roadmap", handleAssignmentRequest);
+  }, [loadRoadmapTemplate]);
 
   function updateNode(id: string, patch: Partial<NodeDraft>) {
     setNodes(current => current.map(node => node.id === id ? { ...node, ...patch } : node));
@@ -430,6 +454,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     }
     const formData = new FormData(event.currentTarget);
     formData.set("student_id", selectedStudentId);
+    formData.set("status", pathStatus);
     const titles = [pathTitle, ...additionalPathTitles].map(title => title.trim());
     const invalidTitleIndex = titles.findIndex(title => title.length < 2 || title.length > 160);
     if (invalidTitleIndex !== -1) {
@@ -614,11 +639,22 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
           <div className={`${styles.formGrid} ${styles.basicFields}`}>
             <label>هنرجو
               {editingPathId && <input type="hidden" name="student_id" value={selectedStudentId}/>}
-              <select name="student_id" required disabled={Boolean(editingPathId)} value={selectedStudentId} onChange={e => setSelectedStudentId(e.target.value)}>
+              <select name="student_id" required disabled={Boolean(editingPathId)} value={selectedStudentId} onChange={e => {
+                const nextStudentId = e.target.value;
+                const nextStudent = students.find(student => student.id === nextStudentId);
+                setSelectedStudentId(nextStudentId);
+                setPathStatus(nextStudent?.auth_user_id ? "published" : "draft");
+              }}>
                 <option value="" disabled>انتخاب هنرجو</option>
                 {students.map(student => <option key={student.id} value={student.id}>{student.first_name} {student.last_name} — {student.student_code}{!student.auth_user_id ? " · بدون حساب فعال" : ""}</option>)}
               </select>
             </label>
+            {!editingPathId && <label>وضعیت برنامه هنگام ذخیره
+              <select name="status" value={pathStatus} onChange={e => setPathStatus(e.target.value as "draft" | "published")}>
+                <option value="published" disabled={!students.find(student => student.id === selectedStudentId)?.auth_user_id}>انتشار و نمایش در پنل هنرجو</option>
+                <option value="draft">ذخیره به‌صورت پیش‌نویس</option>
+              </select>
+            </label>}
             <div className={styles.programTitlesField}>
               <label htmlFor="primary-program-title">عنوان برنامه اختصاصی هنرجو</label>
               <input id="primary-program-title" name="title" required minLength={2} maxLength={160} value={pathTitle} onChange={e => setPathTitle(e.target.value)} placeholder="عنوان برنامه یادگیری را وارد کنید"/>
@@ -728,13 +764,13 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
             </details>
           </div>
           <div className={styles.formFooter}>
-            <span>برنامه به هنرجوی انتخاب‌شده اختصاص می‌یابد؛ پیشرفت او مستقل از مجموعه محتوایی ثبت می‌شود.</span>
+            <span>{pathStatus === "published" ? "پس از ذخیره، برنامه منتشر می‌شود و برای هنرجو قابل مشاهده خواهد بود؛ پیشرفت او مستقل از کتابخانه حفظ می‌شود." : "برنامه به‌صورت پیش‌نویس ذخیره می‌شود و تا زمان انتشار در پنل هنرجو نمایش داده نمی‌شود."}</span>
             <div className={styles.formFooterActions}>
               {!editingPathId && <details className={styles.moreActions}>
                 <summary>عملیات بیشتر</summary>
                 <button className="button button-light" type="submit" data-save-mode="add-next" disabled={pending || !nodes.length}>ذخیره و افزودن برنامه بعدی</button>
               </details>}
-              <button className="button button-primary" type="submit" disabled={pending || !nodes.length}><Send size={15}/>{pending ? "در حال ذخیره..." : editingPathId ? "ذخیره تغییرات" : "ذخیره برنامه"}</button>
+              <button className="button button-primary" type="submit" disabled={pending || !nodes.length}><Send size={15}/>{pending ? "در حال ذخیره..." : editingPathId ? "ذخیره تغییرات" : pathStatus === "published" ? "اختصاص و انتشار برنامه" : "ذخیره پیش‌نویس"}</button>
             </div>
           </div>
         </form>

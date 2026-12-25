@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { BookOpen, GraduationCap } from "lucide-react";
 import styles from "./learning-workspace.module.css";
 
@@ -18,6 +18,12 @@ export default function LearningWorkspace({
   programCount
 }: Props) {
   const [activeView, setActiveView] = useState<"collections" | "programs">("collections");
+
+  useEffect(() => {
+    const openPrograms = () => setActiveView("programs");
+    window.addEventListener("nova:assign-learning-roadmap", openPrograms);
+    return () => window.removeEventListener("nova:assign-learning-roadmap", openPrograms);
+  }, []);
 
   return (
     <div className={styles.workspace}>

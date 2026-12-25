@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { isStudentLearningRealtimeEligible } from "../lib/student-learning-realtime.ts";
+import {
+  getStudentLearningRealtimePathFilters,
+  isStudentLearningRealtimeEligible,
+} from "../lib/student-learning-realtime.ts";
 
 describe("student learning realtime eligibility", () => {
   it("subscribes for a real student ID, including read-only preview contexts", () => {
@@ -10,5 +13,29 @@ describe("student learning realtime eligibility", () => {
   it("does not subscribe for missing or placeholder student IDs", () => {
     assert.equal(isStudentLearningRealtimeEligible(""), false);
     assert.equal(isStudentLearningRealtimeEligible("preview"), false);
+  });
+});
+
+describe("student learning realtime path filters", () => {
+  it("subscribes to node and progress changes for each assigned path", () => {
+    assert.deepEqual(
+      getStudentLearningRealtimePathFilters(["path-b", "path-a"]),
+      [
+        { table: "learning_path_nodes", filter: "path_id=eq.path-a" },
+        { table: "learning_path_progress", filter: "path_id=eq.path-a" },
+        { table: "learning_path_nodes", filter: "path_id=eq.path-b" },
+        { table: "learning_path_progress", filter: "path_id=eq.path-b" },
+      ],
+    );
+  });
+
+  it("deduplicates path IDs and ignores empty values", () => {
+    assert.deepEqual(
+      getStudentLearningRealtimePathFilters(["path-a", "", "path-a"]),
+      [
+        { table: "learning_path_nodes", filter: "path_id=eq.path-a" },
+        { table: "learning_path_progress", filter: "path_id=eq.path-a" },
+      ],
+    );
   });
 });

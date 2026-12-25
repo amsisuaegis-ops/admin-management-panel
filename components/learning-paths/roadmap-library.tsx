@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Archive, BookOpen, ChevronDown, ChevronUp, FolderTree, Layers3, Plus, RotateCcw, Save, Search, Trash2, X } from "lucide-react";
+import { Archive, BookOpen, ChevronDown, ChevronUp, FolderTree, Layers3, Plus, RotateCcw, Save, Search, Send, Trash2, X } from "lucide-react";
 import { archiveLearningRoadmap, restoreLearningRoadmap, saveLearningRoadmap } from "@/app/learning-paths/roadmap-actions";
 import styles from "./roadmap-library.module.css";
 import RoadmapRevisionQueue from "./roadmap-revision-queue";
@@ -44,7 +44,7 @@ const makeNode = (node_type: DraftNode["node_type"], parent_id: string | null, t
   id: crypto.randomUUID(), parent_id, title, description: "", node_type, estimated_minutes: "", position: 0
 });
 
-export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadError }: { roadmaps: Roadmap[]; pendingRevisions?: { id: string; revision_number: number; name: string; description: string | null; created_at: string; snapshot: unknown[] }[]; loadError?: string | null }) {
+export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], assignedCounts = {}, loadError }: { roadmaps: Roadmap[]; pendingRevisions?: { id: string; revision_number: number; name: string; description: string | null; created_at: string; snapshot: unknown[] }[]; assignedCounts?: Record<string, number>; loadError?: string | null }) {
   const router = useRouter();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editorOpen, setEditorOpen] = useState(false);
@@ -379,7 +379,7 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
               <div className={styles.cardTop}><span className={roadmap.status === "active" ? styles.active : styles.archived}>{roadmap.status === "active" ? "فعال" : "بایگانی‌شده"}</span><span>{new Date(roadmap.created_at).toLocaleDateString("fa-IR")}</span></div>
               <h3>{roadmap.name}</h3>
               {roadmap.description && <p>{roadmap.description}</p>}
-              <div className={styles.cardStats}><span>{fa(coursesCount)} درس</span><span>{fa(chaptersCount)} فصل</span><span>{fa(episodesCount)} قسمت</span></div>
+              <div className={styles.cardStats}><span>{fa(coursesCount)} درس</span><span>{fa(chaptersCount)} فصل</span><span>{fa(episodesCount)} قسمت</span><span>{fa(assignedCounts[roadmap.id] ?? 0)} برنامه متصل</span></div>
               <details className={styles.preview}><summary><span>نمایش ساختار درختی</span><small>{fa(items.length)} گره</small><ChevronDown size={14}/></summary>
                 <ul className={styles.previewTree}>
                   {items.filter(node => node.node_type === "course" && !node.parent_id).sort((a,b)=>a.position-b.position).map(course => {
@@ -419,6 +419,7 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
                 </ul>
               </details>
               <div className={styles.cardActions}>
+                {roadmap.status === "active" && <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("nova:assign-learning-roadmap", { detail: { roadmapId: roadmap.id } }))}><Send size={14}/> اختصاص به هنرجو</button>}
                 {roadmap.status === "active" && <button type="button" onClick={() => editRoadmap(roadmap)}>ویرایش</button>}
                 {roadmap.status === "active" && (archiveConfirmId === roadmap.id ? <span className={styles.archiveConfirm}><span>بایگانی شود؟</span><button type="button" disabled={pending} onClick={() => archive(roadmap.id)}>{pending ? "در حال انجام..." : "بله، بایگانی کن"}</button><button type="button" disabled={pending} onClick={() => setArchiveConfirmId(null)}>انصراف</button></span> : <button type="button" className={styles.archiveButton} disabled={pending} onClick={() => setArchiveConfirmId(roadmap.id)}><Archive size={14}/> بایگانی</button>)}
                 {restoreStatus === "active" && <button type="button" className={styles.archiveButton} disabled={pending} onClick={() => restore(roadmap.id)}><RotateCcw size={14}/> بازگردانی به فعال</button>}

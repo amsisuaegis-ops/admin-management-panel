@@ -1,5 +1,5 @@
 
-select plan(24);
+select plan(25);
 
 -- Isolated fixtures: this file runs only against the disposable local Supabase DB.
 insert into auth.users (
@@ -210,7 +210,18 @@ select throws_ok(
 select set_config(
   'request.jwt.claim.sub',
   '00000000-0000-0000-0000-000000000101',
-  true
+  false
+);
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-000000000101","role":"authenticated"}',
+  false
+);
+
+select is(
+  auth.uid(),
+  '00000000-0000-0000-0000-000000000101'::uuid,
+  'local JWT claims resolve to the synthetic student identity'
 );
 
 select is(

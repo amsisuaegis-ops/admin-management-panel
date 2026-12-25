@@ -266,7 +266,7 @@ begin
 
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists learning_path_progress_integrity_guard on public.learning_path_progress;
 create trigger learning_path_progress_integrity_guard

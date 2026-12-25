@@ -4,16 +4,17 @@ on:
   pull_request:
     paths:
       - "supabase/**"
+      - "scripts/test-learning-tree-concurrency.sh"
       - ".github/workflows/database-tests.yml"
   push:
     branches: [main]
     paths:
       - "supabase/**"
+      - "scripts/test-learning-tree-concurrency.sh"
       - ".github/workflows/database-tests.yml"
 
 permissions:
   contents: read
-
 
 jobs:
   migration-tests:
@@ -36,6 +37,14 @@ jobs:
 
       - name: Run PostgreSQL integration tests
         run: supabase test db
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Exercise two-session concurrency and lock behavior
+        run: bash scripts/test-learning-tree-concurrency.sh
 
       - name: Stop local Supabase stack
         if: always()

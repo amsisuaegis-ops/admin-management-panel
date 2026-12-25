@@ -37,6 +37,29 @@ const pluralNodeLabels: Record<string, string> = {
   project: "پروژه", milestone: "مرحله",
 };
 
+const groupNodeTypes = new Set(["section", "chapter", "lesson"]);
+const activityNodeTypes = new Set([
+  "video", "episode", "task", "practice", "reading", "project", "milestone",
+]);
+
+function isVisibleChild(
+  parent: LearningPreviewSourceNode,
+  child: LearningPreviewSourceNode,
+  childrenByParent: Map<string | null, LearningPreviewSourceNode[]>,
+): boolean {
+  const validType =
+    (parent.node_type === "section" && child.node_type === "chapter") ||
+    (parent.node_type === "chapter" && (child.node_type === "lesson" || activityNodeTypes.has(child.node_type))) ||
+    (parent.node_type === "lesson" && activityNodeTypes.has(child.node_type));
+
+  if (!validType) return false;
+  if (!groupNodeTypes.has(child.node_type) && (childrenByParent.get(child.id)?.length ?? 0) > 0) {
+    return false;
+  }
+  return true;
+}
+
+
 function getChildrenLabel(children: LearningPreviewTreeNode[], isRoot = false): string {
   if (!children.length) return isRoot ? "درس" : "زیرشاخه";
   const firstType = children[0].node_type;
@@ -71,11 +94,12 @@ export function buildLearningPreviewTree(paths: LearningPreviewPath[]): Learning
     }
 
     const visited = new Set<string>();
-    const buildNode = (node: LearningPreviewSourceNode): LearningPreviewTreeNode => {
+    const buildNode = (node: LearningPreviewSourceNode, visibleOnly = false): LearningPreviewTreeNode => {
       visited.add(node.id);
       const children = (childrenByParent.get(node.id) ?? [])
         .filter(child => !visited.has(child.id))
-        .map(buildNode);
+        .filter(child => !visibleOnly || isVisibleChild(node, child, childrenByParent))
+        .map(child => buildNode(child, visibleOnly));
       return {
         id: node.id, parent_id: node.parent_id, title: node.title, description: node.description ?? undefined,
         node_type: node.node_type, eyebrow: nodeLabels[node.node_type] ?? "مورد آموزشی",
@@ -83,7 +107,9 @@ export function buildLearningPreviewTree(paths: LearningPreviewPath[]): Learning
       };
     };
 
-    const children = (childrenByParent.get(null) ?? []).map(buildNode);
+    const children = (childrenByParent.get(null) ?? [])
+      .filter(node => node.node_type === "section")
+      .map(node => buildNode(node, true));
     const warningChildren: LearningPreviewTreeNode[] = [];
 
     const orphanedNodes = uniqueNodes.filter(node => !visited.has(node.id));

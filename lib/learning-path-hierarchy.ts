@@ -5,9 +5,9 @@ export type LearningPathHierarchyNode = {
 };
 
 /**
- * Validates the persisted learning tree independently from the client UI.
- * Supported shape: course(section) -> chapter -> episode; legacy lesson groups may contain activities.
- * Legacy activities directly under a chapter remain valid.
+ * Validates a persisted learning tree in parent-before-child order.
+ * Supported shape: section -> chapter -> lesson -> activity,
+ * while legacy activities directly under a chapter remain valid.
  */
 export function getLearningPathHierarchyError(
   nodes: LearningPathHierarchyNode[],
@@ -15,7 +15,11 @@ export function getLearningPathHierarchyError(
   const seen = new Map<string, LearningPathHierarchyNode>();
 
   for (const node of nodes) {
-    if (!node.parent_id) {
+    if (!node.id.trim() || seen.has(node.id)) {
+      return "شناسه یکی از سرفصل‌ها خالی یا تکراری است.";
+    }
+
+    if (node.parent_id === null) {
       if (node.node_type !== "section") {
         return "فقط درس آموزشی می‌تواند در ریشه ساختار قرار بگیرد.";
       }

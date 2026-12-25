@@ -1,0 +1,266 @@
+
+select plan(25);
+
+-- Isolated fixtures: this file runs only against the disposable local Supabase DB.
+insert into auth.users (
+  id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at
+) values (
+  '00000000-0000-0000-0000-000000000101',
+  'authenticated', 'authenticated', 'learning-tree-ci@example.invalid', '',
+  now(), '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb, now(), now()
+);
+
+insert into public.students (
+  id, first_name, last_name, phone, status, created_by, auth_user_id
+) values (
+  '00000000-0000-0000-0000-000000000201',
+  'Learning', 'Tree CI', '+10000000001', 'active',
+  '00000000-0000-0000-0000-000000000101',
+  '00000000-0000-0000-0000-000000000101'
+);
+
+insert into public.learning_paths (
+  id, student_id, title, status, starts_on, ends_on, created_by
+) values (
+  '00000000-0000-0000-0000-000000000301',
+  '00000000-0000-0000-0000-000000000201',
+  'Learning tree integrity CI', 'published', current_date - 1, current_date + 1,
+  '00000000-0000-0000-0000-000000000101'
+);
+
+insert into public.learning_path_nodes (
+  id, path_id, parent_id, title, node_type, completion_mode, target_count, position
+) values
+  ('00000000-0000-0000-0000-000000000401',
+   '00000000-0000-0000-0000-000000000301', null,
+   'Root section', 'section', null, null, 0),
+  ('00000000-0000-0000-0000-000000000402',
+   '00000000-0000-0000-0000-000000000301', '00000000-0000-0000-0000-000000000401',
+   'Chapter', 'chapter', null, null, 0),
+  ('00000000-0000-0000-0000-000000000403',
+   '00000000-0000-0000-0000-000000000301', '00000000-0000-0000-0000-000000000402',
+   'Checkbox activity', 'task', 'checkbox', null, 0),
+  ('00000000-0000-0000-0000-000000000404',
+   '00000000-0000-0000-0000-000000000301', '00000000-0000-0000-0000-000000000402',
+   'Count activity', 'task', 'count', 3, 1);
+
+insert into public.learning_roadmaps (id, name, created_by)
+values (
+  '00000000-0000-0000-0000-000000000501',
+  'Learning tree integrity CI',
+  '00000000-0000-0000-0000-000000000101'
+);
+
+insert into public.learning_roadmap_nodes (
+  id, roadmap_id, parent_id, title, node_type, position
+) values
+  ('00000000-0000-0000-0000-000000000502',
+   '00000000-0000-0000-0000-000000000501', null,
+   'Course', 'course', 0),
+  ('00000000-0000-0000-0000-000000000503',
+   '00000000-0000-0000-0000-000000000501', '00000000-0000-0000-0000-000000000502',
+   'Chapter', 'chapter', 0),
+  ('00000000-0000-0000-0000-000000000504',
+   '00000000-0000-0000-0000-000000000501', '00000000-0000-0000-0000-000000000503',
+   'Lesson', 'lesson', 0);
+
+select ok(
+  (select p.prosecdef from pg_proc p
+   where p.oid = 'public.set_learning_path_progress(uuid,boolean,integer,text,text)'::regprocedure),
+  'progress RPC executes with definer privileges'
+);
+
+select ok(
+  has_function_privilege('authenticated',
+    'public.set_learning_path_progress(uuid,boolean,integer,text,text)', 'EXECUTE'),
+  'authenticated students can execute the guarded progress RPC'
+);
+
+select ok(
+  not has_function_privilege('anon',
+    'public.set_learning_path_progress(uuid,boolean,integer,text,text)', 'EXECUTE'),
+  'anonymous and PUBLIC callers cannot execute the guarded progress RPC'
+);
+
+select ok(
+  not has_table_privilege('authenticated', 'public.learning_path_progress', 'INSERT'),
+  'authenticated clients cannot insert progress directly'
+);
+
+select ok(
+  not has_table_privilege('authenticated', 'public.learning_path_progress', 'UPDATE'),
+  'authenticated clients cannot update progress directly'
+);
+
+select ok(
+  not has_column_privilege('authenticated', 'public.learning_path_progress', 'node_id', 'INSERT'),
+  'column-level INSERT grants are also revoked'
+);
+
+select ok(
+  not has_column_privilege('authenticated', 'public.learning_path_progress', 'completed_count', 'UPDATE'),
+  'column-level UPDATE grants are also revoked'
+);
+
+select ok(
+  exists (
+    select 1 from pg_trigger
+    where tgrelid = 'public.learning_path_nodes'::regclass
+      and tgname = 'learning_path_nodes_integrity_guard'
+      and not tgisinternal
+  ),
+  'learning path node integrity trigger is installed'
+);
+
+select throws_ok(
+  $$insert into public.learning_path_nodes
+    (path_id, parent_id, title, node_type, completion_mode, target_count)
+    values ('00000000-0000-0000-0000-000000000301', null, 'Invalid root', 'chapter', null, null)$$,
+  'P0001', 'invalid_learning_node_parent',
+  'non-section root nodes are rejected'
+);
+
+select throws_ok(
+  $$insert into public.learning_path_nodes
+    (path_id, parent_id, title, node_type, completion_mode, target_count)
+    values ('00000000-0000-0000-0000-000000000301',
+      '00000000-0000-0000-0000-000000000401',
+      'Activity under section', 'task', 'checkbox', null)$$,
+  'P0001', 'invalid_learning_node_parent',
+  'activities cannot be attached directly to sections'
+);
+
+select throws_ok(
+  $$insert into public.learning_path_progress
+    (path_id, node_id, student_id, is_completed, completed_count)
+    values ('00000000-0000-0000-0000-000000000301',
+      '00000000-0000-0000-0000-000000000402',
+      '00000000-0000-0000-0000-000000000201', false, 0)$$,
+  'P0001', 'learning_group_not_completable',
+  'group nodes cannot receive student progress'
+);
+
+select throws_ok(
+  $$insert into public.learning_path_progress
+    (path_id, node_id, student_id, is_completed, completed_count)
+    values ('00000000-0000-0000-0000-000000000301',
+      '00000000-0000-0000-0000-000000000404',
+      '00000000-0000-0000-0000-000000000201', true, 4)$$,
+  'P0001', 'progress_exceeds_target',
+  'count progress cannot exceed its configured target'
+);
+
+select lives_ok(
+  $$insert into public.learning_path_progress
+    (path_id, node_id, student_id, is_completed, completed_count)
+    values ('00000000-0000-0000-0000-000000000301',
+      '00000000-0000-0000-0000-000000000404',
+      '00000000-0000-0000-0000-000000000201', true, 3)$$,
+  'valid count progress is accepted'
+);
+
+select ok(
+  exists (
+    select 1 from public.learning_path_progress
+    where node_id = '00000000-0000-0000-0000-000000000404'
+      and completed_count = 3 and is_completed = true
+  ),
+  'valid progress is persisted'
+);
+
+select throws_ok(
+  $$delete from public.learning_path_nodes
+    where id = '00000000-0000-0000-0000-000000000404'$$,
+  'P0001', 'learning_path_nodes_have_progress',
+  'a node with progress cannot be deleted'
+);
+
+select throws_ok(
+  $$update public.learning_path_nodes
+      set node_type = 'lesson', completion_mode = null, target_count = null
+    where id = '00000000-0000-0000-0000-000000000404'$$,
+  'P0001', 'learning_node_progress_conflict',
+  'a progress-bearing activity cannot be converted into a group'
+);
+
+select ok(
+  (select count(*) = 3 from public.learning_roadmap_nodes
+   where roadmap_id = '00000000-0000-0000-0000-000000000501'),
+  'valid course, chapter, and lesson hierarchy is accepted'
+);
+
+select throws_ok(
+  $$insert into public.learning_roadmap_nodes
+    (roadmap_id, parent_id, title, node_type)
+    values ('00000000-0000-0000-0000-000000000501',
+      '00000000-0000-0000-0000-000000000503', 'Invalid nested chapter', 'chapter')$$,
+  'P0001', 'invalid_learning_roadmap_hierarchy',
+  'roadmap nodes must use the exact parent type'
+);
+
+select throws_ok(
+  $$update public.learning_roadmap_nodes
+      set node_type = 'course', parent_id = null
+    where id = '00000000-0000-0000-0000-000000000503'$$,
+  'P0001', 'invalid_learning_roadmap_hierarchy',
+  'a roadmap parent cannot change type while its child becomes invalid'
+);
+
+select set_config(
+  'request.jwt.claim.sub',
+  '00000000-0000-0000-0000-000000000101',
+  false
+);
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-000000000101","role":"authenticated"}',
+  false
+);
+
+select is(
+  auth.uid(),
+  '00000000-0000-0000-0000-000000000101'::uuid,
+  'local JWT claims resolve to the synthetic student identity'
+);
+
+select is(
+  public.set_learning_path_progress(
+    '00000000-0000-0000-0000-000000000403', true, 1, null, 'UTC'
+  ),
+  true,
+  'the authenticated RPC records a valid checkbox completion'
+);
+
+select ok(
+  exists (
+    select 1 from public.learning_path_progress
+    where node_id = '00000000-0000-0000-0000-000000000403'
+      and student_id = '00000000-0000-0000-0000-000000000201'
+      and is_completed = true and completed_count = 1
+  ),
+  'RPC completion is persisted for the authenticated student'
+);
+
+select ok(
+  position('pg_advisory_xact_lock' in pg_get_functiondef(
+    'private.guard_learning_path_node_integrity()'::regprocedure
+  )) > 0,
+  'learning path mutations use transaction-scoped advisory locking'
+);
+
+select ok(
+  position('pg_advisory_xact_lock' in pg_get_functiondef(
+    'private.guard_learning_roadmap_node_integrity()'::regprocedure
+  )) > 0,
+  'roadmap mutations use transaction-scoped advisory locking'
+);
+
+select ok(
+  position('for share of n, lp, s, p' in lower(pg_get_functiondef(
+    'private.guard_learning_path_progress_integrity()'::regprocedure
+  ))) > 0,
+  'progress writes lock the node, path, student, and active profile rows'
+);
+
+select * from finish();

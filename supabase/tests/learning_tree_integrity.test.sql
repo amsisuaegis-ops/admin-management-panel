@@ -1,5 +1,5 @@
 
-select plan(25);
+select plan(27);
 
 -- Isolated fixtures: this file runs only against the disposable local Supabase DB.
 insert into auth.users (
@@ -261,6 +261,41 @@ select ok(
     'private.guard_learning_path_progress_integrity()'::regprocedure
   ))) > 0,
   'progress writes lock the node, path, student, and active profile rows'
+);
+
+
+select ok(
+  exists (
+    select 1 from pg_trigger
+    where tgrelid = 'public.learning_path_nodes'::regclass
+      and tgname = 'learning_path_nodes_realtime_invalidation'
+      and not tgisinternal
+  ),
+  'learning path node mutations trigger a parent-path Realtime invalidation'
+);
+
+select lives_ok(
+  $do $
+  declare
+    v_before timestamptz;
+    v_after timestamptz;
+  begin
+    update public.learning_paths
+       set updated_at = '2000-01-01 00:00:00+00'
+     where id = '00000000-0000-0000-0000-000000000301';
+    select updated_at into v_before from public.learning_paths
+     where id = '00000000-0000-0000-0000-000000000301';
+    update public.learning_path_nodes
+       set title = 'Checkbox activity updated'
+     where id = '00000000-0000-0000-0000-000000000403';
+    select updated_at into v_after from public.learning_paths
+     where id = '00000000-0000-0000-0000-000000000301';
+    if v_after <= v_before then
+      raise exception 'learning_path_realtime_invalidation_missing';
+    end if;
+  end;
+  $ $,
+  'updating a curriculum node touches its parent path for Realtime delivery'
 );
 
 select * from finish();

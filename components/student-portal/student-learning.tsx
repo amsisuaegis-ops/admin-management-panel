@@ -351,6 +351,15 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
     activities: sum.activities + item.activities
   }), { total: 0, done: 0, activities: 0 });
   const roadmapPercent = roadmapStats.total ? Math.round(roadmapStats.done / roadmapStats.total * 100) : 0;
+  const structureWarnings = useMemo(() => buildLearningPreviewTree(paths).flatMap(tree =>
+    tree.children
+      .filter(node => node.node_type === "structure-warning")
+      .map(node => ({
+        id: node.id,
+        pathTitle: tree.title,
+        items: node.children.map(child => child.title),
+      }))
+  ), [paths]);
 
   if (readOnly) {
     return (
@@ -382,6 +391,13 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
         <BookOpen size={21} />
       </div>
       {error && <div className={styles.error} role="alert">{error}</div>}
+      {structureWarnings.map(warning => (
+        <div className={styles.error} role="alert" key={warning.id}>
+          ساختار مسیر «{warning.pathTitle}» دارای {fa(warning.items.length)} مورد خارج از ساختار یا شناسه تکراری است.
+          {warning.items.length ? <> موارد نیازمند بررسی: {warning.items.join("، ")}.</> : null}
+          پیشرفت این موارد ممکن است با ساختار قابل مشاهده هماهنگ نباشد؛ مدیریت باید ساختار را اصلاح کند.
+        </div>
+      ))}
       {paths.length ? (
         <section className={styles.pathCard} data-unified-roadmap="true">
           <div className={styles.stats}>

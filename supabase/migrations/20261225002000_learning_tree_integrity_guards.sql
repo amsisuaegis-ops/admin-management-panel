@@ -300,3 +300,14 @@ comment on function private.guard_learning_path_progress_integrity() is
   'Ensures only active students update their own published leaf activities within valid completion bounds.';
 comment on function private.guard_learning_roadmap_node_integrity() is
   'Enforces valid reusable roadmap parent types and acyclic hierarchy.';
+
+
+-- Preserve the RPC's student-local date-window validation for every progress write.
+-- Authenticated clients must not bypass the RPC by writing directly to the table.
+alter function public.set_learning_path_progress(uuid, boolean, integer, text, text)
+  security definer;
+
+revoke insert, update on table public.learning_path_progress from authenticated;
+
+comment on function public.set_learning_path_progress(uuid, boolean, integer, text, text) is
+  'learning_path_progress_write_path_hardening: validates ownership, active publication, completion bounds, and student-local path dates; authenticated progress writes must use this RPC.';

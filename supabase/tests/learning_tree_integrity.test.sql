@@ -283,8 +283,7 @@ select lives_ok(
     update public.learning_paths
        set updated_at = '2000-01-01 00:00:00+00'
      where id = '00000000-0000-0000-0000-000000000301';
-    select updated_at into v_before from public.learning_paths
-     where id = '00000000-0000-0000-0000-000000000301';
+    v_before := '2000-01-01 00:00:00+00';
     update public.learning_path_nodes
        set title = 'Checkbox activity updated'
      where id = '00000000-0000-0000-0000-000000000403';

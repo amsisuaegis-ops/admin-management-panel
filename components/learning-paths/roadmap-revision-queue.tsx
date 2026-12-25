@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { approveLearningRoadmapRevision } from "@/app/learning-paths/roadmap-actions";
+import { approveLearningRoadmapRevision, rejectLearningRoadmapRevision } from "@/app/learning-paths/roadmap-actions";
 import styles from "./roadmap-library.module.css";
 
 type Revision = {
@@ -21,6 +21,7 @@ export default function RoadmapRevisionQueue({ revisions }: { revisions: Revisio
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [reviewNote, setReviewNote] = useState("");
 
   function approve(id: string) {
     setError("");
@@ -36,6 +37,25 @@ export default function RoadmapRevisionQueue({ revisions }: { revisions: Revisio
         router.refresh();
       } catch {
         setError("تأیید نسخه انجام نشد؛ محتوای منتشرشده و پیشرفت هنرجویان حفظ شده است.");
+      }
+    });
+  }
+
+  function reject(id: string) {
+    setError("");
+    setMessage("");
+    startTransition(async () => {
+      try {
+        const result = await rejectLearningRoadmapRevision(id, reviewNote);
+        if (result.error) {
+          setError(result.error);
+          return;
+        }
+        setMessage(result.success ?? "نسخه پیشنهادی رد شد.");
+        setReviewNote("");
+        router.refresh();
+      } catch {
+        setError("رد نسخه انجام نشد؛ محتوای منتشرشده بدون تغییر باقی مانده است.");
       }
     });
   }
@@ -60,9 +80,25 @@ export default function RoadmapRevisionQueue({ revisions }: { revisions: Revisio
               <span>{fa(revision.snapshot?.length ?? 0)} گره پیشنهادی</span>
               <span>{new Date(revision.created_at).toLocaleDateString("fa-IR")}</span>
             </div>
-            <button type="button" className={styles.primaryButton} disabled={pending} onClick={() => approve(revision.id)}>
-              {pending ? "در حال پردازش..." : "تأیید و همگام‌سازی"}
-            </button>
+            <label className={styles.reviewNote}>
+              <span>یادداشت مدیر برای رد (اختیاری)</span>
+              <textarea
+                value={reviewNote}
+                onChange={event => setReviewNote(event.target.value)}
+                maxLength={1000}
+                rows={2}
+                placeholder="دلیل رد نسخه را بنویسید..."
+                disabled={pending}
+              />
+            </label>
+            <div className={styles.cardActions}>
+              <button type="button" className={styles.primaryButton} disabled={pending} onClick={() => approve(revision.id)}>
+                {pending ? "در حال پردازش..." : "تأیید و همگام‌سازی"}
+              </button>
+              <button type="button" disabled={pending} onClick={() => reject(revision.id)}>
+                رد نسخه
+              </button>
+            </div>
           </article>
         ))}
       </div>

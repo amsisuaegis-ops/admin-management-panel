@@ -29,6 +29,10 @@ describe("learning progress write-path migration", () => {
     );
   });
 
+  it("locks the path and student eligibility rows during progress writes", () => {
+    assert.match(migration, /for share of n,\\s*lp,\\s*s,\\s*p;/i);
+  });
+
   it("documents the RPC as the only authenticated progress write path", () => {
     assert.match(migration, /learning_path_progress_write_path_hardening/);
   });

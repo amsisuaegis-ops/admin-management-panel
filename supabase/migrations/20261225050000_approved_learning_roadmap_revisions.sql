@@ -69,6 +69,101 @@ where not exists (
   select 1 from public.learning_roadmap_revisions rev where rev.roadmap_id = r.id
 );
 
+-- Link legacy student assignments only when the entire tree matches one master
+-- collection uniquely by exact normalized title, node type, and parent relation.
+-- Ambiguous, customized, or partial matches are deliberately left unlinked.
+do $
+declare
+  v_path record;
+  v_source record;
+  v_mapping jsonb;
+  v_parent_path_id uuid;
+  v_path_node_id uuid;
+  v_matches uuid[];
+  v_path_count integer;
+  v_source_count integer;
+  v_valid boolean;
+begin
+  for v_path in
+    select lp.id as path_id, r.id as roadmap_id, rev.id as revision_id
+      from public.learning_paths lp
+      join public.learning_roadmaps r
+        on lower(btrim(r.name)) = lower(btrim(lp.title))
+       and r.status = 'active'
+      join lateral (
+        select id from public.learning_roadmap_revisions
+         where roadmap_id = r.id and status = 'approved'
+         order by revision_number desc limit 1
+      ) rev on true
+     where lp.source_roadmap_id is null
+  loop
+    select count(*) into v_path_count
+      from public.learning_path_nodes where path_id = v_path.path_id;
+    select count(*) into v_source_count
+      from public.learning_roadmap_nodes
+     where roadmap_id = v_path.roadmap_id and not is_archived;
+    if v_path_count <> v_source_count or v_source_count = 0 then
+      continue;
+    end if;
+
+    v_mapping := '{}'::jsonb;
+    v_valid := true;
+    for v_source in
+      select * from public.learning_roadmap_nodes
+       where roadmap_id = v_path.roadmap_id and not is_archived
+       order by position, created_at
+    loop
+      v_parent_path_id := null;
+      if v_source.parent_id is not null then
+        v_parent_path_id := nullif(v_mapping->>v_source.parent_id::text, '')::uuid;
+        if v_parent_path_id is null then
+          v_valid := false;
+          exit;
+        end if;
+      end if;
+
+      select array_agg(n.id) into v_matches
+        from public.learning_path_nodes n
+       where n.path_id = v_path.path_id
+         and lower(btrim(n.title)) = lower(btrim(v_source.title))
+         and n.node_type = case v_source.node_type
+           when 'course' then 'section'
+           when 'chapter' then 'chapter'
+           else 'episode'
+         end
+         and n.parent_id is not distinct from v_parent_path_id
+         and not n.is_archived;
+
+      if coalesce(cardinality(v_matches), 0) <> 1 then
+        v_valid := false;
+        exit;
+      end if;
+      v_path_node_id := v_matches[1];
+      v_mapping := v_mapping || jsonb_build_object(v_source.id::text, v_path_node_id);
+    end loop;
+
+    if not v_valid or jsonb_object_length(v_mapping) <> v_source_count then
+      continue;
+    end if;
+
+    update public.learning_paths
+       set source_roadmap_id = v_path.roadmap_id,
+           source_roadmap_revision_id = v_path.revision_id
+     where id = v_path.path_id;
+
+    for v_source in
+      select * from public.learning_roadmap_nodes
+       where roadmap_id = v_path.roadmap_id and not is_archived
+    loop
+      update public.learning_path_nodes
+         set source_roadmap_node_id = (v_mapping->>v_source.id::text)::uuid
+       where id = (v_mapping->>v_source.id::text)::uuid
+         and path_id = v_path.path_id;
+    end loop;
+  end loop;
+end;
+$;
+
 create or replace function public.submit_learning_roadmap_revision(
   p_roadmap_id uuid,
   p_name text,

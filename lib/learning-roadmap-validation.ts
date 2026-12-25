@@ -11,6 +11,10 @@ export function getReusableRoadmapStructureError(
     return "برای ذخیره مجموعه، حداقل یک درس و یک فصل لازم است.";
   }
 
+  if (!nodes.some(node => node.node_type === "course" && node.parent_id === null)) {
+    return "مجموعه باید حداقل یک درس در ریشه داشته باشد.";
+  }
+
   const seen = new Map<string, ReusableRoadmapStructureNode>();
   for (const node of nodes) {
     if (!node.id.trim() || seen.has(node.id)) {

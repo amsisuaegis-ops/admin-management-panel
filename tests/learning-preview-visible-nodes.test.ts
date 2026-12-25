@@ -48,5 +48,4 @@ describe("visible learning tree node index", () => {
     assert.equal(parents.has("wrong-parent"), false);
     assert.equal(parents.has("invalid-root"), false);
   });
-  });
 });

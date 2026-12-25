@@ -1,4 +1,3 @@
-begin;
 
 select plan(24);
 
@@ -254,4 +253,3 @@ select ok(
 );
 
 select * from finish();
-rollback;

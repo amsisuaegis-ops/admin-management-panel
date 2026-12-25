@@ -22,6 +22,13 @@ describe("learning progress write-path migration", () => {
     );
   });
 
+  it("also revokes column-level write grants", () => {
+    assert.match(
+      migration,
+      /revoke insert \([\s\S]*?\), update \([\s\S]*?\) on table public\.learning_path_progress from authenticated;/i,
+    );
+  });
+
   it("documents the RPC as the only authenticated progress write path", () => {
     assert.match(migration, /learning_path_progress_write_path_hardening/);
   });

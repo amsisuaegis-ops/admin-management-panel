@@ -3,11 +3,11 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 const migration = readFileSync(
-  new URL("../supabase/migrations/20261219083000_enrollment_request_management.sql", import.meta.url),
+  new URL("../supabase/migrations/20261225000812_enrollment_request_management.sql", import.meta.url),
   "utf8"
 );
 const auditMigration = readFileSync(
-  new URL("../supabase/migrations/20261219052000_audit_core_mutation_triggers.sql", import.meta.url),
+  new URL("../supabase/migrations/20261225000803_audit_core_mutation_triggers.sql", import.meta.url),
   "utf8"
 );
 const readPermissionsMigration = readFileSync(

@@ -73,7 +73,7 @@ export async function createLearningPath(formData: FormData): Promise<Result> {
 
   const sourceRoadmapIds = new Set(normalized.map(node => node.source_roadmap_id).filter((id): id is string => Boolean(id)));
   const sourceNodeIds = normalized.map(node => node.source_roadmap_node_id).filter((id): id is string => Boolean(id));
-  if (sourceRoadmapIds.size > 1 || sourceNodeIds.some(id => !uuid.test(id)) || [...sourceRoadmapIds].some(id => !uuid.test(id)) || (sourceNodeIds.length > 0 && normalized.some(node => !node.source_roadmap_id || !node.source_roadmap_node_id))) return { error: "پیوند ساختار برنامه به مجموعه آموزشی معتبر نیست." };
+  if (sourceRoadmapIds.size > 1 || sourceNodeIds.some(id => !uuid.test(id)) || [...sourceRoadmapIds].some(id => !uuid.test(id))) return { error: "پیوند ساختار برنامه به مجموعه آموزشی معتبر نیست." };
   const sourceRoadmapId = [...sourceRoadmapIds][0] ?? null;
 
   const pathId = String(formData.get("path_id") ?? "").trim();

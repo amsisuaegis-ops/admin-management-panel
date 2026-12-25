@@ -4,7 +4,7 @@ import { getLearningPreviewVisibleNodeParents } from "../lib/learning-preview-tr
 
 describe("visible learning tree node index", () => {
   it("includes only unique nodes reachable from the path root", () => {
-    const [parents] = getLearningPreviewVisibleNodeParents([{
+    const parents = getLearningPreviewVisibleNodeParents([{
       id: "path-1",
       title: "Path",
       learning_path_nodes: [
@@ -16,7 +16,7 @@ describe("visible learning tree node index", () => {
         { id: "cycle-b", parent_id: "cycle-a", title: "B", node_type: "chapter", position: 3 },
         { id: "activity", parent_id: "chapter", title: "Duplicate activity", node_type: "task", position: 4 },
       ],
-    }]);
+    }]).get("path-1")!;
 
     assert.equal(parents.get("course"), null);
     assert.equal(parents.get("chapter"), "course");

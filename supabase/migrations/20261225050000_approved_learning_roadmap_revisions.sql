@@ -209,6 +209,8 @@ begin
       node_type = excluded.node_type, position = excluded.position,
       estimated_minutes = excluded.estimated_minutes, is_archived = false
     where learning_roadmap_nodes.roadmap_id = v_revision.roadmap_id;
+    get diagnostics v_rows = row_count;
+    if v_rows = 0 then raise exception 'learning_roadmap_node_belongs_to_another_roadmap'; end if;
   end loop;
 
   update public.learning_roadmap_nodes n

@@ -297,7 +297,7 @@ for each row execute function private.guard_learning_path_progress_integrity();
 comment on function private.guard_learning_path_node_integrity() is
   'Enforces valid learning path parent types, acyclic hierarchy, and progress-safe node edits.';
 comment on function private.guard_learning_path_progress_integrity() is
-  'Ensures only active students update their own published leaf activities within valid completion bounds.';
+  'Validates active student, published path, leaf activity, and completion bounds; authenticated identity and student-local date window are enforced by set_learning_path_progress.';
 comment on function private.guard_learning_roadmap_node_integrity() is
   'Enforces valid reusable roadmap parent types and acyclic hierarchy.';
 

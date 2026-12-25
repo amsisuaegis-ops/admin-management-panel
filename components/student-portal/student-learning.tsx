@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { BookOpen, Check, ChevronDown, Circle, Clock3, FolderTree, GraduationCap, Minus, Plus } from "lucide-react";
 import { setLearningPathProgress } from "@/app/my-learning/actions";
 import { createClient as createBrowserClient } from "@/lib/supabase/client";
-import { getStudentLearningRealtimePathFilters, isStudentLearningRealtimeEligible } from "@/lib/student-learning-realtime";
+import { getStudentLearningRealtimePathFilters, isStudentLearningRealtimeEligible, matchesStudentLearningRealtimeDelete } from "@/lib/student-learning-realtime";
 import { buildLearningPreviewTree, getLearningPreviewVisibleNodeParents, type LearningPreviewTreeNode } from "@/lib/learning-preview-tree";
 import styles from "./student-learning.module.css";
 
@@ -131,13 +131,29 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
     // A learning path is composed of three independently-mutated tables.
     // Listen to each assigned path so node edits and progress changes refresh
     // the server-rendered tree without exposing unrelated students' events.
-    for (const { table, filter } of getStudentLearningRealtimePathFilters(
-      realtimePathIdsKey.split(",").filter(Boolean),
-    )) {
+    const assignedPathIds = realtimePathIdsKey.split(",").filter(Boolean);
+    for (const { table, filter } of getStudentLearningRealtimePathFilters(assignedPathIds)) {
       channel = channel.on(
         "postgres_changes",
         { event: "*", schema: "public", table, filter },
         scheduleRefresh,
+      );
+    }
+
+    // Supabase does not support Postgres Changes filters for DELETE events.
+    // Listen for deletes without a server-side filter, then scope them locally.
+    // REPLICA IDENTITY FULL makes the old row include path_id/student_id.
+    for (const table of ["learning_paths", "learning_path_nodes", "learning_path_progress"] as const) {
+      channel = channel.on(
+        "postgres_changes",
+        { event: "DELETE", schema: "public", table },
+        payload => {
+          const scopeKey = table === "learning_paths" ? "student_id" : "path_id";
+          const expected = table === "learning_paths" ? [studentId] : assignedPathIds;
+          if (matchesStudentLearningRealtimeDelete(payload.old, scopeKey, expected)) {
+            scheduleRefresh();
+          }
+        },
       );
     }
 

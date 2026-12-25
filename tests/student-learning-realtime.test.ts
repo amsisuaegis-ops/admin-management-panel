@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import {
   getStudentLearningRealtimePathFilters,
   isStudentLearningRealtimeEligible,
+  matchesStudentLearningRealtimeDelete,
 } from "../lib/student-learning-realtime.ts";
 
 describe("student learning realtime eligibility", () => {
@@ -37,5 +38,30 @@ describe("student learning realtime path filters", () => {
         { table: "learning_path_progress", filter: "path_id=eq.path-a" },
       ],
     );
+  });
+});
+
+describe("student learning realtime delete scoping", () => {
+  it("accepts deletes belonging to an assigned path", () => {
+    assert.equal(
+      matchesStudentLearningRealtimeDelete({ path_id: "path-a" }, "path_id", ["path-a", "path-b"]),
+      true,
+    );
+  });
+
+  it("accepts deletes belonging to the current student", () => {
+    assert.equal(
+      matchesStudentLearningRealtimeDelete({ student_id: "student-a" }, "student_id", ["student-a"]),
+      true,
+    );
+  });
+
+  it("ignores deletes outside the assigned scope or without old-row data", () => {
+    assert.equal(
+      matchesStudentLearningRealtimeDelete({ path_id: "path-z" }, "path_id", ["path-a"]),
+      false,
+    );
+    assert.equal(matchesStudentLearningRealtimeDelete({}, "path_id", ["path-a"]), false);
+    assert.equal(matchesStudentLearningRealtimeDelete(null, "path_id", ["path-a"]), false);
   });
 });

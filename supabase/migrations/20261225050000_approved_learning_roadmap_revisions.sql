@@ -76,9 +76,9 @@ create or replace function public.submit_learning_roadmap_revision(
   p_nodes jsonb
 ) returns uuid
 language plpgsql
-security invoker
+security definer
 set search_path = ''
-as $$
+as $
 declare
   v_roadmap_id uuid;
   v_revision_id uuid;
@@ -159,9 +159,9 @@ $$;
 create or replace function public.approve_learning_roadmap_revision(p_revision_id uuid)
 returns jsonb
 language plpgsql
-security invoker
+security definer
 set search_path = ''
-as $$
+as $
 declare
   v_revision public.learning_roadmap_revisions%rowtype;
   v_item jsonb;
@@ -176,6 +176,7 @@ declare
   v_added integer := 0;
   v_updated integer := 0;
   v_archived integer := 0;
+  v_rows integer := 0;
 begin
   if (select auth.uid()) is null or not private.has_permission('learning_paths.update') then
     raise exception 'not_authorized';
@@ -285,6 +286,8 @@ begin
          select 1 from jsonb_array_elements(v_revision.snapshot) x
           where (x->>'id')::uuid = n.source_roadmap_node_id
        );
+    get diagnostics v_rows = row_count;
+    v_archived := v_archived + v_rows;
     update public.learning_paths
        set source_roadmap_revision_id = v_revision.id
      where id = v_path.id;
@@ -308,9 +311,9 @@ $$;
 create or replace function public.reject_learning_roadmap_revision(p_revision_id uuid, p_note text default null)
 returns boolean
 language plpgsql
-security invoker
+security definer
 set search_path = ''
-as $$
+as $
 begin
   if (select auth.uid()) is null or not private.has_permission('learning_paths.update') then
     raise exception 'not_authorized';
@@ -341,9 +344,9 @@ create or replace function public.create_learning_path_from_roadmap(
   p_status text, p_starts_on date, p_ends_on date, p_nodes jsonb, p_source_roadmap_id uuid
 ) returns uuid
 language plpgsql
-security invoker
+security definer
 set search_path = ''
-as $$
+as $
 declare
   v_path_id uuid;
   v_revision_id uuid;

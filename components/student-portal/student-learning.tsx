@@ -134,9 +134,6 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
     };
   }, [readOnly, router, studentId]);
   const [progressByPath, setProgressByPath] = useState<Record<string, Record<string, Progress>>>(() => buildProgress(activePaths, studentId));
-  useEffect(() => {
-    setProgressByPath(buildProgress(activePaths, studentId));
-  }, [activePaths, studentId]);
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(() => new Set());
   const [collapsedPreviewNodes, setCollapsedPreviewNodes] = useState<Set<string>>(() => new Set());
   const expandedPreviewNodes = useMemo(() => {
@@ -517,6 +514,7 @@ export default function StudentLearning(props: { paths: Path[]; studentId: strin
     path.id,
     (path.learning_path_nodes ?? []).map(node => [
       node.id,
+      node.is_archived,
       (node.learning_path_progress ?? []).map(row => [row.student_id, row.is_completed, row.completed_count])
     ])
   ])]);

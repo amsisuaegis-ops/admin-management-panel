@@ -14,6 +14,15 @@ declare
   v_has_cycle boolean := false;
   v_has_invalid_child boolean := false;
 begin
+  if tg_op = 'DELETE' then
+    if exists (
+      select 1 from public.learning_path_progress p where p.node_id = old.id
+    ) then
+      raise exception 'learning_path_nodes_have_progress';
+    end if;
+    return old;
+  end if;
+
   if new.parent_id is null then
     if new.node_type <> 'section' then
       raise exception 'invalid_learning_node_parent';
@@ -112,7 +121,7 @@ $$;
 
 drop trigger if exists learning_path_nodes_integrity_guard on public.learning_path_nodes;
 create trigger learning_path_nodes_integrity_guard
-before insert or update of path_id, parent_id, node_type, completion_mode, target_count
+before insert or update of path_id, parent_id, node_type, completion_mode, target_count or delete
 on public.learning_path_nodes
 for each row execute function private.guard_learning_path_node_integrity();
 
@@ -204,7 +213,70 @@ before insert or update of roadmap_id, parent_id, node_type
 on public.learning_roadmap_nodes
 for each row execute function private.guard_learning_roadmap_node_integrity();
 
+
+create or replace function private.guard_learning_path_progress_integrity()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  v_node_type text;
+  v_completion_mode text;
+  v_target_count integer;
+  v_has_children boolean;
+begin
+  select n.node_type, n.completion_mode, n.target_count,
+         exists (
+           select 1 from public.learning_path_nodes child
+            where child.parent_id = n.id and child.path_id = n.path_id
+         )
+    into v_node_type, v_completion_mode, v_target_count, v_has_children
+    from public.learning_path_nodes n
+    join public.learning_paths lp on lp.id = n.path_id
+    join public.students s on s.id = lp.student_id
+    join public.profiles p on p.id = s.auth_user_id and p.is_active = true
+   where n.id = new.node_id
+     and n.path_id = new.path_id
+     and s.id = new.student_id
+     and s.status = 'active'
+     and lp.status = 'published';
+
+  if not found then
+    raise exception 'learning_activity_not_available';
+  end if;
+
+  if v_node_type in ('section', 'chapter', 'lesson') or v_has_children then
+    raise exception 'learning_group_not_completable';
+  end if;
+
+  if v_completion_mode = 'checkbox' then
+    if new.completed_count not in (0, 1)
+       or new.is_completed is distinct from (new.completed_count = 1) then
+      raise exception 'invalid_progress_count';
+    end if;
+  elsif v_completion_mode = 'count' then
+    if new.completed_count > coalesce(v_target_count, 0)
+       or new.is_completed is distinct from (new.completed_count = v_target_count) then
+      raise exception 'progress_exceeds_target';
+    end if;
+  else
+    raise exception 'invalid_completion_mode';
+  end if;
+
+  return new;
+end;
+$;
+
+drop trigger if exists learning_path_progress_integrity_guard on public.learning_path_progress;
+create trigger learning_path_progress_integrity_guard
+before insert or update of path_id, node_id, student_id, is_completed, completed_count
+on public.learning_path_progress
+for each row execute function private.guard_learning_path_progress_integrity();
+
 comment on function private.guard_learning_path_node_integrity() is
   'Enforces valid learning path parent types, acyclic hierarchy, and progress-safe node edits.';
+comment on function private.guard_learning_path_progress_integrity() is
+  'Ensures only active students update their own published leaf activities within valid completion bounds.';
 comment on function private.guard_learning_roadmap_node_integrity() is
   'Enforces valid reusable roadmap parent types and acyclic hierarchy.';

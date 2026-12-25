@@ -311,3 +311,12 @@ revoke insert, update on table public.learning_path_progress from authenticated;
 
 comment on function public.set_learning_path_progress(uuid, boolean, integer, text, text) is
   'learning_path_progress_write_path_hardening: validates ownership, active publication, completion bounds, and student-local path dates; authenticated progress writes must use this RPC.';
+
+-- PostgreSQL column-level grants are independent of table-level grants.
+revoke insert (
+  id, path_id, node_id, student_id, is_completed, completed_count,
+  student_note, completed_at, updated_at
+), update (
+  id, path_id, node_id, student_id, is_completed, completed_count,
+  student_note, completed_at, updated_at
+) on table public.learning_path_progress from authenticated;

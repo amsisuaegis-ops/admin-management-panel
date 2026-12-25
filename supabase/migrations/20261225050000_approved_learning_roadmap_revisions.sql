@@ -333,3 +333,52 @@ grant execute on function public.reject_learning_roadmap_revision(uuid, text) to
 
 comment on table public.learning_roadmap_revisions is
   'Immutable proposed snapshots of reusable learning roadmaps; only manager approval publishes a revision.';
+
+
+-- Create a student assignment with a stable source-node map in the same transaction.
+create or replace function public.create_learning_path_from_roadmap(
+  p_student_id uuid, p_title text, p_description text, p_category text,
+  p_status text, p_starts_on date, p_ends_on date, p_nodes jsonb, p_source_roadmap_id uuid
+) returns uuid
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  v_path_id uuid;
+  v_revision_id uuid;
+  v_item jsonb;
+  v_source_id uuid;
+begin
+  if p_source_roadmap_id is null then raise exception 'invalid_source_roadmap'; end if;
+  select id into v_revision_id
+    from public.learning_roadmap_revisions
+   where roadmap_id = p_source_roadmap_id and status = 'approved'
+   order by revision_number desc limit 1;
+  if v_revision_id is null then raise exception 'learning_roadmap_not_approved'; end if;
+
+  v_path_id := public.create_learning_path(
+    p_student_id, p_title, p_description, p_category, p_status,
+    p_starts_on, p_ends_on, p_nodes
+  );
+
+  update public.learning_paths
+     set source_roadmap_id = p_source_roadmap_id,
+         source_roadmap_revision_id = v_revision_id
+   where id = v_path_id;
+
+  for v_item in select value from jsonb_array_elements(p_nodes) loop
+    v_source_id := nullif(v_item->>'source_roadmap_node_id', '')::uuid;
+    if v_source_id is not null then
+      update public.learning_path_nodes
+         set source_roadmap_node_id = v_source_id
+       where id = (v_item->>'id')::uuid and path_id = v_path_id;
+      if not found then raise exception 'learning_roadmap_sync_node_missing'; end if;
+    end if;
+  end loop;
+
+  return v_path_id;
+end;
+$$;
+revoke all on function public.create_learning_path_from_roadmap(uuid, text, text, text, text, date, date, jsonb, uuid) from public, anon;
+grant execute on function public.create_learning_path_from_roadmap(uuid, text, text, text, text, date, date, jsonb, uuid) to authenticated;

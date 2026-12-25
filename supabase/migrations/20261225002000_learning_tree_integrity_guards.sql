@@ -307,6 +307,12 @@ comment on function private.guard_learning_roadmap_node_integrity() is
 alter function public.set_learning_path_progress(uuid, boolean, integer, text, text)
   security definer;
 
+-- This RPC is intentionally callable by authenticated students; it derives the
+-- student from auth.uid() and enforces ownership and the student-local date window.
+-- Do not expose this SECURITY DEFINER entry point to anonymous or PUBLIC callers.
+revoke execute on function public.set_learning_path_progress(uuid, boolean, integer, text, text)
+  from public, anon;
+
 revoke insert, update on table public.learning_path_progress from authenticated;
 
 comment on function public.set_learning_path_progress(uuid, boolean, integer, text, text) is

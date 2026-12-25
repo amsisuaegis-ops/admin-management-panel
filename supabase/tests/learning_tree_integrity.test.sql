@@ -1,5 +1,5 @@
 
-select plan(34);
+select plan(35);
 
 -- Isolated fixtures: this file runs only against the disposable local Supabase DB.
 insert into auth.users (
@@ -342,6 +342,14 @@ select ok(
 select ok(
   not has_table_privilege('authenticated', 'public.learning_roadmap_revisions', 'INSERT'),
   'revision rows cannot be inserted directly by authenticated clients'
+);
+
+select ok(
+  (
+    select length(pg_get_functiondef('public.approve_learning_roadmap_revision(uuid)'::regprocedure))
+         - length(replace(lower(pg_get_functiondef('public.approve_learning_roadmap_revision(uuid)'::regprocedure)), 'order by item.ordinal', ''))
+  ) >= length('order by item.ordinal') * 2,
+  'revision approval applies master and student nodes in validated parent-first snapshot order'
 );
 
 select * from finish();

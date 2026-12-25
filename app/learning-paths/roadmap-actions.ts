@@ -86,7 +86,7 @@ export async function saveLearningRoadmap(formData: FormData): Promise<Result> {
   const { data: user } = await supabase.auth.getUser();
   if (!user.user) return { error: "برای مدیریت مجموعه‌های آموزشی باید وارد پنل شوید." };
 
-  const { data, error } = await db.rpc("save_learning_roadmap", {
+  const { data, error } = await db.rpc("submit_learning_roadmap_revision", {
     p_roadmap_id: rawId || null,
     p_name: name,
     p_description: description || null,
@@ -106,7 +106,39 @@ export async function saveLearningRoadmap(formData: FormData): Promise<Result> {
   }
 
   revalidatePath("/learning-paths");
-  return { success: rawId ? "مجموعه آموزشی و ساختار آن به‌روزرسانی شد." : "مجموعه آموزشی جدید ساخته شد." };
+  return { success: rawId ? "نسخه جدید ثبت شد و تا تأیید مدیر، محتوای منتشرشده بدون تغییر می‌ماند." : "مجموعه آموزشی ایجاد شد و نسخه اولیه برای تأیید مدیر ارسال شد." };
+}
+
+
+export async function approveLearningRoadmapRevision(revisionId: string): Promise<Result> {
+  if (!uuid.test(revisionId)) return { error: "شناسه نسخه آموزشی معتبر نیست." };
+  const supabase = await createClient();
+  const db = supabase as unknown as SupabaseClient;
+  const { data: user } = await supabase.auth.getUser();
+  if (!user.user) return { error: "برای تأیید نسخه آموزشی باید وارد پنل شوید." };
+
+  const { data, error } = await db.rpc("approve_learning_roadmap_revision", { p_revision_id: revisionId });
+  if (error || !data) {
+    if (error?.message.includes("not_authorized")) return { error: "دسترسی تأیید نسخه آموزشی را ندارید." };
+    if (error?.message.includes("learning_node_progress_conflict")) return { error: "این تغییر با پیشرفت ثبت‌شده ناسازگار است؛ هیچ بخشی از همگام‌سازی اعمال نشد." };
+    return { error: "تأیید و همگام‌سازی نسخه انجام نشد؛ تغییرات قبلی هنرجویان حفظ شده است." };
+  }
+  revalidatePath("/learning-paths");
+  revalidatePath("/my-learning");
+  return { success: "نسخه تأیید شد و برنامه‌های متصل در یک تراکنش به‌روزرسانی شدند؛ پیشرفت فعالیت‌های موجود حفظ شد." };
+}
+
+export async function rejectLearningRoadmapRevision(revisionId: string, note = ""): Promise<Result> {
+  if (!uuid.test(revisionId) || note.length > 1000) return { error: "اطلاعات رد نسخه معتبر نیست." };
+  const supabase = await createClient();
+  const db = supabase as unknown as SupabaseClient;
+  const { data, error } = await db.rpc("reject_learning_roadmap_revision", { p_revision_id: revisionId, p_note: note });
+  if (error || data !== true) {
+    if (error?.message.includes("not_authorized")) return { error: "دسترسی رد نسخه آموزشی را ندارید." };
+    return { error: "رد نسخه آموزشی انجام نشد." };
+  }
+  revalidatePath("/learning-paths");
+  return { success: "نسخه پیشنهادی رد شد؛ محتوای منتشرشده تغییری نکرد." };
 }
 
 export async function archiveLearningRoadmap(roadmapId: string): Promise<Result> {

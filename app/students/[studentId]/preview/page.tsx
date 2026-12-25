@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import StudentLearning from "@/components/student-portal/student-learning";
+import { STUDENT_LEARNING_PREVIEW_SELECT } from "@/lib/student-learning-query";
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -38,7 +39,7 @@ export default async function AdminStudentLearningPreviewPage({
 
   const { data: paths, error: pathsError } = await db
     .from("learning_paths")
-    .select("id,title,description,category,starts_on,ends_on,learning_path_nodes(id,parent_id,title,description,node_type,completion_mode,target_count,unit_label,estimated_minutes,position,learning_path_progress(is_completed,completed_count,student_id))")
+    .select(STUDENT_LEARNING_PREVIEW_SELECT)
     .eq("student_id", student.id)
     .eq("status", "published")
     .order("created_at", { ascending: false });

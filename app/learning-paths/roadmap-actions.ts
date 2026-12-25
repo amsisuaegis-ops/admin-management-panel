@@ -95,6 +95,8 @@ export async function saveLearningRoadmap(formData: FormData): Promise<Result> {
   if (error || !data) {
     const message = error?.message ?? "";
     if (message.includes("not_authorized")) return { error: "دسترسی مدیریت مجموعه‌های آموزشی را ندارید." };
+    if (message.includes("learning_roadmap_one_pending_revision_uidx")) return { error: "برای این مجموعه یک نسخه در انتظار تأیید وجود دارد؛ ابتدا همان نسخه را تأیید یا رد کنید." };
+    if (message.includes("learning_roadmap_requires_course_chapter")) return { error: "هر مجموعه باید حداقل یک درس داشته باشد و هر درس دست‌کم یک فصل داشته باشد." };
     if (message.includes("learning_roadmaps_name_lower_uidx") || message.includes("duplicate key")) {
       return { error: "مجموعه دیگری با همین عنوان وجود دارد." };
     }

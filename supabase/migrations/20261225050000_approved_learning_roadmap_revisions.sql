@@ -78,7 +78,7 @@ create or replace function public.submit_learning_roadmap_revision(
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_roadmap_id uuid;
   v_revision_id uuid;
@@ -163,7 +163,7 @@ returns jsonb
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_revision public.learning_roadmap_revisions%rowtype;
   v_item jsonb;
@@ -317,7 +317,7 @@ returns boolean
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 begin
   if (select auth.uid()) is null or not private.has_permission('learning_paths.update') then
     raise exception 'not_authorized';
@@ -350,7 +350,7 @@ create or replace function public.create_learning_path_from_roadmap(
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_path_id uuid;
   v_revision_id uuid;

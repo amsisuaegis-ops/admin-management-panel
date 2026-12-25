@@ -16,7 +16,14 @@ export default async function MyLearningPage() {
   const { data: student, error: studentError } = await db.from("students")
     .select("id,first_name,last_name,student_code,status")
     .eq("auth_user_id", auth.user.id).maybeSingle();
-  if (studentError || !student || student.status !== "active") redirect("/access-denied");
+  if (studentError) redirect("/access-denied");
+  if (!student || student.status !== "active") {
+    const { data: managerAccess } = await db.rpc("has_permission", {
+      required_permission: "dashboard.read"
+    });
+    if (managerAccess === true) redirect("/");
+    redirect("/access-denied");
+  }
 
   const { data: paths, error } = await db.from("learning_paths")
     .select("id,title,description,category,starts_on,ends_on,learning_path_nodes(id,parent_id,title,description,node_type,completion_mode,target_count,unit_label,estimated_minutes,position,is_archived,learning_path_progress(is_completed,completed_count,student_id))")

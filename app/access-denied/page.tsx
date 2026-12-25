@@ -8,8 +8,8 @@ export default function AccessDeniedPage() {
       <section className="auth-card access-denied-card">
         <div className="auth-lock access-denied-icon"><ShieldAlert size={24}/></div>
         <h1>دسترسی مجاز نیست</h1>
-        <p>برای مشاهده این بخش، حساب شما باید فعال باشد و مجوز لازم را داشته باشد.</p>
-        <p className="auth-footnote">حساب فعلی مجوز این بخش را ندارد. برای تغییر حساب، ابتدا خارج شوید و سپس با حساب مدیر وارد شوید.</p>
+        <p>این صفحه در دسترس حساب فعلی نیست. دسترسی به بخش‌های سامانه بر اساس نوع حساب و مجوزهای آن تعیین می‌شود.</p>
+        <p className="auth-footnote">اگر هنرجو هستید، از گزینه «هنرجو» در صفحه ورود استفاده کنید. مدیران برای مشاهده اطلاعات هنرجو باید از پیش‌نمایش پرونده در بخش مدیریت هنرجویان استفاده کنند.</p>
         <div className="student-modal-actions"><SignOutButton/><Link className="button button-light" href="/login">بازگشت به ورود</Link></div>
       </section>
     </main>

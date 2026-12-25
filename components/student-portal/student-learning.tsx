@@ -11,7 +11,7 @@ import styles from "./student-learning.module.css";
 type Node = {
   id: string; parent_id: string | null; title: string; description: string | null;
   node_type: string; completion_mode: "checkbox" | "count" | null; target_count: number | null;
-  unit_label: string | null; estimated_minutes: number | null; position: number;
+  unit_label: string | null; estimated_minutes: number | null; position: number; is_archived?: boolean;
   learning_path_progress?: { is_completed: boolean; completed_count: number; student_id: string }[];
 };
 type Path = { id: string; title: string; description: string | null; category: string; starts_on: string | null; ends_on: string | null; learning_path_nodes: Node[] };
@@ -94,6 +94,7 @@ function buildProgress(paths: Path[], studentId: string) {
 
 function StudentLearningContent({ paths, studentId, readOnly = false }: { paths: Path[]; studentId: string; readOnly?: boolean }) {
   const router = useRouter();
+  const activePaths = useMemo(() => paths.map(path => ({ ...path, learning_path_nodes: (path.learning_path_nodes ?? []).filter(node => !node.is_archived) })), [paths]);
   const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -132,7 +133,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
       void supabase.removeChannel(channel);
     };
   }, [readOnly, router, studentId]);
-  const [progressByPath, setProgressByPath] = useState<Record<string, Record<string, Progress>>>(() => buildProgress(paths, studentId));
+  const [progressByPath, setProgressByPath] = useState<Record<string, Record<string, Progress>>>(() => buildProgress(activePaths, studentId));
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(() => new Set());
   const [collapsedPreviewNodes, setCollapsedPreviewNodes] = useState<Set<string>>(() => new Set());
   const expandedPreviewNodes = useMemo(() => {
@@ -143,14 +144,14 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
         visit(node.children);
       }
     };
-    for (const tree of buildLearningPreviewTree(paths)) {
+    for (const tree of buildLearningPreviewTree(activePaths)) {
       expanded.add(tree.id);
       visit(tree.children);
     }
     return new Set([...expanded].filter(id => !collapsedPreviewNodes.has(id)));
   }, [paths, collapsedPreviewNodes]);
   const visibleNodeParentsByPath = useMemo(
-    () => getLearningPreviewVisibleNodeParents(paths),
+    () => getLearningPreviewVisibleNodeParents(activePaths),
     [paths],
   );
   const rootNodeIds = useMemo(() => paths.flatMap(path => [
@@ -158,7 +159,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
     ...[...(visibleNodeParentsByPath.get(path.id) ?? new Map<string, string | null>())]
       .filter(([, parentId]) => parentId === null)
       .map(([nodeId]) => nodeId),
-  ]), [paths, visibleNodeParentsByPath]);
+  ]), [activePaths, visibleNodeParentsByPath]);
   const [pendingId, setPendingId] = useState("");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
@@ -425,7 +426,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
     activities: sum.activities + item.activities
   }), { total: 0, done: 0, activities: 0 });
   const roadmapPercent = roadmapStats.total ? Math.round(roadmapStats.done / roadmapStats.total * 100) : 0;
-  const structureWarnings = useMemo(() => buildLearningPreviewTree(paths).flatMap(tree =>
+  const structureWarnings = useMemo(() => buildLearningPreviewTree(activePaths).flatMap(tree =>
     tree.children
       .filter(node => node.node_type === "structure-warning")
       .map(node => ({
@@ -433,14 +434,14 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
         pathTitle: tree.title,
         items: node.children.map(child => child.title),
       }))
-  ), [paths]);
+  ), [activePaths]);
 
   if (readOnly) {
     return (
       <div className={styles.previewOnly}>
         <div className={styles.previewTree} role="tree" aria-label="مسیر یادگیری">
           {renderPreviewTree(
-            buildLearningPreviewTree(paths),
+            buildLearningPreviewTree(activePaths),
             expandedPreviewNodes,
             id => setCollapsedPreviewNodes(current => {
               const next = new Set(current);

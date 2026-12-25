@@ -19,7 +19,7 @@ export default async function MyLearningPage() {
   if (studentError || !student || student.status !== "active") redirect("/access-denied");
 
   const { data: paths, error } = await db.from("learning_paths")
-    .select("id,title,description,category,starts_on,ends_on,learning_path_nodes(id,parent_id,title,description,node_type,completion_mode,target_count,unit_label,estimated_minutes,position,learning_path_progress(is_completed,completed_count,student_id))")
+    .select("id,title,description,category,starts_on,ends_on,learning_path_nodes(id,parent_id,title,description,node_type,completion_mode,target_count,unit_label,estimated_minutes,position,is_archived,learning_path_progress(is_completed,completed_count,student_id))")
     .eq("student_id", student.id).eq("status", "published").order("created_at", { ascending: false });
 
   return (

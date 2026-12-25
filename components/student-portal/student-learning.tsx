@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { BookOpen, Check, ChevronDown, Circle, Clock3, FolderTree, GraduationCap, Minus, Plus } from "lucide-react";
 import { setLearningPathProgress } from "@/app/my-learning/actions";
 import { createClient as createBrowserClient } from "@/lib/supabase/client";
+import { isStudentLearningRealtimeEligible } from "@/lib/student-learning-realtime";
 import { buildLearningPreviewTree, getLearningPreviewVisibleNodeParents, type LearningPreviewTreeNode } from "@/lib/learning-preview-tree";
 import styles from "./student-learning.module.css";
 
@@ -98,7 +99,8 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
   const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    if (readOnly || !studentId || studentId === "preview") return;
+    // Read-only manager previews must stay live too; readOnly disables progress writes, not subscriptions.
+    if (!isStudentLearningRealtimeEligible(studentId)) return;
 
     const supabase = createBrowserClient();
     let disposed = false;
@@ -132,7 +134,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
       if (refreshTimer.current) clearTimeout(refreshTimer.current);
       void supabase.removeChannel(channel);
     };
-  }, [readOnly, router, studentId]);
+  }, [router, studentId]);
   const [progressByPath, setProgressByPath] = useState<Record<string, Record<string, Progress>>>(() => buildProgress(activePaths, studentId));
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(() => new Set());
   const [collapsedPreviewNodes, setCollapsedPreviewNodes] = useState<Set<string>>(() => new Set());

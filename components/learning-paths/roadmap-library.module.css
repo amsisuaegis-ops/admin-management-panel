@@ -379,3 +379,7 @@ body[data-theme="dark"] .listTitle span{
 .reviewNote textarea:focus{outline:0;border-color:#9b7bff;box-shadow:0 0 0 3px rgba(139,92,246,.12)}
 .cardActions button:disabled{opacity:.55;cursor:not-allowed}
 body[data-theme="dark"] .reviewNote textarea{border-color:#304653;background:#101c26;color:#edf5f4}
+
+.cardActions .primaryButton{border-color:#8060df;background:linear-gradient(135deg,#8b5cf6,#6853c8);color:#fff}
+body[data-theme="dark"] .cardActions .primaryButton{border-color:rgba(139,255,208,.58);background:linear-gradient(120deg,#82f7ca,#42d8a5);color:#06170f}
+body[data-theme="dark"] .cardActions .primaryButton:hover:not(:disabled){border-color:rgba(139,255,208,.72);background:linear-gradient(120deg,#a0ffda,#59e6b4);color:#06170f}

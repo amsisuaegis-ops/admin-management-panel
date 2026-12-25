@@ -1,6 +1,22 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { getRequiredPermission, routePermissions } from "../lib/auth/route-permissions.ts";
+import { getRequiredPermission, getUnauthorizedRedirect, routePermissions } from "../lib/auth/route-permissions.ts";
+
+
+describe("unauthorized route fallback", () => {
+  it("returns managers to the dashboard before considering student access", () => {
+    assert.equal(getUnauthorizedRedirect(true, false), "/");
+    assert.equal(getUnauthorizedRedirect(true, true), "/");
+  });
+
+  it("returns students to their portal when they do not have dashboard access", () => {
+    assert.equal(getUnauthorizedRedirect(false, true), "/my-training");
+  });
+
+  it("denies access when neither account area is authorized", () => {
+    assert.equal(getUnauthorizedRedirect(false, false), "/access-denied");
+  });
+});
 
 describe("route authorization mapping", () => {
   for (const { path, permission } of routePermissions) {

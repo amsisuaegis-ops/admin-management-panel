@@ -121,7 +121,7 @@ $$;
 
 drop trigger if exists learning_path_nodes_integrity_guard on public.learning_path_nodes;
 create trigger learning_path_nodes_integrity_guard
-before insert or update of path_id, parent_id, node_type, completion_mode, target_count or delete
+before insert or update or delete
 on public.learning_path_nodes
 for each row execute function private.guard_learning_path_node_integrity();
 
@@ -209,7 +209,7 @@ $$;
 
 drop trigger if exists learning_roadmap_nodes_integrity_guard on public.learning_roadmap_nodes;
 create trigger learning_roadmap_nodes_integrity_guard
-before insert or update of roadmap_id, parent_id, node_type
+before insert or update
 on public.learning_roadmap_nodes
 for each row execute function private.guard_learning_roadmap_node_integrity();
 
@@ -219,7 +219,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_node_type text;
   v_completion_mode text;
@@ -270,7 +270,7 @@ $;
 
 drop trigger if exists learning_path_progress_integrity_guard on public.learning_path_progress;
 create trigger learning_path_progress_integrity_guard
-before insert or update of path_id, node_id, student_id, is_completed, completed_count
+before insert or update
 on public.learning_path_progress
 for each row execute function private.guard_learning_path_progress_integrity();
 

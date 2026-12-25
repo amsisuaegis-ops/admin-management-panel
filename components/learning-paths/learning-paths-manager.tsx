@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpenCheck, Plus, Trash2, FolderTree, Archive, RotateCcw, Send, ChevronDown, Target, Search, Layers3 } from "lucide-react";
 import { createLearningPath, restoreLearningPath, updateLearningPathStatus } from "@/app/learning-paths/actions";
@@ -208,8 +208,8 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     setShowBuilder(true);
   }
 
-  function applyRoadmapTemplate() {
-    const template = roadmaps.find(item => item.id === selectedTemplateId && item.status === "active");
+  const loadRoadmapTemplate = useCallback((templateId: string) => {
+    const template = roadmaps.find(item => item.id === templateId && item.status === "active");
     if (!template) { setError("مجموعه آموزشی انتخاب‌شده در دسترس نیست."); return; }
     const sourceNodes = [...(template.learning_roadmap_nodes ?? [])].filter(node => !node.is_archived).sort((a, b) => a.position - b.position);
     if (!sourceNodes.length) { setError("این مجموعه آموزشی هنوز ساختار ندارد."); return; }
@@ -237,15 +237,37 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       mappedNodes.filter(node => node.node_type === "section" && node.parent_id === null)
         .map(course => [course.id, String(mappedNodes.filter(node => node.parent_id === course.id && node.node_type === "chapter").length)])
     );
+    setEditingPathId(null);
+    setSelectedStudentId("");
     setNodes(mappedNodes);
     setChapterCounts(counts);
-    setExpandedDraftNodes(new Set(mappedNodes.filter(node => node.node_type === "section").map(node => node.id)));
+    setExpandedDraftNodes(new Set(mappedNodes.filter(node => node.node_type === "section" || node.node_type === "chapter").map(node => node.id)));
+    setSelectedTemplateId(template.id);
     setPathTitle(template.name);
-    if (template.description) setPathDescription(template.description);
+    setPathDescription(template.description ?? "");
+    setPathCategory("academic");
+    setStartsOn("");
+    setEndsOn("");
+    setAdditionalPathTitles([]);
     setCourseInput("");
+    setShowBuilder(true);
     setError("");
-    setMessage("ساختار مجموعه آموزشی بارگذاری شد. قسمت‌های موجود به فعالیت‌های قابل پیگیری تبدیل شدند؛ فصل‌های بدون قسمت را می‌توانی در همین ویرایشگر تکمیل کنی.");
+    setMessage("ساختار مجموعه بارگذاری شد. هنرجو را انتخاب کن؛ قسمت‌های موجود به فعالیت‌های قابل پیگیری تبدیل شده‌اند. فصل‌های بدون قسمت نیز در درخت حفظ می‌شوند.");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [roadmaps]);
+
+  function applyRoadmapTemplate() {
+    loadRoadmapTemplate(selectedTemplateId);
   }
+
+  useEffect(() => {
+    const handleAssignmentRequest = (event: Event) => {
+      const detail = (event as CustomEvent<{ roadmapId?: string }>).detail;
+      if (detail?.roadmapId) loadRoadmapTemplate(detail.roadmapId);
+    };
+    window.addEventListener("nova:assign-learning-roadmap", handleAssignmentRequest);
+    return () => window.removeEventListener("nova:assign-learning-roadmap", handleAssignmentRequest);
+  }, [loadRoadmapTemplate]);
 
   function updateNode(id: string, patch: Partial<NodeDraft>) {
     setNodes(current => current.map(node => node.id === id ? { ...node, ...patch } : node));

@@ -8,6 +8,7 @@ import StudentLearning from "@/components/student-portal/student-learning";
 import NumericStepper from "@/components/shared/numeric-stepper";
 import styles from "./learning-paths-manager.module.css";
 import { getLearningPathRestoreStatus } from "@/lib/learning-path-status";
+import { calculateLearningPathProgress } from "@/lib/learning-path-progress";
 
 type Student = { id: string; first_name: string; last_name: string; student_code: string; auth_user_id: string | null };
 type NodeDraft = { id: string; parent_id: string | null; title: string; description: string; node_type: string; completion_mode: "checkbox" | "count" | null; target_count: string; unit_label: string; estimated_minutes: string };
@@ -30,22 +31,6 @@ const emptyNode = (type = "chapter"): NodeDraft => ({
 
 const fa = (n: number) => n.toLocaleString("fa-IR");
 
-function pathProgress(nodes: ExistingNode[], studentId: string) {
-  const activities = nodes.filter(node => !groupTypes.includes(node.node_type));
-  if (!activities.length) return { done: 0, total: 0, percent: 0 };
-  let total = 0, done = 0;
-  for (const node of activities) {
-    const state = node.learning_path_progress?.find(item => item.student_id === studentId);
-    if (node.completion_mode === "count") {
-      total += node.target_count ?? 0;
-      done += Math.min(state?.completed_count ?? 0, node.target_count ?? 0);
-    } else {
-      total += 1;
-      done += state?.is_completed ? 1 : 0;
-    }
-  }
-  return { done, total, percent: total ? Math.round(done / total * 100) : 0 };
-}
 
 export default function LearningPathsManager({ students, paths, roadmaps, loadError }: { students: Student[]; paths: Path[]; roadmaps: RoadmapTemplate[]; loadError: string | null }) {
   const router = useRouter();
@@ -773,7 +758,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
         {filteredPaths.map(path => {
           const pathNodes = path.learning_path_nodes ?? [];
           const restoreStatus = getLearningPathRestoreStatus(path.status);
-          const progress = pathProgress(pathNodes, path.student_id);
+          const progress = calculateLearningPathProgress(pathNodes, path.student_id);
           const pathCounts = {
             courses: pathNodes.filter(node => node.node_type === "section" && node.parent_id === null).length,
             chapters: pathNodes.filter(node => node.node_type === "chapter").length,

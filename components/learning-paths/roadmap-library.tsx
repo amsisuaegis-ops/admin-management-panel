@@ -17,6 +17,7 @@ type RoadmapNode = {
   node_type: "course" | "chapter" | "lesson";
   estimated_minutes: number | null;
   position: number;
+  is_archived?: boolean;
 };
 type Roadmap = {
   id: string;

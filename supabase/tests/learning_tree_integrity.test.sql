@@ -275,7 +275,7 @@ select ok(
 );
 
 select lives_ok(
-  $do $
+  $test$ do $body$
   declare
     v_before timestamptz;
     v_after timestamptz;
@@ -294,7 +294,7 @@ select lives_ok(
       raise exception 'learning_path_realtime_invalidation_missing';
     end if;
   end;
-  $ $,
+  $body$ $test$,
   'updating a curriculum node touches its parent path for Realtime delivery'
 );
 

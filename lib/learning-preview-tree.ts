@@ -16,6 +16,7 @@ export type LearningPreviewPath = {
 
 export type LearningPreviewTreeNode = {
   id: string;
+  parent_id: string | null;
   title: string;
   description?: string;
   node_type: string;
@@ -52,7 +53,7 @@ export function buildLearningPreviewTree(paths: LearningPreviewPath[]): Learning
     const duplicateNodes: LearningPreviewSourceNode[] = [];
 
     for (const node of sourceNodes) {
-      if (seenIds.has(node.id)) duplicateNodes.push(node);
+      if (!node.id.trim() || seenIds.has(node.id)) duplicateNodes.push(node);
       else {
         seenIds.add(node.id);
         uniqueNodes.push(node);
@@ -76,7 +77,7 @@ export function buildLearningPreviewTree(paths: LearningPreviewPath[]): Learning
         .filter(child => !visited.has(child.id))
         .map(buildNode);
       return {
-        id: node.id, title: node.title, description: node.description ?? undefined,
+        id: node.id, parent_id: node.parent_id, title: node.title, description: node.description ?? undefined,
         node_type: node.node_type, eyebrow: nodeLabels[node.node_type] ?? "مورد آموزشی",
         childrenLabel: getChildrenLabel(children), children,
       };
@@ -93,7 +94,8 @@ export function buildLearningPreviewTree(paths: LearningPreviewPath[]): Learning
     duplicateNodes.forEach((node, index) => {
       warningChildren.push({
         id: `${path.id}:duplicate:${index}`,
-        title: `شناسه تکراری: ${node.id}`,
+        parent_id: null,
+        title: node.id.trim() ? `شناسه تکراری: ${node.id}` : "شناسه خالی",
         description: `مورد «${node.title}» شناسه‌ای دارد که در همین مسیر بیش از یک بار استفاده شده است.`,
         node_type: "structure-warning",
         eyebrow: "شناسه تکراری",
@@ -105,6 +107,7 @@ export function buildLearningPreviewTree(paths: LearningPreviewPath[]): Learning
     if (warningChildren.length) {
       children.push({
         id: `${path.id}:structure-warning`,
+        parent_id: null,
         title: "موارد خارج از ساختار",
         description: "این موارد والد معتبر ندارند، در چرخه قرار گرفته‌اند یا شناسه تکراری دارند و باید در مدیریت یادگیری اصلاح شوند.",
         node_type: "structure-warning", eyebrow: "ساختار نیازمند بررسی",
@@ -113,9 +116,30 @@ export function buildLearningPreviewTree(paths: LearningPreviewPath[]): Learning
     }
 
     return {
-      id: path.id, title: path.title, description: path.description ?? undefined,
+      id: path.id, parent_id: null, title: path.title, description: path.description ?? undefined,
       node_type: "path", eyebrow: "برنامه یادگیری",
       childrenLabel: getChildrenLabel(children, true), children,
     };
   });
+}
+
+export function getLearningPreviewVisibleNodeParents(
+  paths: LearningPreviewPath[],
+): Map<string, Map<string, string | null>> {
+  const result = new Map<string, Map<string, string | null>>();
+
+  for (const tree of buildLearningPreviewTree(paths)) {
+    const parents = new Map<string, string | null>();
+    const visit = (nodes: LearningPreviewTreeNode[]) => {
+      for (const node of nodes) {
+        if (node.node_type === "structure-warning") continue;
+        parents.set(node.id, node.parent_id);
+        visit(node.children);
+      }
+    };
+    visit(tree.children);
+    result.set(tree.id, parents);
+  }
+
+  return result;
 }

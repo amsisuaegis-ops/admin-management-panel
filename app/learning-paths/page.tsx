@@ -23,7 +23,7 @@ export default async function LearningPathsPage() {
 
   const [studentsResult, pathsResult, roadmapsResult, revisionsResult] = await Promise.all([
     db.from("students").select("id,first_name,last_name,student_code,status,auth_user_id").eq("status", "active").order("first_name").limit(300),
-    db.from("learning_paths").select("id,student_id,title,description,category,status,starts_on,ends_on,created_at,students(first_name,last_name,student_code),learning_path_nodes(id,parent_id,title,description,node_type,completion_mode,target_count,unit_label,estimated_minutes,position,learning_path_progress(is_completed,completed_count,student_id))").order("created_at", { ascending: false }).limit(100),
+    db.from("learning_paths").select("id,student_id,title,description,category,status,starts_on,ends_on,created_at,students(first_name,last_name,student_code),learning_path_nodes(id,parent_id,title,description,node_type,completion_mode,target_count,unit_label,estimated_minutes,position,is_archived,source_roadmap_node_id,learning_path_progress(is_completed,completed_count,student_id))").order("created_at", { ascending: false }).limit(100),
     db.from("learning_roadmaps").select("id,name,description,status,created_at,learning_roadmap_nodes(id,parent_id,title,description,node_type,estimated_minutes,position,is_archived)").order("created_at", { ascending: false }).limit(200),
     db.from("learning_roadmap_revisions").select("id,roadmap_id,revision_number,name,description,created_at,snapshot").eq("status", "pending").order("created_at", { ascending: true }).limit(50)
   ]);

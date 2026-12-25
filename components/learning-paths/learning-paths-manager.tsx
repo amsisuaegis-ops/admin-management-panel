@@ -43,7 +43,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   const [additionalPathTitles, setAdditionalPathTitles] = useState<string[]>([]);
   const [pathDescription, setPathDescription] = useState("");
   const [pathCategory, setPathCategory] = useState("academic");
-  const [pathStatus, setPathStatus] = useState<"draft" | "published">("published");
+  const [pathStatus, setPathStatus] = useState<"draft" | "published">("draft");
   const [startsOn, setStartsOn] = useState("");
   const [endsOn, setEndsOn] = useState("");
   const [selectedStudentId, setSelectedStudentId] = useState("");
@@ -198,7 +198,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       return;
     }
     setEditingPathId(null);
-    setPathDescription(""); setPathCategory("academic"); setPathStatus("published"); setStartsOn(""); setEndsOn("");
+    setPathDescription(""); setPathCategory("academic"); setPathStatus("draft"); setStartsOn(""); setEndsOn("");
     setPathTitle("برنامه یادگیری جدید");
     setAdditionalPathTitles([]);
     setSelectedStudentId("");

@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpen, Check, ChevronDown, Circle, Clock3, FolderTree, GraduationCap, Minus, Plus } from "lucide-react";
 import { setLearningPathProgress } from "@/app/my-learning/actions";
+import { createClient as createBrowserClient } from "@/lib/supabase/client";
 import { buildLearningPreviewTree, getLearningPreviewVisibleNodeParents, type LearningPreviewTreeNode } from "@/lib/learning-preview-tree";
 import styles from "./student-learning.module.css";
 
@@ -93,6 +94,44 @@ function buildProgress(paths: Path[], studentId: string) {
 
 function StudentLearningContent({ paths, studentId, readOnly = false }: { paths: Path[]; studentId: string; readOnly?: boolean }) {
   const router = useRouter();
+  const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (readOnly || !studentId || studentId === "preview") return;
+
+    const supabase = createBrowserClient();
+    let disposed = false;
+    const scheduleRefresh = () => {
+      if (refreshTimer.current) clearTimeout(refreshTimer.current);
+      refreshTimer.current = setTimeout(() => {
+        if (!disposed) router.refresh();
+      }, 180);
+    };
+
+    const channel = supabase
+      .channel(`student-learning-${studentId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "learning_paths",
+          filter: `student_id=eq.${studentId}`
+        },
+        scheduleRefresh
+      )
+      .subscribe(status => {
+        // A fresh server read after every successful subscription also reconciles
+        // changes that happened while the device was offline.
+        if (status === "SUBSCRIBED") scheduleRefresh();
+      });
+
+    return () => {
+      disposed = true;
+      if (refreshTimer.current) clearTimeout(refreshTimer.current);
+      void supabase.removeChannel(channel);
+    };
+  }, [readOnly, router, studentId]);
   const [progressByPath, setProgressByPath] = useState<Record<string, Record<string, Progress>>>(() => buildProgress(paths, studentId));
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(() => new Set());
   const [collapsedPreviewNodes, setCollapsedPreviewNodes] = useState<Set<string>>(() => new Set());

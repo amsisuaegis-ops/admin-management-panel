@@ -15,12 +15,23 @@ declare
   v_has_invalid_child boolean := false;
 begin
   if tg_op = 'DELETE' then
+    perform pg_catalog.pg_advisory_xact_lock(
+      pg_catalog.hashtextextended(old.path_id::text, 73101)
+    );
     if exists (
       select 1 from public.learning_path_progress p where p.node_id = old.id
     ) then
       raise exception 'learning_path_nodes_have_progress';
     end if;
     return old;
+  end if;
+
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended(new.path_id::text, 73101)
+  );
+
+  if tg_op = 'UPDATE' and new.path_id is distinct from old.path_id then
+    raise exception 'learning_node_cannot_move_between_paths';
   end if;
 
   if new.parent_id is null then
@@ -33,7 +44,7 @@ begin
       from public.learning_path_nodes n
      where n.id = new.parent_id
        and n.path_id = new.path_id
-     for key share;
+     for share;
 
     if not found then
       raise exception 'invalid_learning_node_parent';
@@ -136,6 +147,14 @@ declare
   v_has_cycle boolean := false;
   v_has_invalid_child boolean := false;
 begin
+  if tg_op = 'UPDATE' and new.roadmap_id is distinct from old.roadmap_id then
+    raise exception 'learning_node_cannot_move_between_roadmaps';
+  end if;
+
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended(new.roadmap_id::text, 73102)
+  );
+
   if new.node_type = 'course' then
     if new.parent_id is not null then
       raise exception 'invalid_learning_roadmap_hierarchy';
@@ -150,7 +169,7 @@ begin
       from public.learning_roadmap_nodes n
      where n.id = new.parent_id
        and n.roadmap_id = new.roadmap_id
-     for key share;
+     for share;
 
     if not found
        or (new.node_type = 'chapter' and v_parent_type <> 'course')
@@ -240,7 +259,8 @@ begin
      and n.path_id = new.path_id
      and s.id = new.student_id
      and s.status = 'active'
-     and lp.status = 'published';
+     and lp.status = 'published'
+   for share of n;
 
   if not found then
     raise exception 'learning_activity_not_available';

@@ -132,6 +132,12 @@ begin
            else 'episode'
          end
          and n.parent_id is not distinct from v_parent_path_id
+         and coalesce(n.description, '') = coalesce(v_source.description, '')
+         and n.estimated_minutes is not distinct from v_source.estimated_minutes
+         and n.position = v_source.position
+         and n.completion_mode is not distinct from case
+           when v_source.node_type = 'lesson' then 'checkbox' else null end
+         and n.target_count is null
          and not n.is_archived;
 
       if coalesce(cardinality(v_matches), 0) <> 1 then

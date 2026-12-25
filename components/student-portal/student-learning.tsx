@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { BookOpen, Check, ChevronDown, Circle, Clock3, FolderTree, GraduationCap, Minus, Plus } from "lucide-react";
 import { setLearningPathProgress } from "@/app/my-learning/actions";
 import { createClient as createBrowserClient } from "@/lib/supabase/client";
-import { isStudentLearningRealtimeEligible } from "@/lib/student-learning-realtime";
+import { getStudentLearningRealtimePathFilters, isStudentLearningRealtimeEligible } from "@/lib/student-learning-realtime";
 import { buildLearningPreviewTree, getLearningPreviewVisibleNodeParents, type LearningPreviewTreeNode } from "@/lib/learning-preview-tree";
 import styles from "./student-learning.module.css";
 
@@ -97,6 +97,10 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
   const router = useRouter();
   const activePaths = useMemo(() => paths.map(path => ({ ...path, learning_path_nodes: (path.learning_path_nodes ?? []).filter(node => !node.is_archived) })), [paths]);
   const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const realtimePathIdsKey = useMemo(
+    () => [...new Set(activePaths.map(path => path.id).filter(Boolean))].sort().join(","),
+    [activePaths],
+  );
 
   useEffect(() => {
     // Read-only manager previews must stay live too; readOnly disables progress writes, not subscriptions.
@@ -111,7 +115,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
       }, 180);
     };
 
-    const channel = supabase
+    let channel = supabase
       .channel(`student-learning-${studentId}`)
       .on(
         "postgres_changes",
@@ -122,19 +126,33 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
           filter: `student_id=eq.${studentId}`
         },
         scheduleRefresh
-      )
-      .subscribe(status => {
-        // A fresh server read after every successful subscription also reconciles
-        // changes that happened while the device was offline.
-        if (status === "SUBSCRIBED") scheduleRefresh();
-      });
+      );
+
+    // A learning path is composed of three independently-mutated tables.
+    // Listen to each assigned path so node edits and progress changes refresh
+    // the server-rendered tree without exposing unrelated students' events.
+    for (const { table, filter } of getStudentLearningRealtimePathFilters(
+      realtimePathIdsKey.split(",").filter(Boolean),
+    )) {
+      channel = channel.on(
+        "postgres_changes",
+        { event: "*", schema: "public", table, filter },
+        scheduleRefresh,
+      );
+    }
+
+    channel = channel.subscribe(status => {
+      // A fresh server read after every successful subscription also reconciles
+      // changes that happened while the device was offline.
+      if (status === "SUBSCRIBED") scheduleRefresh();
+    });
 
     return () => {
       disposed = true;
       if (refreshTimer.current) clearTimeout(refreshTimer.current);
       void supabase.removeChannel(channel);
     };
-  }, [router, studentId]);
+  }, [router, studentId, realtimePathIdsKey]);
   const [progressByPath, setProgressByPath] = useState<Record<string, Record<string, Progress>>>(() => buildProgress(activePaths, studentId));
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(() => new Set());
   const [collapsedPreviewNodes, setCollapsedPreviewNodes] = useState<Set<string>>(() => new Set());

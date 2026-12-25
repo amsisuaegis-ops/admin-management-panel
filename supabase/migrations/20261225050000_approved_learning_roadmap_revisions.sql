@@ -144,6 +144,8 @@ begin
     end if;
   end loop;
 
+  if not exists (select 1 from jsonb_array_elements(p_nodes) x where x->>'node_type' = 'course') or exists (select 1 from jsonb_array_elements(p_nodes) course where course->>'node_type' = 'course' and not exists (select 1 from jsonb_array_elements(p_nodes) chapter where chapter->>'node_type' = 'chapter' and chapter->>'parent_id' = course->>'id')) then raise exception 'learning_roadmap_requires_course_chapter'; end if;
+
   select coalesce(max(revision_number), 0) + 1 into v_revision_number
     from public.learning_roadmap_revisions where roadmap_id = v_roadmap_id;
   insert into public.learning_roadmap_revisions(

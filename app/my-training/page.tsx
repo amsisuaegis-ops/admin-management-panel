@@ -17,7 +17,14 @@ export default async function MyTrainingPage() {
     .eq("auth_user_id", auth.user.id)
     .maybeSingle();
 
-  if (studentError || !student || student.status !== "active") redirect("/access-denied");
+  if (studentError) redirect("/access-denied");
+  if (!student || student.status !== "active") {
+    const { data: managerAccess } = await db.rpc("has_permission", {
+      required_permission: "dashboard.read"
+    });
+    if (managerAccess === true) redirect("/");
+    redirect("/access-denied");
+  }
 
   const { data: programs, error: programsError } = await db
     .from("training_programs")

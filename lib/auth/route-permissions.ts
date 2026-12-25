@@ -37,3 +37,12 @@ export function getRequiredPermission(pathname: string): string | null {
 
   return match?.permission ?? null;
 }
+
+export function getUnauthorizedRedirect(
+  dashboardAccess: boolean,
+  studentAccess: boolean
+): string {
+  if (dashboardAccess) return "/";
+  if (studentAccess) return "/my-training";
+  return "/access-denied";
+}

@@ -162,7 +162,7 @@ begin
     end loop;
   end loop;
 end;
-$;
+$$;
 
 create or replace function public.submit_learning_roadmap_revision(
   p_roadmap_id uuid,

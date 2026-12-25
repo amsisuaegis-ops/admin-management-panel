@@ -6,7 +6,7 @@ describe("read-only student learning preview query", () => {
   it("loads the hierarchy fields needed to render the preview", () => {
     for (const field of [
       "id", "title", "description", "category", "starts_on", "ends_on",
-      "learning_path_nodes(id,parent_id,title,description,node_type,position)",
+      "learning_path_nodes(id,parent_id,title,description,node_type,position,is_archived)",
     ]) {
       assert.ok(STUDENT_LEARNING_PREVIEW_SELECT.includes(field), `missing ${field}`);
     }

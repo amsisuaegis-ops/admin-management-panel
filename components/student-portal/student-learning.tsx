@@ -1,16 +1,17 @@
 "use client";
 
-import { useMemo, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpen, Check, ChevronDown, Circle, Clock3, FolderTree, GraduationCap, Minus, Plus } from "lucide-react";
 import { setLearningPathProgress } from "@/app/my-learning/actions";
+import { createClient as createBrowserClient } from "@/lib/supabase/client";
 import { buildLearningPreviewTree, getLearningPreviewVisibleNodeParents, type LearningPreviewTreeNode } from "@/lib/learning-preview-tree";
 import styles from "./student-learning.module.css";
 
 type Node = {
   id: string; parent_id: string | null; title: string; description: string | null;
   node_type: string; completion_mode: "checkbox" | "count" | null; target_count: number | null;
-  unit_label: string | null; estimated_minutes: number | null; position: number;
+  unit_label: string | null; estimated_minutes: number | null; position: number; is_archived?: boolean;
   learning_path_progress?: { is_completed: boolean; completed_count: number; student_id: string }[];
 };
 type Path = { id: string; title: string; description: string | null; category: string; starts_on: string | null; ends_on: string | null; learning_path_nodes: Node[] };
@@ -93,7 +94,46 @@ function buildProgress(paths: Path[], studentId: string) {
 
 function StudentLearningContent({ paths, studentId, readOnly = false }: { paths: Path[]; studentId: string; readOnly?: boolean }) {
   const router = useRouter();
-  const [progressByPath, setProgressByPath] = useState<Record<string, Record<string, Progress>>>(() => buildProgress(paths, studentId));
+  const activePaths = useMemo(() => paths.map(path => ({ ...path, learning_path_nodes: (path.learning_path_nodes ?? []).filter(node => !node.is_archived) })), [paths]);
+  const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (readOnly || !studentId || studentId === "preview") return;
+
+    const supabase = createBrowserClient();
+    let disposed = false;
+    const scheduleRefresh = () => {
+      if (refreshTimer.current) clearTimeout(refreshTimer.current);
+      refreshTimer.current = setTimeout(() => {
+        if (!disposed) router.refresh();
+      }, 180);
+    };
+
+    const channel = supabase
+      .channel(`student-learning-${studentId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "learning_paths",
+          filter: `student_id=eq.${studentId}`
+        },
+        scheduleRefresh
+      )
+      .subscribe(status => {
+        // A fresh server read after every successful subscription also reconciles
+        // changes that happened while the device was offline.
+        if (status === "SUBSCRIBED") scheduleRefresh();
+      });
+
+    return () => {
+      disposed = true;
+      if (refreshTimer.current) clearTimeout(refreshTimer.current);
+      void supabase.removeChannel(channel);
+    };
+  }, [readOnly, router, studentId]);
+  const [progressByPath, setProgressByPath] = useState<Record<string, Record<string, Progress>>>(() => buildProgress(activePaths, studentId));
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(() => new Set());
   const [collapsedPreviewNodes, setCollapsedPreviewNodes] = useState<Set<string>>(() => new Set());
   const expandedPreviewNodes = useMemo(() => {
@@ -104,22 +144,22 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
         visit(node.children);
       }
     };
-    for (const tree of buildLearningPreviewTree(paths)) {
+    for (const tree of buildLearningPreviewTree(activePaths)) {
       expanded.add(tree.id);
       visit(tree.children);
     }
     return new Set([...expanded].filter(id => !collapsedPreviewNodes.has(id)));
-  }, [paths, collapsedPreviewNodes]);
+  }, [activePaths, collapsedPreviewNodes]);
   const visibleNodeParentsByPath = useMemo(
-    () => getLearningPreviewVisibleNodeParents(paths),
-    [paths],
+    () => getLearningPreviewVisibleNodeParents(activePaths),
+    [activePaths],
   );
-  const rootNodeIds = useMemo(() => paths.flatMap(path => [
+  const rootNodeIds = useMemo(() => activePaths.flatMap(path => [
     path.id,
     ...[...(visibleNodeParentsByPath.get(path.id) ?? new Map<string, string | null>())]
       .filter(([, parentId]) => parentId === null)
       .map(([nodeId]) => nodeId),
-  ]), [paths, visibleNodeParentsByPath]);
+  ]), [activePaths, visibleNodeParentsByPath]);
   const [pendingId, setPendingId] = useState("");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
@@ -348,7 +388,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
     );
   }
 
-  const pathStats = useMemo(() => Object.fromEntries(paths.map(path => {
+  const pathStats = useMemo(() => Object.fromEntries(activePaths.map(path => {
     const nodes = path.learning_path_nodes ?? [];
     const visibleParents = visibleNodeParentsByPath.get(path.id) ?? new Map<string, string | null>();
     const visibleNodesById = new Map<string, Node>();
@@ -378,7 +418,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
       }
     }
     return [path.id, { total, done, percent: total ? Math.round(done / total * 100) : 0, activities: leaves.length }];
-  })), [paths, progressByPath, visibleNodeParentsByPath]);
+  })), [activePaths, progressByPath, visibleNodeParentsByPath]);
 
   const roadmapStats = Object.values(pathStats).reduce((sum, item) => ({
     total: sum.total + item.total,
@@ -386,7 +426,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
     activities: sum.activities + item.activities
   }), { total: 0, done: 0, activities: 0 });
   const roadmapPercent = roadmapStats.total ? Math.round(roadmapStats.done / roadmapStats.total * 100) : 0;
-  const structureWarnings = useMemo(() => buildLearningPreviewTree(paths).flatMap(tree =>
+  const structureWarnings = useMemo(() => buildLearningPreviewTree(activePaths).flatMap(tree =>
     tree.children
       .filter(node => node.node_type === "structure-warning")
       .map(node => ({
@@ -394,14 +434,14 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
         pathTitle: tree.title,
         items: node.children.map(child => child.title),
       }))
-  ), [paths]);
+  ), [activePaths]);
 
   if (readOnly) {
     return (
       <div className={styles.previewOnly}>
         <div className={styles.previewTree} role="tree" aria-label="مسیر یادگیری">
           {renderPreviewTree(
-            buildLearningPreviewTree(paths),
+            buildLearningPreviewTree(activePaths),
             expandedPreviewNodes,
             id => setCollapsedPreviewNodes(current => {
               const next = new Set(current);
@@ -453,7 +493,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
           </div>
           <div className={styles.tree}>
             <div className={styles.treeBranches} data-multiple="true">
-              {paths.map(path => renderPathRoot(path))}
+              {activePaths.map(path => renderPathRoot(path))}
             </div>
           </div>
         </section>
@@ -474,6 +514,7 @@ export default function StudentLearning(props: { paths: Path[]; studentId: strin
     path.id,
     (path.learning_path_nodes ?? []).map(node => [
       node.id,
+      node.is_archived,
       (node.learning_path_progress ?? []).map(row => [row.student_id, row.is_completed, row.completed_count])
     ])
   ])]);

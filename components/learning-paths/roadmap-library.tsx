@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Archive, BookOpen, ChevronDown, ChevronUp, FolderTree, Layers3, Plus, RotateCcw, Save, Search, Trash2, X } from "lucide-react";
 import { archiveLearningRoadmap, restoreLearningRoadmap, saveLearningRoadmap } from "@/app/learning-paths/roadmap-actions";
 import styles from "./roadmap-library.module.css";
+import RoadmapRevisionQueue from "./roadmap-revision-queue";
 import { getLearningRoadmapRestoreStatus } from "@/lib/learning-path-status";
 import { getReusableRoadmapStructureError } from "@/lib/learning-roadmap-validation";
 
@@ -16,6 +17,7 @@ type RoadmapNode = {
   node_type: "course" | "chapter" | "lesson";
   estimated_minutes: number | null;
   position: number;
+  is_archived?: boolean;
 };
 type Roadmap = {
   id: string;
@@ -42,7 +44,7 @@ const makeNode = (node_type: DraftNode["node_type"], parent_id: string | null, t
   id: crypto.randomUUID(), parent_id, title, description: "", node_type, estimated_minutes: "", position: 0
 });
 
-export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Roadmap[]; loadError?: string | null }) {
+export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadError }: { roadmaps: Roadmap[]; pendingRevisions?: { id: string; revision_number: number; name: string; description: string | null; created_at: string; snapshot: unknown[] }[]; loadError?: string | null }) {
   const router = useRouter();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editorOpen, setEditorOpen] = useState(false);
@@ -91,7 +93,7 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
   }
 
   function editRoadmap(roadmap: Roadmap) {
-    const ordered = [...(roadmap.learning_roadmap_nodes ?? [])].sort((a, b) => a.position - b.position);
+    const ordered = [...(roadmap.learning_roadmap_nodes ?? [])].filter(node => !node.is_archived).sort((a, b) => a.position - b.position);
     setEditorOpen(true);
     setEditingId(roadmap.id);
     setName(roadmap.name);
@@ -266,6 +268,7 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
       </div>
 
       {loadError && <div className={styles.error} role="alert">{loadError}</div>}
+      <RoadmapRevisionQueue revisions={pendingRevisions} />
       {message && <div className={styles.success} role="status">{message}</div>}
       {error && <div className={styles.error} role="alert">{error}</div>}
 
@@ -350,7 +353,7 @@ export default function RoadmapLibrary({ roadmaps, loadError }: { roadmaps: Road
       </div>
       <div className={styles.cards}>
         {activeRoadmaps.map(roadmap => {
-          const items = roadmap.learning_roadmap_nodes ?? [];
+          const items = (roadmap.learning_roadmap_nodes ?? []).filter(node => !node.is_archived);
           const restoreStatus = getLearningRoadmapRestoreStatus(roadmap.status);
           const coursesCount = items.filter(node => node.node_type === "course").length;
           const chaptersCount = items.filter(node => node.node_type === "chapter").length;

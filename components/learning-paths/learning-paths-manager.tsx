@@ -11,7 +11,7 @@ import { getLearningPathRestoreStatus } from "@/lib/learning-path-status";
 import { calculateLearningPathProgress } from "@/lib/learning-path-progress";
 
 type Student = { id: string; first_name: string; last_name: string; student_code: string; auth_user_id: string | null };
-type NodeDraft = { id: string; parent_id: string | null; title: string; description: string; node_type: string; completion_mode: "checkbox" | "count" | null; target_count: string; unit_label: string; estimated_minutes: string };
+type NodeDraft = { id: string; parent_id: string | null; title: string; description: string; node_type: string; completion_mode: "checkbox" | "count" | null; target_count: string; unit_label: string; estimated_minutes: string; source_roadmap_id?: string | null; source_roadmap_node_id?: string | null };
 type ExistingNode = { id: string; parent_id: string | null; title: string; description: string | null; node_type: string; completion_mode: string | null; target_count: number | null; unit_label: string | null; estimated_minutes: number | null; position: number; learning_path_progress?: { is_completed: boolean; completed_count: number; student_id: string }[] };
 type Path = { id: string; student_id: string; title: string; description: string | null; category: string; status: string; starts_on: string | null; ends_on: string | null; students: { first_name: string; last_name: string; student_code: string } | null; learning_path_nodes: ExistingNode[] };
 type RoadmapTemplate = { id: string; name: string; description: string | null; status: string; learning_roadmap_nodes: { id: string; parent_id: string | null; title: string; description: string | null; node_type: "course" | "chapter" | "lesson"; estimated_minutes: number | null; position: number }[] };
@@ -26,7 +26,7 @@ const nodeTypes = [
 const groupTypes = ["chapter", "section", "lesson"];
 const emptyNode = (type = "chapter"): NodeDraft => ({
   id: crypto.randomUUID(), parent_id: null, title: "", description: "", node_type: type,
-  completion_mode: groupTypes.includes(type) ? null : "checkbox", target_count: "", unit_label: "", estimated_minutes: ""
+  completion_mode: groupTypes.includes(type) ? null : "checkbox", target_count: "", unit_label: "", estimated_minutes: "", source_roadmap_id: null, source_roadmap_node_id: null
 });
 
 const fa = (n: number) => n.toLocaleString("fa-IR");
@@ -229,7 +229,9 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       completion_mode: null,
       target_count: "",
       unit_label: "",
-      estimated_minutes: node.estimated_minutes == null ? "" : String(node.estimated_minutes)
+      estimated_minutes: node.estimated_minutes == null ? "" : String(node.estimated_minutes),
+      source_roadmap_id: template.id,
+      source_roadmap_node_id: node.id
     }));
     const counts = Object.fromEntries(
       mappedNodes.filter(node => node.node_type === "section" && node.parent_id === null)
@@ -378,7 +380,9 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     node_type: node.node_type, completion_mode: node.completion_mode,
     target_count: node.completion_mode === "count" ? Number(node.target_count) : null,
     unit_label: node.completion_mode === "count" ? node.unit_label : null,
-    estimated_minutes: node.estimated_minutes ? Number(node.estimated_minutes) : null, position
+    estimated_minutes: node.estimated_minutes ? Number(node.estimated_minutes) : null,
+    source_roadmap_id: node.source_roadmap_id ?? null,
+    source_roadmap_node_id: node.source_roadmap_node_id ?? null, position
   })), [nodes]);
 
   const draftStats = useMemo(() => ({

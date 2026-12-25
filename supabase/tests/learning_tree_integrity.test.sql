@@ -1,5 +1,5 @@
 
-select plan(27);
+select plan(34);
 
 -- Isolated fixtures: this file runs only against the disposable local Supabase DB.
 insert into auth.users (
@@ -295,6 +295,53 @@ select lives_ok(
   end;
   $body$ $test$,
   'updating a curriculum node touches its parent path for Realtime delivery'
+);
+
+
+select ok(
+  to_regclass('public.learning_roadmap_revisions') is not null,
+  'versioned learning roadmap revisions table exists'
+);
+
+select ok(
+  exists (select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'learning_paths'
+      and column_name = 'source_roadmap_id'),
+  'student learning paths retain their source roadmap mapping'
+);
+
+select ok(
+  exists (select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'learning_path_nodes'
+      and column_name = 'source_roadmap_node_id'),
+  'student learning nodes retain stable source node identifiers'
+);
+
+select ok(
+  exists (select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'learning_path_nodes'
+      and column_name = 'is_archived')
+  and exists (select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'learning_roadmap_nodes'
+      and column_name = 'is_archived'),
+  'removed curriculum nodes are archived rather than deleted'
+);
+
+select ok(
+  (select prosecdef from pg_proc
+    where oid = 'public.approve_learning_roadmap_revision(uuid)'::regprocedure),
+  'roadmap approval runs through the guarded transaction function'
+);
+
+select ok(
+  has_function_privilege('authenticated',
+    'public.approve_learning_roadmap_revision(uuid)', 'EXECUTE'),
+  'authenticated managers can invoke the approval RPC'
+);
+
+select ok(
+  not has_table_privilege('authenticated', 'public.learning_roadmap_revisions', 'INSERT'),
+  'revision rows cannot be inserted directly by authenticated clients'
 );
 
 select * from finish();

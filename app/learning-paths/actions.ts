@@ -47,6 +47,8 @@ export async function createLearningPath(formData: FormData): Promise<Result> {
       target_count: target,
       unit_label: mode === "count" ? String(node.unit_label ?? "").trim() : null,
       estimated_minutes: node.estimated_minutes ? Number(node.estimated_minutes) : null,
+      source_roadmap_id: node.source_roadmap_id ? String(node.source_roadmap_id) : null,
+      source_roadmap_node_id: node.source_roadmap_node_id ? String(node.source_roadmap_node_id) : null,
       position: index
     };
   });
@@ -69,6 +71,11 @@ export async function createLearningPath(formData: FormData): Promise<Result> {
     if (node.estimated_minutes !== null && (!Number.isInteger(node.estimated_minutes) || node.estimated_minutes < 1 || node.estimated_minutes > 100000)) return { error: "زمان تخمینی یکی از فعالیت‌ها معتبر نیست." };
   }
 
+  const sourceRoadmapIds = new Set(normalized.map(node => node.source_roadmap_id).filter((id): id is string => Boolean(id)));
+  const sourceNodeIds = normalized.map(node => node.source_roadmap_node_id).filter((id): id is string => Boolean(id));
+  if (sourceRoadmapIds.size > 1 || sourceNodeIds.some(id => !uuid.test(id)) || [...sourceRoadmapIds].some(id => !uuid.test(id)) || (sourceNodeIds.length > 0 && normalized.some(node => !node.source_roadmap_id || !node.source_roadmap_node_id))) return { error: "پیوند ساختار برنامه به مجموعه آموزشی معتبر نیست." };
+  const sourceRoadmapId = [...sourceRoadmapIds][0] ?? null;
+
   const pathId = String(formData.get("path_id") ?? "").trim();
   if (pathId && !uuid.test(pathId)) return { error: "شناسه مسیر برای ویرایش معتبر نیست." };
 
@@ -83,7 +90,7 @@ export async function createLearningPath(formData: FormData): Promise<Result> {
     p_category: category, p_status: status, p_starts_on: startsOn || null,
     p_ends_on: endsOn || null, p_nodes: normalized
   };
-  const { error } = await db.rpc(rpcName, rpcArgs);
+  const { error } = pathId ? await db.rpc(rpcName, rpcArgs) : sourceRoadmapId ? await db.rpc("create_learning_path_from_roadmap", { ...rpcArgs, p_source_roadmap_id: sourceRoadmapId }) : await db.rpc(rpcName, rpcArgs);
   if (error) {
     const message = error.message;
     if (message.includes("student_not_ready")) return { error: "برای انتشار هدف، هنرجو باید حساب فعال داشته باشد." };

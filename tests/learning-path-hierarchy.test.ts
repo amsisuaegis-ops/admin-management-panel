@@ -81,4 +81,18 @@ describe("learning path hierarchy validation", () => {
       /والد/,
     );
   });
+
+  it("rejects duplicate and blank identifiers", () => {
+    assert.match(
+      getLearningPathHierarchyError([
+        node("course", null, "section"),
+        node("course", null, "section"),
+      ]) ?? "",
+      /خالی یا تکراری/,
+    );
+    assert.match(
+      getLearningPathHierarchyError([node(" ", null, "section")]) ?? "",
+      /خالی یا تکراری/,
+    );
+  });
 });

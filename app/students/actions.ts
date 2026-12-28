@@ -2,8 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { getSupabasePublicEnv } from "@/lib/supabase/env";
 
-type ActionResult = { success?: string; error?: string };
+type ActionResult = { success?: string; error?: string; inviteToken?: string; inviteError?: string };
 
 function readText(formData: FormData, key: string) {
   const value = formData.get(key);
@@ -61,11 +62,48 @@ export async function saveStudent(formData: FormData): Promise<ActionResult> {
     if (error) return { error: "ذخیره تغییرات انجام نشد. اطلاعات را بررسی و دوباره تلاش کنید." };
     if (!data) return { error: "هنرجو پیدا نشد یا دسترسی ویرایش آن را ندارید." };
   } else {
-    const { error } = await supabase.from("students").insert({
+    const { data: createdStudent, error } = await supabase.from("students").insert({
       ...values,
       created_by: userId
-    });
-    if (error) return { error: "ثبت هنرجو انجام نشد. ممکن است شماره تماس یا اطلاعات واردشده تکراری یا نامعتبر باشد." };
+    }).select("id").single();
+    if (error || !createdStudent) return { error: "ثبت هنرجو انجام نشد. ممکن است شماره تماس یا اطلاعات واردشده تکراری یا نامعتبر باشد." };
+
+    // Create the one-time activation invitation as part of the registration flow.
+    // If the invitation service is temporarily unavailable, keep the student record
+    // and let the manager retry from the student card.
+    if (values.status === "active") {
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      const accessToken = sessionData.session?.access_token;
+      if (sessionError || !accessToken) {
+        revalidatePath("/students");
+        revalidatePath("/");
+        return { success: "پرونده هنرجو ثبت شد، اما نشست برای ساخت لینک فعال‌سازی در دسترس نبود.", inviteError: "از کارت هنرجو دوباره لینک فعال‌سازی را بسازید." };
+      }
+
+      try {
+        const { url, publishableKey } = getSupabasePublicEnv();
+        const inviteResponse = await fetch(`${url}/functions/v1/student-invitation-create`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: publishableKey,
+            Authorization: `Bearer ${accessToken}`
+          },
+          body: JSON.stringify({ studentId: createdStudent.id })
+        });
+        const inviteResult = await inviteResponse.json().catch(() => ({})) as { token?: string };
+        if (inviteResponse.ok && inviteResult.token) {
+          revalidatePath("/students");
+          revalidatePath("/");
+          return { success: "هنرجو ثبت شد و لینک فعال‌سازی اختصاصی آماده است.", inviteToken: inviteResult.token };
+        }
+      } catch {
+        // The student row is already committed; do not report the whole operation as failed.
+      }
+      revalidatePath("/students");
+      revalidatePath("/");
+      return { success: "پرونده هنرجو ثبت شد، اما ساخت لینک فعال‌سازی کامل نشد.", inviteError: "از کارت همین هنرجو گزینه «ساخت لینک فعال‌سازی» را بزنید." };
+    }
   }
 
   revalidatePath("/students");

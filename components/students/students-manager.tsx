@@ -3,7 +3,7 @@
 import { useMemo, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Search, UserPlus, Users, UserCheck, PauseCircle, GraduationCap, Pencil, X, Save, AlertCircle, Eye } from "lucide-react";
+import { Search, UserPlus, Users, UserCheck, PauseCircle, GraduationCap, Pencil, X, Save, AlertCircle, Eye, Copy, Link2 } from "lucide-react";
 import type { Tables } from "@/lib/supabase/database.types";
 import { saveStudent } from "@/app/students/actions";
 import StudentInviteButton from "@/components/students/student-invite-button";
@@ -37,6 +37,7 @@ export default function StudentsManager({ initialStudents, loadError }: { initia
   const [editing, setEditing] = useState<Student | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [message, setMessage] = useState("");
+  const [inviteUrl, setInviteUrl] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [isPending, startTransition] = useTransition();
 
@@ -53,6 +54,7 @@ export default function StudentsManager({ initialStudents, loadError }: { initia
   function openCreate() {
     setEditing(null);
     setMessage("");
+    setInviteUrl("");
     setErrorMessage("");
     setModalOpen(true);
   }
@@ -60,6 +62,7 @@ export default function StudentsManager({ initialStudents, loadError }: { initia
   function openEdit(student: Student) {
     setEditing(student);
     setMessage("");
+    setInviteUrl("");
     setErrorMessage("");
     setModalOpen(true);
   }
@@ -77,9 +80,24 @@ export default function StudentsManager({ initialStudents, loadError }: { initia
       setModalOpen(false);
       setEditing(null);
       setErrorMessage("");
-      setMessage(result.success ?? "عملیات انجام شد.");
+      setMessage(result.inviteError
+        ? `${result.success ?? "پرونده ثبت شد."} ${result.inviteError}`
+        : result.success ?? "عملیات انجام شد.");
+      setInviteUrl(result.inviteToken
+        ? `${window.location.origin}/activate-student?token=${encodeURIComponent(result.inviteToken)}`
+        : "");
       router.refresh();
     });
+  }
+
+  async function copyActivationLink() {
+    if (!inviteUrl) return;
+    try {
+      await navigator.clipboard.writeText(inviteUrl);
+      setMessage("لینک فعال‌سازی کپی شد؛ آن را فقط در اختیار هنرجوی مربوط قرار دهید.");
+    } catch {
+      setMessage("کپی خودکار در دسترس نیست؛ لینک را از بخش زیر انتخاب و کپی کنید.");
+    }
   }
 
   return (
@@ -96,7 +114,14 @@ export default function StudentsManager({ initialStudents, loadError }: { initia
         </div>
       </div>
 
-      {message && <div className="student-alert student-alert-success" role="status">{message}</div>}
+      {message && <div className="student-alert student-alert-success" role="status">
+        <div>{message}</div>
+        {inviteUrl && <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 10, marginTop: 10 }}>
+          <code dir="ltr" style={{ overflowWrap: "anywhere" }}>{inviteUrl}</code>
+          <button className="button button-light" type="button" onClick={copyActivationLink}><Copy size={14}/> کپی لینک</button>
+          <a className="button button-light" href={inviteUrl} target="_blank" rel="noreferrer"><Link2 size={14}/> باز کردن لینک</a>
+        </div>}
+      </div>}
       {loadError && <div className="student-alert student-alert-error" role="alert"><AlertCircle size={16}/>{loadError}</div>}
 
       <section className="metrics-grid student-stats" aria-label="آمار هنرجویان">

@@ -458,7 +458,11 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       startTransition(async () => {
         const result = await createLearningPathsForStudents(formData, targetStudentIds);
         const completed = result.completedStudentIds ?? [];
-        if (completed.length) setSelectedStudentIds(current => current.filter(id => !completed.includes(id)));
+        if (completed.length) {
+          const remaining = targetStudentIds.filter(id => !completed.includes(id));
+          setSelectedStudentIds(remaining);
+          setSelectedStudentId(remaining[0] ?? "");
+        }
         if (result.error) { setError(result.error); setMessage(""); router.refresh(); return; }
         setMessage(result.success ?? "تخصیص گروهی انجام شد.");
         setError("");

@@ -34,6 +34,7 @@ export default function StudentsManager({ initialStudents, loadError }: { initia
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<"all" | StudentStatus>("all");
+  const [accountStatus, setAccountStatus] = useState<"all" | "connected" | "pending">("all");
   const [editing, setEditing] = useState<Student | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [message, setMessage] = useState("");
@@ -44,12 +45,15 @@ export default function StudentsManager({ initialStudents, loadError }: { initia
   const filtered = useMemo(() => initialStudents.filter((student) => {
     const haystack = `${student.student_code} ${student.first_name} ${student.last_name} ${student.phone} ${student.email ?? ""}`;
     return haystack.toLocaleLowerCase("fa").includes(query.trim().toLocaleLowerCase("fa"))
-      && (status === "all" || student.status === status);
-  }), [initialStudents, query, status]);
+      && (status === "all" || student.status === status)
+      && (accountStatus === "all" || (accountStatus === "connected" ? Boolean(student.auth_user_id) : !student.auth_user_id));
+  }), [initialStudents, query, status, accountStatus]);
 
   const activeCount = initialStudents.filter((student) => student.status === "active").length;
   const pausedCount = initialStudents.filter((student) => student.status === "paused").length;
   const graduatedCount = initialStudents.filter((student) => student.status === "graduated").length;
+  const connectedCount = initialStudents.filter((student) => Boolean(student.auth_user_id)).length;
+  const pendingAccountCount = initialStudents.length - connectedCount;
 
   function openCreate() {
     setEditing(null);
@@ -132,11 +136,24 @@ export default function StudentsManager({ initialStudents, loadError }: { initia
       </section>
 
       <section className="panel students-panel">
-        <div className="students-toolbar">
-          <div><h3>فهرست هنرجویان</h3><p>{initialStudents.length.toLocaleString("fa-IR")} پرونده ثبت‌شده</p></div>
-          <div className="students-filters">
-            <label className="students-search"><Search size={16}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="نام، کد یا شماره تماس..." aria-label="جستجوی هنرجویان"/></label>
-            <FormSelect className="students-status-filter" value={status} onValueChange={value => setStatus(value as "all" | StudentStatus)} ariaLabel="فیلتر وضعیت" options={[{ value: "all", label: "همه وضعیت‌ها" }, { value: "active", label: "فعال" }, { value: "paused", label: "متوقف" }, { value: "graduated", label: "فارغ‌التحصیل" }]}/>
+        <div className={styles.directoryHeader}>
+          <div className={styles.directoryTitle}>
+            <div><span className={styles.sectionKicker}>مدیریت پرونده‌ها</span><h3>فهرست هنرجویان</h3><p>پرونده‌ها بر اساس وضعیت عضویت و اتصال حساب دسته‌بندی شده‌اند.</p></div>
+            <span className={styles.totalBadge}>{initialStudents.length.toLocaleString("fa-IR")} پرونده</span>
+          </div>
+          <div className={styles.membershipTabs} role="group" aria-label="دسته‌بندی بر اساس وضعیت عضویت">
+            <button type="button" className={status === "all" ? styles.categoryActive : styles.categoryTab} onClick={() => setStatus("all")} aria-pressed={status === "all"}><span>همه</span><b>{initialStudents.length.toLocaleString("fa-IR")}</b></button>
+            <button type="button" className={status === "active" ? styles.categoryActive : styles.categoryTab} onClick={() => setStatus("active")} aria-pressed={status === "active"}><span>فعال</span><b>{activeCount.toLocaleString("fa-IR")}</b></button>
+            <button type="button" className={status === "paused" ? styles.categoryActive : styles.categoryTab} onClick={() => setStatus("paused")} aria-pressed={status === "paused"}><span>متوقف</span><b>{pausedCount.toLocaleString("fa-IR")}</b></button>
+            <button type="button" className={status === "graduated" ? styles.categoryActive : styles.categoryTab} onClick={() => setStatus("graduated")} aria-pressed={status === "graduated"}><span>فارغ‌التحصیل</span><b>{graduatedCount.toLocaleString("fa-IR")}</b></button>
+          </div>
+          <div className={styles.directoryFilters}>
+            <label className="students-search"><Search size={16}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="جست‌وجوی نام، کد یا تماس..." aria-label="جستجوی هنرجویان"/></label>
+            <FormSelect className="students-status-filter" value={accountStatus} onValueChange={value => setAccountStatus(value as "all" | "connected" | "pending")} ariaLabel="فیلتر وضعیت حساب" options={[{ value: "all", label: "همه حساب‌ها" }, { value: "connected", label: "حساب متصل" }, { value: "pending", label: "نیازمند فعال‌سازی" }]}/>
+          </div>
+          <div className={styles.accountSummary} aria-label="خلاصه وضعیت حساب‌ها">
+            <span><i className={styles.connectedDot}/> حساب متصل <b>{connectedCount.toLocaleString("fa-IR")}</b></span>
+            <span><i className={styles.pendingDot}/> نیازمند فعال‌سازی <b>{pendingAccountCount.toLocaleString("fa-IR")}</b></span>
           </div>
         </div>
 
@@ -153,9 +170,15 @@ export default function StudentsManager({ initialStudents, loadError }: { initia
                 </div>
                 <span className={`status-pill ${statusClasses[student.status]}`}>{statusLabels[student.status]}</span>
               </div>
-              <div className={styles.cardDetails}>
-                {student.phone && <span><span className={styles.detailLabel}>تماس</span><b dir="ltr">{student.phone}</b></span>}
-                <span><span className={styles.detailLabel}>وضعیت حساب</span><b className={student.auth_user_id ? styles.accountActive : styles.accountPending}>{student.auth_user_id ? "متصل" : "نیازمند فعال‌سازی"}</b></span>
+              <div className={styles.cardSections}>
+                <div className={styles.cardSection}>
+                  <span className={styles.sectionLabel}>اطلاعات تماس</span>
+                  <b dir="ltr">{student.phone || "ثبت نشده"}</b>
+                </div>
+                <div className={styles.cardSection}>
+                  <span className={styles.sectionLabel}>حساب کاربری</span>
+                  <b className={student.auth_user_id ? styles.accountActive : styles.accountPending}>{student.auth_user_id ? "متصل" : "نیازمند فعال‌سازی"}</b>
+                </div>
               </div>
               <div className={styles.cardBottom}>
                 <div className={styles.cardActions}>

@@ -6,14 +6,17 @@ export const navGroups = [
     { label: "هنرجویان", icon: Users },
     { label: "ترم‌ها", icon: Calendar },
     { label: "کلاس‌ها و جلسات", icon: ClipboardList },
-    { label: "سبک‌های ورزشی", icon: Dumbbell },
-    { label: "تمرین‌ها", icon: BookOpen },
     { label: "مدیریت یادگیری", icon: BookOpenCheck }
+  ] },
+  { title: "ورزش و تمرین", items: [
+    { label: "سبک‌های ورزشی", icon: Dumbbell },
+    { label: "تمرین‌ها", icon: BookOpen }
   ] },
   { title: "ثبت‌نام و مالی", items: [
     { label: "درخواست‌های ثبت‌نام", icon: FileBarChart },
     { label: "تعرفه‌ها و شهریه", icon: Tag },
-    { label: "امور مالی", icon: Wallet }
+    { label: "امور مالی", icon: Wallet },
+    { label: "سفارش‌ها", icon: ShoppingBag }
   ] },
   { title: "ارتباطات و محتوا", items: [
     { label: "اعلان‌ها", icon: Bell },
@@ -27,7 +30,6 @@ export const navGroups = [
   ] },
   { title: "ابزارها و گردش‌کار", items: [
     { label: "پروژه‌ها", icon: FolderKanban },
-    { label: "سفارش‌ها", icon: ShoppingBag },
     { label: "ماژول‌ها", icon: Blocks },
     { label: "فعالیت‌ها", icon: Activity }
   ] },

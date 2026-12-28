@@ -1,78 +1,58 @@
-.studentGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 235px), 1fr));
-  gap: 7px;
-  padding: 1px 0;
-}
-.studentCard {
-  min-width: 0;
-  padding: 8px 9px;
-  border: 1px solid rgba(236, 72, 153, .16);
-  border-radius: 11px;
-  background: linear-gradient(135deg, #1d101a 0%, #110d13 100%);
-  color: #f8edf4;
-  transition: border-color .16s ease, box-shadow .16s ease;
-}
-.studentCard:hover {
-  border-color: rgba(236, 72, 153, .55);
-  box-shadow: 0 0 0 1px rgba(236,72,153,.08), 0 0 13px rgba(236,72,153,.10);
-}
-.cardTop, .identity, .cardBottom, .cardActions { display: flex; align-items: center; }
-.cardTop { justify-content: space-between; gap: 6px; }
-.identity { min-width: 0; gap: 7px; }
-.avatar { width: 28px !important; height: 28px !important; min-width: 28px; font-size: 10px !important; }
-.nameBlock { display: grid; min-width: 0; gap: 1px; }
-.nameBlock strong { overflow: hidden; color: #fff7fb; font-size: 11px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.nameBlock span { color: #b99aaa; font-size: 9px; line-height: 1.2; }
-.cardTop :global(.status-pill) { flex: 0 0 auto; padding: 2px 6px; font-size: 9px; line-height: 1.4; }
-.cardBottom { justify-content: space-between; gap: 8px; margin-top: 6px; padding-top: 5px; border-top: 1px solid rgba(255,255,255,.045); }
-.activityGrid {
-  display: grid;
-  grid-template-columns: repeat(7, 5px);
-  gap: 2px;
-  flex: 0 0 auto;
-  padding: 3px;
-  border-radius: 5px;
-  background: rgba(4, 3, 6, .45);
-}
-.activityGrid i { width: 5px; height: 5px; border-radius: 1.5px; background: rgba(133, 71, 105, .22); }
-.activityGrid i.activeCell { background: #ff4eae; box-shadow: 0 0 5px rgba(255,78,174,.65); }
-.cardActions { min-width: 0; max-width: 100%; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
-.linked { color: #6ee7b7; font-size: 9px; white-space: nowrap; }
-.previewButton { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 25px; min-width: 25px; height: 24px; border: 1px solid rgba(167,139,250,.25); border-radius: 7px; color: #c4b5fd; background: rgba(139,92,246,.08); text-decoration: none; }
-.previewButton:hover { border-color: rgba(167,139,250,.55); background: rgba(139,92,246,.16); }
-.editButton { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 25px; min-width: 25px; height: 24px; min-height: 24px; padding: 0 !important; border-radius: 7px !important; font-size: 0 !important; }
-.cardActions :global(.student-link-cell) { display: inline-flex; flex-direction: column; align-items: flex-end; min-width: 0; max-width: min(240px, calc(100vw - 32px)); gap: 4px; }
-.cardActions :global(.student-link-cell > button) { display: inline-flex; align-items: center; justify-content: center; width: 25px; min-width: 25px; height: 24px; min-height: 24px; padding: 0 !important; border-radius: 7px !important; font-size: 0 !important; }
-.cardActions :global(.student-link-cell > button svg) { width: 13px; height: 13px; }
-.cardActions :global(.student-link-cell small) { display: block; max-width: 100%; color: var(--muted, #a9b8c1); font-size: 9px; line-height: 1.7; white-space: normal; overflow-wrap: anywhere; }
-.cardActions :global(.student-invite-link) { display: grid; width: 100%; min-width: 0; gap: 5px; }
-.cardActions :global(.student-invite-link input) { width: 100%; min-width: 0; height: 30px; padding: 4px 6px; font-size: 9px; }
-.cardActions :global(.student-invite-link button),
-.cardActions :global(.student-invite-link a) { display: inline-flex; align-items: center; justify-content: center; gap: 4px; width: fit-content; min-height: 25px; padding: 3px 7px; border: 1px solid var(--line, #344957); border-radius: 6px; color: var(--text, #dce9e8); background: var(--surface, #15232e); font-size: 9px; text-decoration: none; }
-.footer { display: flex; justify-content: space-between; gap: 8px; padding: 6px 2px 0; color: var(--muted, #92909a); font-size: 9px; }
-.emptyState { grid-column: 1 / -1; padding: 18px 10px; text-align: center; color: var(--muted, #92909a); font-size: 11px; }
-:global(.student-stats) { gap: 7px !important; margin-bottom: 10px !important; }
-:global(.student-stats .metric-card) { min-height: 0 !important; padding: 9px 10px !important; border-radius: 10px !important; }
-:global(.student-stats .metric-top) { margin-bottom: 3px !important; }
-:global(.student-stats .metric-icon) { width: 27px !important; height: 27px !important; }
-:global(.student-stats .metric-icon svg) { width: 14px !important; height: 14px !important; }
-:global(.student-stats .metric-label) { margin: 0 !important; font-size: 10px !important; }
-:global(.student-stats .metric-value) { font-size: 17px !important; line-height: 1.25 !important; }
-:global(.student-stats .metric-foot) { display: none !important; }
-:global(.students-toolbar) { padding: 9px 11px !important; }
-:global(.students-toolbar h3) { font-size: 12px !important; }
-:global(.students-toolbar p) { display: none !important; }
-@media (max-width: 520px) {
-  .studentGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-  .studentCard { padding: 7px; border-radius: 9px; }
-  .identity { gap: 5px; }
-  .avatar { width: 25px !important; height: 25px !important; min-width: 25px; }
-  .nameBlock strong { font-size: 10px; }
-  .cardTop :global(.status-pill) { padding: 2px 4px; font-size: 8px; }
-  .activityGrid { grid-template-columns: repeat(7, 4px); gap: 2px; padding: 2px; }
-  .activityGrid i { width: 4px; height: 4px; }
-  .cardBottom { margin-top: 5px; padding-top: 4px; flex-wrap: wrap; }
-  .activityGrid { display: none; }
-  .cardActions { width: 100%; gap: 4px; justify-content: flex-start; }
-}
+.pageDescription{margin:8px 0 0;color:var(--muted,#9292a7);font-size:12px;line-height:1.9}
+.studentGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:14px;padding:2px 0}
+.studentCard{display:flex;flex-direction:column;min-width:0;padding:17px;border:1px solid var(--line,#303744);border-radius:14px;background:var(--surface,#171d28);color:var(--text,#f1f3f8);transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+.studentCard:hover{border-color:rgba(139,116,244,.55);transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.12)}
+.cardTop,.identity,.cardBottom,.cardActions{display:flex;align-items:center}
+.cardTop{justify-content:space-between;gap:12px}
+.identity{min-width:0;gap:11px}
+.avatar{width:42px!important;height:42px!important;min-width:42px;border-radius:12px!important;font-size:13px!important}
+.nameBlock{display:grid;min-width:0;gap:5px}
+.nameBlock strong{overflow:hidden;color:var(--text,#f1f3f8);font-size:13px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+.nameBlock span{color:var(--muted,#9292a7);font-size:10px;letter-spacing:.25px}
+.cardTop :global(.status-pill){flex:0 0 auto;padding:5px 9px;font-size:10px;border-radius:20px}
+.cardDetails{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:16px;padding:12px 0;border-top:1px solid var(--line,#303744);border-bottom:1px solid var(--line,#303744)}
+.cardDetails>span{display:grid;gap:5px;min-width:0}
+.detailLabel{color:var(--muted,#9292a7);font-size:9px}
+.cardDetails b{color:var(--text,#e8eaf0);font-size:10px;font-weight:600;overflow-wrap:anywhere}
+.cardDetails .accountActive{color:#39c99a}
+.cardDetails .accountPending{color:#e6a65e}
+.cardBottom{justify-content:flex-end;gap:10px;margin-top:13px}
+.cardActions{min-width:0;max-width:100%;gap:7px;flex-wrap:wrap;justify-content:flex-start}
+.linked{display:none}
+.previewButton{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:34px;min-width:34px;height:32px;border:1px solid rgba(139,116,244,.28);border-radius:9px;color:#a99af7;background:rgba(139,116,244,.09);text-decoration:none}
+.previewButton:hover{border-color:rgba(139,116,244,.6);background:rgba(139,116,244,.17)}
+.editButton{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:34px;min-width:34px;height:32px;min-height:32px;padding:0!important;border:1px solid var(--line,#303744)!important;border-radius:9px!important;color:var(--muted,#a9b0c0)!important;background:transparent!important;font-size:0!important}
+.cardActions :global(.student-link-cell){display:inline-flex;flex-direction:row;align-items:center;min-width:0;max-width:min(240px,calc(100vw - 32px));gap:6px}
+.cardActions :global(.student-link-cell>button){display:inline-flex;align-items:center;justify-content:center;min-width:34px;min-height:32px;padding:0 9px!important;border-radius:9px!important;font-size:10px!important}
+.cardActions :global(.student-link-cell>button svg){width:14px;height:14px}
+.cardActions :global(.student-link-cell small){display:block;max-width:100%;color:var(--muted,#a9b8c1);font-size:9px;line-height:1.7;white-space:normal;overflow-wrap:anywhere}
+.cardActions :global(.student-invite-link){display:flex;align-items:center;flex-wrap:wrap;min-width:0;gap:6px}
+.cardActions :global(.student-invite-link input){width:100%;min-width:0;height:30px;padding:4px 7px;font-size:10px}
+.cardActions :global(.student-invite-link button),.cardActions :global(.student-invite-link a){display:inline-flex;align-items:center;justify-content:center;gap:5px;width:fit-content;min-height:31px;padding:5px 9px;border:1px solid var(--line,#344957);border-radius:8px;color:var(--text,#dce9e8);background:var(--surface,#15232e);font-size:10px;text-decoration:none}
+.footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 3px 2px;color:var(--muted,#9292a7);font-size:10px}
+.footer strong{color:var(--text,#e8eaf0);font-weight:700}
+.emptyState{grid-column:1/-1;padding:36px 14px;text-align:center;color:var(--muted,#9292a7);font-size:12px;border:1px dashed var(--line,#303744);border-radius:12px}
+:global(.students-content){max-width:1500px}
+:global(.students-content .module-heading){align-items:center;margin-bottom:24px}
+:global(.students-content .module-heading h1){margin-bottom:0;font-size:24px;letter-spacing:-.4px}
+:global(.students-content .welcome-actions){flex-wrap:wrap;justify-content:flex-end}
+:global(.students-content .welcome-actions .button){min-height:40px}
+:global(.student-stats){gap:13px!important;margin-bottom:20px!important}
+:global(.student-stats .metric-card){min-height:142px!important;padding:16px 17px!important;border-radius:13px!important}
+:global(.student-stats .metric-top){margin-bottom:4px!important}
+:global(.student-stats .metric-icon){width:36px!important;height:36px!important}
+:global(.student-stats .metric-icon svg){width:18px!important;height:18px!important}
+:global(.student-stats .metric-label){margin:10px 0 4px!important;font-size:11px!important}
+:global(.student-stats .metric-value){font-size:25px!important;line-height:1.3!important}
+:global(.student-stats .metric-foot){display:flex!important;margin-top:6px!important;font-size:9px!important}
+:global(.students-panel){padding:0 18px 14px!important;overflow:hidden}
+:global(.students-toolbar){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;padding:18px 0!important;border-bottom:1px solid var(--line,#303744)}
+:global(.students-toolbar h3){margin:0 0 5px!important;font-size:14px!important}
+:global(.students-toolbar p){display:block!important;margin:0!important;color:var(--muted,#9292a7);font-size:10px!important}
+:global(.students-filters){display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+:global(.students-search){display:flex;align-items:center;gap:8px;width:min(290px,100%);height:38px;padding:0 11px;border:1px solid var(--line,#303744);border-radius:9px;color:var(--muted,#9292a7);background:var(--bg,#10151e)}
+:global(.students-search:focus-within){border-color:#8873ed;box-shadow:0 0 0 3px rgba(136,115,237,.12)}
+:global(.students-search input){width:100%;min-width:0;border:0;outline:0;color:var(--text,#f1f3f8);background:transparent;font-size:10px}
+:global(.students-status-filter){min-width:145px}
+@media(max-width:760px){:global(.students-content .module-heading){align-items:flex-start;flex-direction:column;gap:16px}:global(.students-content .welcome-actions){width:100%;justify-content:flex-start}:global(.student-stats){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}:global(.student-stats .metric-card){min-height:126px!important;padding:13px!important}:global(.student-stats .metric-value){font-size:22px!important}:global(.students-toolbar){align-items:stretch;flex-direction:column}:global(.students-filters){display:grid;grid-template-columns:minmax(0,1fr) minmax(125px,.7fr)}:global(.students-search){width:100%}.studentGrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}}
+@media(max-width:420px){:global(.students-content .welcome-actions){flex-direction:column}:global(.students-content .welcome-actions .button){width:100%;justify-content:center}:global(.students-filters){grid-template-columns:1fr}.studentCard{padding:14px}.cardTop{align-items:flex-start}}

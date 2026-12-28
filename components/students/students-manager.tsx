@@ -106,7 +106,7 @@ export default function StudentsManager({ initialStudents, loadError }: { initia
         <div>
           <div className="eyebrow"><span className="live-dot"/> پرونده و وضعیت عضویت</div>
           <h1>مدیریت هنرجویان</h1>
-          
+          <p className={styles.pageDescription}>مدیریت پرونده‌ها، وضعیت عضویت و دسترسی حساب‌های هنرجویان</p>
         </div>
         <div className="welcome-actions">
           <Link className="button button-light" href="/student-preview"><Eye size={15}/> پیش‌نمایش برنامه ورزشی آزمایشی</Link>
@@ -141,7 +141,7 @@ export default function StudentsManager({ initialStudents, loadError }: { initia
         </div>
 
         <div className={styles.studentGrid}>
-          {filtered.length ? filtered.map((student, index) => (
+          {filtered.length ? filtered.map((student) => (
             <article className={styles.studentCard} key={student.id}>
               <div className={styles.cardTop}>
                 <div className={styles.identity}>
@@ -153,10 +153,11 @@ export default function StudentsManager({ initialStudents, loadError }: { initia
                 </div>
                 <span className={`status-pill ${statusClasses[student.status]}`}>{statusLabels[student.status]}</span>
               </div>
+              <div className={styles.cardDetails}>
+                {student.phone && <span><span className={styles.detailLabel}>تماس</span><b dir="ltr">{student.phone}</b></span>}
+                <span><span className={styles.detailLabel}>وضعیت حساب</span><b className={student.auth_user_id ? styles.accountActive : styles.accountPending}>{student.auth_user_id ? "متصل" : "نیازمند فعال‌سازی"}</b></span>
+              </div>
               <div className={styles.cardBottom}>
-                <div className={styles.activityGrid} aria-label="نشانگر تزئینی پرونده" aria-hidden="true">
-                  {Array.from({ length: 28 }, (_, cell) => <i key={cell} className={cell === (index % 7) || cell === 13 + (index % 5) ? styles.activeCell : ""} />)}
-                </div>
                 <div className={styles.cardActions}>
                   <Link href={`/students/${student.id}/preview`} className={styles.previewButton} aria-label={`مشاهده پنل ${student.first_name} ${student.last_name}`} title="مشاهده پنل هنرجو"><Eye size={13}/></Link>
                   {student.auth_user_id ? <><span className={styles.linked}>حساب فعال</span>{student.status === "active" && <StudentPasswordResetButton studentId={student.id}/>}</> : student.status === "active" ? <StudentInviteButton studentId={student.id}/> : null}
@@ -166,7 +167,7 @@ export default function StudentsManager({ initialStudents, loadError }: { initia
             </article>
           )) : <div className={styles.emptyState}>{loadError ? "داده‌ای برای نمایش در دسترس نیست." : "هنرجویی با این مشخصات پیدا نشد."}</div>}
         </div>
-        <div className={styles.footer}><span>نمایش {filtered.length.toLocaleString("fa-IR")} از {initialStudents.length.toLocaleString("fa-IR")} پرونده</span><span>حداکثر ۱۰۰ پرونده اخیر</span></div>
+        <div className={styles.footer}><span>نمایش <strong>{filtered.length.toLocaleString("fa-IR")}</strong> از <strong>{initialStudents.length.toLocaleString("fa-IR")}</strong> پرونده</span><span>حداکثر ۱۰۰ پرونده اخیر</span></div>
       </section>
 
       {modalOpen && <div className="student-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setModalOpen(false); }}>

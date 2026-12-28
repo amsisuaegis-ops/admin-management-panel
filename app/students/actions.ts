@@ -75,11 +75,13 @@ export async function saveStudent(formData: FormData): Promise<ActionResult> {
       const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
       const accessToken = sessionData.session?.access_token;
       if (sessionError || !accessToken) {
+        revalidatePath("/students");
+        revalidatePath("/");
         return { success: "پرونده هنرجو ثبت شد، اما نشست برای ساخت لینک فعال‌سازی در دسترس نبود.", inviteError: "از کارت هنرجو دوباره لینک فعال‌سازی را بسازید." };
       }
 
-      const { url, publishableKey } = getSupabasePublicEnv();
       try {
+        const { url, publishableKey } = getSupabasePublicEnv();
         const inviteResponse = await fetch(`${url}/functions/v1/student-invitation-create`, {
           method: "POST",
           headers: {

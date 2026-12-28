@@ -37,7 +37,7 @@
 }
 .activityGrid i { width: 5px; height: 5px; border-radius: 1.5px; background: rgba(133, 71, 105, .22); }
 .activityGrid i.activeCell { background: #ff4eae; box-shadow: 0 0 5px rgba(255,78,174,.65); }
-.cardActions { min-width: 0; gap: 5px; }
+.cardActions { min-width: 0; max-width: 100%; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
 .linked { color: #6ee7b7; font-size: 9px; white-space: nowrap; }
 .previewButton { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 25px; min-width: 25px; height: 24px; border: 1px solid rgba(167,139,250,.25); border-radius: 7px; color: #c4b5fd; background: rgba(139,92,246,.08); text-decoration: none; }
 .previewButton:hover { border-color: rgba(167,139,250,.55); background: rgba(139,92,246,.16); }
@@ -69,6 +69,7 @@
   .cardTop :global(.status-pill) { padding: 2px 4px; font-size: 8px; }
   .activityGrid { grid-template-columns: repeat(7, 4px); gap: 2px; padding: 2px; }
   .activityGrid i { width: 4px; height: 4px; }
-  .cardBottom { margin-top: 5px; padding-top: 4px; }
-  .cardActions { gap: 3px; }
+  .cardBottom { margin-top: 5px; padding-top: 4px; flex-wrap: wrap; }
+  .activityGrid { display: none; }
+  .cardActions { width: 100%; gap: 4px; justify-content: flex-start; }
 }

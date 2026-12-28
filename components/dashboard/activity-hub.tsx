@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import {
   ChevronLeft,
   GraduationCap,
+  Dumbbell,
   Wallet,
   MessagesSquare,
   ShieldCheck,
@@ -22,6 +23,7 @@ import { navGroups } from "@/lib/dashboard-data";
 
 const categoryIcons: Record<string, typeof GraduationCap> = {
   "مدیریت آموزشی": GraduationCap,
+  "ورزش و تمرین": Dumbbell,
   "ثبت‌نام و مالی": Wallet,
   "ارتباطات و محتوا": MessagesSquare,
   "کاربران و دسترسی‌ها": ShieldCheck,
@@ -34,6 +36,7 @@ const routeByLabel: Record<string, string> = {
   "هنرجویان": "/students",
   "ترم‌ها": "/terms",
   "کلاس‌ها و جلسات": "/classes",
+  "مدیریت یادگیری": "/learning-paths",
   "سبک‌های ورزشی": "/sports",
   "تمرین‌ها": "/exercises",
   "درخواست‌های ثبت‌نام": "/enrollment-requests",

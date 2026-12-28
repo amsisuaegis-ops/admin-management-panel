@@ -3141,3 +3141,175 @@ body[data-theme="dark"] .content :is(input:not([type="checkbox"]):not([type="rad
 @media(prefers-reduced-motion:reduce){
   .content *{scroll-behavior:auto!important}
 }
+
+
+/* Nova admin pages: consistent hierarchy and grouped content surfaces. */
+:root{
+  --nova-page-surface:var(--surface);
+  --nova-page-border:var(--line);
+  --nova-page-muted:var(--muted);
+  --nova-page-accent:var(--purple);
+  --nova-page-radius:15px;
+  --nova-page-gap:16px;
+}
+body[data-theme="dark"]{
+  --nova-page-surface:linear-gradient(145deg,rgba(18,29,40,.98),rgba(12,21,30,.98));
+  --nova-page-border:#2a3d4b;
+  --nova-page-muted:#91a5af;
+  --nova-page-accent:#62f2bd;
+}
+.content{
+  width:min(100%,1580px);
+  margin-inline:auto;
+  padding-block:clamp(18px,2.4vw,30px) 28px;
+  padding-inline:clamp(14px,2.8vw,36px);
+}
+.content > .module-heading{
+  align-items:center;
+  gap:14px 22px;
+  padding:0 0 17px;
+  margin:0 0 18px;
+  border-bottom:1px solid var(--nova-page-border);
+}
+.content > .module-heading > div:first-child{min-width:0}
+.content > .module-heading h1{
+  font-size:clamp(19px,2vw,25px);
+  font-weight:850;
+  letter-spacing:-.035em;
+}
+.content > .module-heading p{
+  max-width:760px;
+  margin-top:5px;
+  font-size:12px;
+}
+.content > .module-heading .eyebrow{
+  font-size:10px;
+  letter-spacing:.015em;
+}
+.content > .module-heading > :is(button,.button){
+  flex:none;
+}
+.content > :is(.metrics-grid,.student-stats){
+  gap:var(--nova-page-gap);
+  margin:0 0 18px;
+}
+.content :is(.metric-card,.panel,.module-empty,.users-panel,.role-list-panel,.permission-panel){
+  min-width:0;
+  border-radius:var(--nova-page-radius);
+  border-color:var(--nova-page-border);
+}
+.content :is(.metric-card,.panel){
+  padding:clamp(13px,1.5vw,19px);
+}
+body[data-theme="dark"] .content :is(.metric-card,.panel,.module-empty,.users-panel,.role-list-panel,.permission-panel){
+  background:var(--nova-page-surface);
+  border-color:var(--nova-page-border);
+  box-shadow:0 10px 28px rgba(0,0,0,.17),inset 0 1px rgba(255,255,255,.025);
+}
+.content :is(.section-title-row,.panel-heading,.section-heading,.listHeader){
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px 14px;
+}
+.content :is(.section-title-row h2,.panel-heading h2,.panel-heading h3,.section-heading h2,.section-heading h3){
+  margin:0;
+  font-size:14px;
+  font-weight:800;
+  line-height:1.7;
+}
+.content :is(.section-title-row p,.panel-heading p,.section-heading p){
+  margin:2px 0 0;
+  font-size:11px;
+  line-height:1.8;
+  color:var(--nova-page-muted);
+}
+.content :is(.metrics-grid,.dashboard-grid,.student-list-grid,.class-grid){
+  min-width:0;
+}
+.content :is(.filter-row,.filters-row,.list-toolbar,.students-toolbar,.class-toolbar,.table-toolbar){
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:9px;
+  min-width:0;
+  padding:12px;
+  margin-block:12px;
+  border:1px solid var(--nova-page-border);
+  border-radius:12px;
+  background:color-mix(in srgb,var(--nova-page-surface) 92%,transparent);
+}
+.content :is(.tabs,[role="tablist"]){
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:7px;
+  min-width:0;
+  padding:5px;
+  border:1px solid var(--nova-page-border);
+  border-radius:12px;
+  background:color-mix(in srgb,var(--nova-page-surface) 92%,transparent);
+}
+.content :is(.tabs,[role="tablist"]) > button{
+  min-height:36px;
+  border-radius:9px;
+}
+.content .table-wrap{
+  border:1px solid var(--nova-page-border);
+  border-radius:12px;
+  background:var(--nova-page-surface);
+}
+.content table{
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0;
+  font-size:12px;
+}
+.content :is(th,td){
+  padding:11px 13px;
+  text-align:right;
+  vertical-align:middle;
+  border-bottom:1px solid var(--nova-page-border);
+}
+.content th{
+  color:var(--nova-page-muted);
+  font-size:10px;
+  font-weight:750;
+  white-space:nowrap;
+}
+.content tbody tr:last-child td{border-bottom:0}
+.content tbody tr:hover td{
+  background:color-mix(in srgb,var(--nova-page-accent) 4%,transparent);
+}
+.content :is(.student-alert,.module-state-note){
+  margin-block:10px 14px;
+  padding:11px 13px;
+  border-radius:11px;
+}
+.content > section + section{margin-top:var(--nova-page-gap)}
+.content :is(.empty-state,.emptyState,.emptyList,.empty-state-card){
+  border:1px dashed var(--nova-page-border);
+  border-radius:13px;
+  padding:clamp(20px,3vw,34px);
+}
+body[data-theme="dark"] .content :is(.filter-row,.filters-row,.list-toolbar,.students-toolbar,.class-toolbar,.table-toolbar,.tabs,[role="tablist"]){
+  background:rgba(15,26,36,.78);
+  border-color:var(--nova-page-border);
+}
+body[data-theme="dark"] .content :is(th,td){border-bottom-color:#293b49}
+body[data-theme="dark"] .content tbody tr:hover td{background:rgba(98,242,189,.035)}
+@media(max-width:760px){
+  .content{padding-block:15px 22px;padding-inline:12px}
+  .content > .module-heading{align-items:flex-start;margin-bottom:14px;padding-bottom:13px}
+  .content > .module-heading > :is(button,.button){width:100%;justify-content:center}
+  .content > :is(.metrics-grid,.student-stats){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .content :is(.filter-row,.filters-row,.list-toolbar,.students-toolbar,.class-toolbar,.table-toolbar){padding:9px}
+  .content :is(.section-title-row,.panel-heading,.section-heading){align-items:flex-start}
+  .content :is(th,td){padding:9px 10px}
+}
+@media(max-width:420px){
+  .content > :is(.metrics-grid,.student-stats){gap:9px}
+  .content :is(.metric-card,.panel){padding:11px}
+  .content > .module-heading h1{font-size:19px}
+}

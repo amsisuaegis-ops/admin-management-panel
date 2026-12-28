@@ -3,7 +3,7 @@
 import { useMemo, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpenCheck, Plus, Trash2, FolderTree, Archive, RotateCcw, Send, ChevronDown, Target, Search, Layers3 } from "lucide-react";
-import { createLearningPath, restoreLearningPath, updateLearningPathStatus } from "@/app/learning-paths/actions";
+import { createLearningPath, createLearningPathsForStudents, restoreLearningPath, updateLearningPathStatus } from "@/app/learning-paths/actions";
 import StudentLearning from "@/components/student-portal/student-learning";
 import NumericStepper from "@/components/shared/numeric-stepper";
 import styles from "./learning-paths-manager.module.css";
@@ -46,6 +46,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   const [startsOn, setStartsOn] = useState("");
   const [endsOn, setEndsOn] = useState("");
   const [selectedStudentId, setSelectedStudentId] = useState("");
+  const [selectedStudentIds, setSelectedStudentIds] = useState<string[]>([]);
   const [pathQuery, setPathQuery] = useState("");
   const [pathStatusFilter, setPathStatusFilter] = useState("active");
   const [showBuilder, setShowBuilder] = useState(false);
@@ -165,7 +166,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   }
 
   function openExistingPath(path: Path) {
-    setEditingPathId(path.id); setPathTitle(path.title); setAdditionalPathTitles([]); setSelectedStudentId(path.student_id);
+    setEditingPathId(path.id); setPathTitle(path.title); setAdditionalPathTitles([]); setSelectedStudentId(path.student_id); setSelectedStudentIds([path.student_id]);
     setPathDescription(path.description ?? ""); setPathCategory(path.category);
     setStartsOn(path.starts_on ?? ""); setEndsOn(path.ends_on ?? "");
     const orderedNodes = (path.learning_path_nodes ?? []).slice().sort((a, b) => a.position - b.position);
@@ -201,6 +202,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     setPathTitle("برنامه یادگیری جدید");
     setAdditionalPathTitles([]);
     setSelectedStudentId("");
+    setSelectedStudentIds([]);
     setChapterCounts({});
     setSelectedTemplateId("");
     setCourseInput("");
@@ -424,12 +426,13 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       setError("تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد.");
       return;
     }
-    if (!selectedStudentId) {
-      setError("ابتدا هنرجو را انتخاب کن.");
+    const targetStudentIds = editingPathId ? [selectedStudentId] : selectedStudentIds;
+    if (!targetStudentIds.length) {
+      setError("ابتدا دست‌کم یک هنرجو را انتخاب کن.");
       return;
     }
     const formData = new FormData(event.currentTarget);
-    formData.set("student_id", selectedStudentId);
+    formData.set("student_id", selectedStudentId || targetStudentIds[0]);
     const titles = [pathTitle, ...additionalPathTitles].map(title => title.trim());
     const invalidTitleIndex = titles.findIndex(title => title.length < 2 || title.length > 160);
     if (invalidTitleIndex !== -1) {
@@ -441,12 +444,31 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       setError("عنوان برنامه‌ها باید با یکدیگر متفاوت باشند.");
       return;
     }
+    if (targetStudentIds.length > 1 && titles.length > 1) {
+      setError("برای تخصیص گروهی، فعلاً یک عنوان برنامه انتخاب کن. می‌توانی همان برنامه را به چند هنرجو اختصاص بدهی.");
+      return;
+    }
     if (editingPathId && titles.length !== 1) {
       setError("برای ویرایش، فقط یک عنوان برنامه مجاز است.");
       return;
     }
     formData.set("nodes_json", JSON.stringify(serializedNodes));
     if (editingPathId) formData.set("path_id", editingPathId);
+    if (!editingPathId && targetStudentIds.length > 1) {
+      startTransition(async () => {
+        const result = await createLearningPathsForStudents(formData, targetStudentIds);
+        const completed = result.completedStudentIds ?? [];
+        if (completed.length) setSelectedStudentIds(current => current.filter(id => !completed.includes(id)));
+        if (result.error) { setError(result.error); setMessage(""); router.refresh(); return; }
+        setMessage(result.success ?? "تخصیص گروهی انجام شد.");
+        setError("");
+        setNodes([]); setShowBuilder(false); setPathTitle(""); setPathDescription("");
+        setSelectedStudentId(""); setSelectedStudentIds([]); setSelectedTemplateId(""); setCourseInput("");
+        setExpandedDraftNodes(new Set()); setChapterCounts({});
+        router.refresh();
+      });
+      return;
+    }
     startTransition(async () => {
       let savedCount = 0;
       try {
@@ -512,6 +534,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
         setPathTitle("");
         setAdditionalPathTitles([]);
         setSelectedStudentId("");
+        setSelectedStudentIds([]);
       }
       router.refresh();
     });
@@ -612,13 +635,33 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
         </div>
         <form onSubmit={submit} noValidate>
           <div className={`${styles.formGrid} ${styles.basicFields}`}>
-            <label>هنرجو
-              {editingPathId && <input type="hidden" name="student_id" value={selectedStudentId}/>}
-              <select name="student_id" required disabled={Boolean(editingPathId)} value={selectedStudentId} onChange={e => setSelectedStudentId(e.target.value)}>
-                <option value="" disabled>انتخاب هنرجو</option>
-                {students.map(student => <option key={student.id} value={student.id}>{student.first_name} {student.last_name} — {student.student_code}{!student.auth_user_id ? " · بدون حساب فعال" : ""}</option>)}
-              </select>
-            </label>
+            <div className={styles.studentSelection}>
+              <div className={styles.studentSelectionHeading}>
+                <label>{editingPathId ? "هنرجو" : "هنرجویان هدف"}</label>
+                {!editingPathId && <span>{selectedStudentIds.length.toLocaleString("fa-IR")} نفر انتخاب شده</span>}
+              </div>
+              {editingPathId ? (
+                <>
+                  <input type="hidden" name="student_id" value={selectedStudentId}/>
+                  <select name="student_id_display" disabled value={selectedStudentId} onChange={() => undefined}>
+                    {students.filter(student => student.id === selectedStudentId).map(student => <option key={student.id} value={student.id}>{student.first_name} {student.last_name} — {student.student_code}</option>)}
+                  </select>
+                </>
+              ) : (
+                <div className={styles.studentSelectionList} role="group" aria-label="انتخاب یک یا چند هنرجو">
+                  {students.map(student => <label className={styles.studentSelectionOption} key={student.id}>
+                    <input type="checkbox" checked={selectedStudentIds.includes(student.id)} onChange={event => {
+                      const nextIds = event.target.checked ? [...selectedStudentIds, student.id] : selectedStudentIds.filter(id => id !== student.id);
+                      setSelectedStudentIds(nextIds);
+                      setSelectedStudentId(nextIds[0] ?? "");
+                    }}/>
+                    <span><strong>{student.first_name} {student.last_name}</strong><small>{student.student_code}{student.auth_user_id ? " · حساب متصل" : " · بدون حساب فعال"}</small></span>
+                  </label>)}
+                  {!students.length && <span className={styles.studentSelectionEmpty}>هنرجوی فعالی برای انتخاب وجود ندارد.</span>}
+                </div>
+              )}
+              {!editingPathId && <p className={styles.studentSelectionHint}>با انتخاب چند هنرجو، یک نسخه مستقل از برنامه برای هر نفر ساخته می‌شود؛ پیشرفت هر هنرجو جداگانه ثبت خواهد شد.</p>}
+            </div>
             <div className={styles.programTitlesField}>
               <label htmlFor="primary-program-title">عنوان برنامه اختصاصی هنرجو</label>
               <input id="primary-program-title" name="title" required minLength={2} maxLength={160} value={pathTitle} onChange={e => setPathTitle(e.target.value)} placeholder="عنوان برنامه یادگیری را وارد کنید"/>
@@ -633,7 +676,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
               {!editingPathId && additionalPathTitles.length > 0 && <span className={styles.programTitleHint}>هر عنوان پس از ذخیره، یک برنامه مستقل برای همین هنرجو می‌شود.</span>}
             </div>
           </div>
-          {selectedStudentId && !students.find(student => student.id === selectedStudentId)?.auth_user_id && (
+          {selectedStudentIds.length === 1 && !students.find(student => student.id === selectedStudentIds[0])?.auth_user_id && (
             <div className={styles.accountNotice} role="status">این هنرجو هنوز حساب ورود فعال ندارد. می‌توانی مسیر را به‌صورت پیش‌نویس ذخیره کنی؛ برای انتشار و نمایش در پنل هنرجو ابتدا باید حساب او فعال شود.</div>
           )}
           <details className={styles.advancedSettings}>

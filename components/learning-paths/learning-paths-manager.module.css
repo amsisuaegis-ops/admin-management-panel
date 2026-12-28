@@ -2265,3 +2265,21 @@ body[data-theme="dark"] .pathActions{border-color:#2b3d48}
   body[data-theme="dark"] .templateButton,
   body[data-theme="dark"] .patternButton{transition:none}
 }
+
+.studentSelection{display:grid;gap:7px;min-width:0}
+.studentSelectionHeading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.studentSelectionHeading>label{color:var(--text);font-size:11px;font-weight:750}
+.studentSelectionHeading>span{color:var(--muted);font-size:10px}
+.studentSelectionList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:190px;overflow:auto;padding:6px;border:1px solid var(--line);border-radius:9px;background:var(--surface);overscroll-behavior:contain}
+.studentSelectionOption{display:flex;align-items:center;gap:7px;min-width:0;padding:7px;border:1px solid var(--line);border-radius:7px;background:var(--bg);cursor:pointer}
+.studentSelectionOption:has(input:checked){border-color:color-mix(in srgb,var(--primary,#8b5cf6) 48%,var(--line));background:color-mix(in srgb,var(--primary,#8b5cf6) 8%,var(--surface))}
+.studentSelectionOption input{width:15px;height:15px;flex:none;margin:0;accent-color:var(--primary,#8b5cf6)}
+.studentSelectionOption span{display:grid;gap:1px;min-width:0}
+.studentSelectionOption strong{overflow:hidden;color:var(--text);font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.studentSelectionOption small{overflow:hidden;color:var(--muted);font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+.studentSelectionHint,.studentSelectionEmpty{margin:0;color:var(--muted);font-size:10px;line-height:1.7}
+body[data-theme="dark"] .studentSelectionList{border-color:#304451;background:#101923}
+body[data-theme="dark"] .studentSelectionOption{border-color:#2b3d49;background:#14212c}
+body[data-theme="dark"] .studentSelectionOption:has(input:checked){border-color:rgba(98,242,189,.4);background:rgba(98,242,189,.075)}
+body[data-theme="dark"] .studentSelectionOption input{accent-color:#62f2bd}
+@media(max-width:560px){.studentSelectionList{grid-template-columns:minmax(0,1fr);max-height:220px}}

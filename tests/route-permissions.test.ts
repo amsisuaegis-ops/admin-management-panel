@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { getRequiredPermission, getUnauthorizedRedirect, routePermissions } from "../lib/auth/route-permissions.ts";
+import {
+  getRequiredPermission,
+  getUnauthorizedRedirect,
+  isPublicStudentPasswordResetRoute,
+  routePermissions
+} from "../lib/auth/route-permissions.ts";
 
 
 describe("unauthorized route fallback", () => {
@@ -15,6 +20,26 @@ describe("unauthorized route fallback", () => {
 
   it("denies access when neither account area is authorized", () => {
     assert.equal(getUnauthorizedRedirect(false, false), "/access-denied");
+  });
+});
+
+describe("public student password-reset routes", () => {
+  it("allows only the reset page and its redemption endpoint", () => {
+    assert.equal(isPublicStudentPasswordResetRoute("/reset-student-password"), true);
+    assert.equal(isPublicStudentPasswordResetRoute("/api/student-password-resets/redeem"), true);
+  });
+
+  it("does not make neighboring or nested routes public", () => {
+    for (const path of [
+      "/reset-student-password/extra",
+      "/reset-student-password-old",
+      "/api/student-password-resets",
+      "/api/student-password-resets/redeem/extra",
+      "/api/student-password-resets/redeem-old",
+      "/api/students/123"
+    ]) {
+      assert.equal(isPublicStudentPasswordResetRoute(path), false, path);
+    }
   });
 });
 

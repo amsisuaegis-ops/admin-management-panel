@@ -1,4 +1,4 @@
-import { Activity, Bell, Blocks, BookOpen, BookOpenCheck, Calendar, ClipboardList, Clock, Dumbbell, FileBarChart, FolderKanban, Image, LayoutDashboard, Megaphone, Send, Settings, ShieldCheck, ShoppingBag, Tag, Users, UserCog, Wallet } from "lucide-react";
+import { Activity, Bell, Blocks, BookOpen, BookOpenCheck, Calendar, ClipboardList, Clock, Dumbbell, FileBarChart, FolderKanban, Image, LayoutDashboard, Send, Settings, ShieldCheck, ShoppingBag, Tag, Users, UserCog, Wallet } from "lucide-react";
 
 export const navGroups = [
   { title: "نمای کلی", items: [{ label: "داشبورد", icon: LayoutDashboard }] },
@@ -6,14 +6,17 @@ export const navGroups = [
     { label: "هنرجویان", icon: Users },
     { label: "ترم‌ها", icon: Calendar },
     { label: "کلاس‌ها و جلسات", icon: ClipboardList },
-    { label: "سبک‌های ورزشی", icon: Dumbbell },
-    { label: "تمرین‌ها", icon: BookOpen },
     { label: "مدیریت یادگیری", icon: BookOpenCheck }
+  ] },
+  { title: "ورزش و تمرین", items: [
+    { label: "سبک‌های ورزشی", icon: Dumbbell },
+    { label: "تمرین‌ها", icon: BookOpen }
   ] },
   { title: "ثبت‌نام و مالی", items: [
     { label: "درخواست‌های ثبت‌نام", icon: FileBarChart },
     { label: "تعرفه‌ها و شهریه", icon: Tag },
-    { label: "امور مالی", icon: Wallet }
+    { label: "امور مالی", icon: Wallet },
+    { label: "سفارش‌ها", icon: ShoppingBag }
   ] },
   { title: "ارتباطات و محتوا", items: [
     { label: "اعلان‌ها", icon: Bell },
@@ -27,7 +30,6 @@ export const navGroups = [
   ] },
   { title: "ابزارها و گردش‌کار", items: [
     { label: "پروژه‌ها", icon: FolderKanban },
-    { label: "سفارش‌ها", icon: ShoppingBag },
     { label: "ماژول‌ها", icon: Blocks },
     { label: "فعالیت‌ها", icon: Activity }
   ] },
@@ -43,7 +45,7 @@ export const metrics: DashboardMetric[] = [
   { label: "هنرجویان ثبت‌شده", value: "۱٬۲۸۴", change: "+۱۲٫۸٪", positive: true, icon: Users, tone: "violet", detail: "آمار نمونه · نسبت به ماه قبل" },
   { label: "ترم‌های فعال", value: "۳", change: "+۱", positive: true, icon: Calendar, tone: "green", detail: "آمار نمونه" },
   { label: "کلاس‌های برنامه‌ریزی‌شده", value: "۲۴", change: "+۴٫۶٪", positive: true, icon: ClipboardList, tone: "blue", detail: "آمار نمونه" },
-  { label: "درخواست‌های ثبت‌نام", value: "۳۸", change: "−۲٫۴٪", positive: false, icon: Megaphone, tone: "orange", detail: "آمار نمونه · نیازمند بررسی" }
+  { label: "درخواست‌های ثبت‌نام", value: "۳۸", change: "−۲٫۴٪", positive: false, icon: FileBarChart, tone: "orange", detail: "آمار نمونه · نیازمند بررسی" }
 ];
 
 export const bars = [38, 55, 44, 68, 51, 76, 62, 48, 82, 59, 72, 91];

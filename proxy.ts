@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-import { getRequiredPermission, getUnauthorizedRedirect } from "@/lib/auth/route-permissions";
+import { getRequiredPermission, getUnauthorizedRedirect, isPublicStudentPasswordResetRoute } from "@/lib/auth/route-permissions";
 
 function redirectWithCookies(
   request: NextRequest,
@@ -31,6 +31,7 @@ export async function proxy(request: NextRequest) {
   const isAuthCallback = pathname.startsWith("/auth/callback");
   const isStudentActivation = pathname === "/activate-student";
   const isStudentRedeemApi = pathname === "/api/student-invitations/redeem";
+  const isPublicPasswordResetRoute = isPublicStudentPasswordResetRoute(pathname);
   const isAccessDenied = pathname === "/access-denied";
 
   let supabaseResponse = NextResponse.next({ request });
@@ -39,7 +40,7 @@ export async function proxy(request: NextRequest) {
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
   if (!url || !publishableKey) {
-    if (isLoginPage || isAuthCallback || isStudentActivation || isStudentRedeemApi || isAccessDenied) return supabaseResponse;
+    if (isLoginPage || isAuthCallback || isStudentActivation || isStudentRedeemApi || isPublicPasswordResetRoute || isAccessDenied) return supabaseResponse;
 
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/login";
@@ -66,7 +67,7 @@ export async function proxy(request: NextRequest) {
     }
   });
 
-  if (isAuthCallback || isStudentActivation || isStudentRedeemApi) return supabaseResponse;
+  if (isAuthCallback || isStudentActivation || isStudentRedeemApi || isPublicPasswordResetRoute) return supabaseResponse;
 
   const { data, error } = await supabase.auth.getClaims();
   const isAuthenticated = !error && Boolean(data?.claims?.sub);

@@ -56,3 +56,33 @@
 :global(.students-status-filter){min-width:145px}
 @media(max-width:760px){:global(.students-content .module-heading){align-items:flex-start;flex-direction:column;gap:16px}:global(.students-content .welcome-actions){width:100%;justify-content:flex-start}:global(.student-stats){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}:global(.student-stats .metric-card){min-height:126px!important;padding:13px!important}:global(.student-stats .metric-value){font-size:22px!important}:global(.students-toolbar){align-items:stretch;flex-direction:column}:global(.students-filters){display:grid;grid-template-columns:minmax(0,1fr) minmax(125px,.7fr)}:global(.students-search){width:100%}.studentGrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}}
 @media(max-width:420px){:global(.students-content .welcome-actions){flex-direction:column}:global(.students-content .welcome-actions .button){width:100%;justify-content:center}:global(.students-filters){grid-template-columns:1fr}.studentCard{padding:14px}.cardTop{align-items:flex-start}}
+
+.directoryHeader{display:grid;gap:16px;padding:20px 0 16px;border-bottom:1px solid var(--line,#303744)}
+.directoryTitle{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.sectionKicker{display:block;margin-bottom:5px;color:#a99af7;font-size:9px;font-weight:700;letter-spacing:.35px}
+.directoryTitle h3{margin:0 0 5px;color:var(--text,#f1f3f8);font-size:15px;font-weight:750}
+.directoryTitle p{margin:0;color:var(--muted,#9292a7);font-size:10px;line-height:1.8}
+.totalBadge{flex:0 0 auto;padding:7px 11px;border:1px solid var(--line,#303744);border-radius:9px;color:var(--text,#e8eaf0);background:var(--bg,#10151e);font-size:10px}
+.membershipTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.categoryTab,.categoryActive{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;min-height:42px;padding:8px 12px;border:1px solid var(--line,#303744);border-radius:10px;color:var(--muted,#a9b0c0);background:var(--bg,#10151e);font:inherit;font-size:11px;cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease}
+.categoryTab b,.categoryActive b{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:23px;padding:0 6px;border-radius:7px;background:rgba(255,255,255,.055);font-size:10px;font-weight:700}
+.categoryTab:hover{border-color:rgba(139,116,244,.45);color:var(--text,#f1f3f8)}
+.categoryActive{border-color:rgba(139,116,244,.65);color:#e6e0ff;background:rgba(139,116,244,.13);box-shadow:inset 0 0 0 1px rgba(139,116,244,.08)}
+.categoryActive b{color:#e6e0ff;background:rgba(139,116,244,.2)}
+.categoryTab:focus-visible,.categoryActive:focus-visible{outline:2px solid #9a88ff;outline-offset:2px}
+.directoryFilters{display:grid;grid-template-columns:minmax(220px,1fr) minmax(170px,220px);gap:10px;align-items:center}
+.directoryFilters :global(.students-search){width:100%;height:40px}
+.directoryFilters :global(.students-status-filter){min-width:0;width:100%}
+.accountSummary{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;padding:11px 13px;border:1px solid var(--line,#303744);border-radius:10px;background:rgba(255,255,255,.018)}
+.accountSummary>span{display:inline-flex;align-items:center;gap:7px;color:var(--muted,#a9b0c0);font-size:10px}
+.accountSummary b{color:var(--text,#f1f3f8);font-size:11px}
+.connectedDot,.pendingDot{width:7px;height:7px;border-radius:50%;background:#39c99a}
+.pendingDot{background:#e6a65e}
+.cardSections{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#303744)}
+.cardSection{display:grid;align-content:start;gap:6px;min-width:0}
+.sectionLabel{color:var(--muted,#9292a7);font-size:9px}
+.cardSection>b{color:var(--text,#e8eaf0);font-size:10px;font-weight:650;overflow-wrap:anywhere}
+.cardSection .accountActive{color:#39c99a}
+.cardSection .accountPending{color:#e6a65e}
+@media(max-width:760px){.directoryHeader{gap:13px}.membershipTabs{grid-template-columns:repeat(2,minmax(0,1fr))}.directoryFilters{grid-template-columns:minmax(0,1fr) minmax(130px,.7fr)}}
+@media(max-width:420px){.directoryTitle{align-items:flex-start}.totalBadge{padding:6px 8px;font-size:9px}.membershipTabs{gap:6px}.categoryTab,.categoryActive{min-height:40px;padding:7px 9px;font-size:10px}.directoryFilters{grid-template-columns:1fr}.accountSummary{gap:9px 14px;padding:10px}.cardSections{gap:8px}}

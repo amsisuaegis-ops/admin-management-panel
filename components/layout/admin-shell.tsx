@@ -104,8 +104,11 @@ export default function AdminShell({ children, activeSection }: { children: Reac
   const [allowedPaths, setAllowedPaths] = useState<string[]>([]);
 
   useEffect(() => {
-    try { setSidebarCollapsed(window.localStorage.getItem("nova-sidebar-collapsed") === "true"); } catch { /* Keep the expanded default. */ }
-    sidebarPreferenceLoaded.current = true;
+    const frame = window.requestAnimationFrame(() => {
+      try { setSidebarCollapsed(window.localStorage.getItem("nova-sidebar-collapsed") === "true"); } catch { /* Keep the expanded default. */ }
+      sidebarPreferenceLoaded.current = true;
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, []);
 
   useEffect(() => {

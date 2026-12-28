@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ArrowDownLeft, Bell, CircleHelp, Command, Menu, Monitor, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun, X } from "lucide-react";
 import SignOutButton from "@/components/auth/sign-out-button";
@@ -95,11 +95,38 @@ function subscribeToTheme(callback: () => void) {
 export default function AdminShell({ children, activeSection }: { children: React.ReactNode; activeSection: string }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const sidebarPreferenceLoaded = useRef(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const themeMode = useSyncExternalStore(subscribeToTheme, getThemeSnapshot, getServerThemeSnapshot);
   const [searchQuery, setSearchQuery] = useState("");
   const [helpOpen, setHelpOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [allowedPaths, setAllowedPaths] = useState<string[]>([]);
+
+  useEffect(() => {
+    try { setSidebarCollapsed(window.localStorage.getItem("nova-sidebar-collapsed") === "true"); } catch { /* Keep the expanded default. */ }
+    sidebarPreferenceLoaded.current = true;
+  }, []);
+
+  useEffect(() => {
+    if (!sidebarPreferenceLoaded.current) return;
+    try { window.localStorage.setItem("nova-sidebar-collapsed", String(sidebarCollapsed)); } catch { /* Sidebar remains usable without storage. */ }
+  }, [sidebarCollapsed]);
+
+  useEffect(() => {
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setSidebarOpen(false); setHelpOpen(false); setNotificationsOpen(false); setSearchQuery("");
+    };
+    const handleShortcut = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault(); searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", handleEscape);
+    window.addEventListener("keydown", handleShortcut);
+    return () => { window.removeEventListener("keydown", handleEscape); window.removeEventListener("keydown", handleShortcut); };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -227,7 +254,7 @@ export default function AdminShell({ children, activeSection }: { children: Reac
             <div className="shell-search-wrap">
               <div className="search-box" role="search">
                 <Search size={16}/>
-                <input aria-label="جستجوی بخش‌های پنل" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Escape") setSearchQuery(""); }} placeholder="جستجو و رفتن به بخش..." />
+                <input ref={searchInputRef} aria-label="جستجوی بخش‌های پنل" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Escape") setSearchQuery(""); if (event.key === "Enter" && searchResults[0]) { window.location.href = routeByLabel[searchResults[0].label as NavigationLabel] ?? "/access-denied"; setSearchQuery(""); } }} placeholder="جستجو و رفتن به بخش..." />
                 {searchQuery && <button type="button" className="shell-search-clear" onClick={() => setSearchQuery("")} aria-label="پاک کردن جستجو"><X size={13}/></button>}
               </div>
               {searchQuery.trim() && <div className="shell-search-results" aria-label="نتایج جستجو">

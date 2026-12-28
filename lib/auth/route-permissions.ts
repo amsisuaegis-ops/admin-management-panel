@@ -28,6 +28,15 @@ export const routePermissions = [
   { path: "/settings", permission: "settings.read" }
 ] as const;
 
+/**
+ * Password-reset links are bearer-token flows. Only the exact page and
+ * redemption endpoint are public; all other application routes remain gated.
+ */
+export function isPublicStudentPasswordResetRoute(pathname: string): boolean {
+  return pathname === "/reset-student-password" ||
+    pathname === "/api/student-password-resets/redeem";
+}
+
 export function getRequiredPermission(pathname: string): string | null {
   if (pathname === "/" || pathname === "/login") return "dashboard.read";
 

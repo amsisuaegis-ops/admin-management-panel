@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { randomUUID } from "node:crypto";
 import { createClient } from "@/lib/supabase/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getLearningPathHierarchyError } from "@/lib/learning-path-hierarchy";
@@ -106,6 +107,59 @@ export async function createLearningPath(formData: FormData): Promise<Result> {
   revalidatePath("/learning-paths");
   revalidatePath("/my-learning");
   return { success: pathId ? "تغییرات مسیر ذخیره شد؛ شناسه فعالیت‌های قبلی و پیشرفت هنرجو حفظ شد." : status === "published" ? "مسیر یادگیری منتشر و به هنرجو اختصاص داده شد." : "پیش‌نویس مسیر یادگیری ذخیره شد." };
+}
+
+
+export async function createLearningPathsForStudents(
+  formData: FormData,
+  studentIds: string[]
+): Promise<{ success?: string; error?: string; completedStudentIds?: string[] }> {
+  const uniqueStudentIds = [...new Set(studentIds.map((id) => String(id).trim()))];
+  if (uniqueStudentIds.length < 2 || uniqueStudentIds.length > 100 || uniqueStudentIds.some((id) => !uuid.test(id))) {
+    return { error: "فهرست هنرجویان برای تخصیص گروهی معتبر نیست.", completedStudentIds: [] };
+  }
+  if (formData.has("path_id")) {
+    return { error: "برای ویرایش برنامه موجود، تخصیص گروهی مجاز نیست.", completedStudentIds: [] };
+  }
+  let sourceNodes: Record<string, unknown>[];
+  try {
+    const parsed: unknown = JSON.parse(String(formData.get("nodes_json") ?? "[]"));
+    if (!Array.isArray(parsed) || parsed.length < 1 || parsed.length > 200) throw new Error("invalid");
+    sourceNodes = parsed as Record<string, unknown>[];
+  } catch {
+    return { error: "ساختار آموزشی برای تخصیص گروهی معتبر نیست.", completedStudentIds: [] };
+  }
+
+  const completedStudentIds: string[] = [];
+  for (const studentId of uniqueStudentIds) {
+    const idMap = new Map<string, string>();
+    for (const node of sourceNodes) idMap.set(String(node.id ?? ""), randomUUID());
+    const independentNodes = sourceNodes.map((node) => ({
+      ...node,
+      id: idMap.get(String(node.id ?? "")),
+      parent_id: node.parent_id ? idMap.get(String(node.parent_id)) ?? null : null
+    }));
+    const itemData = new FormData();
+    formData.forEach((value, key) => {
+      if (key !== "student_id" && key !== "path_id" && key !== "nodes_json") itemData.append(key, value);
+    });
+    itemData.set("student_id", studentId);
+    itemData.set("nodes_json", JSON.stringify(independentNodes));
+    const result = await createLearningPath(itemData);
+    if (result.error) {
+      return {
+        error: completedStudentIds.length
+          ? `${completedStudentIds.length.toLocaleString("fa-IR")} هنرجو با موفقیت برنامه گرفتند؛ تخصیص به هنرجوی بعدی انجام نشد. هنرجویان باقی‌مانده همچنان انتخاب شده‌اند. علت: ${result.error}`
+          : result.error,
+        completedStudentIds
+      };
+    }
+    completedStudentIds.push(studentId);
+  }
+  return {
+    success: `برنامه با ساختار مستقل به ${completedStudentIds.length.toLocaleString("fa-IR")} هنرجو اختصاص داده شد.`,
+    completedStudentIds
+  };
 }
 
 export async function updateLearningPathStatus(pathId: string, status: "published" | "archived"): Promise<Result> {

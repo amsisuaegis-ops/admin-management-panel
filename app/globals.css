@@ -3036,3 +3036,108 @@ body[data-theme="dark"] ::-webkit-scrollbar-thumb:hover{background:#477064}
   body[data-theme="dark"] *::before,
   body[data-theme="dark"] *::after{transition-duration:.01ms!important}
 }
+
+
+/* Nova admin consistency layer: shared page hierarchy, controls, and responsive surfaces. */
+:root{
+  --nova-page-gap:14px;
+  --nova-control-height:38px;
+  --nova-focus-ring:0 0 0 3px rgba(98,242,189,.12);
+}
+.content{min-width:0}
+.content>.module-heading,
+.content>.section-title-row{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px 16px;
+  margin-bottom:2px;
+}
+.content>.module-heading h1,
+.content>.section-title-row h2{
+  margin:0;
+  color:var(--text);
+  font-size:clamp(17px,2vw,21px);
+  font-weight:850;
+  line-height:1.5;
+  letter-spacing:-.02em;
+}
+.content>.module-heading p,
+.content>.section-title-row p{
+  margin:3px 0 0;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.8;
+}
+.content>.module-heading .eyebrow{margin-bottom:3px}
+.content>.module-heading .headingActions,
+.content>.module-heading>.heading-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.content :is(.panel,.users-panel,.role-list-panel,.permission-panel,.dashboard-widget-shell){
+  min-width:0;
+  border-radius:var(--nova-radius-md,13px);
+}
+.content :is(.panel-heading,.section-heading,.listHeader){
+  min-width:0;
+}
+.content :is(.panel-heading h2,.panel-heading h3,.section-heading h2,.section-heading h3){
+  color:var(--text);
+  line-height:1.55;
+}
+.content :is(.panel-heading p,.section-heading p){
+  color:var(--muted);
+  line-height:1.75;
+}
+.content :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea){
+  min-width:0;
+  max-width:100%;
+  font:inherit;
+  line-height:1.6;
+}
+.content :is(input:not([type="checkbox"]):not([type="radio"]),select){
+  min-height:var(--nova-control-height);
+}
+.content textarea{min-height:76px;resize:vertical}
+.content :is(button,a,[role="button"]){-webkit-tap-highlight-color:transparent}
+.content :is(button,a,[role="button"]):focus-visible{
+  outline:2px solid var(--nova-accent,var(--purple));
+  outline-offset:2px;
+}
+.content :is(button:disabled,[aria-disabled="true"]){cursor:not-allowed}
+.content .table-wrap{
+  max-width:100%;
+  overflow-x:auto;
+  overscroll-behavior-inline:contain;
+  -webkit-overflow-scrolling:touch;
+}
+.content :is(.student-alert,.module-state-note){
+  overflow-wrap:anywhere;
+  border-radius:10px;
+  line-height:1.8;
+}
+.content :is(.emptyState,.emptyList,.empty-state,.module-empty){
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+body[data-theme="dark"] .content>.module-heading h1,
+body[data-theme="dark"] .content>.section-title-row h2{color:#eff8f5}
+body[data-theme="dark"] .content>.module-heading p,
+body[data-theme="dark"] .content>.section-title-row p{color:#91a5af}
+body[data-theme="dark"] .content :is(.panel-heading h2,.panel-heading h3,.section-heading h2,.section-heading h3){color:#e8f4f0}
+body[data-theme="dark"] .content :is(.panel-heading p,.section-heading p){color:#91a5af}
+body[data-theme="dark"] .content :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea):focus-visible{
+  border-color:rgba(98,242,189,.68);
+  box-shadow:var(--nova-focus-ring);
+}
+@media(max-width:680px){
+  :root{--nova-control-height:40px}
+  .content>.module-heading{align-items:stretch}
+  .content>.module-heading>.headingActions,
+  .content>.module-heading>.heading-actions{width:100%}
+  .content>.module-heading>.headingActions>.button,
+  .content>.module-heading>.heading-actions>.button{flex:1 1 auto}
+  .content :is(.panel,.users-panel,.role-list-panel,.permission-panel){border-radius:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  .content *{scroll-behavior:auto!important}
+}

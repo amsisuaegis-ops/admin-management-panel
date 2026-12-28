@@ -1,177 +1,109 @@
-.pageDescription{margin:8px 0 0;color:var(--muted,#9292a7);font-size:12px;line-height:1.9}
-.studentGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:14px;padding:2px 0}
-.studentCard{display:flex;flex-direction:column;min-width:0;padding:17px;border:1px solid var(--line,#303744);border-radius:14px;background:var(--surface,#171d28);color:var(--text,#f1f3f8);transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease}
-.studentCard:hover{border-color:rgba(139,116,244,.55);transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.12)}
+.pageDescription{margin:6px 0 0;color:var(--muted,#9292a7);font-size:11px;line-height:1.8}
+.studentGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:2px 0}
+.studentCard{display:flex;flex-direction:column;min-width:0;padding:15px;border:1px solid var(--line,#303744);border-radius:13px;background:var(--surface,#171d28);color:var(--text,#f1f3f8);transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+.studentCard:hover{border-color:rgba(139,116,244,.42);transform:translateY(-1px);box-shadow:0 8px 20px rgba(0,0,0,.1)}
 .cardTop,.identity,.cardBottom,.cardActions{display:flex;align-items:center}
-.cardTop{justify-content:space-between;gap:12px}
-.identity{min-width:0;gap:11px}
-.avatar{width:42px!important;height:42px!important;min-width:42px;border-radius:12px!important;font-size:13px!important}
-.nameBlock{display:grid;min-width:0;gap:5px}
-.nameBlock strong{overflow:hidden;color:var(--text,#f1f3f8);font-size:13px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
-.nameBlock span{color:var(--muted,#9292a7);font-size:10px;letter-spacing:.25px}
-.cardTop :global(.status-pill){flex:0 0 auto;padding:5px 9px;font-size:10px;border-radius:20px}
-.cardDetails{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:16px;padding:12px 0;border-top:1px solid var(--line,#303744);border-bottom:1px solid var(--line,#303744)}
-.cardDetails>span{display:grid;gap:5px;min-width:0}
-.detailLabel{color:var(--muted,#9292a7);font-size:9px}
-.cardDetails b{color:var(--text,#e8eaf0);font-size:10px;font-weight:600;overflow-wrap:anywhere}
-.cardDetails .accountActive{color:#39c99a}
-.cardDetails .accountPending{color:#e6a65e}
-.cardBottom{justify-content:flex-end;gap:10px;margin-top:13px}
-.cardActions{min-width:0;max-width:100%;gap:7px;flex-wrap:wrap;justify-content:flex-start}
-.linked{display:none}
-.previewButton{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:34px;min-width:34px;height:32px;border:1px solid rgba(139,116,244,.28);border-radius:9px;color:#a99af7;background:rgba(139,116,244,.09);text-decoration:none}
-.previewButton:hover{border-color:rgba(139,116,244,.6);background:rgba(139,116,244,.17)}
-.editButton{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:34px;min-width:34px;height:32px;min-height:32px;padding:0!important;border:1px solid var(--line,#303744)!important;border-radius:9px!important;color:var(--muted,#a9b0c0)!important;background:transparent!important;font-size:0!important}
-.cardActions :global(.student-link-cell){display:inline-flex;flex-direction:row;align-items:center;min-width:0;max-width:min(240px,calc(100vw - 32px));gap:6px}
-.cardActions :global(.student-link-cell>button){display:inline-flex;align-items:center;justify-content:center;min-width:34px;min-height:32px;padding:0 9px!important;border-radius:9px!important;font-size:10px!important}
-.cardActions :global(.student-link-cell>button svg){width:14px;height:14px}
-.cardActions :global(.student-link-cell small){display:block;max-width:100%;color:var(--muted,#a9b8c1);font-size:9px;line-height:1.7;white-space:normal;overflow-wrap:anywhere}
-.cardActions :global(.student-invite-link){display:flex;align-items:center;flex-wrap:wrap;min-width:0;gap:6px}
-.cardActions :global(.student-invite-link input){width:100%;min-width:0;height:30px;padding:4px 7px;font-size:10px}
-.cardActions :global(.student-invite-link button),.cardActions :global(.student-invite-link a){display:inline-flex;align-items:center;justify-content:center;gap:5px;width:fit-content;min-height:31px;padding:5px 9px;border:1px solid var(--line,#344957);border-radius:8px;color:var(--text,#dce9e8);background:var(--surface,#15232e);font-size:10px;text-decoration:none}
-.footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 3px 2px;color:var(--muted,#9292a7);font-size:10px}
-.footer strong{color:var(--text,#e8eaf0);font-weight:700}
-.emptyState{grid-column:1/-1;padding:36px 14px;text-align:center;color:var(--muted,#9292a7);font-size:12px;border:1px dashed var(--line,#303744);border-radius:12px}
-:global(.students-content){max-width:1500px}
-:global(.students-content .module-heading){align-items:center;margin-bottom:24px}
-:global(.students-content .module-heading h1){margin-bottom:0;font-size:24px;letter-spacing:-.4px}
-:global(.students-content .welcome-actions){flex-wrap:wrap;justify-content:flex-end}
-:global(.students-content .welcome-actions .button){min-height:40px}
-:global(.student-stats){gap:13px!important;margin-bottom:20px!important}
-:global(.student-stats .metric-card){min-height:142px!important;padding:16px 17px!important;border-radius:13px!important}
-:global(.student-stats .metric-top){margin-bottom:4px!important}
-:global(.student-stats .metric-icon){width:36px!important;height:36px!important}
-:global(.student-stats .metric-icon svg){width:18px!important;height:18px!important}
-:global(.student-stats .metric-label){margin:10px 0 4px!important;font-size:11px!important}
-:global(.student-stats .metric-value){font-size:25px!important;line-height:1.3!important}
-:global(.student-stats .metric-foot){display:flex!important;margin-top:6px!important;font-size:9px!important}
-:global(.students-panel){padding:0 18px 14px!important;overflow:hidden}
-:global(.students-toolbar){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;padding:18px 0!important;border-bottom:1px solid var(--line,#303744)}
-:global(.students-toolbar h3){margin:0 0 5px!important;font-size:14px!important}
-:global(.students-toolbar p){display:block!important;margin:0!important;color:var(--muted,#9292a7);font-size:10px!important}
-:global(.students-filters){display:flex;align-items:center;flex-wrap:wrap;gap:9px}
-:global(.students-search){display:flex;align-items:center;gap:8px;width:min(290px,100%);height:38px;padding:0 11px;border:1px solid var(--line,#303744);border-radius:9px;color:var(--muted,#9292a7);background:var(--bg,#10151e)}
-:global(.students-search:focus-within){border-color:#8873ed;box-shadow:0 0 0 3px rgba(136,115,237,.12)}
-:global(.students-search input){width:100%;min-width:0;border:0;outline:0;color:var(--text,#f1f3f8);background:transparent;font-size:10px}
-:global(.students-status-filter){min-width:145px}
-@media(max-width:760px){:global(.students-content .module-heading){align-items:flex-start;flex-direction:column;gap:16px}:global(.students-content .welcome-actions){width:100%;justify-content:flex-start}:global(.student-stats){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}:global(.student-stats .metric-card){min-height:126px!important;padding:13px!important}:global(.student-stats .metric-value){font-size:22px!important}:global(.students-toolbar){align-items:stretch;flex-direction:column}:global(.students-filters){display:grid;grid-template-columns:minmax(0,1fr) minmax(125px,.7fr)}:global(.students-search){width:100%}.studentGrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}}
-@media(max-width:420px){:global(.students-content .welcome-actions){flex-direction:column}:global(.students-content .welcome-actions .button){width:100%;justify-content:center}:global(.students-filters){grid-template-columns:1fr}.studentCard{padding:14px}.cardTop{align-items:flex-start}}
-
-.directoryHeader{display:grid;gap:16px;padding:20px 0 16px;border-bottom:1px solid var(--line,#303744)}
-.directoryTitle{display:flex;align-items:center;justify-content:space-between;gap:14px}
-.sectionKicker{display:block;margin-bottom:5px;color:#a99af7;font-size:9px;font-weight:700;letter-spacing:.35px}
-.directoryTitle h3{margin:0 0 5px;color:var(--text,#f1f3f8);font-size:15px;font-weight:750}
-.directoryTitle p{margin:0;color:var(--muted,#9292a7);font-size:10px;line-height:1.8}
-.totalBadge{flex:0 0 auto;padding:7px 11px;border:1px solid var(--line,#303744);border-radius:9px;color:var(--text,#e8eaf0);background:var(--bg,#10151e);font-size:10px}
-.membershipTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.categoryTab,.categoryActive{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;min-height:42px;padding:8px 12px;border:1px solid var(--line,#303744);border-radius:10px;color:var(--muted,#a9b0c0);background:var(--bg,#10151e);font:inherit;font-size:11px;cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease}
-.categoryTab b,.categoryActive b{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:23px;padding:0 6px;border-radius:7px;background:rgba(255,255,255,.055);font-size:10px;font-weight:700}
-.categoryTab:hover{border-color:rgba(139,116,244,.45);color:var(--text,#f1f3f8)}
-.categoryActive{border-color:rgba(139,116,244,.65);color:#e6e0ff;background:rgba(139,116,244,.13);box-shadow:inset 0 0 0 1px rgba(139,116,244,.08)}
-.categoryActive b{color:#e6e0ff;background:rgba(139,116,244,.2)}
-.categoryTab:focus-visible,.categoryActive:focus-visible{outline:2px solid #9a88ff;outline-offset:2px}
-.directoryFilters{display:grid;grid-template-columns:minmax(220px,1fr) minmax(170px,220px);gap:10px;align-items:center}
-.directoryFilters :global(.students-search){width:100%;height:40px}
-.directoryFilters :global(.students-status-filter){min-width:0;width:100%}
-.accountSummary{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;padding:11px 13px;border:1px solid var(--line,#303744);border-radius:10px;background:rgba(255,255,255,.018)}
-.accountSummary>span{display:inline-flex;align-items:center;gap:7px;color:var(--muted,#a9b0c0);font-size:10px}
-.accountSummary b{color:var(--text,#f1f3f8);font-size:11px}
-.connectedDot,.pendingDot{width:7px;height:7px;border-radius:50%;background:#39c99a}
-.pendingDot{background:#e6a65e}
-.cardSections{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#303744)}
-.cardSection{display:grid;align-content:start;gap:6px;min-width:0}
+.cardTop{justify-content:space-between;gap:10px}
+.identity{min-width:0;gap:10px}
+.avatar{width:38px!important;height:38px!important;min-width:38px;border-radius:11px!important;font-size:12px!important}
+.nameBlock{display:grid;min-width:0;gap:4px}
+.nameBlock strong{overflow:hidden;color:var(--text,#f1f3f8);font-size:12px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+.nameBlock span{color:var(--muted,#9292a7);font-size:9px;letter-spacing:.2px}
+.cardTop :global(.status-pill){flex:0 0 auto;padding:4px 8px;font-size:9px;border-radius:20px}
+.cardSections{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px;padding:11px 0;border-top:1px solid var(--line,#303744);border-bottom:1px solid var(--line,#303744)}
+.cardSection{display:grid;align-content:start;gap:5px;min-width:0}
 .sectionLabel{color:var(--muted,#9292a7);font-size:9px}
 .cardSection>b{color:var(--text,#e8eaf0);font-size:10px;font-weight:650;overflow-wrap:anywhere}
 .cardSection .accountActive{color:#39c99a}
 .cardSection .accountPending{color:#e6a65e}
-@media(max-width:760px){.directoryHeader{gap:13px}.membershipTabs{grid-template-columns:repeat(2,minmax(0,1fr))}.directoryFilters{grid-template-columns:minmax(0,1fr) minmax(130px,.7fr)}}
-@media(max-width:420px){.directoryTitle{align-items:flex-start}.totalBadge{padding:6px 8px;font-size:9px}.membershipTabs{gap:6px}.categoryTab,.categoryActive{min-height:40px;padding:7px 9px;font-size:10px}.directoryFilters{grid-template-columns:1fr}.accountSummary{gap:9px 14px;padding:10px}.cardSections{gap:8px}}
-
-
-/* Students dashboard refinement — compact hierarchy, clearer grouping, responsive cards. */
-:global(.students-content){max-width:1480px}
-:global(.students-content .module-heading){align-items:flex-end;gap:20px;margin-bottom:22px;padding-bottom:20px;border-bottom:1px solid var(--line,#eeeef4)}
-:global(.students-content .module-heading h1){font-size:23px;line-height:1.45;letter-spacing:-.55px}
-.pageDescription{margin-top:5px;font-size:11px;line-height:1.8}
-:global(.students-content .welcome-actions){gap:8px}
-:global(.students-content .welcome-actions .button){min-height:38px;height:38px;border-radius:9px;font-size:10px}
-:global(.student-stats){gap:11px!important;margin-bottom:18px!important}
-:global(.student-stats .metric-card){position:relative;min-height:126px!important;padding:14px 15px 13px!important;border-radius:12px!important;overflow:hidden}
-:global(.student-stats .metric-card)::after{position:absolute;inset-inline-start:0;top:15px;bottom:15px;width:3px;border-radius:0 4px 4px 0;background:var(--purple,#7357d9);content:"";opacity:.7}
-:global(.student-stats .metric-card:nth-child(2))::after{background:var(--green,#1ca779)}
-:global(.student-stats .metric-card:nth-child(3))::after{background:#e59a52}
-:global(.student-stats .metric-card:nth-child(4))::after{background:#5794e8}
-:global(.student-stats .metric-icon){width:33px!important;height:33px!important;border-radius:9px!important}
-:global(.student-stats .metric-label){margin:9px 0 2px!important;font-size:10px!important}
-:global(.student-stats .metric-value){font-size:24px!important;line-height:1.35!important;font-variant-numeric:tabular-nums}
-:global(.student-stats .metric-foot){margin-top:4px!important;font-size:9px!important}
-:global(.students-panel){padding:0 20px 13px!important;border-radius:15px!important;box-shadow:0 5px 22px rgba(34,28,75,.035)!important}
-.directoryHeader{gap:14px;padding:19px 0 15px}
-.directoryTitle{align-items:center}
-.sectionKicker{font-size:9px;letter-spacing:.15px}
-.directoryTitle h3{font-size:14px;letter-spacing:-.15px}
-.directoryTitle p{font-size:10px}
-.totalBadge{padding:6px 10px;border-radius:8px;font-size:9px;font-weight:650}
-.membershipTabs{gap:7px}
-.categoryTab,.categoryActive{min-height:40px;padding:7px 11px;border-radius:9px;font-size:10px}
-.categoryTab b,.categoryActive b{min-width:22px;height:21px;font-size:9px;font-variant-numeric:tabular-nums}
-.categoryActive{box-shadow:inset 0 -2px 0 var(--purple,#7357d9);background:var(--purple-soft,#f0edff)}
-.directoryFilters{grid-template-columns:minmax(0,1fr) 205px;gap:9px}
-.directoryFilters :global(.students-search){height:39px;border-radius:9px;background:var(--bg,#f7f7fb)}
+.cardBottom{justify-content:space-between;gap:8px;margin-top:10px}
+.cardActions{width:100%;min-width:0;gap:6px;flex-wrap:wrap;justify-content:flex-start}
+.linked{display:none}
+.previewButton,.editButton{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:31px;min-width:31px;height:30px;min-height:30px;padding:0!important;border:1px solid rgba(139,116,244,.28);border-radius:8px;color:#a99af7;background:rgba(139,116,244,.09);text-decoration:none}
+.previewButton:hover{border-color:rgba(139,116,244,.6);background:rgba(139,116,244,.17)}
+.editButton{border-color:var(--line,#303744)!important;color:var(--muted,#a9b0c0)!important;background:transparent!important;font-size:0!important}
+.cardActions :global(.student-link-cell){display:inline-flex;flex-direction:row;align-items:center;min-width:0;max-width:100%;gap:6px}
+.cardActions :global(.student-link-cell>button){display:inline-flex;align-items:center;justify-content:center;min-width:31px;min-height:30px;padding:0 9px!important;border-radius:8px!important;font-size:10px!important}
+.cardActions :global(.student-link-cell>button svg){width:13px;height:13px}
+.cardActions :global(.student-link-cell small){display:block;max-width:100%;color:var(--muted,#a9b8c1);font-size:9px;line-height:1.6;white-space:normal;overflow-wrap:anywhere}
+.cardActions :global(.student-invite-link){display:flex;align-items:center;flex-wrap:wrap;min-width:0;gap:6px}
+.cardActions :global(.student-invite-link input){width:100%;min-width:0;height:30px;padding:4px 7px;font-size:10px}
+.cardActions :global(.student-invite-link button),.cardActions :global(.student-invite-link a){display:inline-flex;align-items:center;justify-content:center;gap:5px;width:fit-content;min-height:30px;padding:5px 9px;border:1px solid var(--line,#344957);border-radius:8px;color:var(--text,#dce9e8);background:var(--surface,#15232e);font-size:10px;text-decoration:none}
+.footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px 2px 1px;color:var(--muted,#9292a7);font-size:9px}
+.footer strong{color:var(--text,#e8eaf0);font-weight:700}
+.emptyState{grid-column:1/-1;padding:30px 12px;text-align:center;color:var(--muted,#9292a7);font-size:11px;border:1px dashed var(--line,#303744);border-radius:11px}
+.directoryHeader{display:grid;gap:13px;padding:17px 0 14px;border-bottom:1px solid var(--line,#303744)}
+.directoryTitle{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sectionKicker{display:block;margin-bottom:4px;color:#a99af7;font-size:9px;font-weight:700;letter-spacing:.25px}
+.directoryTitle h3{margin:0 0 4px;color:var(--text,#f1f3f8);font-size:14px;font-weight:750}
+.directoryTitle p{margin:0;color:var(--muted,#9292a7);font-size:10px;line-height:1.7}
+.totalBadge{flex:0 0 auto;padding:6px 9px;border:1px solid var(--line,#303744);border-radius:8px;color:var(--text,#e8eaf0);background:var(--bg,#10151e);font-size:9px;font-weight:650}
+.membershipTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.categoryTab,.categoryActive{display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:0;min-height:39px;padding:7px 10px;border:1px solid var(--line,#303744);border-radius:9px;color:var(--muted,#a9b0c0);background:var(--bg,#10151e);font:inherit;font-size:10px;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}
+.categoryTab b,.categoryActive b{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:21px;padding:0 5px;border-radius:6px;background:rgba(255,255,255,.055);font-size:9px;font-weight:700;font-variant-numeric:tabular-nums}
+.categoryTab:hover{border-color:rgba(139,116,244,.45);color:var(--text,#f1f3f8)}
+.categoryActive{border-color:rgba(139,116,244,.6);color:#e6e0ff;background:rgba(139,116,244,.12);box-shadow:inset 0 -2px 0 #8b74f4}
+.categoryActive b{color:#e6e0ff;background:rgba(139,116,244,.2)}
+.categoryTab:focus-visible,.categoryActive:focus-visible{outline:2px solid #9a88ff;outline-offset:2px}
+.directoryFilters{display:grid;grid-template-columns:minmax(0,1fr) 205px;gap:8px;align-items:center}
+.directoryFilters :global(.students-search){width:100%;height:38px;border-radius:9px}
 .directoryFilters :global(.students-search input){font-size:10px}
-.directoryFilters :global(.students-status-filter){min-height:39px}
-.accountSummary{gap:9px 18px;padding:9px 2px 2px;border:0;border-radius:0;background:transparent}
-.accountSummary>span{font-size:9px}
-.accountSummary b{font-size:10px;font-variant-numeric:tabular-nums}
-.studentGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;padding:1px 0}
-.studentCard{padding:15px;border-radius:12px;background:var(--surface,#fff);box-shadow:0 2px 8px rgba(34,28,75,.025);transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease}
-.studentCard:hover{border-color:rgba(115,87,217,.32);transform:translateY(-1px);box-shadow:0 7px 18px rgba(34,28,75,.06)}
-.avatar{width:39px!important;height:39px!important;min-width:39px;border-radius:11px!important}
-.nameBlock{gap:4px}
-.nameBlock strong{font-size:12px}
-.nameBlock span{font-size:9px}
-.cardTop :global(.status-pill){padding:4px 8px;font-size:9px}
-.cardSections{gap:12px;margin-top:12px;padding-top:11px}
-.cardSection{gap:5px}
-.sectionLabel{font-size:9px}
-.cardSection>b{font-size:10px}
-.cardBottom{justify-content:space-between;margin-top:11px;padding-top:10px;border-top:1px solid var(--line,#eeeef4)}
-.cardActions{width:100%;gap:6px}
-.previewButton,.editButton{width:31px;min-width:31px;height:30px;min-height:30px;border-radius:8px}
-.cardActions :global(.student-link-cell>button){min-height:30px}
-.footer{padding:12px 2px 1px;font-size:9px}
-.emptyState{padding:30px 12px;font-size:11px}
-@media(max-width:1120px){
-  .studentGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
+.directoryFilters :global(.students-status-filter){min-width:0;width:100%;min-height:38px}
+.accountSummary{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;padding:2px 1px 0;border:0;background:transparent}
+.accountSummary>span{display:inline-flex;align-items:center;gap:7px;color:var(--muted,#a9b0c0);font-size:9px}
+.accountSummary b{color:var(--text,#f1f3f8);font-size:10px;font-variant-numeric:tabular-nums}
+.connectedDot,.pendingDot{width:7px;height:7px;border-radius:50%;background:#39c99a}
+.pendingDot{background:#e6a65e}
+:global(.students-content){width:100%;max-width:1440px;margin-inline:auto}
+:global(.students-content .module-heading){align-items:flex-end;gap:18px;margin-bottom:19px;padding-bottom:17px;border-bottom:1px solid var(--line,#303744)}
+:global(.students-content .module-heading h1){margin-bottom:0;font-size:22px;line-height:1.45;letter-spacing:-.4px}
+:global(.students-content .welcome-actions){display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px}
+:global(.students-content .welcome-actions .button){min-height:37px;height:37px;padding-inline:12px;border-radius:9px;font-size:10px}
+:global(.student-stats){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px!important;margin-bottom:16px!important}
+:global(.student-stats .metric-card){position:relative;min-width:0;min-height:116px!important;padding:13px 14px!important;border-radius:12px!important;overflow:hidden}
+:global(.student-stats .metric-card)::after{position:absolute;inset-inline-start:0;top:13px;bottom:13px;width:3px;border-radius:0 4px 4px 0;background:#8b74f4;content:"";opacity:.8}
+:global(.student-stats .metric-card:nth-child(2))::after{background:#39b98b}
+:global(.student-stats .metric-card:nth-child(3))::after{background:#e6a65e}
+:global(.student-stats .metric-card:nth-child(4))::after{background:#5794e8}
+:global(.student-stats .metric-top){margin-bottom:2px!important}
+:global(.student-stats .metric-icon){width:31px!important;height:31px!important;border-radius:8px!important}
+:global(.student-stats .metric-icon svg){width:16px!important;height:16px!important}
+:global(.student-stats .metric-label){margin:7px 0 2px!important;font-size:10px!important}
+:global(.student-stats .metric-value){font-size:23px!important;line-height:1.3!important;font-variant-numeric:tabular-nums}
+:global(.student-stats .metric-foot){margin-top:3px!important;font-size:9px!important}
+:global(.students-panel){padding:0 17px 12px!important;border-radius:14px!important;overflow:hidden}
+@media(max-width:1100px){.studentGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){
-  :global(.students-content .module-heading){align-items:flex-start;gap:13px;margin-bottom:17px;padding-bottom:16px}
-  :global(.students-content .module-heading h1){font-size:21px}
-  :global(.students-content .welcome-actions){width:100%;justify-content:flex-start}
-  :global(.student-stats){gap:8px!important;margin-bottom:14px!important}
-  :global(.student-stats .metric-card){min-height:116px!important;padding:12px!important}
-  :global(.student-stats .metric-value){font-size:22px!important}
-  :global(.students-panel){padding:0 13px 11px!important}
-  .directoryHeader{gap:12px;padding:15px 0 13px}
-  .membershipTabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-  .categoryTab,.categoryActive{align-items:center;justify-content:center;gap:5px;padding:7px 5px;font-size:9px}
-  .categoryTab b,.categoryActive b{min-width:19px;height:19px;padding:0 4px}
-  .directoryFilters{grid-template-columns:minmax(0,1fr) minmax(125px,.68fr);gap:7px}
-  .accountSummary{gap:8px 14px}
+:global(.students-content .module-heading){align-items:flex-start;flex-direction:column;gap:12px;margin-bottom:15px;padding-bottom:14px}
+:global(.students-content .module-heading h1){font-size:20px}
+:global(.students-content .welcome-actions){width:100%;justify-content:flex-start}
+:global(.student-stats){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin-bottom:13px!important}
+:global(.student-stats .metric-card){min-height:105px!important;padding:11px!important}
+:global(.student-stats .metric-value){font-size:21px!important}
+:global(.students-panel){padding:0 12px 10px!important}
+.directoryHeader{gap:11px;padding:14px 0 12px}
+.membershipTabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.categoryTab,.categoryActive{min-height:37px;padding:7px 9px;font-size:10px}
+.directoryFilters{grid-template-columns:minmax(0,1fr) minmax(125px,.7fr);gap:7px}
+.accountSummary{gap:8px 13px}
 }
 @media(max-width:560px){
-  .studentGrid{grid-template-columns:1fr}
-  .directoryTitle{align-items:flex-start}
-  .directoryTitle p{max-width:250px}
-  .totalBadge{white-space:nowrap}
-  .membershipTabs{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .categoryTab,.categoryActive{justify-content:space-between;padding:7px 9px;font-size:10px}
-  .directoryFilters{grid-template-columns:1fr}
-  .accountSummary{display:grid;grid-template-columns:1fr 1fr}
-  :global(.students-content .welcome-actions){flex-direction:row;flex-wrap:wrap}
-  :global(.students-content .welcome-actions .button){width:auto;flex:1;justify-content:center}
+.studentGrid{grid-template-columns:1fr;gap:9px}
+.directoryTitle{align-items:flex-start}
+.directoryTitle p{max-width:240px}
+.totalBadge{white-space:nowrap}
+.directoryFilters{grid-template-columns:1fr}
+.accountSummary{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+:global(.students-content .welcome-actions){flex-direction:row;flex-wrap:wrap}
+:global(.students-content .welcome-actions .button){width:auto;flex:1;justify-content:center}
+}
+@media(max-width:380px){
+:global(.student-stats .metric-card){min-height:98px!important}
+:global(.student-stats .metric-value){font-size:19px!important}
+.cardSections{gap:7px}
+.cardTop{align-items:flex-start}
 }
 @media(prefers-reduced-motion:reduce){
-  .studentCard,.categoryTab,.categoryActive{transition:none}
-  .studentCard:hover{transform:none}
+.studentCard,.categoryTab,.categoryActive{transition:none}
+.studentCard:hover{transform:none}
 }

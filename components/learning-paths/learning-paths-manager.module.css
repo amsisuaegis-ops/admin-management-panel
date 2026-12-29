@@ -381,9 +381,10 @@
  .nodeTitleLine{flex-wrap:wrap;gap:5px}
  .nodeTitleLine>input{flex:1 1 100%;order:2;min-height:32px}
  .nodeType{order:1}
- .nodeAddButton{order:3}
- .nodeExpandButton{order:4;margin-inline-start:auto}
- .removeNode{order:5}
+ .nodeMoveButton{order:3}
+ .nodeAddButton{order:5}
+ .nodeExpandButton{order:6;margin-inline-start:auto}
+ .removeNode{order:7}
  .draftTreeChildren{margin-inline-start:5px;margin-inline-end:7px;padding-inline-end:7px}
 }
 

@@ -47,6 +47,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   const [endsOn, setEndsOn] = useState("");
   const [selectedStudentId, setSelectedStudentId] = useState("");
   const [selectedStudentIds, setSelectedStudentIds] = useState<string[]>([]);
+  const [studentQuery, setStudentQuery] = useState("");
   const [pathQuery, setPathQuery] = useState("");
   const [pathStatusFilter, setPathStatusFilter] = useState("active");
   const [showBuilder, setShowBuilder] = useState(true);
@@ -390,6 +391,16 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   }), [nodes]);
 
   const selectedRoadmap = roadmaps.find(roadmap => roadmap.id === selectedTemplateId && roadmap.status === "active");
+  const filteredStudents = useMemo(() => {
+    const query = studentQuery.trim().toLocaleLowerCase();
+    if (!query) return students;
+    return students.filter(student =>
+      `${student.first_name} ${student.last_name} ${student.student_code}`.toLocaleLowerCase().includes(query)
+    );
+  }, [students, studentQuery]);
+  const visibleStudentIds = filteredStudents.map(student => student.id);
+  const allVisibleStudentsSelected = visibleStudentIds.length > 0 && visibleStudentIds.every(id => selectedStudentIds.includes(id));
+  const selectedStudents = students.filter(student => selectedStudentIds.includes(student.id));
   const audienceReady = Boolean(editingPathId) || selectedStudentIds.length > 0;
   const structureReady = nodes.length > 0 && draftStats.unnamed === 0;
   const reviewReady = audienceReady && structureReady && pathTitle.trim().length >= 2;
@@ -660,8 +671,19 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
                   </select>
                 </>
               ) : (
-                <div className={styles.studentSelectionList} role="group" aria-label="انتخاب یک یا چند هنرجو">
-                  {students.map(student => <label className={styles.studentSelectionOption} key={student.id}>
+                <>
+                  <div className={styles.studentPickerTools}>
+                    <label className={styles.studentSearch}>
+                      <Search size={14}/>
+                      <input value={studentQuery} onChange={event => setStudentQuery(event.target.value)} placeholder="جست‌وجوی نام یا کد هنرجو..." aria-label="جست‌وجوی هنرجو"/>
+                    </label>
+                    <button type="button" className={styles.studentSelectVisible} disabled={!visibleStudentIds.length} onClick={() => setSelectedStudentIds(current => allVisibleStudentsSelected ? current.filter(id => !visibleStudentIds.includes(id)) : Array.from(new Set([...current, ...visibleStudentIds])))}>{allVisibleStudentsSelected ? "لغو انتخاب نتایج" : "انتخاب نتایج"}</button>
+                  </div>
+                  {selectedStudents.length > 0 && <div className={styles.selectedStudentChips} aria-label="هنرجویان انتخاب‌شده">
+                    {selectedStudents.map(student => <span key={student.id}>{student.first_name} {student.last_name}<button type="button" onClick={() => setSelectedStudentIds(current => current.filter(id => id !== student.id))} aria-label={`حذف ${student.first_name} ${student.last_name} از انتخاب`}>×</button></span>)}
+                  </div>}
+                  <div className={styles.studentSelectionList} role="group" aria-label="انتخاب یک یا چند هنرجو">
+                  {filteredStudents.map(student => <label className={styles.studentSelectionOption} key={student.id}>
                     <input type="checkbox" checked={selectedStudentIds.includes(student.id)} onChange={event => {
                       const nextIds = event.target.checked ? [...selectedStudentIds, student.id] : selectedStudentIds.filter(id => id !== student.id);
                       setSelectedStudentIds(nextIds);
@@ -670,7 +692,9 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
                     <span><strong>{student.first_name} {student.last_name}</strong><small>{student.student_code}{student.auth_user_id ? " · حساب متصل" : " · بدون حساب فعال"}</small></span>
                   </label>)}
                   {!students.length && <span className={styles.studentSelectionEmpty}>هنرجوی فعالی برای انتخاب وجود ندارد.</span>}
-                </div>
+                  {!!students.length && !filteredStudents.length && <span className={styles.studentSelectionEmpty}>هنرجویی با این عبارت پیدا نشد.</span>}
+                  </div>
+                </>
               )}
               {!editingPathId && <p className={styles.studentSelectionHint}>با انتخاب چند هنرجو، یک نسخه مستقل از برنامه برای هر نفر ساخته می‌شود؛ پیشرفت هر هنرجو جداگانه ثبت خواهد شد.</p>}
             </div>

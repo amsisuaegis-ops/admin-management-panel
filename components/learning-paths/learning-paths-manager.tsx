@@ -741,7 +741,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
               <summary><strong>پیش‌نمایش هنرجو</strong><span>نمایش زنده ساختار</span></summary>
               <StudentLearning
                 readOnly
-                studentId={selectedStudentId || "preview"}
+                studentId="preview"
                 paths={[{
                   id: editingPathId || "learning-hub-preview",
                   title: pathTitle || "برنامه یادگیری جدید",

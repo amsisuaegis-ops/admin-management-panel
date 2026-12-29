@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition, type CSSProperties, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpen, Check, ChevronDown, Circle, Clock3, FolderTree, GraduationCap, Minus, Plus } from "lucide-react";
 import { setLearningPathProgress } from "@/app/my-learning/actions";
@@ -282,7 +282,17 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
 
         const expanded = expandedNodes.has(node.id);
         return (
-          <div className={styles.treeNode} key={node.id} data-last={isLast ? "true" : "false"} data-depth={depth}>
+          <div
+            className={styles.treeNode}
+            key={node.id}
+            data-last={isLast ? "true" : "false"}
+            data-depth={depth}
+            style={depth === 0 ? {
+              "--branch-tone": /network\s*\+|networkplus/i.test(node.title) ? "#b34bc7"
+                : /linux/i.test(node.title) ? "#4b8ff0"
+                : nodeIndex % 2 === 0 ? "#b34bc7" : "#4b8ff0"
+            } as CSSProperties : undefined}
+          >
             <div className={styles.group} data-open={expanded ? "true" : "false"}>
               <button
                 type="button"

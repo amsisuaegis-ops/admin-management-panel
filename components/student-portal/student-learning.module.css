@@ -1524,3 +1524,41 @@
   line-height:1.6;
   white-space:pre-wrap;
 }
+
+
+/* Keep each course branch in its Whimsical palette color through all descendants. */
+.treeNode[data-depth="0"] { --branch-tone: var(--path-accent); }
+.treeNode[data-depth="1"],
+.treeNode[data-depth="2"],
+.treeNode[data-depth="3"],
+.treeNode[data-depth="4"] { --branch-tone: inherit; }
+.treeNode[data-depth="0"] > .group > .groupSummary,
+.treeNode[data-depth="1"] > .group > .groupSummary,
+.treeNode[data-depth="2"] > .group > .groupSummary,
+.treeNode[data-depth="3"] > .group > .groupSummary {
+  border-color: color-mix(in srgb,var(--branch-tone,var(--path-accent)) 32%,var(--border));
+  background: color-mix(in srgb,var(--branch-tone,var(--path-accent)) 5%,var(--card));
+}
+.treeNode[data-depth="0"] > .group > .groupSummary .groupGlyph,
+.treeNode[data-depth="1"] > .group > .groupSummary .groupGlyph,
+.treeNode[data-depth="2"] > .group > .groupSummary .groupGlyph,
+.treeNode[data-depth="3"] > .group > .groupSummary .groupGlyph {
+  color: var(--branch-tone,var(--path-accent));
+  background: color-mix(in srgb,var(--branch-tone,var(--path-accent)) 12%,var(--card));
+}
+.treeBranches > .treeNode::before,
+.children > .treeNode::before {
+  background: color-mix(in srgb,var(--branch-tone,var(--path-accent)) 78%,var(--tree-cyan));
+  box-shadow: 0 0 6px color-mix(in srgb,var(--branch-tone,var(--path-accent)) 48%,transparent);
+}
+.treeBranches > .treeNode::after,
+.children > .treeNode::after {
+  border-color: var(--branch-tone,var(--tree-cyan));
+  filter: drop-shadow(0 0 3px color-mix(in srgb,var(--branch-tone,var(--tree-cyan)) 70%,transparent));
+}
+.treeNode[data-depth="0"] > .group[data-open="true"] > .groupSummary,
+.treeNode[data-depth="1"] > .group[data-open="true"] > .groupSummary,
+.treeNode[data-depth="2"] > .group[data-open="true"] > .groupSummary {
+  border-inline-start-color: var(--branch-tone,var(--path-accent));
+  background: color-mix(in srgb,var(--branch-tone,var(--path-accent)) 9%,var(--card));
+}

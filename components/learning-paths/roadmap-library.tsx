@@ -380,42 +380,46 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
 
               <div className={styles.cardStats}><span>{fa(coursesCount)} درس</span><span>{fa(chaptersCount)} فصل</span><span>{fa(episodesCount)} قسمت</span></div>
               <details className={styles.preview}><summary><span>نمایش ساختار درختی</span><small>{fa(items.length)} گره</small><ChevronDown size={14}/></summary>
-                <ul className={styles.previewTree}>
-                  {items.filter(node => node.node_type === "course" && !node.parent_id).sort((a,b)=>a.position-b.position).map(course => {
-                    const chapters = items.filter(node => node.node_type === "chapter" && node.parent_id === course.id).sort((a,b)=>a.position-b.position);
-                    return (
-                      <li className={styles.previewTreeItem} key={course.id}>
-                        <div className={styles.previewTreeNode}>
-                          <span className={styles.previewTreeType}>درس</span>
-                          <strong className={styles.previewTreeTitle}>{course.title.trim() || "بدون عنوان"}</strong>
-                          {chapters.length > 0 && <small>{fa(chapters.length)} فصل</small>}
-                        </div>
-                        {chapters.length > 0 && <ul className={styles.previewTreeChildren}>
-                          {chapters.map(chapter => {
-                            const lessons = items.filter(node => node.node_type === "lesson" && node.parent_id === chapter.id).sort((a,b)=>a.position-b.position);
-                            return (
-                              <li className={styles.previewTreeItem} key={chapter.id}>
-                                <div className={styles.previewTreeNode}>
-                                  <span className={styles.previewTreeType}>فصل</span>
-                                  <strong className={styles.previewTreeTitle}>{chapter.title.trim() || "بدون عنوان"}</strong>
-                                  {lessons.length > 0 && <small>{fa(lessons.length)} قسمت</small>}
+                <div className={styles.mindmap} role="tree" aria-label={`ساختار آموزشی ${roadmap.name}`}>
+                  <div className={styles.mindmapRoot} role="treeitem" aria-level={1}>
+                    <span className={styles.mindmapRootMark}><FolderTree size={15}/></span>
+                    <span><small>مجموعه آموزشی</small><strong>{roadmap.name}</strong></span>
+                  </div>
+                  <div className={styles.mindmapBranches}>
+                    {items.filter(node => node.node_type === "course" && !node.parent_id).sort((a,b)=>a.position-b.position).map((course, courseIndex) => {
+                      const chapters = items.filter(node => node.node_type === "chapter" && node.parent_id === course.id).sort((a,b)=>a.position-b.position);
+                      const tone = /network\s*\+|networkplus/i.test(course.title) ? "purple" : /linux/i.test(course.title) ? "blue" : courseIndex % 2 === 0 ? "purple" : "blue";
+                      return (
+                        <div className={styles.mindmapBranch} data-tone={tone} role="group" key={course.id}>
+                          <div className={styles.mindmapCourse} role="treeitem" aria-level={2}>
+                            <span className={styles.mindmapCourseDot}/>
+                            <strong>{course.title.trim() || "بدون عنوان"}</strong>
+                            <small>{fa(chapters.length)} فصل</small>
+                          </div>
+                          <div className={styles.mindmapLeaves} role="group">
+                            {chapters.map((chapter, chapterIndex) => {
+                              const lessons = items.filter(node => node.node_type === "lesson" && node.parent_id === chapter.id).sort((a,b)=>a.position-b.position);
+                              return (
+                                <div className={styles.mindmapLeafGroup} key={chapter.id}>
+                                  <div className={styles.mindmapChapter} role="treeitem" aria-level={3}>
+                                    <span className={styles.mindmapLeafIndex}>{fa(chapterIndex + 1)}</span>
+                                    <strong>{chapter.title.trim() || "بدون عنوان"}</strong>
+                                  </div>
+                                  {lessons.length > 0 && <div className={styles.mindmapSubLeaves}>
+                                    {lessons.map((lesson, lessonIndex) => <div className={styles.mindmapLesson} role="treeitem" aria-level={4} key={lesson.id}>
+                                      <span>{fa(lessonIndex + 1)}</span>{lesson.title.trim() || "بدون عنوان"}
+                                    </div>)}
+                                  </div>}
                                 </div>
-                                {lessons.length > 0 && <ul className={styles.previewTreeChildren}>
-                                  {lessons.map(lesson => <li className={styles.previewTreeItem} key={lesson.id}>
-                                    <div className={styles.previewTreeNode}>
-                                      <span className={styles.previewTreeType}>قسمت</span>
-                                      <strong className={styles.previewTreeTitle}>{lesson.title.trim() || "بدون عنوان"}</strong>
-                                    </div>
-                                  </li>)}
-                                </ul>}
-                              </li>
-                            );
-                          })}
-                        </ul>}
-                      </li>
-                    );
-                  })}
-                </ul>
+                              );
+                            })}
+                            {!chapters.length && <span className={styles.mindmapEmpty}>هنوز فصلی ثبت نشده است.</span>}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
               </details>
               <div className={styles.cardActions}>
                 {roadmap.status === "active" && <button type="button" onClick={() => editRoadmap(roadmap)}>ویرایش</button>}

@@ -39,7 +39,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [pathTitle, setPathTitle] = useState("");
+  const [pathTitle, setPathTitle] = useState("برنامه یادگیری جدید");
   const [additionalPathTitles, setAdditionalPathTitles] = useState<string[]>([]);
   const [pathDescription, setPathDescription] = useState("");
   const [pathCategory, setPathCategory] = useState("academic");
@@ -49,7 +49,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   const [selectedStudentIds, setSelectedStudentIds] = useState<string[]>([]);
   const [pathQuery, setPathQuery] = useState("");
   const [pathStatusFilter, setPathStatusFilter] = useState("active");
-  const [showBuilder, setShowBuilder] = useState(false);
+  const [showBuilder, setShowBuilder] = useState(true);
   const [editingPathId, setEditingPathId] = useState<string | null>(null);
   const [courseInput, setCourseInput] = useState("");
   const [chapterCounts, setChapterCounts] = useState<Record<string, string>>({});

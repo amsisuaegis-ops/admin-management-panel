@@ -2819,3 +2819,7 @@ body[data-theme="dark"] .audienceSelectionSummary{border-color:rgba(98,242,189,.
 @keyframes guided-stage-in{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:760px){.guidedSteps{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:5px}.guidedSteps button{grid-template-columns:1fr;justify-items:center;gap:4px;padding:7px 3px;text-align:center}.guidedSteps button>span{grid-row:auto;width:24px;height:24px}.guidedSteps button small{display:none}.guidedSteps button strong{font-size:9px}.reviewSummary{grid-template-columns:repeat(2,minmax(0,1fr))}.sourceChoices{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.guidedStage{animation:none}.guidedSteps button{transition:none}}
+
+.sourceChoices button[data-selected=true]{padding:9px 11px;border:1px solid rgba(167,139,250,.38);border-radius:9px;background:rgba(139,92,246,.075)}
+.sourceChoices button[data-selected=true] strong{color:#c4b5fd}
+.sourceChoices button[data-selected=true] span{color:var(--muted-foreground)}

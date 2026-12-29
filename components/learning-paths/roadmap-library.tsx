@@ -252,7 +252,7 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
       <div className={styles.heading}>
         <div className={styles.headingTitle}>
           <span className={styles.icon}><Layers3 size={18}/></span>
-          <div><span className={styles.eyebrow}>کتابخانه یادگیری</span><h2>مجموعه‌های آموزشی</h2><p>محتوای پایه را یک‌بار طراحی کن و در برنامه هنرجویان دوباره به‌کار ببر.</p></div>
+          <div><span className={styles.eyebrow}>کتابخانه یادگیری</span><h2>مجموعه‌های آموزشی</h2></div>
         </div>
         <button type="button" className={styles.primaryButton} onClick={toggleEditor}>
           {editorOpen ? <X size={15}/> : <Plus size={15}/>}
@@ -280,7 +280,6 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
           </div>
           <div className={styles.fields}>
             <label>عنوان مجموعه آموزشی<input value={name} onChange={event => setName(event.target.value)} minLength={2} maxLength={120} required placeholder="مثلاً مبانی شبکه"/></label>
-            <label>توضیحات مجموعه<textarea value={description} onChange={event => setDescription(event.target.value)} maxLength={1500} rows={2} placeholder="هدف و توضیحات مجموعه آموزشی (اختیاری)"/></label>
           </div>
           <div className={styles.treeHeader}>
             <strong><FolderTree size={16}/> ساختار مجموعه</strong>
@@ -298,7 +297,7 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
                     <button type="button" className={styles.iconButton} onClick={() => moveNode(course.id, 1)} disabled={courseIndex === courses.length - 1} aria-label="انتقال درس به پایین"><ChevronDown size={14}/></button>
                     <button type="button" className={styles.iconButton} onClick={() => removeNode(course.id)} aria-label="حذف درس و زیرمجموعه‌ها"><Trash2 size={15}/></button>
                   </div>
-                  <textarea className={styles.description} value={course.description} onChange={event => updateNode(course.id, { description: event.target.value })} maxLength={1500} rows={1} placeholder="توضیحات درس (اختیاری)"/>
+
                   <div className={styles.children}>
                     {chapters.map((chapter, chapterIndex) => {
                       const episodes = nodes.filter(node => node.node_type === "lesson" && node.parent_id === chapter.id);
@@ -312,13 +311,13 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
                             <button type="button" className={styles.addButtonSmall} onClick={() => addEpisode(chapter.id)}><Plus size={13}/> قسمت</button>
                             <button type="button" className={styles.iconButton} onClick={() => removeNode(chapter.id)} aria-label="حذف فصل و قسمت‌ها"><Trash2 size={14}/></button>
                           </div>
-                          <textarea className={styles.description} value={chapter.description} onChange={event => updateNode(chapter.id, { description: event.target.value })} maxLength={1500} rows={1} placeholder="توضیحات فصل (اختیاری)"/>
+
                           <div className={styles.lessons}>
                             {episodes.map((lesson, lessonIndex) => (
                               <div className={styles.lesson} key={lesson.id}>
                                 <span>قسمت {fa(lessonIndex + 1)}</span>
                                 <input aria-label="عنوان قسمت" value={lesson.title} onChange={event => updateNode(lesson.id, { title: event.target.value })} maxLength={180} placeholder="عنوان قسمت را وارد کنید" required/>
-                                <input className={styles.minutes} aria-label="زمان تخمینی قسمت به دقیقه" type="number" min="1" max="100000" value={lesson.estimated_minutes} onChange={event => updateNode(lesson.id, { estimated_minutes: event.target.value })} placeholder="دقیقه"/>
+
                                 <button type="button" className={styles.iconButton} onClick={() => moveNode(lesson.id, -1)} disabled={lessonIndex === 0} aria-label="انتقال قسمت به بالا"><ChevronUp size={13}/></button>
                                 <button type="button" className={styles.iconButton} onClick={() => moveNode(lesson.id, 1)} disabled={lessonIndex === episodes.length - 1} aria-label="انتقال قسمت به پایین"><ChevronDown size={13}/></button>
                                 <button type="button" className={styles.iconButton} onClick={() => removeNode(lesson.id)} aria-label="حذف قسمت"><Trash2 size={14}/></button>
@@ -347,7 +346,7 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
       <div className={styles.listHeader}>
         <div className={styles.listTitle}><strong>همه مجموعه‌ها</strong><span>{fa(activeRoadmaps.length)} مورد نمایش</span></div>
         <div className={styles.listTools}>
-          <label className={styles.searchBox}><Search size={15}/><input type="search" value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder="جست‌وجوی نام یا توضیحات..." aria-label="جست‌وجوی مجموعه‌های آموزشی"/></label>
+          <label className={styles.searchBox}><Search size={15}/><input type="search" value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder="جست‌وجوی نام مجموعه..." aria-label="جست‌وجوی مجموعه‌های آموزشی"/></label>
           <label className={styles.archiveToggle}><input type="checkbox" checked={showArchived} onChange={event => setShowArchived(event.target.checked)}/> بایگانی‌شده‌ها</label>
         </div>
       </div>
@@ -378,7 +377,7 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
             >
               <div className={styles.cardTop}><span className={roadmap.status === "active" ? styles.active : styles.archived}>{roadmap.status === "active" ? "فعال" : "بایگانی‌شده"}</span><span>{new Date(roadmap.created_at).toLocaleDateString("fa-IR")}</span></div>
               <h3>{roadmap.name}</h3>
-              {roadmap.description && <p>{roadmap.description}</p>}
+
               <div className={styles.cardStats}><span>{fa(coursesCount)} درس</span><span>{fa(chaptersCount)} فصل</span><span>{fa(episodesCount)} قسمت</span></div>
               <details className={styles.preview}><summary><span>نمایش ساختار درختی</span><small>{fa(items.length)} گره</small><ChevronDown size={14}/></summary>
                 <ul className={styles.previewTree}>

@@ -117,6 +117,13 @@ export default function AdminShell({ children, activeSection }: { children: Reac
   }, [sidebarCollapsed]);
 
   useEffect(() => {
+    if (!sidebarOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [sidebarOpen]);
+
+  useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       setSidebarOpen(false); setHelpOpen(false); setNotificationsOpen(false); setSearchQuery("");
@@ -202,7 +209,7 @@ export default function AdminShell({ children, activeSection }: { children: Reac
   return (
     <main className={`app-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}>
       {sidebarOpen && <button className="mobile-backdrop" aria-label="بستن منو" onClick={() => setSidebarOpen(false)} />}
-      <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
+      <aside id="admin-mobile-navigation" className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`} aria-label="منوی اصلی پنل">
         <div className="brand">
           <div className="brand-mark"><Command size={21} /></div>
           <div><strong>نُوا<span>پنل</span></strong><small>مرکز مدیریت هوشمند</small></div>
@@ -247,7 +254,7 @@ export default function AdminShell({ children, activeSection }: { children: Reac
         <header className="topbar">
           <div className="topbar-right">
             <button className="icon-button desktop-sidebar-toggle" type="button" onClick={() => setSidebarCollapsed((current) => !current)} aria-label={sidebarCollapsed ? "بازکردن نوار کناری" : "جمع‌کردن نوار کناری"} aria-pressed={sidebarCollapsed} title={sidebarCollapsed ? "بازکردن نوار کناری" : "جمع‌کردن نوار کناری"}>{sidebarCollapsed ? <PanelLeftOpen size={18}/> : <PanelLeftClose size={18}/>}</button>
-            <button className="icon-button mobile-menu" onClick={() => setSidebarOpen(true)} aria-label="بازکردن منو"><Menu size={20}/></button>
+            <button className="icon-button mobile-menu" type="button" onClick={() => setSidebarOpen(true)} aria-label="بازکردن منو" aria-expanded={sidebarOpen} aria-controls="admin-mobile-navigation"><Menu size={20}/></button>
             <div className="breadcrumb"><span>مرکز مدیریت</span><span className="crumb-slash">/</span><strong>{activeSection}</strong></div>
           </div>
           <div className="topbar-left">

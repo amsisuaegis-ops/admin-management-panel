@@ -2823,3 +2823,9 @@ body[data-theme="dark"] .audienceSelectionSummary{border-color:rgba(98,242,189,.
 .sourceChoices button[data-selected=true]{padding:9px 11px;border:1px solid rgba(167,139,250,.38);border-radius:9px;background:rgba(139,92,246,.075)}
 .sourceChoices button[data-selected=true] strong{color:#c4b5fd}
 .sourceChoices button[data-selected=true] span{color:var(--muted-foreground)}
+
+.nodeMoveButton{display:grid;place-items:center;flex:0 0 27px;width:27px;height:27px;padding:0;border:1px solid var(--border);border-radius:7px;background:var(--surface-secondary);color:var(--muted-foreground);cursor:pointer;transition:border-color .16s,color .16s,background .16s}
+.nodeMoveButton:hover:not(:disabled){border-color:rgba(167,139,250,.55);background:rgba(139,92,246,.1);color:#c4b5fd}
+.nodeMoveButton:disabled{opacity:.28;cursor:not-allowed}
+.nodeMoveButton:focus-visible{outline:2px solid #a78bfa;outline-offset:2px}
+@media(max-width:600px){.nodeMoveButton{width:25px;height:25px;flex-basis:25px}}

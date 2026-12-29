@@ -3845,3 +3845,56 @@ body[data-theme="dark"] .sidebar .nav-group.is-expanded .nav-heading-switch-thum
   .sidebar .nav-heading-switch,
   .sidebar .nav-heading-switch-thumb{transition:none!important}
 }
+
+
+/* Accordion switch indicator: the whole category row remains the single control. */
+.sidebar .nav-heading-switch{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:flex-start;
+  flex:0 0 29px;
+  width:29px;
+  height:17px;
+  padding:2px;
+  border:1px solid color-mix(in srgb,var(--muted) 24%,var(--line));
+  border-radius:999px;
+  background:color-mix(in srgb,var(--muted) 13%,var(--surface));
+  transition:background .2s ease,border-color .2s ease;
+}
+.sidebar .nav-heading-switch-thumb{
+  display:block;
+  width:11px;
+  height:11px;
+  border-radius:50%;
+  background:var(--muted);
+  box-shadow:0 1px 2px rgba(0,0,0,.14);
+  transform:translateX(0);
+  transition:transform .2s cubic-bezier(.2,.75,.25,1),background .2s ease;
+}
+.sidebar .nav-group.is-expanded .nav-heading-switch{
+  justify-content:flex-start;
+  border-color:color-mix(in srgb,var(--purple) 68%,var(--line));
+  background:var(--purple);
+}
+.sidebar .nav-group.is-expanded .nav-heading-switch-thumb{
+  background:#fff;
+  transform:translateX(-12px);
+}
+.sidebar .nav-heading:hover .nav-heading-switch{
+  border-color:color-mix(in srgb,var(--purple) 48%,var(--line));
+}
+body[data-theme="dark"] .sidebar .nav-heading-switch{
+  border-color:#3a4b5c;
+  background:#1b2a39;
+}
+body[data-theme="dark"] .sidebar .nav-heading-switch-thumb{background:#9aadc1}
+body[data-theme="dark"] .sidebar .nav-group.is-expanded .nav-heading-switch{
+  border-color:#8573e5;
+  background:#6753c8;
+}
+body[data-theme="dark"] .sidebar .nav-group.is-expanded .nav-heading-switch-thumb{background:#fff}
+@media(prefers-reduced-motion:reduce){
+  .sidebar .nav-heading-switch,
+  .sidebar .nav-heading-switch-thumb{transition:none!important}
+}

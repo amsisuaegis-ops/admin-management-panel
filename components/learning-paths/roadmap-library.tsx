@@ -285,56 +285,67 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
             <strong><FolderTree size={16}/> ساختار مجموعه</strong>
             <button type="button" className={styles.addButton} onClick={addCourse}><Plus size={14}/> افزودن درس</button>
           </div>
-          <div className={styles.tree}>
-            {courses.map((course, courseIndex) => {
-              const chapters = nodes.filter(node => node.node_type === "chapter" && node.parent_id === course.id);
-              return (
-                <article className={styles.course} key={course.id}>
-                  <div className={styles.nodeLine}>
-                    <span className={styles.nodeType}>درس {fa(courseIndex + 1)}</span>
-                    <input aria-label="عنوان درس" value={course.title} onChange={event => updateNode(course.id, { title: event.target.value })} maxLength={180} placeholder="عنوان درس را وارد کنید" required/>
-                    <button type="button" className={styles.iconButton} onClick={() => moveNode(course.id, -1)} disabled={courseIndex === 0} aria-label="انتقال درس به بالا"><ChevronUp size={14}/></button>
-                    <button type="button" className={styles.iconButton} onClick={() => moveNode(course.id, 1)} disabled={courseIndex === courses.length - 1} aria-label="انتقال درس به پایین"><ChevronDown size={14}/></button>
-                    <button type="button" className={styles.iconButton} onClick={() => removeNode(course.id)} aria-label="حذف درس و زیرمجموعه‌ها"><Trash2 size={15}/></button>
-                  </div>
-
-                  <div className={styles.children}>
-                    {chapters.map((chapter, chapterIndex) => {
-                      const episodes = nodes.filter(node => node.node_type === "lesson" && node.parent_id === chapter.id);
-                      return (
-                        <div className={styles.chapter} key={chapter.id}>
-                          <div className={styles.nodeLine}>
-                            <span className={styles.nodeType}>فصل {fa(chapterIndex + 1)}</span>
-                            <input aria-label="عنوان فصل" value={chapter.title} onChange={event => updateNode(chapter.id, { title: event.target.value })} maxLength={180} placeholder="عنوان فصل را وارد کنید" required/>
-                            <button type="button" className={styles.iconButton} onClick={() => moveNode(chapter.id, -1)} disabled={chapterIndex === 0} aria-label="انتقال فصل به بالا"><ChevronUp size={13}/></button>
-                            <button type="button" className={styles.iconButton} onClick={() => moveNode(chapter.id, 1)} disabled={chapterIndex === chapters.length - 1} aria-label="انتقال فصل به پایین"><ChevronDown size={13}/></button>
-                            <button type="button" className={styles.addButtonSmall} onClick={() => addEpisode(chapter.id)}><Plus size={13}/> قسمت</button>
-                            <button type="button" className={styles.iconButton} onClick={() => removeNode(chapter.id)} aria-label="حذف فصل و قسمت‌ها"><Trash2 size={14}/></button>
-                          </div>
-
-                          <div className={styles.lessons}>
-                            {episodes.map((lesson, lessonIndex) => (
-                              <div className={styles.lesson} key={lesson.id}>
-                                <span>قسمت {fa(lessonIndex + 1)}</span>
-                                <input aria-label="عنوان قسمت" value={lesson.title} onChange={event => updateNode(lesson.id, { title: event.target.value })} maxLength={180} placeholder="عنوان قسمت را وارد کنید" required/>
-
-                                <button type="button" className={styles.iconButton} onClick={() => moveNode(lesson.id, -1)} disabled={lessonIndex === 0} aria-label="انتقال قسمت به بالا"><ChevronUp size={13}/></button>
-                                <button type="button" className={styles.iconButton} onClick={() => moveNode(lesson.id, 1)} disabled={lessonIndex === episodes.length - 1} aria-label="انتقال قسمت به پایین"><ChevronDown size={13}/></button>
-                                <button type="button" className={styles.iconButton} onClick={() => removeNode(lesson.id)} aria-label="حذف قسمت"><Trash2 size={14}/></button>
+          <div className={styles.editorMindmap} role="tree" aria-label={`نمودار درختی مجموعه ${name || "جدید"}`}>
+            <div className={styles.editorMindmapRoot} role="treeitem" aria-level={1}>
+              <span className={styles.editorMindmapRootIcon}><FolderTree size={18}/></span>
+              <span className={styles.editorMindmapRootText}><small>ریشه نمودار</small><strong>{name.trim() || "برنامه یادگیری"}</strong></span>
+              <span className={styles.editorMindmapRootMeta}>{fa(courses.length)} شاخه</span>
+            </div>
+            <div className={styles.editorMindmapBranches}>
+              {courses.map((course, courseIndex) => {
+                const chapters = nodes.filter(node => node.node_type === "chapter" && node.parent_id === course.id).sort((a,b) => a.position-b.position);
+                const tone = /network\s*\+|networkplus/i.test(course.title) ? "purple" : /linux/i.test(course.title) ? "blue" : courseIndex % 2 === 0 ? "purple" : "blue";
+                return (
+                  <section className={styles.editorMindmapBranch} data-tone={tone} key={course.id} role="group">
+                    <div className={styles.editorMindmapCourse} role="treeitem" aria-level={2}>
+                      <span className={styles.editorMindmapCourseDot}/>
+                      <span className={styles.editorMindmapCourseLabel}>درس {fa(courseIndex + 1)}</span>
+                      <input aria-label={`عنوان درس ${courseIndex+1}`} value={course.title} onChange={event => updateNode(course.id,{title:event.target.value})} maxLength={180} placeholder="Network+ یا Linux" required/>
+                      <div className={styles.editorMindmapActions}>
+                        <button type="button" className={styles.iconButton} onClick={() => moveNode(course.id,-1)} disabled={courseIndex===0} aria-label="انتقال درس به بالا"><ChevronUp size={13}/></button>
+                        <button type="button" className={styles.iconButton} onClick={() => moveNode(course.id,1)} disabled={courseIndex===courses.length-1} aria-label="انتقال درس به پایین"><ChevronDown size={13}/></button>
+                        <button type="button" className={styles.iconButton} onClick={() => removeNode(course.id)} aria-label="حذف درس و زیرمجموعه‌ها"><Trash2 size={14}/></button>
+                      </div>
+                    </div>
+                    <div className={styles.editorMindmapChildren}>
+                      {chapters.map((chapter,chapterIndex) => {
+                        const episodes=nodes.filter(node=>node.node_type==="lesson"&&node.parent_id===chapter.id).sort((a,b)=>a.position-b.position);
+                        return (
+                          <div className={styles.editorMindmapChapterGroup} key={chapter.id}>
+                            <div className={styles.editorMindmapChapter} role="treeitem" aria-level={3}>
+                              <span className={styles.editorMindmapIndex}>{fa(chapterIndex+1)}</span>
+                              <span className={styles.editorMindmapKind}>فصل</span>
+                              <input aria-label={`عنوان فصل ${chapterIndex+1} از ${course.title || "درس"}`} value={chapter.title} onChange={event=>updateNode(chapter.id,{title:event.target.value})} maxLength={180} placeholder="عنوان فصل" required/>
+                              <div className={styles.editorMindmapActions}>
+                                <button type="button" className={styles.iconButton} onClick={()=>moveNode(chapter.id,-1)} disabled={chapterIndex===0} aria-label="انتقال فصل به بالا"><ChevronUp size={12}/></button>
+                                <button type="button" className={styles.iconButton} onClick={()=>moveNode(chapter.id,1)} disabled={chapterIndex===chapters.length-1} aria-label="انتقال فصل به پایین"><ChevronDown size={12}/></button>
+                                <button type="button" className={styles.iconButton} onClick={()=>removeNode(chapter.id)} aria-label="حذف فصل و قسمت‌ها"><Trash2 size={13}/></button>
                               </div>
-                            ))}
-                            {!episodes.length && <span className={styles.emptyHint}>هنوز قسمتی به این فصل اضافه نشده است.</span>}
+                            </div>
+                            {episodes.length>0 && <div className={styles.editorMindmapLessons}>
+                              {episodes.map((lesson,lessonIndex)=><div className={styles.editorMindmapLesson} role="treeitem" aria-level={4} key={lesson.id}>
+                                <span className={styles.editorMindmapLessonDot}/>
+                                <span>قسمت {fa(lessonIndex+1)}</span>
+                                <input aria-label={`عنوان قسمت ${lessonIndex+1}`} value={lesson.title} onChange={event=>updateNode(lesson.id,{title:event.target.value})} maxLength={180} placeholder="عنوان قسمت" required/>
+                                <div className={styles.editorMindmapActions}>
+                                  <button type="button" className={styles.iconButton} onClick={()=>moveNode(lesson.id,-1)} disabled={lessonIndex===0} aria-label="انتقال قسمت به بالا"><ChevronUp size={12}/></button>
+                                  <button type="button" className={styles.iconButton} onClick={()=>moveNode(lesson.id,1)} disabled={lessonIndex===episodes.length-1} aria-label="انتقال قسمت به پایین"><ChevronDown size={12}/></button>
+                                  <button type="button" className={styles.iconButton} onClick={()=>removeNode(lesson.id)} aria-label="حذف قسمت"><Trash2 size={13}/></button>
+                                </div>
+                              </div>)}
+                            </div>}
+                            <button type="button" className={styles.editorMindmapAddLeaf} onClick={()=>addEpisode(chapter.id)}><Plus size={12}/> افزودن قسمت</button>
                           </div>
-                        </div>
-                      );
-                    })}
-                    {!chapters.length && <span className={styles.emptyHint}>هنوز فصلی به این درس اضافه نشده است.</span>}
-                    <button type="button" className={styles.addChapter} onClick={() => addChapter(course.id)}><Plus size={14}/> افزودن فصل به این درس</button>
-                  </div>
-                </article>
-              );
-            })}
-            {!courses.length && <div className={styles.emptyTree}><BookOpen size={22}/><strong>هنوز درسی به این مجموعه اضافه نشده است</strong><span>می‌توانی ابتدا مجموعه را ذخیره کنی و بعداً درس‌ها را اضافه کنی.</span><button type="button" className={styles.addButton} onClick={createFirstCourse}><Plus size={14}/> افزودن اولین درس</button></div>}
+                        );
+                      })}
+                      {!chapters.length && <span className={styles.editorMindmapEmpty}>هنوز فصلی به این درس اضافه نشده است.</span>}
+                      <button type="button" className={styles.editorMindmapAddChapter} onClick={()=>addChapter(course.id)}><Plus size={13}/> افزودن فصل به {course.title.trim() || "این درس"}</button>
+                    </div>
+                  </section>
+                );
+              })}
+              {!courses.length && <div className={styles.editorMindmapEmptyState}><BookOpen size={22}/><strong>نمودار هنوز شاخه‌ای ندارد</strong><span>برای شروع، اولین درس را اضافه کن.</span><button type="button" className={styles.addButton} onClick={createFirstCourse}><Plus size={14}/> افزودن اولین درس</button></div>}
+            </div>
           </div>
           <div className={styles.footer}>
             <span>برای ذخیره، هر درس باید دست‌کم یک فصل داشته باشد؛ افزودن قسمت اختیاری است و می‌توانی محتوای فصل‌ها را بعداً تکمیل کنی.</span>

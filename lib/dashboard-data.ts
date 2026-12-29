@@ -1,39 +1,39 @@
-import { Activity, Bell, Blocks, BookOpen, BookOpenCheck, Calendar, ClipboardList, Clock, Dumbbell, FileBarChart, FolderKanban, Image, LayoutDashboard, Megaphone, Send, Settings, ShieldCheck, ShoppingBag, Tag, Users, UserCog, Wallet } from "lucide-react";
+import { Activity, Bell, Blocks, BookOpen, BookOpenCheck, Calendar, ClipboardList, Clock, Dumbbell, FileBarChart, FolderKanban, GraduationCap, Image, LayoutDashboard, Megaphone, MessageSquare, Send, Settings, ShieldCheck, ShoppingBag, Tag, Users, UserCog, Wallet, Workflow } from "lucide-react";
 
 export const navGroups = [
   { title: "نمای کلی", items: [{ label: "داشبورد", icon: LayoutDashboard }] },
-  { title: "مدیریت آموزشی", items: [
+  { title: "مدیریت آموزشی", icon: GraduationCap, items: [
     { label: "هنرجویان", icon: Users },
     { label: "ترم‌ها", icon: Calendar },
     { label: "کلاس‌ها و جلسات", icon: ClipboardList },
     { label: "مدیریت یادگیری", icon: BookOpenCheck }
   ] },
-  { title: "ورزش و تمرین", items: [
+  { title: "ورزش و تمرین", icon: Dumbbell, items: [
     { label: "سبک‌های ورزشی", icon: Dumbbell },
     { label: "تمرین‌ها", icon: BookOpen }
   ] },
-  { title: "ثبت‌نام و مالی", items: [
+  { title: "ثبت‌نام و مالی", icon: Wallet, items: [
     { label: "درخواست‌های ثبت‌نام", icon: FileBarChart },
     { label: "تعرفه‌ها و شهریه", icon: Tag },
     { label: "امور مالی", icon: Wallet },
     { label: "سفارش‌ها", icon: ShoppingBag }
   ] },
-  { title: "ارتباطات و محتوا", items: [
+  { title: "ارتباطات و محتوا", icon: MessageSquare, items: [
     { label: "اعلان‌ها", icon: Bell },
     { label: "یادآوری‌ها", icon: Clock },
     { label: "تبلیغات و بنرها", icon: Image },
     { label: "تلگرام", icon: Send }
   ] },
-  { title: "کاربران و دسترسی‌ها", items: [
+  { title: "کاربران و دسترسی‌ها", icon: ShieldCheck, items: [
     { label: "کاربران", icon: UserCog },
     { label: "نقش‌ها و دسترسی‌ها", icon: ShieldCheck }
   ] },
-  { title: "ابزارها و گردش‌کار", items: [
+  { title: "ابزارها و گردش‌کار", icon: Workflow, items: [
     { label: "پروژه‌ها", icon: FolderKanban },
     { label: "ماژول‌ها", icon: Blocks },
     { label: "فعالیت‌ها", icon: Activity }
   ] },
-  { title: "مدیریت سامانه", items: [
+  { title: "مدیریت سامانه", icon: Settings, items: [
     { label: "گزارش‌ها", icon: FileBarChart },
     { label: "تنظیمات سایت", icon: Settings }
   ] }

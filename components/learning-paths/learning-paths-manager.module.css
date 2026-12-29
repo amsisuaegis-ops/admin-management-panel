@@ -2752,3 +2752,19 @@ body[data-theme="dark"] .templateInsight small{background:rgba(98,242,189,.1);co
 @media(prefers-reduced-motion:reduce){.builderJourney *{scroll-behavior:auto}}
 
 .nodeBuilder>.structureHeading:after{content:none}
+
+
+/* Interactive audience picker */
+.studentPickerTools{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;margin:7px 0}
+.studentSearch{display:flex;align-items:center;gap:7px;min-width:0;min-height:34px;padding:0 9px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--muted-foreground)}
+.studentSearch input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:inherit;font:inherit;font-size:10px}
+.studentSearch:focus-within{border-color:color-mix(in srgb,var(--primary,#8b5cf6) 55%,var(--border));box-shadow:0 0 0 2px color-mix(in srgb,var(--primary,#8b5cf6) 10%,transparent)}
+.studentSelectVisible{min-height:34px;padding:5px 9px;border:1px solid color-mix(in srgb,#62c99a 35%,var(--border));border-radius:8px;background:color-mix(in srgb,#62c99a 8%,var(--card));color:var(--foreground);font:inherit;font-size:9px;font-weight:750;cursor:pointer}
+.studentSelectVisible:disabled{opacity:.4;cursor:not-allowed}
+.selectedStudentChips{display:flex;flex-wrap:wrap;gap:5px;max-height:72px;overflow:auto;margin:0 0 7px;padding:1px 0}
+.selectedStudentChips>span{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:4px 7px;border:1px solid color-mix(in srgb,#62c99a 35%,var(--border));border-radius:20px;background:color-mix(in srgb,#62c99a 8%,var(--card));font-size:9px;line-height:1.4}
+.selectedStudentChips button{display:grid;place-items:center;width:16px;height:16px;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--muted-foreground) 14%,transparent);color:inherit;font:inherit;line-height:1;cursor:pointer}
+.studentSearch input:focus-visible,.selectedStudentChips button:focus-visible,.studentSelectVisible:focus-visible{outline:2px solid var(--primary,#8b5cf6);outline-offset:2px}
+body[data-theme="dark"] .studentSearch{border-color:#304653;background:#101c25;color:#c8d9df}
+body[data-theme="dark"] .studentSelectVisible{border-color:rgba(98,242,189,.24);background:rgba(98,242,189,.08);color:#a8f4d5}
+@media(max-width:560px){.studentPickerTools{grid-template-columns:minmax(0,1fr)}.studentSelectVisible{width:100%}}

@@ -56,6 +56,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   const [courseInput, setCourseInput] = useState("");
   const [chapterCounts, setChapterCounts] = useState<Record<string, string>>({});
   const [selectedTemplateId, setSelectedTemplateId] = useState("");
+  const [builderStep, setBuilderStep] = useState(1);
 
   function createStandardStructure(courseNames: string[]) {
     const next: NodeDraft[] = [];
@@ -190,7 +191,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
         .map(track => [track.id, String(savedNodes.filter(node => node.parent_id === track.id && node.node_type === "chapter").length)])
     ));
     setExpandedDraftNodes(new Set(savedNodes.filter(node => node.node_type === "section" && node.parent_id === null).map(node => node.id)));
-    setShowBuilder(true); setMessage(""); setError("");
+    setShowBuilder(true); setBuilderStep(3); setMessage(""); setError("");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -208,6 +209,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     setChapterCounts({});
     setSelectedTemplateId("");
     setCourseInput("");
+    setBuilderStep(1);
     createStandardStructure([]);
     setShowBuilder(true);
   }
@@ -418,6 +420,23 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   const reviewReady = audienceReady && structureReady && pathTitle.trim().length >= 2;
   const journeyState = (complete: boolean, unlocked: boolean) => complete ? "complete" : unlocked ? "current" : "waiting";
 
+  function moveBuilderStep(target: number) {
+    const next = Math.max(1, Math.min(4, target));
+    if (next > builderStep) {
+      if (builderStep === 1 && (!audienceReady || pathTitle.trim().length < 2)) {
+        setError(!audienceReady ? "برای ادامه، دست‌کم یک هنرجو انتخاب کن." : "عنوان برنامه را با حداقل ۲ نویسه وارد کن.");
+        return;
+      }
+      if (builderStep === 3) {
+        const roots = nodes.filter(node => node.node_type === "section" && node.parent_id === null);
+        if (!roots.length) { setError("برای ادامه، دست‌کم یک درس به ساختار اضافه کن."); return; }
+        if (draftStats.unnamed) { setError("ابتدا عنوان همه گره‌های بدون نام را کامل کن."); setExpandedDraftNodes(new Set(nodes.map(node => node.id))); return; }
+      }
+    }
+    setError("");
+    setBuilderStep(editingPathId ? Math.max(3, next) : next);
+  }
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const addAnother = (event.nativeEvent as SubmitEvent).submitter?.getAttribute("data-save-mode") === "add-next";
@@ -486,7 +505,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
         if (result.error) { setError(result.error); setMessage(""); router.refresh(); return; }
         setMessage(result.success ?? "تخصیص گروهی انجام شد.");
         setError("");
-        setNodes([]); setShowBuilder(false); setPathTitle(""); setPathDescription("");
+        setNodes([]); setShowBuilder(false); setBuilderStep(1); setPathTitle(""); setPathDescription("");
         setSelectedStudentId(""); setSelectedStudentIds([]); setStudentQuery(""); setStudentAccountFilter("all"); setSelectedTemplateId(""); setCourseInput("");
         setExpandedDraftNodes(new Set()); setChapterCounts({});
         router.refresh();
@@ -541,6 +560,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
           ? "برنامه ذخیره شد. فرم برنامه بعدی آماده است؛ برنامه قبلی مستقل باقی می‌ماند."
           : "برنامه اختصاصی هنرجو ذخیره شد.");
       setNodes([]);
+      setBuilderStep(1);
       setEditingPathId(null);
       setPathDescription(""); setPathCategory("academic"); setStartsOn(""); setEndsOn("");
       setAdditionalPathTitles([]);
@@ -668,6 +688,19 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
           </div>
         </div>
         <form className={styles.builderForm} onSubmit={submit} noValidate>
+          <nav className={styles.guidedSteps} aria-label="مراحل ساخت برنامه">
+            {[
+              { id: 1, title: "مخاطب", detail: "انتخاب هنرجو" },
+              { id: 2, title: "منبع", detail: "قالب یا شروع آزاد" },
+              { id: 3, title: "ساختار", detail: "طراحی درخت" },
+              { id: 4, title: "بازبینی", detail: "پیش‌نمایش و ذخیره" }
+            ].map(step => (
+              <button key={step.id} type="button" data-active={builderStep === step.id} data-complete={builderStep > step.id} disabled={Boolean(editingPathId) && step.id < 3} onClick={() => moveBuilderStep(step.id)}>
+                <span>{builderStep > step.id ? "✓" : fa(step.id)}</span><strong>{step.title}</strong><small>{step.detail}</small>
+              </button>
+            ))}
+          </nav>
+          {builderStep === 1 && <div className={styles.guidedStage}>
           <div className={`${styles.formGrid} ${styles.basicFields}`}>
             <div className={styles.studentSelection}>
               <div className={styles.studentSelectionHeading}>
@@ -731,7 +764,8 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
               {!editingPathId && additionalPathTitles.length > 0 && <span className={styles.programTitleHint}>هر عنوان پس از ذخیره، یک برنامه مستقل برای همین هنرجو می‌شود.</span>}
             </div>
           </div>
-          {selectedUnconnectedCount > 0 && (
+          </div>}
+          {builderStep === 1 && selectedUnconnectedCount > 0 && (
             <div className={styles.accountNotice} role="status">
               {selectedUnconnectedCount === selectedStudents.length
                 ? `${fa(selectedUnconnectedCount)} هنرجوی انتخاب‌شده هنوز حساب ورود فعال ندارند؛ برنامه برای نمایش در پنل آن‌ها تا زمان فعال‌سازی حساب قابل انتشار نیست.`
@@ -745,6 +779,8 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
 
 
           <div className={styles.nodeBuilder}>
+            {builderStep === 2 && !editingPathId && <div className={styles.guidedStage}>
+            <div className={styles.stageIntro}><strong>از کجا شروع کنیم؟</strong><span>یک مجموعه آماده را بارگذاری کن یا با ساختار خالی ادامه بده؛ محتوای کتابخانه تغییر نمی‌کند.</span></div>
             {!editingPathId && (roadmaps.some(roadmap => roadmap.status === "active") ? (
               <div className={`${styles.quickSetup} ${styles.templateSource}`}>
                 <label className={styles.quickSetupField}>شروع سریع از مجموعه آموزشی
@@ -764,6 +800,13 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
                 <a className={styles.templateLibraryLink} href="#learning-roadmap-library">رفتن به مجموعه‌های آموزشی</a>
               </div>
             ))}
+            <div className={styles.sourceChoices}>
+              <button type="button" data-selected={!selectedTemplateId} onClick={() => { setSelectedTemplateId(""); setMessage("شروع آزاد انتخاب شد؛ ساختار را در مرحله بعد طراحی کن."); }}><strong>شروع از صفر</strong><span>ساخت درس‌ها و فصل‌ها از ابتدا</span></button>
+              <span>{selectedTemplateId ? "مجموعه انتخاب‌شده" : "بدون قالب"}</span>
+            </div>
+            <div className={styles.stageActions}><button type="button" className="button button-primary" onClick={() => moveBuilderStep(3)}>ادامه به طراحی ساختار</button></div>
+            </div>}
+            {builderStep === 3 && <div className={styles.guidedStage}>
             <div className={`${styles.sectionHeading} ${styles.structureHeading}`}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>طراحی درخت آموزشی</h2><p>درس‌ها را بساز و فصل‌ها و فعالیت‌ها را در جای درست قرار بده.</p></div></div><span className={styles.stageMarker}>مرحله ۰۲</span></div>
             {!editingPathId && <div className={`${styles.quickSetup} ${styles.manualCourseEntry}`}>
               <label className={styles.quickSetupField}>افزودن درس
@@ -803,6 +846,16 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
             ) : (
               <div className={styles.treeEmpty}><FolderTree size={20}/><strong>ساختار آماده نیست</strong><span>از دکمهٔ افزودن درس، فصل، بخش یا قسمت استفاده کن.</span></div>
             )}
+            </div>}
+            {builderStep === 4 && <div className={styles.guidedStage}>
+            <div className={styles.reviewSummary}>
+              <div><small>مخاطب</small><strong>{editingPathId ? (selectedStudents[0] ? `${selectedStudents[0].first_name} ${selectedStudents[0].last_name}` : "هنرجوی برنامه") : `${fa(selectedStudents.length)} هنرجو`}</strong></div>
+              <div><small>عنوان برنامه</small><strong>{pathTitle || "بدون عنوان"}</strong></div>
+              <div><small>ساختار</small><strong>{fa(draftStats.courses)} درس · {fa(draftStats.chapters)} فصل · {fa(draftStats.episodes + draftStats.activities)} فعالیت</strong></div>
+              <div><small>زمان تخمینی</small><strong>{draftStats.minutes ? `${fa(draftStats.minutes)} دقیقه` : "ثبت نشده"}</strong></div>
+            </div>
+            {selectedUnconnectedCount > 0 && <div className={styles.reviewWarning}>{fa(selectedUnconnectedCount)} هنرجو حساب ورود متصل ندارد و تا فعال‌شدن حساب، به برنامه منتشرشده دسترسی نخواهد داشت.</div>}
+            {draftStats.unnamed > 0 && <div className={styles.reviewWarning}>{fa(draftStats.unnamed)} عنوان ناقص وجود دارد؛ برای اصلاح به مرحله ساختار برگرد.</div>}
             <details open className={styles.studentPreview}>
               <summary><strong>نمای هنرجو</strong><span>خروجی واقعی و همگام با ویرایشگر</span></summary>
               <StudentLearning
@@ -819,15 +872,18 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
                 }]}
               />
             </details>
+            </div>}
           </div>
           <div className={styles.formFooter}>
             <span>برنامه به هنرجوی انتخاب‌شده اختصاص می‌یابد؛ پیشرفت او مستقل از مجموعه محتوایی ثبت می‌شود.</span>
             <div className={styles.formFooterActions}>
-              {!editingPathId && <details className={styles.moreActions}>
+              {builderStep > (editingPathId ? 3 : 1) && <button type="button" className="button button-light" disabled={pending} onClick={() => moveBuilderStep(builderStep - 1)}>مرحله قبل</button>}
+              {builderStep < 4 && <button type="button" className="button button-primary" disabled={pending} onClick={() => moveBuilderStep(builderStep + 1)}>ادامه</button>}
+              {builderStep === 4 && !editingPathId && <details className={styles.moreActions}>
                 <summary>عملیات بیشتر</summary>
                 <button className="button button-light" type="submit" data-save-mode="add-next" disabled={pending || !nodes.length}>ذخیره و افزودن برنامه بعدی</button>
               </details>}
-              <button className="button button-primary" type="submit" disabled={pending || !nodes.length}><Send size={15}/>{pending ? "در حال ذخیره..." : editingPathId ? "ذخیره تغییرات" : "ذخیره برنامه"}</button>
+              {builderStep === 4 && <button className="button button-primary" type="submit" disabled={pending || !nodes.length}><Send size={15}/>{pending ? "در حال ذخیره..." : editingPathId ? "ذخیره تغییرات" : "ذخیره برنامه"}</button>}
             </div>
           </div>
         </form>

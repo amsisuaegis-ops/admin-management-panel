@@ -1,7 +1,7 @@
 import { Activity, Bell, Blocks, BookOpen, BookOpenCheck, Calendar, ClipboardList, Clock, Dumbbell, FileBarChart, FolderKanban, GraduationCap, Image, LayoutDashboard, Megaphone, MessageSquare, Send, Settings, ShieldCheck, ShoppingBag, Tag, Users, UserCog, Wallet, Workflow } from "lucide-react";
 
 export const navGroups = [
-  { title: "نمای کلی", items: [{ label: "داشبورد", icon: LayoutDashboard }] },
+  { title: "نمای کلی", icon: LayoutDashboard, items: [{ label: "داشبورد", icon: LayoutDashboard }] },
   { title: "مدیریت آموزشی", icon: GraduationCap, items: [
     { label: "هنرجویان", icon: Users },
     { label: "ترم‌ها", icon: Calendar },

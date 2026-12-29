@@ -286,8 +286,10 @@ export default function AdminShell({ children, activeSection }: { children: Reac
                   {group.items.map(item => {
                     const Icon = item.icon;
                     const href = routeByLabel[item.label as NavigationLabel] ?? "/access-denied";
-                    return <Link key={item.label} href={href} onClick={() => setSidebarOpen(false)} className={`nav-link ${activeSection === item.label ? "active" : ""}`} title={item.label} aria-current={activeSection === item.label ? "page" : undefined}>
-                      <Icon size={17}/><span>{item.label}</span>
+                    return <Link key={item.label} href={href} onClick={() => setSidebarOpen(false)} className={`nav-link nav-subitem ${activeSection === item.label ? "active" : ""}`} title={item.label} aria-current={activeSection === item.label ? "page" : undefined}>
+                      <span className="nav-subitem-icon"><Icon size={15}/></span>
+                      <span className="nav-subitem-label">{item.label}</span>
+                      <span className="nav-subitem-marker" aria-hidden="true"/>
                     </Link>;
                   })}
                 </div>

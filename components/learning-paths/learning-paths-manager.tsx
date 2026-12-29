@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { BookOpenCheck, Plus, Trash2, FolderTree, Archive, RotateCcw, Send, ChevronDown, Target, Search, Layers3 } from "lucide-react";
+import { BookOpenCheck, Plus, Trash2, FolderTree, Archive, RotateCcw, Send, ChevronDown, Target, Search, Layers3, ArrowUp, ArrowDown } from "lucide-react";
 import { createLearningPath, createLearningPathsForStudents, restoreLearningPath, updateLearningPathStatus } from "@/app/learning-paths/actions";
 import StudentLearning from "@/components/student-portal/student-learning";
 import NumericStepper from "@/components/shared/numeric-stepper";
@@ -47,6 +47,8 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   const [endsOn, setEndsOn] = useState("");
   const [selectedStudentId, setSelectedStudentId] = useState("");
   const [selectedStudentIds, setSelectedStudentIds] = useState<string[]>([]);
+  const [studentQuery, setStudentQuery] = useState("");
+  const [studentAccountFilter, setStudentAccountFilter] = useState<"all" | "connected" | "unconnected">("all");
   const [pathQuery, setPathQuery] = useState("");
   const [pathStatusFilter, setPathStatusFilter] = useState("active");
   const [showBuilder, setShowBuilder] = useState(true);
@@ -54,6 +56,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   const [courseInput, setCourseInput] = useState("");
   const [chapterCounts, setChapterCounts] = useState<Record<string, string>>({});
   const [selectedTemplateId, setSelectedTemplateId] = useState("");
+  const [builderStep, setBuilderStep] = useState(1);
 
   function createStandardStructure(courseNames: string[]) {
     const next: NodeDraft[] = [];
@@ -188,7 +191,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
         .map(track => [track.id, String(savedNodes.filter(node => node.parent_id === track.id && node.node_type === "chapter").length)])
     ));
     setExpandedDraftNodes(new Set(savedNodes.filter(node => node.node_type === "section" && node.parent_id === null).map(node => node.id)));
-    setShowBuilder(true); setMessage(""); setError("");
+    setShowBuilder(true); setBuilderStep(3); setMessage(""); setError("");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -206,6 +209,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     setChapterCounts({});
     setSelectedTemplateId("");
     setCourseInput("");
+    setBuilderStep(1);
     createStandardStructure([]);
     setShowBuilder(true);
   }
@@ -282,6 +286,23 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     setError("");
   }
 
+  function moveNode(id: string, direction: -1 | 1) {
+    const node = nodes.find(item => item.id === id);
+    if (!node) return;
+    const siblings = nodes.filter(item => item.parent_id === node.parent_id);
+    const siblingIndex = siblings.findIndex(item => item.id === id);
+    const target = siblings[siblingIndex + direction];
+    if (!target) return;
+    const from = nodes.findIndex(item => item.id === id);
+    const to = nodes.findIndex(item => item.id === target.id);
+    setNodes(current => {
+      const next = [...current];
+      [next[from], next[to]] = [next[to], next[from]];
+      return next;
+    });
+    setError("");
+  }
+
   function renderDraftNodes(parentId: string | null = null, ancestors = new Set<string>()): ReactNode {
     const children = nodes.filter(node => node.parent_id === parentId && !ancestors.has(node.id));
     return children.map((node, index) => {
@@ -306,6 +327,8 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
                 {isTrack && <button type="button" className={styles.nodeAddButton} onClick={() => addChapter(node.id)}><Plus size={13}/> فصل</button>}
                 {isChapter && <button type="button" className={styles.nodeAddButton} onClick={() => addEpisode(node.id)}><Plus size={13}/> قسمت</button>}
                 {isLesson && <button type="button" className={styles.nodeAddButton} onClick={() => addActivity(node.id)}><Plus size={13}/> فعالیت</button>}
+                <button type="button" className={styles.nodeMoveButton} disabled={index === 0} onClick={() => moveNode(node.id, -1)} aria-label="انتقال مورد به بالا" title="انتقال به بالا"><ArrowUp size={13}/></button>
+                <button type="button" className={styles.nodeMoveButton} disabled={index === children.length - 1} onClick={() => moveNode(node.id, 1)} aria-label="انتقال مورد به پایین" title="انتقال به پایین"><ArrowDown size={13}/></button>
                 {isGroup && childCount > 0 && <button type="button" className={styles.nodeExpandButton} aria-expanded={isExpanded} aria-label={isExpanded ? "جمع‌کردن زیرمجموعه‌ها" : "نمایش زیرمجموعه‌ها"} onClick={() => setExpandedDraftNodes(current => { const next = new Set(current); if (next.has(node.id)) next.delete(node.id); else next.add(node.id); return next; })}><span>{fa(childCount)}</span><ChevronDown size={14}/></button>}
                 <button type="button" className={styles.removeNode} disabled={isTrack && nodes.filter(item => item.node_type === "section" && item.parent_id === null).length <= 1} title={isTrack && nodes.filter(item => item.node_type === "section" && item.parent_id === null).length <= 1 ? "حداقل یک درس باید باقی بماند" : "حذف مورد"} onClick={() => removeNode(node.id)} aria-label="حذف مورد و زیرمجموعه‌ها"><Trash2 size={15}/></button>
               </div>
@@ -390,10 +413,56 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   }), [nodes]);
 
   const selectedRoadmap = roadmaps.find(roadmap => roadmap.id === selectedTemplateId && roadmap.status === "active");
+  const connectedStudentCount = students.filter(student => Boolean(student.auth_user_id)).length;
+  const unconnectedStudentCount = students.length - connectedStudentCount;
+  const filteredStudents = useMemo(() => {
+    const query = studentQuery.trim().toLocaleLowerCase();
+    return students.filter(student => {
+      const matchesQuery = !query || `${student.first_name} ${student.last_name} ${student.student_code}`.toLocaleLowerCase().includes(query);
+      const matchesAccount = studentAccountFilter === "all" || (studentAccountFilter === "connected" ? Boolean(student.auth_user_id) : !student.auth_user_id);
+      return matchesQuery && matchesAccount;
+    });
+  }, [students, studentQuery, studentAccountFilter]);
+  const visibleStudentIds = filteredStudents.map(student => student.id);
+  const allVisibleStudentsSelected = visibleStudentIds.length > 0 && visibleStudentIds.every(id => selectedStudentIds.includes(id));
+  const selectedStudents = students.filter(student => selectedStudentIds.includes(student.id));
+  const selectedConnectedCount = selectedStudents.filter(student => Boolean(student.auth_user_id)).length;
+  const selectedUnconnectedCount = selectedStudents.length - selectedConnectedCount;
+
+  function updateAudience(nextIds: string[]) {
+    const uniqueIds = Array.from(new Set(nextIds));
+    setSelectedStudentIds(uniqueIds);
+    setSelectedStudentId(uniqueIds[0] ?? "");
+  }
   const audienceReady = Boolean(editingPathId) || selectedStudentIds.length > 0;
   const structureReady = nodes.length > 0 && draftStats.unnamed === 0;
   const reviewReady = audienceReady && structureReady && pathTitle.trim().length >= 2;
   const journeyState = (complete: boolean, unlocked: boolean) => complete ? "complete" : unlocked ? "current" : "waiting";
+
+  function moveBuilderStep(target: number) {
+    const next = Math.max(1, Math.min(4, target));
+    if (next > builderStep + 1) {
+      setError("گام‌ها را به‌ترتیب تکمیل کن تا اطلاعات و ساختار از قلم نیفتد.");
+      return;
+    }
+    if (next > builderStep) {
+      if (builderStep === 1 && (!audienceReady || pathTitle.trim().length < 2)) {
+        setError(!audienceReady ? "برای ادامه، دست‌کم یک هنرجو انتخاب کن." : "عنوان برنامه را با حداقل ۲ نویسه وارد کن.");
+        return;
+      }
+      if (builderStep === 2 && selectedTemplateId && !nodes.some(node => node.source_roadmap_id === selectedTemplateId)) {
+        setError("مجموعه انتخاب‌شده هنوز بارگذاری نشده است؛ ابتدا «بارگذاری ساختار» را بزن یا شروع از صفر را انتخاب کن.");
+        return;
+      }
+      if (builderStep === 3) {
+        const roots = nodes.filter(node => node.node_type === "section" && node.parent_id === null);
+        if (!roots.length) { setError("برای ادامه، دست‌کم یک درس به ساختار اضافه کن."); return; }
+        if (draftStats.unnamed) { setError("ابتدا عنوان همه گره‌های بدون نام را کامل کن."); setExpandedDraftNodes(new Set(nodes.map(node => node.id))); return; }
+      }
+    }
+    setError("");
+    setBuilderStep(editingPathId ? Math.max(3, next) : next);
+  }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -458,14 +527,13 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
         const completed = result.completedStudentIds ?? [];
         if (completed.length) {
           const remaining = targetStudentIds.filter(id => !completed.includes(id));
-          setSelectedStudentIds(remaining);
-          setSelectedStudentId(remaining[0] ?? "");
+          updateAudience(remaining);
         }
         if (result.error) { setError(result.error); setMessage(""); router.refresh(); return; }
         setMessage(result.success ?? "تخصیص گروهی انجام شد.");
         setError("");
-        setNodes([]); setShowBuilder(false); setPathTitle(""); setPathDescription("");
-        setSelectedStudentId(""); setSelectedStudentIds([]); setSelectedTemplateId(""); setCourseInput("");
+        setNodes([]); setShowBuilder(false); setBuilderStep(1); setPathTitle(""); setPathDescription("");
+        setSelectedStudentId(""); setSelectedStudentIds([]); setStudentQuery(""); setStudentAccountFilter("all"); setSelectedTemplateId(""); setCourseInput("");
         setExpandedDraftNodes(new Set()); setChapterCounts({});
         router.refresh();
       });
@@ -519,6 +587,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
           ? "برنامه ذخیره شد. فرم برنامه بعدی آماده است؛ برنامه قبلی مستقل باقی می‌ماند."
           : "برنامه اختصاصی هنرجو ذخیره شد.");
       setNodes([]);
+      setBuilderStep(1);
       setEditingPathId(null);
       setPathDescription(""); setPathCategory("academic"); setStartsOn(""); setEndsOn("");
       setAdditionalPathTitles([]);
@@ -622,7 +691,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
         <div className={styles.sectionHeading}>
           <div className={styles.builderTitleGroup}>
             <span className={styles.sectionIcon}><Target size={17}/></span>
-            <div><h2>{editingPathId ? "ویرایش برنامه" : "برنامه جدید"}</h2><p>ابتدا هنرجو و عنوان را مشخص کن؛ سپس ساختار آموزشی را بساز.</p></div>
+            <div><h2>{editingPathId ? "ویرایش برنامه" : "برنامه جدید"}</h2><p>چهار گام روشن؛ از انتخاب هنرجو تا بازبینی خروجی نهایی.</p></div>
           </div>
           <button type="button" className={styles.builderCloseButton} onClick={() => setShowBuilder(false)} aria-label="بستن فرم برنامه"><span>بستن فرم</span><span aria-hidden="true">×</span></button>
         </div>
@@ -640,12 +709,27 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
           <div className={styles.builderJourney} aria-label="مراحل ساخت برنامه">
             <div className={styles.journeyStep} data-state={journeyState(audienceReady, true)}><span>۰۱</span><div><strong>مخاطب</strong><small>{editingPathId ? "هنرجوی برنامه" : audienceReady ? `${fa(selectedStudentIds.length)} هنرجو انتخاب شد` : "انتخاب هنرجو"}</small></div></div>
             <i aria-hidden="true"/>
-            <div className={styles.journeyStep} data-state={journeyState(structureReady, audienceReady)}><span>۰۲</span><div><strong>طراحی مسیر</strong><small>{structureReady ? `${fa(nodes.length)} گره در درخت` : "درس و فصل‌ها"}</small></div></div>
+            <div className={styles.journeyStep} data-state={journeyState(builderStep > 2, audienceReady)}><span>۰۲</span><div><strong>منبع</strong><small>{selectedTemplateId ? "مجموعه انتخابی" : "شروع آزاد"}</small></div></div>
             <i aria-hidden="true"/>
-            <div className={styles.journeyStep} data-state={journeyState(reviewReady, audienceReady && structureReady)}><span>۰۳</span><div><strong>بازبینی</strong><small>{reviewReady ? "آماده ذخیره" : "عنوان و ساختار"}</small></div></div>
+            <div className={styles.journeyStep} data-state={journeyState(structureReady, builderStep >= 3)}><span>۰۳</span><div><strong>ساختار</strong><small>{structureReady ? `${fa(nodes.length)} گره در درخت` : "درس و فصل‌ها"}</small></div></div>
+            <i aria-hidden="true"/>
+            <div className={styles.journeyStep} data-state={journeyState(reviewReady, builderStep === 4)}><span>۰۴</span><div><strong>بازبینی</strong><small>{reviewReady ? "آماده ذخیره" : "پیش‌نمایش نهایی"}</small></div></div>
           </div>
         </div>
         <form className={styles.builderForm} onSubmit={submit} noValidate>
+          <nav className={styles.guidedSteps} aria-label="مراحل ساخت برنامه">
+            {[
+              { id: 1, title: "مخاطب", detail: "انتخاب هنرجو" },
+              { id: 2, title: "منبع", detail: "قالب یا شروع آزاد" },
+              { id: 3, title: "ساختار", detail: "طراحی درخت" },
+              { id: 4, title: "بازبینی", detail: "پیش‌نمایش و ذخیره" }
+            ].map(step => (
+              <button key={step.id} type="button" data-active={builderStep === step.id} data-complete={builderStep > step.id} disabled={Boolean(editingPathId) && step.id < 3} onClick={() => moveBuilderStep(step.id)}>
+                <span>{builderStep > step.id ? "✓" : fa(step.id)}</span><strong>{step.title}</strong><small>{step.detail}</small>
+              </button>
+            ))}
+          </nav>
+          {builderStep === 1 && <div className={styles.guidedStage}>
           <div className={`${styles.formGrid} ${styles.basicFields}`}>
             <div className={styles.studentSelection}>
               <div className={styles.studentSelectionHeading}>
@@ -660,17 +744,38 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
                   </select>
                 </>
               ) : (
-                <div className={styles.studentSelectionList} role="group" aria-label="انتخاب یک یا چند هنرجو">
-                  {students.map(student => <label className={styles.studentSelectionOption} key={student.id}>
+                <>
+                  <div className={styles.studentPickerTools}>
+                    <label className={styles.studentSearch}>
+                      <Search size={14}/>
+                      <input value={studentQuery} onChange={event => setStudentQuery(event.target.value)} placeholder="جست‌وجوی نام یا کد هنرجو..." aria-label="جست‌وجوی هنرجو"/>
+                    </label>
+                    <button type="button" className={styles.studentSelectVisible} disabled={!visibleStudentIds.length} onClick={() => updateAudience(allVisibleStudentsSelected ? selectedStudentIds.filter(id => !visibleStudentIds.includes(id)) : [...selectedStudentIds, ...visibleStudentIds])}>{allVisibleStudentsSelected ? "لغو انتخاب نتایج" : "انتخاب نتایج"}</button>
+                  </div>
+                  <div className={styles.studentFilterBar} role="group" aria-label="فیلتر وضعیت حساب هنرجو">
+                    <button type="button" data-active={studentAccountFilter === "all"} onClick={() => setStudentAccountFilter("all")}>همه <span>{fa(students.length)}</span></button>
+                    <button type="button" data-active={studentAccountFilter === "connected"} onClick={() => setStudentAccountFilter("connected")}>حساب متصل <span>{fa(connectedStudentCount)}</span></button>
+                    <button type="button" data-active={studentAccountFilter === "unconnected"} onClick={() => setStudentAccountFilter("unconnected")}>بدون حساب <span>{fa(unconnectedStudentCount)}</span></button>
+                  </div>
+                  {selectedStudents.length > 0 && <div className={styles.audienceSelectionSummary}>
+                    <div><strong>{fa(selectedStudents.length)} هنرجو انتخاب شده</strong><small>{fa(selectedConnectedCount)} حساب متصل · {fa(selectedUnconnectedCount)} بدون حساب</small></div>
+                    <button type="button" onClick={() => updateAudience([])}>پاک‌کردن انتخاب</button>
+                  </div>}
+                  {selectedStudents.length > 0 && <div className={styles.selectedStudentChips} aria-label="هنرجویان انتخاب‌شده">
+                    {selectedStudents.map(student => <span key={student.id}>{student.first_name} {student.last_name}<button type="button" onClick={() => updateAudience(selectedStudentIds.filter(id => id !== student.id))} aria-label={`حذف ${student.first_name} ${student.last_name} از انتخاب`}>×</button></span>)}
+                  </div>}
+                  <div className={styles.studentSelectionList} role="group" aria-label="انتخاب یک یا چند هنرجو">
+                  {filteredStudents.map(student => <label className={styles.studentSelectionOption} key={student.id}>
                     <input type="checkbox" checked={selectedStudentIds.includes(student.id)} onChange={event => {
                       const nextIds = event.target.checked ? [...selectedStudentIds, student.id] : selectedStudentIds.filter(id => id !== student.id);
-                      setSelectedStudentIds(nextIds);
-                      setSelectedStudentId(nextIds[0] ?? "");
+                      updateAudience(nextIds);
                     }}/>
                     <span><strong>{student.first_name} {student.last_name}</strong><small>{student.student_code}{student.auth_user_id ? " · حساب متصل" : " · بدون حساب فعال"}</small></span>
                   </label>)}
                   {!students.length && <span className={styles.studentSelectionEmpty}>هنرجوی فعالی برای انتخاب وجود ندارد.</span>}
-                </div>
+                  {!!students.length && !filteredStudents.length && <span className={styles.studentSelectionEmpty}>هنرجویی با این عبارت پیدا نشد.</span>}
+                  </div>
+                </>
               )}
               {!editingPathId && <p className={styles.studentSelectionHint}>با انتخاب چند هنرجو، یک نسخه مستقل از برنامه برای هر نفر ساخته می‌شود؛ پیشرفت هر هنرجو جداگانه ثبت خواهد شد.</p>}
             </div>
@@ -688,9 +793,15 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
               {!editingPathId && additionalPathTitles.length > 0 && <span className={styles.programTitleHint}>هر عنوان پس از ذخیره، یک برنامه مستقل برای همین هنرجو می‌شود.</span>}
             </div>
           </div>
-          {selectedStudentIds.length === 1 && !students.find(student => student.id === selectedStudentIds[0])?.auth_user_id && (
-            <div className={styles.accountNotice} role="status">این هنرجو هنوز حساب ورود فعال ندارد. می‌توانی مسیر را به‌صورت پیش‌نویس ذخیره کنی؛ برای انتشار و نمایش در پنل هنرجو ابتدا باید حساب او فعال شود.</div>
+          </div>}
+          {builderStep === 1 && selectedUnconnectedCount > 0 && (
+            <div className={styles.accountNotice} role="status">
+              {selectedUnconnectedCount === selectedStudents.length
+                ? `${fa(selectedUnconnectedCount)} هنرجوی انتخاب‌شده هنوز حساب ورود فعال ندارند؛ برنامه برای نمایش در پنل آن‌ها تا زمان فعال‌سازی حساب قابل انتشار نیست.`
+                : `${fa(selectedUnconnectedCount)} نفر از هنرجویان انتخاب‌شده حساب ورود فعال ندارند؛ می‌توانی برنامه را بسازی، اما این افراد تا فعال‌سازی حساب به محتوای منتشرشده دسترسی نخواهند داشت.`}
+            </div>
           )}
+          {builderStep !== 1 && <input type="hidden" name="title" value={pathTitle} />}
           <input type="hidden" name="description" value={pathDescription} />
           <input type="hidden" name="category" value={pathCategory} />
           <input type="hidden" name="starts_on" value={startsOn} />
@@ -698,6 +809,8 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
 
 
           <div className={styles.nodeBuilder}>
+            {builderStep === 2 && !editingPathId && <div className={styles.guidedStage}>
+            <div className={styles.stageIntro}><strong>از کجا شروع کنیم؟</strong><span>یک مجموعه آماده را بارگذاری کن یا با ساختار خالی ادامه بده؛ محتوای کتابخانه تغییر نمی‌کند.</span></div>
             {!editingPathId && (roadmaps.some(roadmap => roadmap.status === "active") ? (
               <div className={`${styles.quickSetup} ${styles.templateSource}`}>
                 <label className={styles.quickSetupField}>شروع سریع از مجموعه آموزشی
@@ -717,7 +830,13 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
                 <a className={styles.templateLibraryLink} href="#learning-roadmap-library">رفتن به مجموعه‌های آموزشی</a>
               </div>
             ))}
-            <div className={`${styles.sectionHeading} ${styles.structureHeading}`}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>طراحی درخت آموزشی</h2><p>درس‌ها را بساز و فصل‌ها و فعالیت‌ها را در جای درست قرار بده.</p></div></div><span className={styles.stageMarker}>مرحله ۰۲</span></div>
+            <div className={styles.sourceChoices}>
+              <button type="button" data-selected={!selectedTemplateId} onClick={() => { setSelectedTemplateId(""); setNodes([]); setChapterCounts({}); setExpandedDraftNodes(new Set()); setCourseInput(""); setMessage("شروع آزاد انتخاب شد؛ ساختار را در مرحله بعد طراحی کن."); }}><strong>شروع از صفر</strong><span>ساخت درس‌ها و فصل‌ها از ابتدا</span></button>
+              <span>{selectedTemplateId ? "مجموعه انتخاب‌شده" : "بدون قالب"}</span>
+            </div>
+            </div>}
+            {builderStep === 3 && <div className={styles.guidedStage}>
+            <div className={`${styles.sectionHeading} ${styles.structureHeading}`}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>طراحی درخت آموزشی</h2><p>درس‌ها را بساز و فصل‌ها و فعالیت‌ها را در جای درست قرار بده.</p></div></div><span className={styles.stageMarker}>مرحله ۰۳</span></div>
             {!editingPathId && <div className={`${styles.quickSetup} ${styles.manualCourseEntry}`}>
               <label className={styles.quickSetupField}>افزودن درس
                 <div className={styles.courseEntry}>
@@ -756,6 +875,16 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
             ) : (
               <div className={styles.treeEmpty}><FolderTree size={20}/><strong>ساختار آماده نیست</strong><span>از دکمهٔ افزودن درس، فصل، بخش یا قسمت استفاده کن.</span></div>
             )}
+            </div>}
+            {builderStep === 4 && <div className={styles.guidedStage}>
+            <div className={styles.reviewSummary}>
+              <div><small>مخاطب</small><strong>{editingPathId ? (selectedStudents[0] ? `${selectedStudents[0].first_name} ${selectedStudents[0].last_name}` : "هنرجوی برنامه") : `${fa(selectedStudents.length)} هنرجو`}</strong></div>
+              <div><small>عنوان برنامه</small><strong>{pathTitle || "بدون عنوان"}</strong></div>
+              <div><small>ساختار</small><strong>{fa(draftStats.courses)} درس · {fa(draftStats.chapters)} فصل · {fa(draftStats.episodes + draftStats.activities)} فعالیت</strong></div>
+              <div><small>زمان تخمینی</small><strong>{draftStats.minutes ? `${fa(draftStats.minutes)} دقیقه` : "ثبت نشده"}</strong></div>
+            </div>
+            {selectedUnconnectedCount > 0 && <div className={styles.reviewWarning}>{fa(selectedUnconnectedCount)} هنرجو حساب ورود متصل ندارد و تا فعال‌شدن حساب، به برنامه منتشرشده دسترسی نخواهد داشت.</div>}
+            {draftStats.unnamed > 0 && <div className={styles.reviewWarning}>{fa(draftStats.unnamed)} عنوان ناقص وجود دارد؛ برای اصلاح به مرحله ساختار برگرد.</div>}
             <details open className={styles.studentPreview}>
               <summary><strong>نمای هنرجو</strong><span>خروجی واقعی و همگام با ویرایشگر</span></summary>
               <StudentLearning
@@ -772,15 +901,18 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
                 }]}
               />
             </details>
+            </div>}
           </div>
           <div className={styles.formFooter}>
             <span>برنامه به هنرجوی انتخاب‌شده اختصاص می‌یابد؛ پیشرفت او مستقل از مجموعه محتوایی ثبت می‌شود.</span>
             <div className={styles.formFooterActions}>
-              {!editingPathId && <details className={styles.moreActions}>
+              {builderStep > (editingPathId ? 3 : 1) && <button type="button" className="button button-light" disabled={pending} onClick={() => moveBuilderStep(builderStep - 1)}>مرحله قبل</button>}
+              {builderStep < 4 && <button type="button" className="button button-primary" disabled={pending} onClick={() => moveBuilderStep(builderStep + 1)}>ادامه</button>}
+              {builderStep === 4 && !editingPathId && <details className={styles.moreActions}>
                 <summary>عملیات بیشتر</summary>
                 <button className="button button-light" type="submit" data-save-mode="add-next" disabled={pending || !nodes.length}>ذخیره و افزودن برنامه بعدی</button>
               </details>}
-              <button className="button button-primary" type="submit" disabled={pending || !nodes.length}><Send size={15}/>{pending ? "در حال ذخیره..." : editingPathId ? "ذخیره تغییرات" : "ذخیره برنامه"}</button>
+              {builderStep === 4 && <button className="button button-primary" type="submit" disabled={pending || !nodes.length}><Send size={15}/>{pending ? "در حال ذخیره..." : editingPathId ? "ذخیره تغییرات" : "ذخیره برنامه"}</button>}
             </div>
           </div>
         </form>

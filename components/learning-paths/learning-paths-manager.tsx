@@ -733,7 +733,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
               </div>
             </details>
             {nodes.length ? (
-              <details className={styles.nodeEditor}><summary>ویرایش درخت آموزشی <span>{fa(nodes.length)} مورد</span></summary><div className={styles.nodeList}>{renderDraftNodes()}</div></details>
+              <details open className={styles.nodeEditor}><summary>ساختار آموزشی <span>{fa(nodes.length)} مورد</span></summary><div className={styles.nodeList}>{renderDraftNodes()}</div></details>
             ) : (
               <div className={styles.treeEmpty}><FolderTree size={20}/><strong>ساختار آماده نیست</strong><span>از دکمهٔ افزودن درس، فصل، بخش یا قسمت استفاده کن.</span></div>
             )}

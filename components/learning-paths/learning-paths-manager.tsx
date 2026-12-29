@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { BookOpenCheck, Plus, Trash2, FolderTree, Archive, RotateCcw, Send, ChevronDown, Target, Search, Layers3 } from "lucide-react";
+import { BookOpenCheck, Plus, Trash2, FolderTree, Archive, RotateCcw, Send, ChevronDown, Target, Search, Layers3, ArrowUp, ArrowDown } from "lucide-react";
 import { createLearningPath, createLearningPathsForStudents, restoreLearningPath, updateLearningPathStatus } from "@/app/learning-paths/actions";
 import StudentLearning from "@/components/student-portal/student-learning";
 import NumericStepper from "@/components/shared/numeric-stepper";
@@ -286,6 +286,23 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     setError("");
   }
 
+  function moveNode(id: string, direction: -1 | 1) {
+    const node = nodes.find(item => item.id === id);
+    if (!node) return;
+    const siblings = nodes.filter(item => item.parent_id === node.parent_id);
+    const siblingIndex = siblings.findIndex(item => item.id === id);
+    const target = siblings[siblingIndex + direction];
+    if (!target) return;
+    const from = nodes.findIndex(item => item.id === id);
+    const to = nodes.findIndex(item => item.id === target.id);
+    setNodes(current => {
+      const next = [...current];
+      [next[from], next[to]] = [next[to], next[from]];
+      return next;
+    });
+    setError("");
+  }
+
   function renderDraftNodes(parentId: string | null = null, ancestors = new Set<string>()): ReactNode {
     const children = nodes.filter(node => node.parent_id === parentId && !ancestors.has(node.id));
     return children.map((node, index) => {
@@ -310,6 +327,8 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
                 {isTrack && <button type="button" className={styles.nodeAddButton} onClick={() => addChapter(node.id)}><Plus size={13}/> فصل</button>}
                 {isChapter && <button type="button" className={styles.nodeAddButton} onClick={() => addEpisode(node.id)}><Plus size={13}/> قسمت</button>}
                 {isLesson && <button type="button" className={styles.nodeAddButton} onClick={() => addActivity(node.id)}><Plus size={13}/> فعالیت</button>}
+                <button type="button" className={styles.nodeMoveButton} disabled={index === 0} onClick={() => moveNode(node.id, -1)} aria-label="انتقال مورد به بالا" title="انتقال به بالا"><ArrowUp size={13}/></button>
+                <button type="button" className={styles.nodeMoveButton} disabled={index === children.length - 1} onClick={() => moveNode(node.id, 1)} aria-label="انتقال مورد به پایین" title="انتقال به پایین"><ArrowDown size={13}/></button>
                 {isGroup && childCount > 0 && <button type="button" className={styles.nodeExpandButton} aria-expanded={isExpanded} aria-label={isExpanded ? "جمع‌کردن زیرمجموعه‌ها" : "نمایش زیرمجموعه‌ها"} onClick={() => setExpandedDraftNodes(current => { const next = new Set(current); if (next.has(node.id)) next.delete(node.id); else next.add(node.id); return next; })}><span>{fa(childCount)}</span><ChevronDown size={14}/></button>}
                 <button type="button" className={styles.removeNode} disabled={isTrack && nodes.filter(item => item.node_type === "section" && item.parent_id === null).length <= 1} title={isTrack && nodes.filter(item => item.node_type === "section" && item.parent_id === null).length <= 1 ? "حداقل یک درس باید باقی بماند" : "حذف مورد"} onClick={() => removeNode(node.id)} aria-label="حذف مورد و زیرمجموعه‌ها"><Trash2 size={15}/></button>
               </div>

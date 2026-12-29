@@ -2350,9 +2350,8 @@ body[data-theme="dark"] .studentSelectionOption input{accent-color:#62f2bd}
   margin:0;padding:10px 0 0;
   border-top:1px solid var(--border);
 }
-.nodeBuilder>.quickSetup:first-child,
+.nodeBuilder>.quickSetup,
 .nodeBuilder>.sectionHeading,
-.nodeBuilder>.quickSetup:nth-of-type(2),
 .nodeBuilder>.courseChapterSetup{grid-column:1/-1}
 .nodeBuilder>.sectionHeading{margin:0;padding:0}
 .quickSetup{

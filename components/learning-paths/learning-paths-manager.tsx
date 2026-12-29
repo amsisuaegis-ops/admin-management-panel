@@ -673,10 +673,10 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
           {selectedStudentIds.length === 1 && !students.find(student => student.id === selectedStudentIds[0])?.auth_user_id && (
             <div className={styles.accountNotice} role="status">این هنرجو هنوز حساب ورود فعال ندارد. می‌توانی مسیر را به‌صورت پیش‌نویس ذخیره کنی؛ برای انتشار و نمایش در پنل هنرجو ابتدا باید حساب او فعال شود.</div>
           )}
-          <input type="hidden" name="description" value="" />
-          <input type="hidden" name="category" value="academic" />
-          <input type="hidden" name="starts_on" value="" />
-          <input type="hidden" name="ends_on" value="" />
+          <input type="hidden" name="description" value={pathDescription} />
+          <input type="hidden" name="category" value={pathCategory} />
+          <input type="hidden" name="starts_on" value={startsOn} />
+          <input type="hidden" name="ends_on" value={endsOn} />
 
 
           <div className={styles.nodeBuilder}>

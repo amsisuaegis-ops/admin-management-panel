@@ -3846,3 +3846,35 @@ body[data-theme="dark"] .sidebar .nav-group-items .nav-link.active{
   .sidebar .nav-heading-switch-thumb,
   .sidebar .nav-group-items{transition:none!important}
 }
+
+
+/* Refined compact sidebar proportions: preserve the hierarchy and switch design. */
+@media (min-width:851px){
+  .sidebar{width:212px}
+  .app-shell.sidebar-collapsed .sidebar{width:64px}
+}
+.sidebar .nav-heading{
+  gap:7px;
+  padding-inline:5px;
+}
+.sidebar .nav-heading-icon{
+  width:27px;
+  height:27px;
+  flex-basis:27px;
+}
+.sidebar .nav-heading-label{
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.sidebar .nav-group-count{
+  min-width:18px;
+  padding-inline:4px;
+}
+@media (max-width:850px){
+  .sidebar,
+  .app-shell.sidebar-collapsed .sidebar{
+    width:min(280px,82vw);
+    max-width:82vw;
+  }
+}

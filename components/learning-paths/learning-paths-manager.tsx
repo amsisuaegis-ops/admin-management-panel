@@ -389,6 +389,12 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     unnamed: nodes.filter(node => !node.title.trim()).length
   }), [nodes]);
 
+  const selectedRoadmap = roadmaps.find(roadmap => roadmap.id === selectedTemplateId && roadmap.status === "active");
+  const audienceReady = Boolean(editingPathId) || selectedStudentIds.length > 0;
+  const structureReady = nodes.length > 0 && draftStats.unnamed === 0;
+  const reviewReady = audienceReady && structureReady && pathTitle.trim().length >= 2;
+  const journeyState = (complete: boolean, unlocked: boolean) => complete ? "complete" : unlocked ? "current" : "waiting";
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const addAnother = (event.nativeEvent as SubmitEvent).submitter?.getAttribute("data-save-mode") === "add-next";
@@ -631,7 +637,13 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
             <div><strong>{fa(draftStats.episodes)}</strong><span>قسمت</span></div>
             <div><strong>{fa(draftStats.activities)}</strong><span>فعالیت</span></div>
           </div>
-
+          <div className={styles.builderJourney} aria-label="مراحل ساخت برنامه">
+            <div className={styles.journeyStep} data-state={journeyState(audienceReady, true)}><span>۰۱</span><div><strong>مخاطب</strong><small>{editingPathId ? "هنرجوی برنامه" : audienceReady ? `${fa(selectedStudentIds.length)} هنرجو انتخاب شد` : "انتخاب هنرجو"}</small></div></div>
+            <i aria-hidden="true"/>
+            <div className={styles.journeyStep} data-state={journeyState(structureReady, audienceReady)}><span>۰۲</span><div><strong>طراحی مسیر</strong><small>{structureReady ? `${fa(nodes.length)} گره در درخت` : "درس و فصل‌ها"}</small></div></div>
+            <i aria-hidden="true"/>
+            <div className={styles.journeyStep} data-state={journeyState(reviewReady, audienceReady && structureReady)}><span>۰۳</span><div><strong>بازبینی</strong><small>{reviewReady ? "آماده ذخیره" : "عنوان و ساختار"}</small></div></div>
+          </div>
         </div>
         <form className={styles.builderForm} onSubmit={submit} noValidate>
           <div className={`${styles.formGrid} ${styles.basicFields}`}>
@@ -687,16 +699,17 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
 
           <div className={styles.nodeBuilder}>
             {!editingPathId && (roadmaps.some(roadmap => roadmap.status === "active") ? (
-              <div className={styles.quickSetup}>
-                <label className={styles.quickSetupField}>استفاده از مجموعه آموزشی
+              <div className={`${styles.quickSetup} ${styles.templateSource}`}>
+                <label className={styles.quickSetupField}>شروع سریع از مجموعه آموزشی
                   <div className={styles.courseEntry}>
                     <select className={styles.templateSelect} value={selectedTemplateId} onChange={event => setSelectedTemplateId(event.target.value)} aria-label="انتخاب مجموعه آموزشی">
                       <option value="">انتخاب مجموعه آموزشی</option>
                       {roadmaps.filter(roadmap => roadmap.status === "active").map(roadmap => <option key={roadmap.id} value={roadmap.id}>{roadmap.name}</option>)}
                     </select>
-                    <button type="button" className={styles.templateButton} onClick={applyRoadmapTemplate} disabled={!selectedTemplateId}>استفاده از این مجموعه</button>
+                    <button type="button" className={styles.templateButton} onClick={applyRoadmapTemplate} disabled={!selectedTemplateId}>بارگذاری ساختار</button>
                   </div>
                 </label>
+                {selectedRoadmap && <div className={styles.templateInsight} role="status"><div><strong>{selectedRoadmap.name}</strong><span>{selectedRoadmap.description || "ساختار این مجموعه پس از بارگذاری، به نسخه مستقل برنامه تبدیل می‌شود."}</span></div><small>{fa(selectedRoadmap.learning_roadmap_nodes.filter(node => !node.is_archived).length)} گره آموزشی</small></div>}
               </div>
             ) : (
               <div className={styles.accountNotice} role="status">
@@ -704,8 +717,8 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
                 <a className={styles.templateLibraryLink} href="#learning-roadmap-library">رفتن به مجموعه‌های آموزشی</a>
               </div>
             ))}
-            <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>ساختار آموزشی</h2></div></div></div>
-            {!editingPathId && <div className={styles.quickSetup}>
+            <div className={`${styles.sectionHeading} ${styles.structureHeading}`}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>طراحی درخت آموزشی</h2><p>درس‌ها را بساز و فصل‌ها و فعالیت‌ها را در جای درست قرار بده.</p></div></div><span className={styles.stageMarker}>مرحله ۰۲</span></div>
+            {!editingPathId && <div className={`${styles.quickSetup} ${styles.manualCourseEntry}`}>
               <label className={styles.quickSetupField}>افزودن درس
                 <div className={styles.courseEntry}>
                   <input value={courseInput} onChange={e => setCourseInput(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); addCourseFromInput(); } }} placeholder="نام درس یا دوره را وارد کنید" maxLength={100} aria-label="نام درس جدید"/>
@@ -716,7 +729,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
             </div>}
             <details className={styles.courseChapterSetup}>
               <summary className={styles.courseChapterHeader} style={{ cursor: "pointer", listStyle: "none" }}>
-                <strong>تنظیم تعداد فصل‌ها</strong>
+                <strong>توزیع فصل‌ها بین درس‌ها</strong><span>{fa(nodes.filter(node => node.node_type === "section" && node.parent_id === null).length)} درس قابل تنظیم</span>
               </summary>
               <div className={styles.courseChapterList}>
                 {nodes.filter(node => node.node_type === "section" && node.parent_id === null).map((track, index) => {
@@ -739,12 +752,12 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
               </div>
             </details>
             {nodes.length ? (
-              <details open className={styles.nodeEditor}><summary>ساختار آموزشی <span>{fa(nodes.length)} مورد</span></summary><div className={styles.nodeList}>{renderDraftNodes()}</div></details>
+              <details open className={styles.nodeEditor}><summary><strong>درخت محتوای برنامه</strong><span>{fa(nodes.length)} گره · قابل ویرایش</span></summary><div className={styles.nodeList}>{renderDraftNodes()}</div></details>
             ) : (
               <div className={styles.treeEmpty}><FolderTree size={20}/><strong>ساختار آماده نیست</strong><span>از دکمهٔ افزودن درس، فصل، بخش یا قسمت استفاده کن.</span></div>
             )}
             <details open className={styles.studentPreview}>
-              <summary><strong>پیش‌نمایش هنرجو</strong><span>نمایش زنده ساختار</span></summary>
+              <summary><strong>نمای هنرجو</strong><span>خروجی واقعی و همگام با ویرایشگر</span></summary>
               <StudentLearning
                 readOnly
                 studentId="preview"

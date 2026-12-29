@@ -481,14 +481,13 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
         const completed = result.completedStudentIds ?? [];
         if (completed.length) {
           const remaining = targetStudentIds.filter(id => !completed.includes(id));
-          setSelectedStudentIds(remaining);
-          setSelectedStudentId(remaining[0] ?? "");
+          updateAudience(remaining);
         }
         if (result.error) { setError(result.error); setMessage(""); router.refresh(); return; }
         setMessage(result.success ?? "تخصیص گروهی انجام شد.");
         setError("");
         setNodes([]); setShowBuilder(false); setPathTitle(""); setPathDescription("");
-        setSelectedStudentId(""); setSelectedStudentIds([]); setSelectedTemplateId(""); setCourseInput("");
+        setSelectedStudentId(""); setSelectedStudentIds([]); setStudentQuery(""); setStudentAccountFilter("all"); setSelectedTemplateId(""); setCourseInput("");
         setExpandedDraftNodes(new Set()); setChapterCounts({});
         router.refresh();
       });
@@ -732,8 +731,12 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
               {!editingPathId && additionalPathTitles.length > 0 && <span className={styles.programTitleHint}>هر عنوان پس از ذخیره، یک برنامه مستقل برای همین هنرجو می‌شود.</span>}
             </div>
           </div>
-          {selectedStudentIds.length === 1 && !students.find(student => student.id === selectedStudentIds[0])?.auth_user_id && (
-            <div className={styles.accountNotice} role="status">این هنرجو هنوز حساب ورود فعال ندارد. می‌توانی مسیر را به‌صورت پیش‌نویس ذخیره کنی؛ برای انتشار و نمایش در پنل هنرجو ابتدا باید حساب او فعال شود.</div>
+          {selectedUnconnectedCount > 0 && (
+            <div className={styles.accountNotice} role="status">
+              {selectedUnconnectedCount === selectedStudents.length
+                ? `${fa(selectedUnconnectedCount)} هنرجوی انتخاب‌شده هنوز حساب ورود فعال ندارند؛ برنامه برای نمایش در پنل آن‌ها تا زمان فعال‌سازی حساب قابل انتشار نیست.`
+                : `${fa(selectedUnconnectedCount)} نفر از هنرجویان انتخاب‌شده حساب ورود فعال ندارند؛ می‌توانی برنامه را بسازی، اما این افراد تا فعال‌سازی حساب به محتوای منتشرشده دسترسی نخواهند داشت.`}
+            </div>
           )}
           <input type="hidden" name="description" value={pathDescription} />
           <input type="hidden" name="category" value={pathCategory} />

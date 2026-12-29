@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { BookOpen, ChevronDown, GraduationCap } from "lucide-react";
 import styles from "./learning-workspace.module.css";
 
@@ -17,8 +17,6 @@ export default function LearningWorkspace({
   collectionCount,
   programCount,
 }: Props) {
-  const [libraryOpen, setLibraryOpen] = useState(false);
-
   return (
     <div className={styles.workspace}>
       <header className={styles.header}>
@@ -38,7 +36,7 @@ export default function LearningWorkspace({
         </div>
       </header>
 
-      <main className={styles.mainCard}>
+      <section className={styles.mainCard}>
         <div className={styles.mainHeading}>
           <div>
             <span className={styles.sectionEyebrow}>WORKSPACE</span>
@@ -59,13 +57,9 @@ export default function LearningWorkspace({
         </div>
 
         {studentPrograms}
-      </main>
+      </section>
 
-      <details
-        className={styles.library}
-        open={libraryOpen}
-        onToggle={(event) => setLibraryOpen(event.currentTarget.open)}
-      >
+      <details className={styles.library}>
         <summary className={styles.librarySummary}>
           <span className={styles.libraryTitle}>
             <BookOpen size={17} aria-hidden="true" />

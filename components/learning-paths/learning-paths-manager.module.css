@@ -2750,3 +2750,5 @@ body[data-theme="dark"] .templateInsight{border-color:rgba(98,242,189,.22);backg
 body[data-theme="dark"] .templateInsight small{background:rgba(98,242,189,.1);color:#9cf5d2}
 @media(max-width:760px){.builderJourney{grid-template-columns:minmax(0,1fr);gap:5px}.builderJourney>i{width:1px;height:10px;margin-inline-start:14px}.journeyStep>span{width:26px;height:26px}.templateInsight{align-items:flex-start;flex-direction:column}.structureHeading{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){.builderJourney *{scroll-behavior:auto}}
+
+.nodeBuilder>.structureHeading:after{content:none}

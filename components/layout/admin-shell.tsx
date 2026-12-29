@@ -95,7 +95,7 @@ function subscribeToTheme(callback: () => void) {
 export default function AdminShell({ children, activeSection }: { children: React.ReactNode; activeSection: string }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [expandedNavGroup, setExpandedNavGroup] = useState<string | null>(null);
+  const [navGroupPreference, setNavGroupPreference] = useState<{ route: string; group: string | null } | null>(null);
   const sidebarPreferenceLoaded = useRef(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
@@ -205,12 +205,12 @@ export default function AdminShell({ children, activeSection }: { children: Reac
     ) }))
     .filter((group) => group.items.length > 0), [allowedPaths]);
 
-  useEffect(() => {
-    const activeGroup = visibleNavGroups.find((group) =>
-      group.title !== "نمای کلی" && group.items.some((item) => item.label === activeSection)
-    );
-    setExpandedNavGroup(activeGroup?.title ?? null);
-  }, [activeSection, visibleNavGroups]);
+  const activeRouteGroup = visibleNavGroups.find((group) =>
+    group.title !== "نمای کلی" && group.items.some((item) => item.label === activeSection)
+  );
+  const expandedNavGroup = navGroupPreference?.route === activeSection
+    ? navGroupPreference.group
+    : activeRouteGroup?.title ?? null;
 
   useEffect(() => {
     const applyTheme = () => {
@@ -279,7 +279,7 @@ export default function AdminShell({ children, activeSection }: { children: Reac
               <button
                 type="button"
                 className="nav-heading"
-                onClick={() => setExpandedNavGroup((current) => current === group.title ? null : group.title)}
+                onClick={() => setNavGroupPreference({ route: activeSection, group: expanded ? null : group.title })}
                 aria-expanded={expanded}
                 aria-controls={panelId}
                 title={group.title}

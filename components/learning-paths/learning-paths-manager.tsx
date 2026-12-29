@@ -737,7 +737,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
             ) : (
               <div className={styles.treeEmpty}><FolderTree size={20}/><strong>ساختار آماده نیست</strong><span>از دکمهٔ افزودن درس، فصل، بخش یا قسمت استفاده کن.</span></div>
             )}
-            <details className={styles.studentPreview}>
+            <details open className={styles.studentPreview}>
               <summary><strong>پیش‌نمایش هنرجو</strong><span>نمایش زنده ساختار</span></summary>
               <StudentLearning
                 readOnly

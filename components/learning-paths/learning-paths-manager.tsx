@@ -422,6 +422,10 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
 
   function moveBuilderStep(target: number) {
     const next = Math.max(1, Math.min(4, target));
+    if (next > builderStep + 1) {
+      setError("گام‌ها را به‌ترتیب تکمیل کن تا اطلاعات و ساختار از قلم نیفتد.");
+      return;
+    }
     if (next > builderStep) {
       if (builderStep === 1 && (!audienceReady || pathTitle.trim().length < 2)) {
         setError(!audienceReady ? "برای ادامه، دست‌کم یک هنرجو انتخاب کن." : "عنوان برنامه را با حداقل ۲ نویسه وارد کن.");

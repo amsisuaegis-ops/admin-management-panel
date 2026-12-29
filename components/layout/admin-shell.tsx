@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { ArrowDownLeft, Bell, CircleHelp, Command, Menu, Monitor, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun, X } from "lucide-react";
+import { Bell, Command, Menu, Monitor, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun, X } from "lucide-react";
 import SignOutButton from "@/components/auth/sign-out-button";
 import { navGroups } from "@/lib/dashboard-data";
 import { getRequiredPermission } from "@/lib/auth/route-permissions";
@@ -57,13 +57,6 @@ const routeByLabel: Record<NavigationLabel, string> = {
   "فعالیت‌ها": "/activity"
 };
 
-const quickLinks: { label: NavigationLabel; description: string }[] = [
-  { label: "هنرجویان", description: "پرونده‌ها و وضعیت هنرجویان" },
-  { label: "کلاس‌ها و جلسات", description: "برنامه و ظرفیت کلاس‌ها" },
-  { label: "اعلان‌ها", description: "اطلاعیه‌های داخلی مجموعه" },
-  { label: "گزارش‌ها", description: "گزارش‌های مدیریتی" }
-];
-
 type ThemeMode = "dark" | "light" | "system";
 const THEME_STORAGE_KEY = "nova-admin-theme";
 const THEME_CHANGE_EVENT = "nova-admin-theme-change";
@@ -102,7 +95,6 @@ export default function AdminShell({ children, activeSection }: { children: Reac
   const mobileCloseButtonRef = useRef<HTMLButtonElement>(null);
   const themeMode = useSyncExternalStore(subscribeToTheme, getThemeSnapshot, getServerThemeSnapshot);
   const [searchQuery, setSearchQuery] = useState("");
-  const [helpOpen, setHelpOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [allowedPaths, setAllowedPaths] = useState<string[]>([]);
 
@@ -159,7 +151,7 @@ export default function AdminShell({ children, activeSection }: { children: Reac
   useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      setSidebarOpen(false); setHelpOpen(false); setNotificationsOpen(false); setSearchQuery("");
+      setSidebarOpen(false); setNotificationsOpen(false); setSearchQuery("");
     };
     const handleShortcut = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
@@ -304,21 +296,6 @@ export default function AdminShell({ children, activeSection }: { children: Reac
           })}
         </nav>
         <div className="sidebar-bottom">
-          <div className="help-card">
-            <div className="help-icon"><CircleHelp size={18}/></div>
-            <strong>به راهنمایی نیاز دارید؟</strong>
-            <p>دسترسی سریع به بخش‌های پرکاربرد پنل.</p>
-            <button type="button" aria-expanded={helpOpen} onClick={() => setHelpOpen((open) => !open)}>
-              {helpOpen ? "بستن راهنما" : "مشاهده راهنما"} <ArrowDownLeft size={14}/>
-            </button>
-            {helpOpen && <div className="shell-help-popover">
-              <strong>راهنمای سریع</strong>
-              {quickLinks.filter((item) => allowedPaths.includes(routeByLabel[item.label])).map((item) => <Link key={item.label} href={routeByLabel[item.label as NavigationLabel] ?? "/access-denied"} onClick={() => { setHelpOpen(false); setSidebarOpen(false); }}>
-                <span>{item.label}</span><small>{item.description}</small>
-              </Link>)}
-              <p>راهنمای جامع و آموزش گام‌به‌گام هنوز به پنل متصل نشده است.</p>
-            </div>}
-          </div>
           <div className="profile-row"><div className="profile-avatar">N</div><div className="profile-copy"><strong>حساب واردشده</strong><small>دسترسی کنترل‌شده</small></div><SignOutButton/></div>
         </div>
       </aside>

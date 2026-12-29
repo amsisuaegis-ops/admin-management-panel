@@ -427,6 +427,10 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
         setError(!audienceReady ? "برای ادامه، دست‌کم یک هنرجو انتخاب کن." : "عنوان برنامه را با حداقل ۲ نویسه وارد کن.");
         return;
       }
+      if (builderStep === 2 && selectedTemplateId && !nodes.some(node => node.source_roadmap_id === selectedTemplateId)) {
+        setError("مجموعه انتخاب‌شده هنوز بارگذاری نشده است؛ ابتدا «بارگذاری ساختار» را بزن یا شروع از صفر را انتخاب کن.");
+        return;
+      }
       if (builderStep === 3) {
         const roots = nodes.filter(node => node.node_type === "section" && node.parent_id === null);
         if (!roots.length) { setError("برای ادامه، دست‌کم یک درس به ساختار اضافه کن."); return; }
@@ -664,7 +668,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
         <div className={styles.sectionHeading}>
           <div className={styles.builderTitleGroup}>
             <span className={styles.sectionIcon}><Target size={17}/></span>
-            <div><h2>{editingPathId ? "ویرایش برنامه" : "برنامه جدید"}</h2><p>ابتدا هنرجو و عنوان را مشخص کن؛ سپس ساختار آموزشی را بساز.</p></div>
+            <div><h2>{editingPathId ? "ویرایش برنامه" : "برنامه جدید"}</h2><p>چهار گام روشن؛ از انتخاب هنرجو تا بازبینی خروجی نهایی.</p></div>
           </div>
           <button type="button" className={styles.builderCloseButton} onClick={() => setShowBuilder(false)} aria-label="بستن فرم برنامه"><span>بستن فرم</span><span aria-hidden="true">×</span></button>
         </div>
@@ -682,9 +686,11 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
           <div className={styles.builderJourney} aria-label="مراحل ساخت برنامه">
             <div className={styles.journeyStep} data-state={journeyState(audienceReady, true)}><span>۰۱</span><div><strong>مخاطب</strong><small>{editingPathId ? "هنرجوی برنامه" : audienceReady ? `${fa(selectedStudentIds.length)} هنرجو انتخاب شد` : "انتخاب هنرجو"}</small></div></div>
             <i aria-hidden="true"/>
-            <div className={styles.journeyStep} data-state={journeyState(structureReady, audienceReady)}><span>۰۲</span><div><strong>طراحی مسیر</strong><small>{structureReady ? `${fa(nodes.length)} گره در درخت` : "درس و فصل‌ها"}</small></div></div>
+            <div className={styles.journeyStep} data-state={journeyState(builderStep > 2, audienceReady)}><span>۰۲</span><div><strong>منبع</strong><small>{selectedTemplateId ? "مجموعه انتخابی" : "شروع آزاد"}</small></div></div>
             <i aria-hidden="true"/>
-            <div className={styles.journeyStep} data-state={journeyState(reviewReady, audienceReady && structureReady)}><span>۰۳</span><div><strong>بازبینی</strong><small>{reviewReady ? "آماده ذخیره" : "عنوان و ساختار"}</small></div></div>
+            <div className={styles.journeyStep} data-state={journeyState(structureReady, builderStep >= 3)}><span>۰۳</span><div><strong>ساختار</strong><small>{structureReady ? `${fa(nodes.length)} گره در درخت` : "درس و فصل‌ها"}</small></div></div>
+            <i aria-hidden="true"/>
+            <div className={styles.journeyStep} data-state={journeyState(reviewReady, builderStep === 4)}><span>۰۴</span><div><strong>بازبینی</strong><small>{reviewReady ? "آماده ذخیره" : "پیش‌نمایش نهایی"}</small></div></div>
           </div>
         </div>
         <form className={styles.builderForm} onSubmit={submit} noValidate>
@@ -772,6 +778,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
                 : `${fa(selectedUnconnectedCount)} نفر از هنرجویان انتخاب‌شده حساب ورود فعال ندارند؛ می‌توانی برنامه را بسازی، اما این افراد تا فعال‌سازی حساب به محتوای منتشرشده دسترسی نخواهند داشت.`}
             </div>
           )}
+          {builderStep !== 1 && <input type="hidden" name="title" value={pathTitle} />}
           <input type="hidden" name="description" value={pathDescription} />
           <input type="hidden" name="category" value={pathCategory} />
           <input type="hidden" name="starts_on" value={startsOn} />
@@ -801,10 +808,9 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
               </div>
             ))}
             <div className={styles.sourceChoices}>
-              <button type="button" data-selected={!selectedTemplateId} onClick={() => { setSelectedTemplateId(""); setMessage("شروع آزاد انتخاب شد؛ ساختار را در مرحله بعد طراحی کن."); }}><strong>شروع از صفر</strong><span>ساخت درس‌ها و فصل‌ها از ابتدا</span></button>
+              <button type="button" data-selected={!selectedTemplateId} onClick={() => { setSelectedTemplateId(""); setNodes([]); setChapterCounts({}); setExpandedDraftNodes(new Set()); setCourseInput(""); setMessage("شروع آزاد انتخاب شد؛ ساختار را در مرحله بعد طراحی کن."); }}><strong>شروع از صفر</strong><span>ساخت درس‌ها و فصل‌ها از ابتدا</span></button>
               <span>{selectedTemplateId ? "مجموعه انتخاب‌شده" : "بدون قالب"}</span>
             </div>
-            <div className={styles.stageActions}><button type="button" className="button button-primary" onClick={() => moveBuilderStep(3)}>ادامه به طراحی ساختار</button></div>
             </div>}
             {builderStep === 3 && <div className={styles.guidedStage}>
             <div className={`${styles.sectionHeading} ${styles.structureHeading}`}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>طراحی درخت آموزشی</h2><p>درس‌ها را بساز و فصل‌ها و فعالیت‌ها را در جای درست قرار بده.</p></div></div><span className={styles.stageMarker}>مرحله ۰۲</span></div>

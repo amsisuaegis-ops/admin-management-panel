@@ -817,7 +817,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
             </div>
             </div>}
             {builderStep === 3 && <div className={styles.guidedStage}>
-            <div className={`${styles.sectionHeading} ${styles.structureHeading}`}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>طراحی درخت آموزشی</h2><p>درس‌ها را بساز و فصل‌ها و فعالیت‌ها را در جای درست قرار بده.</p></div></div><span className={styles.stageMarker}>مرحله ۰۲</span></div>
+            <div className={`${styles.sectionHeading} ${styles.structureHeading}`}><div><span className={styles.sectionIcon}><FolderTree size={17}/></span><div><h2>طراحی درخت آموزشی</h2><p>درس‌ها را بساز و فصل‌ها و فعالیت‌ها را در جای درست قرار بده.</p></div></div><span className={styles.stageMarker}>مرحله ۰۳</span></div>
             {!editingPathId && <div className={`${styles.quickSetup} ${styles.manualCourseEntry}`}>
               <label className={styles.quickSetupField}>افزودن درس
                 <div className={styles.courseEntry}>

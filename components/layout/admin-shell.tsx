@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { ArrowDownLeft, Bell, CircleHelp, Command, Menu, Monitor, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun, X } from "lucide-react";
+import { ArrowDownLeft, Bell, ChevronDown, CircleHelp, Command, Menu, Monitor, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun, X } from "lucide-react";
 import SignOutButton from "@/components/auth/sign-out-button";
 import { navGroups } from "@/lib/dashboard-data";
 import { getRequiredPermission } from "@/lib/auth/route-permissions";
@@ -95,6 +95,7 @@ function subscribeToTheme(callback: () => void) {
 export default function AdminShell({ children, activeSection }: { children: React.ReactNode; activeSection: string }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [expandedNavGroup, setExpandedNavGroup] = useState<string | null>(null);
   const sidebarPreferenceLoaded = useRef(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
@@ -205,6 +206,13 @@ export default function AdminShell({ children, activeSection }: { children: Reac
     .filter((group) => group.items.length > 0), [allowedPaths]);
 
   useEffect(() => {
+    const activeGroup = visibleNavGroups.find((group) =>
+      group.title !== "نمای کلی" && group.items.some((item) => item.label === activeSection)
+    );
+    setExpandedNavGroup(activeGroup?.title ?? null);
+  }, [activeSection, visibleNavGroups]);
+
+  useEffect(() => {
     const applyTheme = () => {
       const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
       document.body.dataset.theme = themeMode === "system" ? (prefersDark ? "dark" : "light") : themeMode;
@@ -252,16 +260,48 @@ export default function AdminShell({ children, activeSection }: { children: Reac
           <div className="workspace-copy"><strong>فضای کاری اصلی</strong><small>پلن سازمانی</small></div>
         </div>
         <nav className="navigation" aria-label="منوی اصلی">
-          {visibleNavGroups.map(group => <details className="nav-group" key={group.title} open={group.items.some(item => item.label === activeSection)}>
-            <summary className="nav-heading" style={{ cursor: "pointer", listStyle: "none" }}>{group.title}</summary>
-            {group.items.map(item => {
-              const Icon = item.icon;
-              const href = routeByLabel[item.label as NavigationLabel] ?? "/access-denied";
-              return <Link key={item.label} href={href} onClick={() => setSidebarOpen(false)} className={`nav-link ${activeSection === item.label ? "active" : ""}`} title={item.label} aria-current={activeSection === item.label ? "page" : undefined}>
-                <Icon size={18}/><span>{item.label}</span>
-              </Link>;
-            })}
-          </details>)}
+          {visibleNavGroups.map((group, index) => {
+            if (group.title === "نمای کلی") {
+              return group.items.map((item) => {
+                const Icon = item.icon;
+                const href = routeByLabel[item.label as NavigationLabel] ?? "/access-denied";
+                return <Link key={item.label} href={href} onClick={() => setSidebarOpen(false)} className={`nav-link nav-overview-link ${activeSection === item.label ? "active" : ""}`} title={item.label} aria-current={activeSection === item.label ? "page" : undefined}>
+                  <Icon size={18}/><span>{item.label}</span>
+                </Link>;
+              });
+            }
+
+            const GroupIcon = group.icon;
+            const expanded = expandedNavGroup === group.title;
+            const panelId = `navigation-group-items-${index}`;
+
+            return <section className={`nav-group ${expanded ? "is-expanded" : ""}`} key={group.title}>
+              <button
+                type="button"
+                className="nav-heading"
+                onClick={() => setExpandedNavGroup((current) => current === group.title ? null : group.title)}
+                aria-expanded={expanded}
+                aria-controls={panelId}
+                title={group.title}
+              >
+                <span className="nav-heading-icon"><GroupIcon size={17}/></span>
+                <span className="nav-heading-label">{group.title}</span>
+                <span className="nav-group-count">{group.items.length.toLocaleString("fa-IR")}</span>
+                <ChevronDown className="nav-heading-chevron" size={15}/>
+              </button>
+              <div id={panelId} className={`nav-group-items ${expanded ? "is-open" : ""}`} aria-hidden={!expanded}>
+                <div className="nav-group-items-inner">
+                  {group.items.map(item => {
+                    const Icon = item.icon;
+                    const href = routeByLabel[item.label as NavigationLabel] ?? "/access-denied";
+                    return <Link key={item.label} href={href} onClick={() => setSidebarOpen(false)} className={`nav-link ${activeSection === item.label ? "active" : ""}`} title={item.label} aria-current={activeSection === item.label ? "page" : undefined}>
+                      <Icon size={17}/><span>{item.label}</span>
+                    </Link>;
+                  })}
+                </div>
+              </div>
+            </section>;
+          })}
         </nav>
         <div className="sidebar-bottom">
           <div className="help-card">

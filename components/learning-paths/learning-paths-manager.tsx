@@ -48,6 +48,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   const [selectedStudentId, setSelectedStudentId] = useState("");
   const [selectedStudentIds, setSelectedStudentIds] = useState<string[]>([]);
   const [studentQuery, setStudentQuery] = useState("");
+  const [studentAccountFilter, setStudentAccountFilter] = useState<"all" | "connected" | "unconnected">("all");
   const [pathQuery, setPathQuery] = useState("");
   const [pathStatusFilter, setPathStatusFilter] = useState("active");
   const [showBuilder, setShowBuilder] = useState(true);
@@ -391,16 +392,27 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   }), [nodes]);
 
   const selectedRoadmap = roadmaps.find(roadmap => roadmap.id === selectedTemplateId && roadmap.status === "active");
+  const connectedStudentCount = students.filter(student => Boolean(student.auth_user_id)).length;
+  const unconnectedStudentCount = students.length - connectedStudentCount;
   const filteredStudents = useMemo(() => {
     const query = studentQuery.trim().toLocaleLowerCase();
-    if (!query) return students;
-    return students.filter(student =>
-      `${student.first_name} ${student.last_name} ${student.student_code}`.toLocaleLowerCase().includes(query)
-    );
-  }, [students, studentQuery]);
+    return students.filter(student => {
+      const matchesQuery = !query || `${student.first_name} ${student.last_name} ${student.student_code}`.toLocaleLowerCase().includes(query);
+      const matchesAccount = studentAccountFilter === "all" || (studentAccountFilter === "connected" ? Boolean(student.auth_user_id) : !student.auth_user_id);
+      return matchesQuery && matchesAccount;
+    });
+  }, [students, studentQuery, studentAccountFilter]);
   const visibleStudentIds = filteredStudents.map(student => student.id);
   const allVisibleStudentsSelected = visibleStudentIds.length > 0 && visibleStudentIds.every(id => selectedStudentIds.includes(id));
   const selectedStudents = students.filter(student => selectedStudentIds.includes(student.id));
+  const selectedConnectedCount = selectedStudents.filter(student => Boolean(student.auth_user_id)).length;
+  const selectedUnconnectedCount = selectedStudents.length - selectedConnectedCount;
+
+  function updateAudience(nextIds: string[]) {
+    const uniqueIds = Array.from(new Set(nextIds));
+    setSelectedStudentIds(uniqueIds);
+    setSelectedStudentId(uniqueIds[0] ?? "");
+  }
   const audienceReady = Boolean(editingPathId) || selectedStudentIds.length > 0;
   const structureReady = nodes.length > 0 && draftStats.unnamed === 0;
   const reviewReady = audienceReady && structureReady && pathTitle.trim().length >= 2;
@@ -677,17 +689,25 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
                       <Search size={14}/>
                       <input value={studentQuery} onChange={event => setStudentQuery(event.target.value)} placeholder="جست‌وجوی نام یا کد هنرجو..." aria-label="جست‌وجوی هنرجو"/>
                     </label>
-                    <button type="button" className={styles.studentSelectVisible} disabled={!visibleStudentIds.length} onClick={() => setSelectedStudentIds(current => allVisibleStudentsSelected ? current.filter(id => !visibleStudentIds.includes(id)) : Array.from(new Set([...current, ...visibleStudentIds])))}>{allVisibleStudentsSelected ? "لغو انتخاب نتایج" : "انتخاب نتایج"}</button>
+                    <button type="button" className={styles.studentSelectVisible} disabled={!visibleStudentIds.length} onClick={() => updateAudience(allVisibleStudentsSelected ? selectedStudentIds.filter(id => !visibleStudentIds.includes(id)) : [...selectedStudentIds, ...visibleStudentIds])}>{allVisibleStudentsSelected ? "لغو انتخاب نتایج" : "انتخاب نتایج"}</button>
                   </div>
+                  <div className={styles.studentFilterBar} role="group" aria-label="فیلتر وضعیت حساب هنرجو">
+                    <button type="button" data-active={studentAccountFilter === "all"} onClick={() => setStudentAccountFilter("all")}>همه <span>{fa(students.length)}</span></button>
+                    <button type="button" data-active={studentAccountFilter === "connected"} onClick={() => setStudentAccountFilter("connected")}>حساب متصل <span>{fa(connectedStudentCount)}</span></button>
+                    <button type="button" data-active={studentAccountFilter === "unconnected"} onClick={() => setStudentAccountFilter("unconnected")}>بدون حساب <span>{fa(unconnectedStudentCount)}</span></button>
+                  </div>
+                  {selectedStudents.length > 0 && <div className={styles.audienceSelectionSummary}>
+                    <div><strong>{fa(selectedStudents.length)} هنرجو انتخاب شده</strong><small>{fa(selectedConnectedCount)} حساب متصل · {fa(selectedUnconnectedCount)} بدون حساب</small></div>
+                    <button type="button" onClick={() => updateAudience([])}>پاک‌کردن انتخاب</button>
+                  </div>}
                   {selectedStudents.length > 0 && <div className={styles.selectedStudentChips} aria-label="هنرجویان انتخاب‌شده">
-                    {selectedStudents.map(student => <span key={student.id}>{student.first_name} {student.last_name}<button type="button" onClick={() => setSelectedStudentIds(current => current.filter(id => id !== student.id))} aria-label={`حذف ${student.first_name} ${student.last_name} از انتخاب`}>×</button></span>)}
+                    {selectedStudents.map(student => <span key={student.id}>{student.first_name} {student.last_name}<button type="button" onClick={() => updateAudience(selectedStudentIds.filter(id => id !== student.id))} aria-label={`حذف ${student.first_name} ${student.last_name} از انتخاب`}>×</button></span>)}
                   </div>}
                   <div className={styles.studentSelectionList} role="group" aria-label="انتخاب یک یا چند هنرجو">
                   {filteredStudents.map(student => <label className={styles.studentSelectionOption} key={student.id}>
                     <input type="checkbox" checked={selectedStudentIds.includes(student.id)} onChange={event => {
                       const nextIds = event.target.checked ? [...selectedStudentIds, student.id] : selectedStudentIds.filter(id => id !== student.id);
-                      setSelectedStudentIds(nextIds);
-                      setSelectedStudentId(nextIds[0] ?? "");
+                      updateAudience(nextIds);
                     }}/>
                     <span><strong>{student.first_name} {student.last_name}</strong><small>{student.student_code}{student.auth_user_id ? " · حساب متصل" : " · بدون حساب فعال"}</small></span>
                   </label>)}

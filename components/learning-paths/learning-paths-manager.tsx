@@ -765,13 +765,27 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
                     {selectedStudents.map(student => <span key={student.id}>{student.first_name} {student.last_name}<button type="button" onClick={() => updateAudience(selectedStudentIds.filter(id => id !== student.id))} aria-label={`حذف ${student.first_name} ${student.last_name} از انتخاب`}>×</button></span>)}
                   </div>}
                   <div className={styles.studentSelectionList} role="group" aria-label="انتخاب یک یا چند هنرجو">
-                  {filteredStudents.map(student => <label className={styles.studentSelectionOption} key={student.id}>
-                    <input type="checkbox" checked={selectedStudentIds.includes(student.id)} onChange={event => {
-                      const nextIds = event.target.checked ? [...selectedStudentIds, student.id] : selectedStudentIds.filter(id => id !== student.id);
-                      updateAudience(nextIds);
-                    }}/>
-                    <span><strong>{student.first_name} {student.last_name}</strong><small>{student.student_code}{student.auth_user_id ? " · حساب متصل" : " · بدون حساب فعال"}</small></span>
-                  </label>)}
+                  {filteredStudents.map(student => {
+                    const isSelected = selectedStudentIds.includes(student.id);
+                    const fullName = `${student.first_name} ${student.last_name}`.trim();
+                    const initials = `${student.first_name?.[0] ?? ""}${student.last_name?.[0] ?? ""}`;
+                    return <label className={styles.studentSelectionOption} key={student.id} data-selected={isSelected} data-account={student.auth_user_id ? "connected" : "unconnected"}>
+                      <input type="checkbox" checked={isSelected} onChange={event => {
+                        const nextIds = event.target.checked ? [...selectedStudentIds, student.id] : selectedStudentIds.filter(id => id !== student.id);
+                        updateAudience(nextIds);
+                      }}/>
+                      <span className={styles.studentAvatar} aria-hidden="true">{initials}</span>
+                      <span className={styles.studentIdentity}>
+                        <strong>{fullName}</strong>
+                        <small>{student.student_code}</small>
+                      </span>
+                      <span className={styles.studentAccountState}>
+                        <i aria-hidden="true"/>
+                        {student.auth_user_id ? "متصل" : "بدون حساب"}
+                      </span>
+                      <span className={styles.studentSelectionMark} aria-hidden="true">{isSelected ? "✓" : "+"}</span>
+                    </label>;
+                  })}
                   {!students.length && <span className={styles.studentSelectionEmpty}>هنرجوی فعالی برای انتخاب وجود ندارد.</span>}
                   {!!students.length && !filteredStudents.length && <span className={styles.studentSelectionEmpty}>هنرجویی با این عبارت پیدا نشد.</span>}
                   </div>

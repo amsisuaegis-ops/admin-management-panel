@@ -3043,3 +3043,113 @@ body[data-theme="dark"] .studentSelectionCount strong{color:#ddd6fe}
   .studentAvatar{width:34px;height:34px}
   .studentAccountState{padding:4px 6px;font-size:8px}
 }
+
+
+/* Final student identity cards: compact, aligned and predictable in RTL */
+.studentSelectionList{
+  direction:rtl;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:6px;
+  max-height:236px;
+  padding:5px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:color-mix(in srgb,var(--surface-secondary) 30%,transparent);
+}
+.studentSelectionOption{
+  direction:rtl;
+  display:grid;
+  grid-template-columns:34px minmax(0,1fr) auto 24px;
+  align-items:center;
+  gap:9px;
+  min-height:54px;
+  padding:7px 10px;
+  border:1px solid color-mix(in srgb,var(--border) 88%,transparent);
+  border-radius:10px;
+  background:var(--card);
+  text-align:right;
+  box-shadow:0 1px 2px rgba(0,0,0,.035);
+}
+.studentSelectionOption:hover{
+  transform:translateY(-1px);
+  box-shadow:0 3px 10px rgba(0,0,0,.07);
+}
+.studentAvatar{
+  width:32px;
+  height:32px;
+  border-radius:9px;
+  font-size:11px;
+}
+.studentIdentity{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:3px;
+  min-width:0;
+  text-align:right;
+}
+.studentIdentity strong{
+  display:block;
+  width:100%;
+  overflow:hidden;
+  font-size:11px;
+  font-weight:800;
+  line-height:1.45;
+  text-align:right;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.studentIdentity small{
+  display:block;
+  width:100%;
+  overflow:hidden;
+  color:var(--muted-foreground);
+  font-size:9px;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:.2px;
+  direction:ltr;
+  text-align:right;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.studentAccountState{
+  justify-self:end;
+  min-height:24px;
+  padding:4px 7px;
+  font-size:8px;
+  line-height:1;
+}
+.studentSelectionMark{
+  width:22px;
+  height:22px;
+  border-radius:7px;
+}
+body[data-theme="dark"] .studentSelectionList{
+  border-color:#263b46;
+  background:rgba(8,18,25,.32);
+}
+body[data-theme="dark"] .studentSelectionOption{
+  border-color:#304653;
+  background:linear-gradient(105deg,#172832,#111e27);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.018);
+}
+body[data-theme="dark"] .studentSelectionOption:hover{
+  border-color:#536477;
+  box-shadow:0 4px 12px rgba(0,0,0,.2);
+}
+@media(max-width:420px){
+  .studentSelectionList{gap:5px;padding:4px;max-height:250px}
+  .studentSelectionOption{
+    grid-template-columns:31px minmax(0,1fr) auto 22px;
+    gap:7px;
+    min-height:51px;
+    padding:6px 8px;
+  }
+  .studentAvatar{width:30px;height:30px}
+  .studentIdentity strong{font-size:10px}
+  .studentIdentity small{font-size:8px}
+  .studentAccountState{padding:4px 5px;font-size:7px}
+  .studentSelectionMark{width:21px;height:21px}
+}

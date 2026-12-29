@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { ArrowDownLeft, Bell, ChevronDown, CircleHelp, Command, Menu, Monitor, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun, X } from "lucide-react";
+import { ArrowDownLeft, Bell, CircleHelp, Command, Menu, Monitor, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun, X } from "lucide-react";
 import SignOutButton from "@/components/auth/sign-out-button";
 import { navGroups } from "@/lib/dashboard-data";
 import { getRequiredPermission } from "@/lib/auth/route-permissions";
@@ -287,9 +287,9 @@ export default function AdminShell({ children, activeSection }: { children: Reac
                 <span className="nav-heading-icon"><GroupIcon size={17}/></span>
                 <span className="nav-heading-label">{group.title}</span>
                 <span className="nav-group-count">{group.items.length.toLocaleString("fa-IR")}</span>
-                <ChevronDown className="nav-heading-chevron" size={15}/>
+                <span className="nav-heading-switch" aria-hidden="true"><span className="nav-heading-switch-thumb"/></span>
               </button>
-              <div id={panelId} className={`nav-group-items ${expanded ? "is-open" : ""}`} aria-hidden={!expanded}>
+              <div id={panelId} className={`nav-group-items ${expanded ? "is-open" : ""}`} aria-hidden={!expanded} inert={!expanded}>
                 <div className="nav-group-items-inner">
                   {group.items.map(item => {
                     const Icon = item.icon;

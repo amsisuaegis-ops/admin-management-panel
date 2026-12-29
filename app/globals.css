@@ -3338,3 +3338,60 @@ body[data-theme="dark"] .content :is(.students-table,.users-table) tbody tr:hove
   .content > .metrics-grid .metric-card{padding:11px}
   .content > .module-heading h1{font-size:19px}
 }
+
+
+/* Mobile navigation drawer: stable viewport, independent scrolling and safe-area support. */
+@media(max-width:850px){
+  .sidebar{
+    z-index:50;
+    width:min(320px,88vw);
+    max-width:88vw;
+    height:100vh;
+    height:100dvh;
+    min-height:0;
+    overflow:hidden;
+    padding:calc(18px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom));
+    visibility:hidden;
+    transform:translate3d(105%,0,0);
+    transition:transform .26s cubic-bezier(.2,.75,.25,1),visibility .26s;
+    box-shadow:-18px 0 48px rgba(0,0,0,.18);
+    will-change:transform;
+    overscroll-behavior:contain;
+  }
+  .sidebar.sidebar-open{
+    visibility:visible;
+    transform:translate3d(0,0,0);
+    transition-delay:0s;
+  }
+  .sidebar .navigation{
+    flex:1 1 auto;
+    min-height:0;
+    overflow-x:hidden;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+    scrollbar-color:var(--line) transparent;
+    -webkit-overflow-scrolling:touch;
+    padding-inline:2px;
+  }
+  .sidebar .sidebar-bottom{
+    flex:0 0 auto;
+    margin-top:auto;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .mobile-backdrop{
+    z-index:40;
+    background:rgba(10,14,24,.48);
+    -webkit-backdrop-filter:blur(3px);
+    backdrop-filter:blur(3px);
+    touch-action:pan-y;
+  }
+  body[data-theme="dark"] .mobile-backdrop{background:rgba(2,6,17,.72)}
+  .app-shell.sidebar-collapsed .sidebar{
+    width:min(320px,88vw);
+    max-width:88vw;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .sidebar{transition:none!important}
+}

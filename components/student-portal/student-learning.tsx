@@ -288,7 +288,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
             data-last={isLast ? "true" : "false"}
             data-depth={depth}
             style={depth === 0 ? {
-              "--branch-tone": /network\\s*\\+|networkplus/i.test(node.title) ? "#b34bc7"
+              "--branch-tone": /network\s*\+|networkplus/i.test(node.title) ? "#b34bc7"
                 : /linux/i.test(node.title) ? "#4b8ff0"
                 : nodeIndex % 2 === 0 ? "#b34bc7" : "#4b8ff0"
             } as CSSProperties : undefined}

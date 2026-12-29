@@ -18,7 +18,7 @@ type RoadmapTemplate = { id: string; name: string; description: string | null; s
 
 const nodeTypes = [
   { value: "chapter", label: "فصل آموزشی" }, { value: "section", label: "درس آموزشی" },
-  { value: "video", label: "ویدئو" }, { value: "lesson", label: "بخش" }, { value: "episode", label: "قسمت آموزشی" },
+  { value: "video", label: "ویدئو" }, { value: "lesson", label: "بخش قدیمی" }, { value: "episode", label: "قسمت" },
   { value: "task", label: "فعالیت" }, { value: "practice", label: "تمرین" },
   { value: "reading", label: "مطالعه" }, { value: "project", label: "پروژه" },
   { value: "milestone", label: "مرحله" }
@@ -157,7 +157,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   }
 
 
-  function addLesson(chapterId: string) {
+  function addEpisode(chapterId: string) {
     if (nodes.length >= 200) { setError("حداکثر ۲۰۰ گره در هر برنامه مجاز است."); return; }
     const item = emptyNode("episode"); item.title = "قسمت جدید"; item.parent_id = chapterId;
     setNodes(current => [...current, item]);
@@ -304,7 +304,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
                 <span className={styles.nodeType}>{isTrack ? "درس" : isChapter ? "فصل" : isLesson ? "بخش قدیمی" : node.node_type === "episode" ? "قسمت" : (nodeTypes.find(type => type.value === node.node_type)?.label ?? "فعالیت")}</span>
                 <input aria-label="عنوان مورد" aria-invalid={!node.title.trim()} value={node.title} onChange={e => updateNode(node.id, { title: e.target.value })} placeholder={isTrack ? "نام درس" : isChapter ? "نام فصل" : isLesson ? "نام بخش" : node.node_type === "episode" ? "عنوان قسمت" : "عنوان فعالیت"} />
                 {isTrack && <button type="button" className={styles.nodeAddButton} onClick={() => addChapter(node.id)}><Plus size={13}/> فصل</button>}
-                {isChapter && <button type="button" className={styles.nodeAddButton} onClick={() => addLesson(node.id)}><Plus size={13}/> قسمت</button>}
+                {isChapter && <button type="button" className={styles.nodeAddButton} onClick={() => addEpisode(node.id)}><Plus size={13}/> قسمت</button>}
                 {isLesson && <button type="button" className={styles.nodeAddButton} onClick={() => addActivity(node.id)}><Plus size={13}/> فعالیت</button>}
                 {isGroup && childCount > 0 && <button type="button" className={styles.nodeExpandButton} aria-expanded={isExpanded} aria-label={isExpanded ? "جمع‌کردن زیرمجموعه‌ها" : "نمایش زیرمجموعه‌ها"} onClick={() => setExpandedDraftNodes(current => { const next = new Set(current); if (next.has(node.id)) next.delete(node.id); else next.add(node.id); return next; })}><span>{fa(childCount)}</span><ChevronDown size={14}/></button>}
                 <button type="button" className={styles.removeNode} disabled={isTrack && nodes.filter(item => item.node_type === "section" && item.parent_id === null).length <= 1} title={isTrack && nodes.filter(item => item.node_type === "section" && item.parent_id === null).length <= 1 ? "حداقل یک درس باید باقی بماند" : "حذف مورد"} onClick={() => removeNode(node.id)} aria-label="حذف مورد و زیرمجموعه‌ها"><Trash2 size={15}/></button>

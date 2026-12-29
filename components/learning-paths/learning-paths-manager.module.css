@@ -2283,3 +2283,178 @@ body[data-theme="dark"] .studentSelectionOption{border-color:#2b3d49;background:
 body[data-theme="dark"] .studentSelectionOption:has(input:checked){border-color:rgba(98,242,189,.4);background:rgba(98,242,189,.075)}
 body[data-theme="dark"] .studentSelectionOption input{accent-color:#62f2bd}
 @media(max-width:560px){.studentSelectionList{grid-template-columns:minmax(0,1fr);max-height:220px}}
+
+
+/* 2026-12-29: dense, card-based learning workspace layout */
+.builder{
+  display:grid;
+  gap:11px;
+  padding:14px;
+  margin-bottom:12px;
+  border-radius:13px;
+  border-color:color-mix(in srgb,var(--primary,#8b5cf6) 25%,var(--border));
+}
+.builder>.sectionHeading{margin:0}
+.builderOverview{margin:0;padding:9px 10px;gap:7px}
+.builderOverviewTop{min-height:22px}
+.builderMetrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.builderMetrics>div{min-height:48px;align-content:center;padding:6px}
+.builderMetrics strong{font-size:17px}
+.builderMetrics span{font-size:10px}
+.basicFields{
+  display:grid;
+  grid-template-columns:minmax(0,1.12fr) minmax(220px,.88fr);
+  gap:9px;
+  margin:0;
+  align-items:start;
+}
+.studentSelection,.programTitlesField{
+  min-width:0;
+  padding:10px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:color-mix(in srgb,var(--surface-secondary) 24%,var(--card));
+}
+.studentSelection{gap:7px}
+.studentSelectionList{grid-template-columns:repeat(2,minmax(0,1fr));max-height:148px;gap:5px;padding:5px}
+.studentSelectionOption{min-height:42px;padding:6px}
+.studentSelectionHint{font-size:9px;line-height:1.55}
+.programTitlesField{display:grid;align-content:start;gap:7px}
+.programTitlesField>label{font-size:10px;font-weight:750;color:var(--foreground)}
+.programTitlesField>input,.additionalProgramTitle>input{
+  width:100%;min-width:0;min-height:36px;padding:7px 9px;
+  border:1px solid var(--border);border-radius:8px;
+  background:var(--card);color:var(--foreground);font:inherit;font-size:11px;
+}
+.addProgramTitle,.removeProgramTitle{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  min-height:29px;padding:4px 8px;border:1px solid var(--border);
+  border-radius:7px;background:var(--surface-secondary);
+  color:var(--muted-foreground);font:inherit;font-size:10px;cursor:pointer;
+}
+.addProgramTitle{justify-self:start}
+.additionalProgramTitle{display:flex;align-items:center;gap:5px;min-width:0}
+.additionalProgramTitle>input{flex:1}
+.additionalProgramIndex{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:6px;background:var(--surface-secondary);font-size:9px}
+.programTitleHint{font-size:9px;color:var(--muted-foreground);line-height:1.5}
+.accountNotice{
+  margin:0;padding:8px 10px;border:1px solid color-mix(in srgb,#f59e0b 28%,var(--border));
+  border-radius:9px;background:color-mix(in srgb,#f59e0b 6%,var(--card));
+  font-size:10px;line-height:1.65;
+}
+.nodeBuilder{
+  display:grid;
+  grid-template-columns:minmax(0,1.25fr) minmax(240px,.75fr);
+  gap:9px;
+  align-items:start;
+  margin:0;padding:10px 0 0;
+  border-top:1px solid var(--border);
+}
+.nodeBuilder>.quickSetup:first-child,
+.nodeBuilder>.sectionHeading,
+.nodeBuilder>.quickSetup:nth-of-type(2),
+.nodeBuilder>.courseChapterSetup{grid-column:1/-1}
+.nodeBuilder>.sectionHeading{margin:0;padding:0}
+.quickSetup{
+  min-width:0;margin:0;padding:9px 10px;
+  border:1px solid var(--border);border-radius:9px;
+  background:color-mix(in srgb,var(--surface-secondary) 25%,var(--card));
+}
+.quickSetupField{display:grid;gap:6px;color:var(--foreground);font-size:10px;font-weight:700}
+.courseEntry{display:flex;align-items:center;gap:6px;min-width:0}
+.courseEntry input,.courseEntry select{
+  flex:1;min-width:0;min-height:34px;padding:6px 9px;
+  border:1px solid var(--border);border-radius:7px;
+  background:var(--card);color:var(--foreground);font:inherit;font-size:10px;
+}
+.templateSelect{max-width:none;min-width:0}
+.templateButton,.addCourseButton{
+  min-height:34px;padding:6px 10px;border-radius:7px;font-size:10px;white-space:nowrap
+}
+.courseChapterSetup{margin:0}
+.courseChapterHeader{min-height:34px;font-size:10px}
+.courseChapterList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0 0 8px}
+.courseChapterRow{min-width:0;padding:6px;border:1px solid var(--border);border-radius:8px;background:var(--card)}
+.courseChapterIdentity{min-width:0}
+.courseChapterIdentity strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}
+.nodeEditor{grid-column:1;min-width:0;margin:0;padding-inline:9px}
+.nodeEditor>summary{min-height:35px}
+.nodeEditor .nodeList{max-height:490px;overflow:auto;overscroll-behavior:contain;padding-inline-end:3px}
+.studentPreview{
+  grid-column:2;min-width:0;margin:0;padding:0 9px;
+  border:1px solid var(--border);border-radius:10px;
+  background:color-mix(in srgb,var(--surface-secondary) 22%,var(--card));
+}
+.studentPreview>summary{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  min-height:36px;cursor:pointer;list-style:none;font-size:10px;font-weight:750
+}
+.studentPreview>summary::-webkit-details-marker{display:none}
+.studentPreview>summary span{color:var(--muted-foreground);font-size:9px;font-weight:500}
+.studentPreview[open]{padding-bottom:8px}
+.studentPreview :global(.previewOnly){min-width:0;padding:4px 0}
+.treeEmpty{grid-column:1;min-height:105px;padding:14px 10px}
+.formFooter{margin:0;padding-top:9px}
+.formFooter>span{max-width:55%;line-height:1.55}
+.formFooterActions{align-items:center}
+.listHeading{margin:0 0 7px}
+.pathOverview{margin-bottom:8px}
+.libraryToolbar{margin-bottom:8px}
+.pathGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pathCard{min-width:0;padding:10px;border-radius:10px}
+.pathCard h3{margin:7px 0 3px;font-size:12px}
+.studentName{margin-bottom:7px}
+.pathStats{gap:4px}
+.pathStats>span{padding:3px 5px;font-size:8px}
+.pathActions{gap:5px}
+.pathActions .button{min-height:29px;padding:4px 7px;font-size:9px}
+.emptyList{min-height:110px}
+body[data-theme="dark"] .studentSelection,
+body[data-theme="dark"] .programTitlesField,
+body[data-theme="dark"] .quickSetup,
+body[data-theme="dark"] .studentPreview{
+  border-color:#2b414d;
+  background:linear-gradient(145deg,rgba(98,242,189,.045),rgba(167,139,250,.025) 58%,#101923);
+}
+body[data-theme="dark"] .programTitlesField>input,
+body[data-theme="dark"] .additionalProgramTitle>input,
+body[data-theme="dark"] .courseEntry input,
+body[data-theme="dark"] .courseEntry select{
+  border-color:#304653;background:#101c26;color:#edf5f4;
+}
+@media(max-width:1050px){
+  .pathGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .basicFields{grid-template-columns:minmax(0,1fr)}
+  .nodeBuilder{grid-template-columns:minmax(0,1fr)}
+  .nodeEditor,.studentPreview,.treeEmpty{grid-column:1}
+  .nodeEditor .nodeList{max-height:360px}
+  .pathGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .formFooter>span{max-width:none}
+}
+@media(max-width:560px){
+  .builder{padding:9px;gap:8px}
+  .builderOverview{padding:7px}
+  .builderMetrics{gap:5px}
+  .builderMetrics>div{min-height:42px}
+  .builderMetrics strong{font-size:15px}
+  .studentSelection,.programTitlesField{padding:8px}
+  .studentSelectionList{grid-template-columns:repeat(2,minmax(0,1fr));max-height:160px}
+  .studentSelectionOption{padding:5px}
+  .studentSelectionOption strong{font-size:9px}
+  .studentSelectionOption small{font-size:8px}
+  .courseEntry{align-items:stretch}
+  .courseEntry input,.courseEntry select{font-size:9px}
+  .templateButton,.addCourseButton{padding-inline:7px;font-size:9px}
+  .courseChapterList{grid-template-columns:1fr}
+  .nodeBuilder{gap:7px;padding-top:8px}
+  .nodeEditor .nodeList{max-height:320px}
+  .pathGrid{grid-template-columns:1fr}
+  .pathCard{padding:10px}
+  .formFooterActions{width:100%}
+  .formFooterActions .button{flex:1}
+}
+@media(prefers-reduced-motion:reduce){
+  .pathCard,.createPathButton,.templateButton,.patternButton{transition:none}
+}

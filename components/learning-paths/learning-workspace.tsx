@@ -57,22 +57,22 @@ export default function LearningWorkspace({
         </div>
 
         {studentPrograms}
-      </section>
 
-      <details className={styles.library}>
-        <summary className={styles.librarySummary}>
-          <span className={styles.libraryTitle}>
-            <BookOpen size={17} aria-hidden="true" />
-            <strong>کتابخانه محتوا</strong>
-            <small>مدیریت و استفاده مجدد از ساختارهای آموزشی</small>
-          </span>
-          <span className={styles.libraryMeta}>
-            <span>{collectionCount.toLocaleString("fa-IR")} مجموعه</span>
-            <ChevronDown size={16} aria-hidden="true" />
-          </span>
-        </summary>
-        <div className={styles.libraryContent}>{collections}</div>
-      </details>
+        <details className={styles.library}>
+          <summary className={styles.librarySummary}>
+            <span className={styles.libraryTitle}>
+              <BookOpen size={17} aria-hidden="true" />
+              <strong>کتابخانه محتوا</strong>
+              <small>ساختارهای آموزشی قابل استفاده مجدد</small>
+            </span>
+            <span className={styles.libraryMeta}>
+              <span>{collectionCount.toLocaleString("fa-IR")} مجموعه</span>
+              <ChevronDown size={16} aria-hidden="true" />
+            </span>
+          </summary>
+          <div className={styles.libraryContent}>{collections}</div>
+        </details>
+      </section>
     </div>
   );
 }

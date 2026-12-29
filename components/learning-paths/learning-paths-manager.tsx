@@ -734,7 +734,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
             <div className={styles.studentSelection}>
               <div className={styles.studentSelectionHeading}>
                 <label>{editingPathId ? "هنرجو" : "هنرجویان هدف"}</label>
-                {!editingPathId && <span>{selectedStudentIds.length.toLocaleString("fa-IR")} نفر انتخاب شده</span>}
+                {!editingPathId && <span className={styles.studentSelectionCount}><strong>{fa(selectedStudentIds.length)}</strong> انتخاب‌شده</span>}
               </div>
               {editingPathId ? (
                 <>
@@ -750,7 +750,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
                       <Search size={14}/>
                       <input value={studentQuery} onChange={event => setStudentQuery(event.target.value)} placeholder="جست‌وجوی نام یا کد هنرجو..." aria-label="جست‌وجوی هنرجو"/>
                     </label>
-                    <button type="button" className={styles.studentSelectVisible} disabled={!visibleStudentIds.length} onClick={() => updateAudience(allVisibleStudentsSelected ? selectedStudentIds.filter(id => !visibleStudentIds.includes(id)) : [...selectedStudentIds, ...visibleStudentIds])}>{allVisibleStudentsSelected ? "لغو انتخاب نتایج" : "انتخاب نتایج"}</button>
+                    <button type="button" className={styles.studentSelectVisible} disabled={!visibleStudentIds.length} onClick={() => updateAudience(allVisibleStudentsSelected ? selectedStudentIds.filter(id => !visibleStudentIds.includes(id)) : [...selectedStudentIds, ...visibleStudentIds])}>{allVisibleStudentsSelected ? "لغو انتخاب همه" : "انتخاب همه"}</button>
                   </div>
                   <div className={styles.studentFilterBar} role="group" aria-label="فیلتر وضعیت حساب هنرجو">
                     <button type="button" data-active={studentAccountFilter === "all"} onClick={() => setStudentAccountFilter("all")}>همه <span>{fa(students.length)}</span></button>

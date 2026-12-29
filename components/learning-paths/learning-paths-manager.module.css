@@ -2786,3 +2786,36 @@ body[data-theme="dark"] .studentFilterBar{border-color:#304653;background:#101c2
 body[data-theme="dark"] .studentFilterBar button[data-active="true"]{border-color:rgba(98,242,189,.25);background:#1b303b;color:#e0f2f1}
 body[data-theme="dark"] .audienceSelectionSummary{border-color:rgba(98,242,189,.22);background:rgba(98,242,189,.055)}
 @media(max-width:560px){.studentFilterBar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.studentFilterBar button{justify-content:center;padding-inline:4px;font-size:7px}.audienceSelectionSummary{align-items:flex-start}}
+
+
+/* Guided four-step creation flow */
+.guidedSteps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 15px;padding:8px;border:1px solid color-mix(in srgb,#8b5cf6 25%,var(--border));border-radius:13px;background:color-mix(in srgb,var(--surface-secondary) 35%,var(--card))}
+.guidedSteps button{display:grid;grid-template-columns:27px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:8px;min-width:0;padding:9px 10px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--muted-foreground);text-align:start;font:inherit;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.guidedSteps button>span{grid-row:1/3;display:grid;place-items:center;width:26px;height:26px;border:1px solid var(--border);border-radius:50%;font-size:10px;font-weight:750;font-variant-numeric:tabular-nums}
+.guidedSteps button strong{font-size:11px;color:var(--foreground)}
+.guidedSteps button small{font-size:9px;color:var(--muted-foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.guidedSteps button[data-active=true]{border-color:rgba(167,139,250,.5);background:linear-gradient(135deg,rgba(139,92,246,.16),rgba(139,92,246,.055));color:var(--foreground);box-shadow:inset 0 0 18px rgba(139,92,246,.04)}
+.guidedSteps button[data-active=true]>span{border-color:#a78bfa;background:rgba(139,92,246,.2);color:#c4b5fd;box-shadow:0 0 12px rgba(139,92,246,.2)}
+.guidedSteps button[data-complete=true]>span{border-color:rgba(34,197,94,.45);background:rgba(34,197,94,.1);color:#4ade80}
+.guidedSteps button:disabled{cursor:not-allowed;opacity:.55}
+.guidedSteps button:focus-visible,.sourceChoices button:focus-visible{outline:2px solid #a78bfa;outline-offset:2px}
+.guidedStage{min-width:0;animation:guided-stage-in .2s ease-out both}
+.stageIntro{display:grid;gap:5px;margin:0 0 13px;padding:13px 15px;border:1px solid var(--border);border-radius:11px;background:linear-gradient(110deg,rgba(139,92,246,.075),transparent 72%)}
+.stageIntro strong{font-size:13px;color:var(--foreground)}
+.stageIntro span{font-size:10px;line-height:1.8;color:var(--muted-foreground)}
+.sourceChoices{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:11px;padding:11px 13px;border:1px dashed var(--border);border-radius:11px}
+.sourceChoices button{display:grid;gap:4px;padding:0;border:0;background:transparent;text-align:start;color:var(--foreground);cursor:pointer}
+.sourceChoices button strong{font-size:11px}
+.sourceChoices button span{font-size:10px;color:var(--muted-foreground)}
+.sourceChoices>span{padding:5px 9px;border:1px solid var(--border);border-radius:7px;color:var(--muted-foreground);font-size:9px;white-space:nowrap}
+.stageActions{display:flex;justify-content:flex-end;margin-top:13px}
+.reviewSummary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.reviewSummary>div{display:grid;gap:6px;min-width:0;padding:11px 12px;border:1px solid var(--border);border-radius:10px;background:color-mix(in srgb,var(--surface-secondary) 28%,var(--card))}
+.reviewSummary small{font-size:9px;color:var(--muted-foreground)}
+.reviewSummary strong{font-size:11px;line-height:1.65;color:var(--foreground);overflow-wrap:anywhere}
+.reviewWarning{margin:0 0 10px;padding:9px 11px;border:1px solid rgba(245,158,11,.3);border-radius:9px;background:rgba(245,158,11,.06);color:#fbbf24;font-size:10px;line-height:1.8}
+.formFooterActions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.formFooterActions>.button{white-space:nowrap}
+@keyframes guided-stage-in{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){.guidedSteps{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:5px}.guidedSteps button{grid-template-columns:1fr;justify-items:center;gap:4px;padding:7px 3px;text-align:center}.guidedSteps button>span{grid-row:auto;width:24px;height:24px}.guidedSteps button small{display:none}.guidedSteps button strong{font-size:9px}.reviewSummary{grid-template-columns:repeat(2,minmax(0,1fr))}.sourceChoices{align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.guidedStage{animation:none}.guidedSteps button{transition:none}}

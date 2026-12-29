@@ -97,6 +97,8 @@ export default function AdminShell({ children, activeSection }: { children: Reac
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const sidebarPreferenceLoaded = useRef(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileCloseButtonRef = useRef<HTMLButtonElement>(null);
   const themeMode = useSyncExternalStore(subscribeToTheme, getThemeSnapshot, getServerThemeSnapshot);
   const [searchQuery, setSearchQuery] = useState("");
   const [helpOpen, setHelpOpen] = useState(false);
@@ -118,9 +120,39 @@ export default function AdminShell({ children, activeSection }: { children: Reac
 
   useEffect(() => {
     if (!sidebarOpen) return;
+
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = previousOverflow; };
+    mobileCloseButtonRef.current?.focus();
+
+    const drawer = document.getElementById("admin-mobile-navigation");
+    const keepFocusInsideDrawer = (event: KeyboardEvent) => {
+      if (event.key !== "Tab" || !drawer) return;
+      const focusable = Array.from(drawer.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )).filter((element) => element.getClientRects().length > 0);
+      if (focusable.length === 0) {
+        event.preventDefault();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    drawer?.addEventListener("keydown", keepFocusInsideDrawer);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      drawer?.removeEventListener("keydown", keepFocusInsideDrawer);
+      if (mobileMenuButtonRef.current?.isConnected) mobileMenuButtonRef.current.focus();
+    };
   }, [sidebarOpen]);
 
   useEffect(() => {
@@ -209,11 +241,11 @@ export default function AdminShell({ children, activeSection }: { children: Reac
   return (
     <main className={`app-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}>
       {sidebarOpen && <button type="button" className="mobile-backdrop" aria-label="بستن منو" onClick={() => setSidebarOpen(false)} />}
-      <aside id="admin-mobile-navigation" className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`} aria-label="منوی اصلی پنل">
+      <aside id="admin-mobile-navigation" className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`} aria-label="منوی اصلی پنل" role={sidebarOpen ? "dialog" : undefined} aria-modal={sidebarOpen ? true : undefined}>
         <div className="brand">
           <div className="brand-mark"><Command size={21} /></div>
           <div><strong>نُوا<span>پنل</span></strong><small>مرکز مدیریت هوشمند</small></div>
-          <button className="icon-button close-sidebar" onClick={() => setSidebarOpen(false)} aria-label="بستن"><X size={18}/></button>
+          <button ref={mobileCloseButtonRef} type="button" className="icon-button close-sidebar" onClick={() => setSidebarOpen(false)} aria-label="بستن منو"><X size={18}/></button>
         </div>
         <div className="workspace-switch">
           <div className="workspace-avatar">N</div>
@@ -254,7 +286,7 @@ export default function AdminShell({ children, activeSection }: { children: Reac
         <header className="topbar">
           <div className="topbar-right">
             <button className="icon-button desktop-sidebar-toggle" type="button" onClick={() => setSidebarCollapsed((current) => !current)} aria-label={sidebarCollapsed ? "بازکردن نوار کناری" : "جمع‌کردن نوار کناری"} aria-pressed={sidebarCollapsed} title={sidebarCollapsed ? "بازکردن نوار کناری" : "جمع‌کردن نوار کناری"}>{sidebarCollapsed ? <PanelLeftOpen size={18}/> : <PanelLeftClose size={18}/>}</button>
-            <button className="icon-button mobile-menu" type="button" onClick={() => setSidebarOpen(true)} aria-label="بازکردن منو" aria-expanded={sidebarOpen} aria-controls="admin-mobile-navigation"><Menu size={20}/></button>
+            <button ref={mobileMenuButtonRef} className="icon-button mobile-menu" type="button" onClick={() => setSidebarOpen(true)} aria-label="بازکردن منو" aria-expanded={sidebarOpen} aria-controls="admin-mobile-navigation"><Menu size={20}/></button>
             <div className="breadcrumb"><span>مرکز مدیریت</span><span className="crumb-slash">/</span><strong>{activeSection}</strong></div>
           </div>
           <div className="topbar-left">

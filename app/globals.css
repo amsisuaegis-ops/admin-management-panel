@@ -3340,10 +3340,15 @@ body[data-theme="dark"] .content :is(.students-table,.users-table) tbody tr:hove
 }
 
 
-/* Mobile navigation drawer: stable viewport, independent scrolling and safe-area support. */
+/* Mobile navigation drawer: predictable motion, safe-area layout and independent navigation scroll. */
 @media(max-width:850px){
   .sidebar{
+    position:fixed;
+    inset-block:0;
+    right:0;
     z-index:50;
+    display:flex;
+    flex-direction:column;
     width:min(320px,88vw);
     max-width:88vw;
     height:100vh;
@@ -3352,16 +3357,16 @@ body[data-theme="dark"] .content :is(.students-table,.users-table) tbody tr:hove
     overflow:hidden;
     padding:calc(18px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom));
     visibility:hidden;
-    transform:translate3d(105%,0,0);
-    transition:transform .26s cubic-bezier(.2,.75,.25,1),visibility .26s;
-    box-shadow:-18px 0 48px rgba(0,0,0,.18);
-    will-change:transform;
+    transform:translate3d(100%,0,0);
+    transition:transform .26s cubic-bezier(.2,.75,.25,1),visibility 0s linear .26s;
+    box-shadow:-18px 0 48px rgba(0,0,0,.2);
     overscroll-behavior:contain;
+    will-change:transform;
   }
   .sidebar.sidebar-open{
     visibility:visible;
     transform:translate3d(0,0,0);
-    transition-delay:0s;
+    transition:transform .26s cubic-bezier(.2,.75,.25,1),visibility 0s linear 0s;
   }
   .sidebar .navigation{
     flex:1 1 auto;
@@ -3372,21 +3377,31 @@ body[data-theme="dark"] .content :is(.students-table,.users-table) tbody tr:hove
     scrollbar-width:thin;
     scrollbar-color:var(--line) transparent;
     -webkit-overflow-scrolling:touch;
-    padding-inline:2px;
+    padding:0 2px 8px;
   }
+  .sidebar .nav-heading{min-height:34px;display:flex;align-items:center}
+  .sidebar .nav-link{min-height:42px}
   .sidebar .sidebar-bottom{
     flex:0 0 auto;
     margin-top:auto;
-    padding-bottom:env(safe-area-inset-bottom);
   }
   .mobile-backdrop{
+    position:fixed;
+    inset:0;
     z-index:40;
+    padding:0;
+    border:0;
     background:rgba(10,14,24,.48);
     -webkit-backdrop-filter:blur(3px);
     backdrop-filter:blur(3px);
     touch-action:pan-y;
   }
   body[data-theme="dark"] .mobile-backdrop{background:rgba(2,6,17,.72)}
+  body[data-theme="dark"] .sidebar{
+    background:#0a1017;
+    border-color:#243340;
+    box-shadow:-18px 0 48px rgba(0,0,0,.48);
+  }
   .app-shell.sidebar-collapsed .sidebar{
     width:min(320px,88vw);
     max-width:88vw;

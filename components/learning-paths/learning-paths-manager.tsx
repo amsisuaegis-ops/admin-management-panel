@@ -613,7 +613,13 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       {loadError && <div className="student-alert student-alert-error" role="alert">{loadError}</div>}
 
       {showBuilder && <section className={`panel ${styles.builder}`}>
-        <div className={styles.sectionHeading}><div><span className={styles.sectionIcon}><Target size={17}/></span><div><h2>{editingPathId ? "ویرایش برنامه" : "برنامه جدید"}</h2></div></div></div>
+        <div className={styles.sectionHeading}>
+          <div className={styles.builderTitleGroup}>
+            <span className={styles.sectionIcon}><Target size={17}/></span>
+            <div><h2>{editingPathId ? "ویرایش برنامه" : "برنامه جدید"}</h2><p>ابتدا هنرجو و عنوان را مشخص کن؛ سپس ساختار آموزشی را بساز.</p></div>
+          </div>
+          <button type="button" className={styles.builderCloseButton} onClick={() => setShowBuilder(false)} aria-label="بستن فرم برنامه"><span>بستن فرم</span><span aria-hidden="true">×</span></button>
+        </div>
         <div className={styles.builderOverview} aria-live="polite">
           <div className={styles.builderOverviewTop}>
             <strong>نمای زنده ساختار</strong>
@@ -627,7 +633,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
           </div>
 
         </div>
-        <form onSubmit={submit} noValidate>
+        <form className={styles.builderForm} onSubmit={submit} noValidate>
           <div className={`${styles.formGrid} ${styles.basicFields}`}>
             <div className={styles.studentSelection}>
               <div className={styles.studentSelectionHeading}>

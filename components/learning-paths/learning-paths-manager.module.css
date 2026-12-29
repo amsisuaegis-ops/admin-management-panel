@@ -2603,3 +2603,110 @@ body[data-theme="dark"] .moreActions>summary,body[data-theme="dark"] .moreAction
 @media(prefers-reduced-motion:reduce){
   .pathCard,.nodeRow,.pathDetails summary svg,.courseChapterHeader:after{transition:none}
 }
+
+
+/* Creative, focused program-builder composition */
+.builder{isolation:isolate;position:relative;overflow:visible}
+.builder>.sectionHeading{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin:0;padding:0 0 9px;border-bottom:1px solid var(--border);
+}
+.builderTitleGroup{display:flex;align-items:center;gap:9px;min-width:0}
+.builderTitleGroup>div{display:grid;gap:2px;min-width:0}
+.builderTitleGroup p{margin:0;color:var(--muted-foreground);font-size:9px;line-height:1.6}
+.builderCloseButton{
+  display:inline-flex;align-items:center;gap:7px;flex:none;min-height:29px;
+  padding:4px 9px;border:1px solid var(--border);border-radius:8px;
+  background:color-mix(in srgb,var(--surface-secondary) 55%,var(--card));
+  color:var(--muted-foreground);font:inherit;font-size:9px;font-weight:700;cursor:pointer;
+  transition:background .16s,border-color .16s,color .16s;
+}
+.builderCloseButton span:last-child{font-size:16px;line-height:1}
+.builderCloseButton:hover{border-color:color-mix(in srgb,#ef4444 42%,var(--border));background:color-mix(in srgb,#ef4444 7%,var(--card));color:#ef7777}
+.builderCloseButton:focus-visible{outline:2px solid var(--primary,#8b5cf6);outline-offset:2px}
+.builderForm{display:grid;gap:9px;min-width:0}
+.builderOverview{
+  position:relative;overflow:hidden;
+  border:1px solid color-mix(in srgb,var(--primary,#8b5cf6) 24%,var(--border));
+  background:
+    radial-gradient(ellipse at 100% 0%,color-mix(in srgb,#62f2bd 8%,transparent),transparent 42%),
+    linear-gradient(110deg,color-mix(in srgb,var(--surface-secondary) 42%,var(--card)),var(--card));
+}
+.builderOverview:before{position:absolute;inset:0 auto 0 0;width:2px;background:linear-gradient(180deg,#62f2bd,#a78bfa);content:""}
+.basicFields{grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);align-items:stretch;gap:9px}
+.studentSelection,.programTitlesField{
+  position:relative;overflow:hidden;min-width:0;
+  border:1px solid var(--border);
+  background:linear-gradient(145deg,color-mix(in srgb,var(--surface-secondary) 32%,var(--card)),var(--card));
+  box-shadow:0 4px 14px rgba(0,0,0,.025);
+}
+.studentSelection:before,.programTitlesField:before{
+  position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,#62f2bd,#a78bfa,transparent);content:"";
+}
+.studentSelectionHeading{align-items:center}
+.studentSelectionHeading>span{padding:3px 7px;border:1px solid var(--border);border-radius:20px;background:var(--surface-secondary);font-size:9px;font-variant-numeric:tabular-nums}
+.studentSelectionList{grid-template-columns:repeat(2,minmax(0,1fr));max-height:154px;overflow:auto;overscroll-behavior:contain}
+.studentSelectionOption{border:1px solid transparent;background:color-mix(in srgb,var(--surface-secondary) 55%,transparent)}
+.studentSelectionOption:has(input:checked){
+  border-color:color-mix(in srgb,#62f2bd 48%,var(--border));
+  background:color-mix(in srgb,#62f2bd 8%,var(--card));
+}
+.programTitlesField{align-content:start}
+.programTitlesField>input:focus-visible,.additionalProgramTitle>input:focus-visible,.courseEntry input:focus-visible{
+  outline:2px solid color-mix(in srgb,var(--primary,#8b5cf6) 55%,transparent);outline-offset:1px;
+}
+.nodeBuilder{
+  grid-template-columns:minmax(0,1.12fr) minmax(260px,.88fr);
+  gap:8px;padding:10px;border:1px solid var(--border);border-radius:12px;
+  background:color-mix(in srgb,var(--surface-secondary) 20%,var(--card));
+}
+.nodeBuilder>.quickSetup{box-shadow:inset 0 1px rgba(255,255,255,.025)}
+.nodeBuilder>.sectionHeading{display:flex;align-items:center;gap:8px}
+.nodeBuilder>.sectionHeading:after{
+  content:"مرحله ۲ · ساخت درخت";margin-inline-start:auto;
+  color:var(--muted-foreground);font-size:8px;font-weight:700;white-space:nowrap;
+}
+.nodeBuilder>.quickSetup:first-child{grid-column:1/-1}
+.courseEntry{gap:7px}
+.templateButton:disabled,.addCourseButton:disabled{opacity:.42;cursor:not-allowed}
+.courseChapterSetup{grid-column:1/-1}
+.nodeEditor{grid-column:1;min-width:0}
+.studentPreview{grid-column:2;min-width:0}
+.nodeEditor>summary,.studentPreview>summary{font-weight:750}
+.nodeEditor .nodeList{scrollbar-width:thin}
+.nodeRow{border-color:color-mix(in srgb,var(--border) 82%,var(--primary,#8b5cf6) 18%)}
+.nodeRow:focus-within{border-color:color-mix(in srgb,var(--primary,#8b5cf6) 52%,var(--border));box-shadow:0 0 0 2px color-mix(in srgb,var(--primary,#8b5cf6) 9%,transparent)}
+.treeEmpty{grid-column:1;display:grid;justify-items:center;align-content:center;gap:6px;text-align:center}
+.formFooter{
+  position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;
+  gap:10px;margin-top:1px;padding:9px 10px;border:1px solid var(--border);
+  border-radius:10px;background:color-mix(in srgb,var(--surface-secondary) 48%,var(--card));
+}
+.formFooter>span{max-width:48%;font-size:9px;line-height:1.6}
+.formFooterActions .button{min-height:34px}
+body[data-theme="dark"] .builderTitleGroup p{color:#91a8b2}
+body[data-theme="dark"] .builderCloseButton{border-color:#304653;background:#14232d;color:#b4c6cd}
+body[data-theme="dark"] .builderCloseButton:hover{border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.08);color:#fca5a5}
+body[data-theme="dark"] .studentSelection,body[data-theme="dark"] .programTitlesField{
+  border-color:#304653;background:linear-gradient(145deg,#172832,#111d26);
+}
+body[data-theme="dark"] .studentSelectionOption{background:#14232d}
+body[data-theme="dark"] .studentSelectionOption:has(input:checked){border-color:rgba(98,242,189,.42);background:rgba(98,242,189,.09)}
+body[data-theme="dark"] .nodeBuilder{border-color:#2b414d;background:linear-gradient(145deg,rgba(20,35,45,.78),rgba(15,25,34,.88))}
+body[data-theme="dark"] .formFooter{border-color:#304653;background:linear-gradient(100deg,#172832,#111d26)}
+@media(max-width:760px){
+  .basicFields{grid-template-columns:minmax(0,1fr)}
+  .nodeBuilder{grid-template-columns:minmax(0,1fr);padding:8px}
+  .nodeEditor,.studentPreview,.treeEmpty{grid-column:1}
+  .nodeBuilder>.sectionHeading:after{font-size:7px}
+  .formFooter{align-items:stretch}
+  .formFooter>span{max-width:none}
+}
+@media(max-width:560px){
+  .builder>.sectionHeading{align-items:flex-start}
+  .builderTitleGroup p{max-width:230px}
+  .builderCloseButton{min-height:27px;padding-inline:7px}
+  .studentSelectionList{grid-template-columns:repeat(2,minmax(0,1fr));max-height:145px}
+  .formFooterActions{display:flex;flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){.builderCloseButton{transition:none}}

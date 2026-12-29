@@ -294,7 +294,7 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
             <div className={styles.editorMindmapBranches}>
               {courses.map((course, courseIndex) => {
                 const chapters = nodes.filter(node => node.node_type === "chapter" && node.parent_id === course.id).sort((a,b) => a.position-b.position);
-                const tone = /network\\s*\\+|networkplus/i.test(course.title) ? "purple" : /linux/i.test(course.title) ? "blue" : courseIndex % 2 === 0 ? "purple" : "blue";
+                const tone = /network\s*\+|networkplus/i.test(course.title) ? "purple" : /linux/i.test(course.title) ? "blue" : courseIndex % 2 === 0 ? "purple" : "blue";
                 return (
                   <section className={styles.editorMindmapBranch} data-tone={tone} key={course.id} role="group">
                     <div className={styles.editorMindmapCourse} role="treeitem" aria-level={2}>

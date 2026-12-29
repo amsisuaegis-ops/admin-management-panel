@@ -208,7 +208,7 @@ export default function AdminShell({ children, activeSection }: { children: Reac
 
   return (
     <main className={`app-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}>
-      {sidebarOpen && <button className="mobile-backdrop" aria-label="بستن منو" onClick={() => setSidebarOpen(false)} />}
+      {sidebarOpen && <button type="button" className="mobile-backdrop" aria-label="بستن منو" onClick={() => setSidebarOpen(false)} />}
       <aside id="admin-mobile-navigation" className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`} aria-label="منوی اصلی پنل">
         <div className="brand">
           <div className="brand-mark"><Command size={21} /></div>

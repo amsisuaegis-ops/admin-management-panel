@@ -119,8 +119,14 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
   // Keep read-only previews scannable: show each assigned path, but leave its
   // internal lessons/chapters collapsed until the reviewer opens that branch.
   // This changes presentation only; all source nodes and progress remain intact.
+  // In read-only previews, open the complete assigned roadmap on first view
+  // so the manager can scan every branch and leaf in one pass.
+  // This is presentation-only and does not alter learning data or progress.
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(() => readOnly
-    ? new Set(activePaths.map(path => path.id))
+    ? new Set(activePaths.flatMap(path => [
+        path.id,
+        ...(path.learning_path_nodes ?? []).map(node => node.id),
+      ]))
     : new Set());
   const visibleNodeParentsByPath = useMemo(
     () => getLearningPreviewVisibleNodeParents(activePaths),

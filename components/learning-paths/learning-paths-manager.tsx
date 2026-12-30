@@ -316,7 +316,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       const isExpanded = expandedDraftNodes.has(node.id);
       const activityTypeOptions = nodeTypes.filter(type => !groupTypes.includes(type.value));
       return (
-        <div className={styles.draftTreeItem} key={node.id} data-mindmap-node="true" data-mindmap-group="true" style={node.parent_id === null ? { "--branch-tone": /network\\s*\\+|networkplus/i.test(node.title) ? "#b34bc7" : /linux/i.test(node.title) ? "#4b8ff0" : index % 2 === 0 ? "#b34bc7" : "#4b8ff0" } as CSSProperties : undefined} data-node-kind={isTrack ? "track" : isChapter ? "chapter" : isLesson ? "lesson" : "activity"} data-last={index === children.length - 1 ? "true" : "false"}>
+        <div className={styles.draftTreeItem} key={node.id} data-mindmap-node="true" data-mindmap-group="true" style={node.parent_id === null ? { "--branch-tone": /network\s*\+|networkplus/i.test(node.title) ? "#b34bc7" : /linux/i.test(node.title) ? "#4b8ff0" : index % 2 === 0 ? "#b34bc7" : "#4b8ff0" } as CSSProperties : undefined} data-node-kind={isTrack ? "track" : isChapter ? "chapter" : isLesson ? "lesson" : "activity"} data-last={index === children.length - 1 ? "true" : "false"}>
           <article className={`${styles.nodeRow} ${isTrack ? styles.trackRow : isChapter ? styles.chapterRow : styles.activityRow}`} data-mindmap-card="true" data-node-kind={isTrack ? "track" : isChapter ? "chapter" : "activity"}>
             <span className={styles.nodeBranch} aria-hidden="true">{index === children.length - 1 ? "└──" : "├──"}</span>
             <span className={styles.nodeIndex}>{fa(index + 1)}</span>

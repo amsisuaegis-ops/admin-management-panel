@@ -1580,3 +1580,15 @@
 .previewOnly .previewNode>.previewBranchContent>.previewChildren>.previewNode::before{position:absolute;left:0;top:50%;display:block!important;width:34px;height:22px;border-top:2px solid var(--preview-branch,#a78bfa);border-radius:18px 0 0 0;content:"";transform:translateX(-34px)}
 .previewOnly .previewNode>.previewBranchContent>.previewChildren>.previewNode:last-child::before{border-top:0;border-bottom:2px solid var(--preview-branch,#a78bfa);border-radius:0 0 0 18px}
 @media(max-width:700px){.previewOnly .previewTree{min-width:620px}.previewOnly .previewBranchContent{margin-left:22px;padding-left:22px}.previewOnly .previewNode>.previewBranchContent>.previewChildren>.previewNode::before{width:22px;transform:translateX(-22px)}}
+
+
+/* Main interactive student roadmap: horizontal mind-map branches, same progress controls. */
+.page .treeBranches{display:flex;flex-direction:column;align-items:flex-start;gap:14px;width:max-content;min-width:100%;direction:ltr}
+.page .treeNode{display:flex;align-items:center;width:max-content;min-width:0;direction:ltr}
+.page .treeNode>.group,.page .treeNode>.activity{width:260px;min-width:260px;direction:rtl}
+.page .treeNode>.children{position:relative;display:flex;flex-direction:column;justify-content:center;gap:12px;width:max-content;min-width:260px;margin:0 0 0 30px;padding:0 0 0 30px;border:0;direction:ltr}
+.page .treeNode>.children::before{position:absolute;left:0;top:10%;bottom:10%;width:2px;border-radius:4px;background:var(--path-accent,#a78bfa);content:"";opacity:.7}
+.page .treeNode>.children>.treeNode::before{position:absolute;left:0;top:50%;display:block;width:30px;height:22px;border-top:2px solid var(--path-accent,#a78bfa);border-radius:18px 0 0 0;content:"";transform:translateX(-30px)}
+.page .treeNode>.children>.treeNode[data-last="true"]::before{border-top:0;border-bottom:2px solid var(--path-accent,#a78bfa);border-radius:0 0 0 18px}
+.page .treeBranches>.treeNode::before,.page .children>.treeNode::before{display:none}
+@media(max-width:700px){.page .treeNode>.children{margin-left:20px;padding-left:20px}.page .treeNode>.children>.treeNode::before{width:20px;transform:translateX(-20px)}}

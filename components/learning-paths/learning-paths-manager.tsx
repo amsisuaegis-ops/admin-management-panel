@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { useMemo, useState, useTransition, type FormEvent, type ReactNode, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpenCheck, Plus, Trash2, FolderTree, Archive, RotateCcw, Send, ChevronDown, Target, Search, Layers3, ArrowUp, ArrowDown, GraduationCap } from "lucide-react";
 import { createLearningPath, createLearningPathsForStudents, restoreLearningPath, updateLearningPathStatus } from "@/app/learning-paths/actions";
@@ -316,7 +316,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       const isExpanded = expandedDraftNodes.has(node.id);
       const activityTypeOptions = nodeTypes.filter(type => !groupTypes.includes(type.value));
       return (
-        <div className={styles.draftTreeItem} key={node.id} data-mindmap-node="true" data-mindmap-group="true" data-node-kind={isTrack ? "track" : isChapter ? "chapter" : isLesson ? "lesson" : "activity"} data-last={index === children.length - 1 ? "true" : "false"}>
+        <div className={styles.draftTreeItem} key={node.id} data-mindmap-node="true" data-mindmap-group="true" style={node.parent_id === null ? { "--branch-tone": /network\\s*\\+|networkplus/i.test(node.title) ? "#b34bc7" : /linux/i.test(node.title) ? "#4b8ff0" : index % 2 === 0 ? "#b34bc7" : "#4b8ff0" } as CSSProperties : undefined} data-node-kind={isTrack ? "track" : isChapter ? "chapter" : isLesson ? "lesson" : "activity"} data-last={index === children.length - 1 ? "true" : "false"}>
           <article className={`${styles.nodeRow} ${isTrack ? styles.trackRow : isChapter ? styles.chapterRow : styles.activityRow}`} data-mindmap-card="true" data-node-kind={isTrack ? "track" : isChapter ? "chapter" : "activity"}>
             <span className={styles.nodeBranch} aria-hidden="true">{index === children.length - 1 ? "└──" : "├──"}</span>
             <span className={styles.nodeIndex}>{fa(index + 1)}</span>

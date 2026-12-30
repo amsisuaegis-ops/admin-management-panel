@@ -3153,3 +3153,32 @@ body[data-theme="dark"] .studentSelectionOption:hover{
   .studentAccountState{padding:4px 5px;font-size:7px}
   .studentSelectionMark{width:21px;height:21px}
 }
+
+
+/* Shared horizontal mind-map layout: root course on the left, descendants on the right. */
+.nodeEditor .nodeList{display:flex;flex-direction:column;align-items:flex-start;gap:22px;max-width:100%;overflow-x:auto;padding:22px 14px 28px;direction:ltr}
+.nodeEditor .draftTreeItem{position:relative;display:flex;flex-direction:row;align-items:center;gap:0;width:max-content;min-width:0;direction:ltr}
+.nodeEditor .draftTreeItem>.nodeRow{box-sizing:border-box;flex:0 0 290px;width:290px;min-height:68px;border:1px solid color-mix(in srgb,var(--branch-color,#a855d8) 42%,var(--border));border-inline-start:4px solid var(--branch-color,#a855d8);border-radius:10px;background:color-mix(in srgb,var(--branch-color,#a855d8) 8%,var(--card));direction:rtl}
+.nodeEditor .nodeList>.draftTreeItem:nth-child(1){--branch-color:#a855d8}
+.nodeEditor .nodeList>.draftTreeItem:nth-child(2){--branch-color:#4b8ff0}
+.nodeEditor .nodeList>.draftTreeItem:nth-child(3){--branch-color:#d69b58}
+.nodeEditor .draftTreeItem>.nodeRow .nodeBranch{display:none}
+.nodeEditor .draftTreeItem>.draftTreeChildren{box-sizing:border-box;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:14px;width:max-content;min-width:270px;margin:0 0 0 38px;padding:0 0 0 38px;border:0;direction:ltr}
+.nodeEditor .draftTreeItem>.draftTreeChildren::before{position:absolute;left:0;top:12%;bottom:12%;width:2px;border-radius:3px;background:var(--branch-color,#a855d8);content:"";opacity:.86}
+.nodeEditor .draftTreeItem>.draftTreeChildren>.draftTreeItem{position:relative}
+.nodeEditor .draftTreeItem>.draftTreeChildren>.draftTreeItem::before{position:absolute;left:0;top:50%;width:38px;height:24px;border-top:2px solid var(--branch-color,#a855d8);border-radius:18px 0 0 0;content:"";transform:translateX(-38px)}
+.nodeEditor .draftTreeItem>.draftTreeChildren>.draftTreeItem[data-last="true"]::before{border-top:0;border-bottom:2px solid var(--branch-color,#a855d8);border-radius:0 0 0 18px}
+.nodeEditor .draftTreeItem>.draftTreeChildren>.draftTreeItem>.nodeRow{flex-basis:270px;width:270px}
+.nodeEditor .draftTreeItem>.draftTreeChildren>.draftTreeItem>.draftTreeChildren{margin-left:30px;padding-left:30px}
+.pathDetails .existingTree{max-width:100%;overflow-x:auto;padding:16px 8px 22px;direction:ltr}
+.pathDetails .treeBranch{display:flex;flex-direction:column;align-items:flex-start;gap:14px;width:max-content;min-width:0;margin:0;padding:0;list-style:none;direction:ltr}
+.pathDetails .treeItem{position:relative;display:flex;align-items:center;gap:0;width:max-content;direction:ltr}
+.pathDetails .treeNode{box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;width:245px;min-height:58px;padding:10px 13px;border:1px solid color-mix(in srgb,var(--branch-color,#a855d8) 40%,var(--border));border-inline-start:4px solid var(--branch-color,#a855d8);border-radius:10px;background:color-mix(in srgb,var(--branch-color,#a855d8) 7%,var(--card));direction:rtl}
+.pathDetails .existingTree > .treeBranch > .treeItem:nth-child(1){--branch-color:#a855d8}
+.pathDetails .existingTree > .treeBranch > .treeItem:nth-child(2){--branch-color:#4b8ff0}
+.pathDetails .existingTree > .treeBranch > .treeItem:nth-child(3){--branch-color:#d69b58}
+.pathDetails .treeItem>.treeBranch{position:relative;display:flex;flex-direction:column;gap:13px;margin:0 0 0 34px;padding:0 0 0 34px}
+.pathDetails .treeItem>.treeBranch::before{position:absolute;left:0;top:12%;bottom:12%;width:2px;border-radius:3px;background:var(--branch-color,#a855d8);content:"";opacity:.84}
+.pathDetails .treeItem>.treeBranch>.treeItem::before{position:absolute;left:0;top:50%;width:34px;height:22px;border-top:2px solid var(--branch-color,#a855d8);border-radius:18px 0 0 0;content:"";transform:translateX(-34px)}
+.pathDetails .treeItem>.treeBranch>.treeItem:last-child::before{border-top:0;border-bottom:2px solid var(--branch-color,#a855d8);border-radius:0 0 0 18px}
+@media(max-width:700px){.nodeEditor .draftTreeItem>.nodeRow{flex-basis:245px;width:245px}.nodeEditor .draftTreeItem>.draftTreeChildren{min-width:225px;margin-left:22px;padding-left:22px}.nodeEditor .draftTreeItem>.draftTreeChildren>.draftTreeItem>.nodeRow{flex-basis:225px;width:225px}.nodeEditor .draftTreeItem>.draftTreeChildren>.draftTreeItem::before{width:22px;transform:translateX(-22px)}.pathDetails .treeNode{width:220px}.pathDetails .treeItem>.treeBranch{margin-left:22px;padding-left:22px}.pathDetails .treeItem>.treeBranch>.treeItem::before{width:22px;transform:translateX(-22px)}}

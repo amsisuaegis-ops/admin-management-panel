@@ -24,7 +24,7 @@ export default function LearningMindMapConnectors({ containerRef }: Props) {
           const rect = element.getBoundingClientRect();
           return rect.top + rect.height / 2 - bounds.top + container.scrollTop;
         };
-        const paths: string[] = [];
+        const paths: { d: string; tone: string }[] = [];
         const curve = (from: Element, to: Element, tone: string) => {
           const x1 = x(from, "right");
           const y1 = y(from);
@@ -59,7 +59,13 @@ export default function LearningMindMapConnectors({ containerRef }: Props) {
           svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
           svg.setAttribute("width", String(width));
           svg.setAttribute("height", String(height));
-          svg.innerHTML = paths.join("");
+          const namespace = "http://www.w3.org/2000/svg";
+          svg.replaceChildren(...paths.map(item => {
+            const path = document.createElementNS(namespace, "path");
+            path.setAttribute("d", item.d);
+            path.setAttribute("stroke", item.tone);
+            return path;
+          }));
         }
       });
     };

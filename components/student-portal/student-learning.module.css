@@ -1526,7 +1526,7 @@
 }
 
 
-/* Unified mind-map presentation for manager preview and interactive student roadmap. */
+/* Unified Whimsical-style mind map: each parent card connects horizontally to its child rail. */
 .previewOnly{max-width:100%;overflow-x:auto}
 .previewOnly .previewTree{min-width:0;overflow:visible;padding:20px 12px;direction:ltr}
 .previewOnly .previewRootList,.previewOnly .previewChildren{display:flex;flex-direction:column;align-items:flex-start;gap:14px;width:max-content;min-width:0;margin:0;padding:0;list-style:none;direction:ltr}
@@ -1540,16 +1540,27 @@
 .previewOnly .previewBranchContent>.previewChildren{display:flex;flex-direction:column;gap:13px;margin:0;padding:0}
 .previewOnly .previewBranchContent>.previewChildren>.previewNode::before{position:absolute;left:0;top:50%;width:36px;height:22px;border-top:2px solid var(--preview-branch,#a855d8);border-radius:18px 0 0 0;content:"";transform:translateX(-36px)}
 .previewOnly .previewBranchContent>.previewChildren>.previewNode:last-child::before{border-top:0;border-bottom:2px solid var(--preview-branch,#a855d8);border-radius:0 0 0 18px}
+
 .page .tree{max-width:100%;overflow-x:auto;padding:18px 8px 22px;direction:ltr}
 .page .treeBranches{display:flex;flex-direction:column;align-items:flex-start;gap:18px;width:max-content;min-width:0;direction:ltr}
 .page .treeNode{position:relative;display:flex;align-items:center;width:max-content;min-width:0;direction:ltr}
-.page .treeNode>.group{box-sizing:border-box;flex:0 0 265px;width:265px;min-width:265px;direction:rtl}
-.page .treeNode>.group>.groupSummary{box-sizing:border-box;width:100%;min-height:62px;border:1px solid color-mix(in srgb,var(--branch-tone,#a855d8) 42%,var(--border));border-inline-start:4px solid var(--branch-tone,#a855d8);border-radius:10px;background:color-mix(in srgb,var(--branch-tone,#a855d8) 8%,var(--card))}
-.page .treeNode>.activity{box-sizing:border-box;flex:0 0 265px;width:265px;min-width:265px;min-height:62px;border:1px solid color-mix(in srgb,var(--branch-tone,#a855d8) 35%,var(--border));border-inline-start:4px solid var(--branch-tone,#a855d8);border-radius:10px;background:color-mix(in srgb,var(--branch-tone,#a855d8) 7%,var(--card));direction:rtl}
-.page .treeNode>.group>.children{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:13px;width:max-content;min-width:240px;margin:0 0 0 34px;padding:0 0 0 34px;border:0;direction:ltr}
+.page .treeNode>.group{position:relative;display:flex;align-items:center;width:max-content;min-width:0;direction:ltr}
+.page .treeNode>.group>.groupCard{box-sizing:border-box;flex:0 0 265px;width:265px;min-width:265px;direction:rtl}
+.page .treeNode>.group>.groupCard>.groupSummary{box-sizing:border-box;display:flex;width:100%;min-height:62px;border:1px solid color-mix(in srgb,var(--branch-tone,#a855d8) 42%,var(--border));border-inline-start:4px solid var(--branch-tone,#a855d8);border-radius:10px;background:color-mix(in srgb,var(--branch-tone,#a855d8) 8%,var(--card))}
+.page .treeNode>.group>.groupCard>.groupDescription{margin:5px 0 0;padding:0 8px;color:var(--muted-foreground);font-size:9px;line-height:1.6}
+.page .treeNode>.group>.children{position:relative;display:flex;flex:0 0 auto;flex-direction:column;justify-content:center;align-items:flex-start;gap:13px;width:max-content;min-width:0;margin:0 0 0 34px;padding:0 0 0 34px;border:0;direction:ltr}
 .page .treeNode>.group>.children::before{position:absolute;left:0;top:12%;bottom:12%;width:2px;border-radius:3px;background:var(--branch-tone,#a855d8);content:"";opacity:.84}
 .page .treeNode>.group>.children>.treeNode::before{position:absolute;left:0;top:50%;width:34px;height:22px;border-top:2px solid var(--branch-tone,#a855d8);border-radius:18px 0 0 0;content:"";transform:translateX(-34px)}
 .page .treeNode>.group>.children>.treeNode[data-last="true"]::before{border-top:0;border-bottom:2px solid var(--branch-tone,#a855d8);border-radius:0 0 0 18px}
-.page .treeNode>.group>.children>.treeNode>.group,.page .treeNode>.group>.children>.treeNode>.activity{flex-basis:245px;width:245px;min-width:245px}
-.page .treeNode[data-depth="0"]>.group>.groupSummary .groupGlyph{color:var(--branch-tone,#a855d8);background:color-mix(in srgb,var(--branch-tone,#a855d8) 12%,var(--card))}
-@media(max-width:700px){.previewOnly .previewRootToggle,.previewOnly .previewChildToggle,.previewOnly .previewLeaf{flex-basis:225px;width:225px;min-width:225px}.previewOnly .previewBranchContent{margin-left:22px;padding-left:22px}.previewOnly .previewBranchContent>.previewChildren>.previewNode::before{width:22px;transform:translateX(-22px)}.page .treeNode>.group,.page .treeNode>.activity{flex-basis:235px;width:235px;min-width:235px}.page .treeNode>.group>.children{min-width:215px;margin-left:22px;padding-left:22px}.page .treeNode>.group>.children>.treeNode::before{width:22px;transform:translateX(-22px)}.page .treeNode>.group>.children>.treeNode>.group,.page .treeNode>.group>.children>.treeNode>.activity{flex-basis:215px;width:215px;min-width:215px}}
+.page .treeNode>.activity{box-sizing:border-box;flex:0 0 265px;width:265px;min-width:265px;min-height:62px;border:1px solid color-mix(in srgb,var(--branch-tone,#a855d8) 35%,var(--border));border-inline-start:4px solid var(--branch-tone,#a855d8);border-radius:10px;background:color-mix(in srgb,var(--branch-tone,#a855d8) 7%,var(--card));direction:rtl}
+.page .treeNode>.group>.children>.treeNode>.group>.groupCard,.page .treeNode>.group>.children>.treeNode>.activity{flex-basis:245px;width:245px;min-width:245px}
+.page .treeNode[data-depth="1"]>.group>.groupCard>.groupSummary .groupGlyph{color:var(--branch-tone,#a855d8);background:color-mix(in srgb,var(--branch-tone,#a855d8) 12%,var(--card))}
+@media(max-width:700px){
+  .previewOnly .previewRootToggle,.previewOnly .previewChildToggle,.previewOnly .previewLeaf{flex-basis:225px;width:225px;min-width:225px}
+  .previewOnly .previewBranchContent{margin-left:22px;padding-left:22px}
+  .previewOnly .previewBranchContent>.previewChildren>.previewNode::before{width:22px;transform:translateX(-22px)}
+  .page .treeNode>.group>.groupCard{flex-basis:235px;width:235px;min-width:235px}
+  .page .treeNode>.group>.children{margin-left:22px;padding-left:22px}
+  .page .treeNode>.group>.children>.treeNode::before{width:22px;transform:translateX(-22px)}
+  .page .treeNode>.group>.children>.treeNode>.group>.groupCard,.page .treeNode>.group>.children>.treeNode>.activity{flex-basis:215px;width:215px;min-width:215px}
+}

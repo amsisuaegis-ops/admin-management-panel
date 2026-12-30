@@ -316,8 +316,8 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       const isExpanded = expandedDraftNodes.has(node.id);
       const activityTypeOptions = nodeTypes.filter(type => !groupTypes.includes(type.value));
       return (
-        <div className={styles.draftTreeItem} key={node.id} data-node-kind={isTrack ? "track" : isChapter ? "chapter" : isLesson ? "lesson" : "activity"} data-last={index === children.length - 1 ? "true" : "false"}>
-          <article className={`${styles.nodeRow} ${isTrack ? styles.trackRow : isChapter ? styles.chapterRow : styles.activityRow}`} data-node-kind={isTrack ? "track" : isChapter ? "chapter" : "activity"}>
+        <div className={styles.draftTreeItem} key={node.id} data-mindmap-node="true" data-mindmap-group="true" data-node-kind={isTrack ? "track" : isChapter ? "chapter" : isLesson ? "lesson" : "activity"} data-last={index === children.length - 1 ? "true" : "false"}>
+          <article className={`${styles.nodeRow} ${isTrack ? styles.trackRow : isChapter ? styles.chapterRow : styles.activityRow}`} data-mindmap-card="true" data-node-kind={isTrack ? "track" : isChapter ? "chapter" : "activity"}>
             <span className={styles.nodeBranch} aria-hidden="true">{index === children.length - 1 ? "└──" : "├──"}</span>
             <span className={styles.nodeIndex}>{fa(index + 1)}</span>
             <div className={styles.nodeFields}>
@@ -358,7 +358,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
               </details>}
             </div>
           </article>
-          {childCount > 0 && isExpanded && <div className={styles.draftTreeChildren}>{renderDraftNodes(node.id, nextAncestors)}</div>}
+          {childCount > 0 && isExpanded && <div className={styles.draftTreeChildren} data-mindmap-children="true">{renderDraftNodes(node.id, nextAncestors)}</div>}
         </div>
       );
     });
@@ -853,8 +853,9 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
             </details>
             {nodes.length ? (
               <details open className={styles.nodeEditor}><summary><strong>درخت محتوای برنامه</strong><span>{fa(nodes.length)} گره · قابل ویرایش</span></summary><div className={styles.nodeList} data-mindmap-editor="true">
-                <div className={styles.mindMapEditorRoot}><GraduationCap size={17}/><strong>{pathTitle || "برنامه یادگیری جدید"}</strong><small>{fa(nodes.filter(node => node.parent_id === null).length)} مسیر اصلی</small></div>
-                <div className={styles.draftTreeBranches}>{renderDraftNodes()}</div>
+                <svg className={styles.editorMindMapConnectors} data-mindmap-connectors="true" aria-hidden="true" focusable="false" />
+                <div className={styles.mindMapEditorRoot} data-mindmap-root="true"><GraduationCap size={17}/><strong>{pathTitle || "برنامه یادگیری جدید"}</strong><small>{fa(nodes.filter(node => node.parent_id === null).length)} مسیر اصلی</small></div>
+                <div className={styles.draftTreeBranches} data-mindmap-branches="true">{renderDraftNodes()}</div>
               </div></details>
             ) : (
               <div className={styles.treeEmpty}><FolderTree size={20}/><strong>ساختار آماده نیست</strong><span>از دکمهٔ افزودن درس، فصل، بخش یا قسمت استفاده کن.</span></div>

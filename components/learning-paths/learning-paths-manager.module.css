@@ -3153,3 +3153,20 @@ body[data-theme="dark"] .studentSelectionOption:hover{
   .studentAccountState{padding:4px 5px;font-size:7px}
   .studentSelectionMark{width:21px;height:21px}
 }
+
+
+/* Unified Whimsical-style horizontal mind map for learning-path management. */
+.nodeEditor .nodeList{display:flex;flex-direction:column;align-items:flex-start;gap:18px;width:100%;overflow-x:auto;padding:18px 10px 22px;direction:ltr}
+.nodeEditor .draftTreeItem{display:flex;align-items:center;width:max-content;min-width:100%;direction:ltr}
+.nodeEditor .draftTreeItem>.nodeRow{flex:0 0 330px;width:330px;min-height:68px;border:0;border-inline-start:3px solid var(--mindmap-tone,#a78bfa);border-radius:0 9px 9px 0;background:color-mix(in srgb,var(--mindmap-tone,#a78bfa) 7%,var(--card));box-shadow:0 5px 16px rgba(0,0,0,.07);direction:rtl}
+.nodeEditor .draftTreeItem[data-node-kind="track"]{--mindmap-tone:#b34bc7}
+.nodeEditor .draftTreeItem[data-node-kind="chapter"]{--mindmap-tone:#4b8ff0}
+.nodeEditor .draftTreeItem[data-node-kind="activity"]{--mindmap-tone:#d89a5b}
+.nodeEditor .draftTreeItem>.nodeRow .nodeBranch{display:none}
+.nodeEditor .draftTreeItem>.draftTreeChildren{position:relative;display:flex;flex-direction:column;justify-content:center;gap:13px;min-width:300px;width:max-content;margin:0 0 0 34px;padding:0 0 0 34px;border:0;direction:ltr}
+.nodeEditor .draftTreeChildren::before{position:absolute;left:0;top:10%;bottom:10%;width:2px;border-radius:4px;background:var(--mindmap-tone,#a78bfa);content:"";opacity:.72}
+.nodeEditor .draftTreeChildren>.draftTreeItem{position:relative;min-width:0}
+.nodeEditor .draftTreeChildren>.draftTreeItem::before{position:absolute;left:0;top:50%;width:34px;height:24px;border-top:2px solid var(--mindmap-tone,#a78bfa);border-radius:18px 0 0 0;content:"";transform:translateX(-34px)}
+.nodeEditor .draftTreeChildren>.draftTreeItem:last-child::before{border-top:0;border-bottom:2px solid var(--mindmap-tone,#a78bfa);border-radius:0 0 0 18px}
+.nodeEditor .draftTreeChildren>.draftTreeItem>.nodeRow{flex-basis:300px;width:300px}
+@media(max-width:700px){.nodeEditor .draftTreeItem>.nodeRow{flex-basis:280px;width:280px}.nodeEditor .draftTreeChildren{min-width:260px;margin-left:22px;padding-left:22px}.nodeEditor .draftTreeChildren>.draftTreeItem>.nodeRow{flex-basis:260px;width:260px}.nodeEditor .draftTreeChildren>.draftTreeItem::before{width:22px;transform:translateX(-22px)}}

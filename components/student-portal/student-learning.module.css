@@ -1570,3 +1570,46 @@
   .page .treeNode>.group>.children>.treeNode::before{width:22px;transform:translateX(-22px)}
   .page .treeNode>.group>.children>.treeNode>.group>.groupCard,.page .treeNode>.group>.children>.treeNode>.activity{flex-basis:215px;width:215px;min-width:215px}
 }
+
+
+/* True radial mind-map renderer: horizontal hierarchy, organic branch elbows. */
+.page .tree{direction:ltr;display:flex;align-items:center;gap:0;overflow-x:auto;overflow-y:hidden;padding:28px 18px 30px;min-height:180px;scrollbar-width:thin}
+.page .treeBranches{display:flex;flex-direction:column;justify-content:center;gap:22px;min-width:max-content;padding:12px 0}
+.page .treeBranches::before,.page .treeBranches>.treeNode::before,.page .treeBranches>.treeNode::after{display:none!important}
+.page .treeNode{position:relative;display:flex;align-items:center;min-width:0;padding:0}
+.page .treeNode>.group{display:flex;align-items:center;gap:34px;min-width:0}
+.page .treeNode>.group>.groupSummary{direction:rtl;flex:0 0 230px;width:230px;min-height:58px;padding:12px 15px;border:1px solid color-mix(in srgb,var(--path-accent) 45%,var(--border));border-radius:12px;background:color-mix(in srgb,var(--path-accent) 7%,var(--card));box-shadow:0 5px 20px color-mix(in srgb,var(--path-accent) 9%,transparent)}
+.page .treeNode[data-depth="1"]>.group>.groupSummary,.page .treeNode[data-depth="2"]>.group>.groupSummary{flex-basis:190px;width:190px;min-height:44px;border:0;border-radius:0;background:transparent;box-shadow:none;padding:5px 2px}
+.page .treeNode[data-depth="1"]>.group>.groupSummary .groupGlyph,.page .treeNode[data-depth="2"]>.group>.groupSummary .groupGlyph{display:none}
+.page .treeNode[data-depth="1"]>.group>.groupSummary .groupTitle{font-size:15px;font-weight:750;color:var(--branch-tone,var(--path-accent))}
+.page .treeNode[data-depth="1"]>.group>.groupSummary .groupCount{margin-inline-start:0;background:transparent;color:var(--muted-foreground)}
+.page .treeNode[data-depth="1"]>.group>.groupSummary .chevron{margin-inline-start:auto}
+.page .treeNode>.group>.children{direction:ltr;display:flex;flex-direction:column;justify-content:center;gap:14px;position:relative;min-width:max-content;margin:0;padding:8px 0 8px 28px}
+.page .treeNode>.group>.children::before{content:"";position:absolute;left:0;top:calc(50% - 1px);width:28px;height:2px;background:var(--branch-tone,var(--path-accent));border-radius:4px}
+.page .treeNode>.group>.children>.treeNode{direction:ltr;display:flex;align-items:center;gap:26px}
+.page .treeNode>.group>.children>.treeNode::before{content:"";position:absolute;left:0;top:50%;width:26px;height:2px;background:var(--branch-tone,var(--path-accent));border-radius:4px;transform:translateY(-50%)}
+.page .treeNode>.group>.children>.treeNode>.group{display:flex;align-items:center;gap:22px}
+.page .treeNode>.group>.children>.treeNode>.group>.groupSummary{direction:rtl;flex:0 0 190px;width:190px;min-height:38px;padding:5px 2px;border:0;border-radius:0;background:transparent;box-shadow:none}
+.page .treeNode>.group>.children>.treeNode>.group>.groupSummary .groupGlyph{display:none}
+.page .treeNode>.group>.children>.treeNode>.group>.groupSummary .groupTitle{font-size:13px;color:var(--branch-tone,var(--path-accent))}
+.page .treeNode>.group>.children>.treeNode>.group>.children{padding-left:26px}
+.page .treeNode>.group>.children>.treeNode>.group>.children::before{width:26px}
+.page .treeNode>.group>.children>.treeNode>.group>.children>.treeNode{gap:0}
+.page .treeNode>.group>.children>.treeNode>.group>.children>.treeNode::before{width:24px}
+.page .treeNode>.group>.children>.treeNode>.group>.children>.treeNode>.activity{direction:rtl;min-width:220px;max-width:300px;border:0;border-radius:0;background:transparent;box-shadow:none;padding:5px 2px}
+.page .treeNode>.group>.children>.treeNode>.group>.children>.treeNode>.activity:hover{box-shadow:none}
+.page .treeNode>.group>.children>.treeNode>.group>.children>.treeNode>.activity .activityIcon{width:18px;height:18px;flex-basis:18px}
+.page .treeNode>.group>.children>.treeNode>.group>.children>.treeNode>.groupDescription{direction:rtl}
+.page .treeNode>.group>.children>.treeNode>.group>.groupDescription{direction:rtl}
+.page .treeNode>.group>.children>.treeNode>.group>.children>.treeNode>.group{gap:20px}
+.page .treeNode>.group>.children>.treeNode>.group>.children>.treeNode>.group>.groupSummary{flex-basis:170px;width:170px}
+.page .treeNode>.group>.children>.treeNode>.group>.children>.treeNode>.group>.children{padding-left:24px}
+.page .treeNode>.group>.children>.treeNode>.group>.children>.treeNode>.group>.children::before{width:24px}
+.page .treeNode>.group>.children>.treeNode>.group>.children>.treeNode>.group>.children>.treeNode>.activity{direction:rtl;min-width:190px}
+.page .treeNode>.group>.children>.treeNode>.group>.children>.treeNode>.group>.children>.treeNode>.activity{border:0;background:transparent;box-shadow:none}
+.page .treeNode>.group>.children>.treeNode>.group>.children>.treeNode>.group>.children>.treeNode>.activity .activityHeading strong{font-weight:550}
+.page .groupDescription{direction:rtl;max-width:230px}
+.page .treeTools{direction:rtl}
+.page .groupSummary:focus-visible,.page .checkButton:focus-visible,.page .countControls button:focus-visible{outline:2px solid var(--path-accent);outline-offset:3px}
+@media(max-width:640px){.page .tree{padding:20px 10px;min-height:140px}.page .treeNode>.group{gap:20px}.page .treeNode>.group>.groupSummary{flex-basis:190px;width:190px}.page .treeNode>.group>.children{gap:10px;padding-left:20px}.page .treeNode>.group>.children::before{width:20px}.page .treeNode>.group>.children>.treeNode::before{width:18px}.page .treeNode>.group>.children>.treeNode>.group>.groupSummary{flex-basis:160px;width:160px}}
+@media(prefers-reduced-motion:reduce){.page .groupSummary,.page .activity{transition:none}}

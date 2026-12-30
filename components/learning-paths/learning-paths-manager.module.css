@@ -3265,3 +3265,14 @@ body[data-theme="dark"] .studentSelectionOption:hover{
  .draftTreeBranches .draftTreeChildren{padding-left:24px}
  .draftTreeBranches .draftTreeChildren::before{width:24px}
 }
+
+/* Shared SVG Bézier connectors for the editable roadmap map. */
+.nodeList[data-mindmap-editor="true"]{position:relative;isolation:isolate}
+.nodeList[data-mindmap-editor="true"]>.editorMindMapConnectors{position:absolute;inset:0;z-index:0;overflow:visible;pointer-events:none}
+.nodeList[data-mindmap-editor="true"]>.editorMindMapConnectors path{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.nodeList[data-mindmap-editor="true"]>.mindMapEditorRoot,
+.nodeList[data-mindmap-editor="true"]>.draftTreeBranches{position:relative;z-index:1}
+.nodeList[data-mindmap-editor="true"] .draftTreeBranches::before,
+.nodeList[data-mindmap-editor="true"] .draftTreeBranches>.draftTreeItem::before,
+.nodeList[data-mindmap-editor="true"] .draftTreeChildren::before,
+.nodeList[data-mindmap-editor="true"] .draftTreeChildren>.draftTreeItem::before{display:none!important}

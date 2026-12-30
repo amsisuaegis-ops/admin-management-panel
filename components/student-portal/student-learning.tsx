@@ -117,11 +117,14 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
   }, [router, studentId, realtimePathIdsKey]);
   const learningTrees = useMemo(() => buildLearningPreviewTree(activePaths), [activePaths]);
   const learningTreeByPath = useMemo(
-    () => new Map(learningTrees.map(tree => [tree.id, tree])),
+    () => new Map<string, LearningPreviewTreeNode>(learningTrees.map(tree => [tree.id, tree] as const)),
     [learningTrees],
   );
   const sourceNodesByPath = useMemo(
-    () => new Map(activePaths.map(path => [path.id, new Map(path.learning_path_nodes.map(node => [node.id, node]))])),
+    () => new Map<string, Map<string, Node>>(activePaths.map(path => [
+      path.id,
+      new Map<string, Node>(path.learning_path_nodes.map(node => [node.id, node] as const)),
+    ] as const)),
     [activePaths],
   );
   const expandableNodeIds = useMemo(

@@ -26,8 +26,8 @@ describe("learning preview tree", () => {
       ]),
     ]);
     assert.equal(result.title, "ENGLISH");
-    assert.equal(result.childrenLabel, "درس");
-    assert.equal(result.children[0].eyebrow, "درس آموزشی");
+    assert.equal(result.childrenLabel, "دوره");
+    assert.equal(result.children[0].eyebrow, "دوره آموزشی");
     assert.deepEqual(result.children[0].children.map(item => item.title), ["Unit 1", "Unit 2"]);
     assert.equal(result.children[0].children[0].children[0].eyebrow, "قسمت آموزشی");
   });
@@ -40,7 +40,7 @@ describe("learning preview tree", () => {
     ]);
     assert.equal(result.children[0].node_type, "section");
     assert.equal(result.children[0].children.length, 0);
-    assert.equal(result.children[0].eyebrow, "درس آموزشی");
+    assert.equal(result.children[0].eyebrow, "دوره آموزشی");
   });
 
   it("surfaces orphaned or cyclic records instead of silently hiding them", () => {
@@ -56,4 +56,47 @@ describe("learning preview tree", () => {
     assert.equal(result.children[0].children.length, 2);
     assert.equal(result.children[0].children[1].children.length, 1);
   });
+  it("uses consistent course, chapter, section, and activity labels", () => {
+    const [result] = buildLearningPreviewTree([
+      path("p1", "Network+", [
+        { id: "course", parent_id: null, title: "Network+", node_type: "section", position: 0 },
+        { id: "chapter", parent_id: "course", title: "Chapter 1", node_type: "chapter", position: 0 },
+        { id: "section", parent_id: "chapter", title: "Section 1", node_type: "lesson", position: 0 },
+        { id: "episode", parent_id: "section", title: "Episode 1", node_type: "episode", position: 0 },
+      ]),
+    ]);
+    const course = result.children[0];
+    const chapter = course.children[0];
+    const section = chapter.children[0];
+    assert.equal(course.eyebrow, "دوره آموزشی");
+    assert.equal(course.childrenLabel, "فصل");
+    assert.equal(chapter.eyebrow, "فصل");
+    assert.equal(chapter.childrenLabel, "بخش");
+    assert.equal(section.eyebrow, "بخش آموزشی");
+    assert.equal(section.childrenLabel, "قسمت");
+    assert.equal(section.children[0].eyebrow, "قسمت");
+  });
+
+  it("retains unknown types and invalid roots in the warning branch", () => {
+    const [result] = buildLearningPreviewTree([
+      path("p1", "Unknown nodes", [
+        { id: "course", parent_id: null, title: "Course", node_type: "section", position: 0 },
+        { id: "chapter", parent_id: "course", title: "Chapter", node_type: "chapter", position: 0 },
+        { id: "unknown", parent_id: "chapter", title: "Unknown", node_type: "mystery", position: 0 },
+        { id: "nested", parent_id: "unknown", title: "Nested", node_type: "task", position: 0 },
+        { id: "invalid-root", parent_id: null, title: "Invalid root", node_type: "chapter", position: 1 },
+        { id: "blank-id", parent_id: null, title: "Blank ID", node_type: "section", position: 2 },
+      ]),
+    ]);
+    const warning = result.children.find(node => node.node_type === "structure-warning");
+    assert.ok(warning);
+    assert.equal(warning.children.length, 3);
+    const unknown = warning.children.find(node => node.title === "Unknown");
+    assert.ok(unknown);
+    assert.equal(unknown.children[0].title, "Nested");
+    assert.match(unknown.description ?? "", /نوع این مورد/);
+    assert.ok(warning.children.some(node => node.title === "Invalid root"));
+    assert.ok(warning.children.some(node => node.title === "شناسه خالی یا نامعتبر"));
+  });
+
 });

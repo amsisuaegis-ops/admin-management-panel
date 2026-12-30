@@ -6,7 +6,7 @@ import { BookOpen, Check, ChevronDown, Circle, Clock3, GraduationCap, Minus, Plu
 import { setLearningPathProgress } from "@/app/my-learning/actions";
 import { createClient as createBrowserClient } from "@/lib/supabase/client";
 import { getStudentLearningRealtimePathFilters, isStudentLearningRealtimeEligible, matchesStudentLearningRealtimeDelete } from "@/lib/student-learning-realtime";
-import { buildLearningPreviewTree, getLearningPreviewVisibleNodeParents } from "@/lib/learning-preview-tree";
+import { buildLearningPreviewTree, type LearningPreviewTreeNode } from "@/lib/learning-preview-tree";
 import styles from "./student-learning.module.css";
 import LearningMindMapConnectors from "./learning-mindmap-connectors";
 
@@ -21,7 +21,7 @@ type Progress = { is_completed: boolean; completed_count: number };
 
 
 const groups = ["chapter", "section", "lesson"];
-const labels: Record<string, string> = { chapter: "فصل", section: "درس", video: "ویدئو", lesson: "بخش قدیمی", episode: "قسمت", task: "فعالیت", practice: "تمرین", reading: "مطالعه", project: "پروژه", milestone: "مرحله" };
+const labels: Record<string, string> = { chapter: "فصل", section: "دوره", video: "ویدئو", lesson: "بخش", episode: "قسمت", task: "فعالیت", practice: "تمرین", reading: "مطالعه", project: "پروژه", milestone: "مرحله" };
 const fa = (n: number) => (Number.isFinite(n) ? Math.max(0, n) : 0).toLocaleString("fa-IR");
 
 function buildInitial(nodes: Node[], studentId: string) {
@@ -115,24 +115,45 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
       void supabase.removeChannel(channel);
     };
   }, [router, studentId, realtimePathIdsKey]);
-  const [progressByPath, setProgressByPath] = useState<Record<string, Record<string, Progress>>>(() => buildProgress(activePaths, studentId));
-  // Expand the complete hierarchy in manager previews; this is presentation-only.
-  const [expandedNodes, setExpandedNodes] = useState<Set<string>>(() => readOnly
-    ? new Set(activePaths.flatMap(path => [
-        path.id,
-        ...(path.learning_path_nodes ?? []).map(node => node.id),
-      ]))
-    : new Set());
-  const visibleNodeParentsByPath = useMemo(
-    () => getLearningPreviewVisibleNodeParents(activePaths),
+  const learningTrees = useMemo(() => buildLearningPreviewTree(activePaths), [activePaths]);
+  const learningTreeByPath = useMemo(
+    () => new Map(learningTrees.map(tree => [tree.id, tree])),
+    [learningTrees],
+  );
+  const sourceNodesByPath = useMemo(
+    () => new Map(activePaths.map(path => [path.id, new Map(path.learning_path_nodes.map(node => [node.id, node]))])),
     [activePaths],
   );
-  const rootNodeIds = useMemo(() => activePaths.flatMap(path => [
-    path.id,
-    ...[...(visibleNodeParentsByPath.get(path.id) ?? new Map<string, string | null>())]
-      .filter(([, parentId]) => parentId === null)
-      .map(([nodeId]) => nodeId),
-  ]), [activePaths, visibleNodeParentsByPath]);
+  const expandableNodeIds = useMemo(() => {
+    const ids: string[] = [];
+    for (const tree of learningTrees) {
+      ids.push(tree.id);
+      const visit = (nodes: LearningPreviewTreeNode[]) => {
+        for (const node of nodes) {
+          if (node.node_type === "structure-warning") continue;
+          if (groups.includes(node.node_type) && node.children.some(child => child.node_type !== "structure-warning")) {
+            ids.push(node.id);
+          }
+          visit(node.children);
+        }
+      };
+      visit(tree.children);
+    }
+    return ids;
+  }, [learningTrees]);
+  const [progressByPath, setProgressByPath] = useState<Record<string, Record<string, Progress>>>(() => buildProgress(activePaths, studentId));
+  // Manager preview expansion is presentation-only and never writes student progress.
+  const [expandedNodes, setExpandedNodes] = useState<Set<string>>(() => readOnly
+    ? new Set(expandableNodeIds)
+    : new Set());
+  useEffect(() => {
+    if (readOnly) setExpandedNodes(new Set(expandableNodeIds));
+  }, [readOnly, expandableNodeIds]);
+  const topLevelCourseCount = useMemo(
+    () => learningTrees.reduce((sum, tree) =>
+      sum + tree.children.filter(node => node.node_type !== "structure-warning").length, 0),
+    [learningTrees],
+  );
   const [pendingId, setPendingId] = useState("");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
@@ -173,51 +194,33 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
     });
   }
 
-  function renderNode(path: Path, parentId: string | null, depth = 0, ancestors = new Set<string>()): ReactNode {
-    const visibleParents = visibleNodeParentsByPath.get(path.id) ?? new Map<string, string | null>();
-    const visibleNodesById = new Map<string, Node>();
-    for (const node of path.learning_path_nodes ?? []) {
-      if (
-        visibleParents.has(node.id) &&
-        visibleParents.get(node.id) === node.parent_id &&
-        !visibleNodesById.has(node.id)
-      ) visibleNodesById.set(node.id, node);
-    }
-    const children = [...visibleNodesById.values()]
-      .filter(node => node.parent_id === parentId && !ancestors.has(node.id))
-      .sort((a, b) => a.position - b.position || a.title.localeCompare(b.title, "fa"));
-    if (!children.length) return null;
+  function renderNode(path: Path, nodes: LearningPreviewTreeNode[], depth = 1): ReactNode {
+    const nodesById = sourceNodesByPath.get(path.id) ?? new Map<string, Node>();
+    const visibleNodes = nodes.filter(node => node.node_type !== "structure-warning");
 
-    return children.map((node, nodeIndex) => {
-      const isLast = nodeIndex === children.length - 1;
-      const nextAncestors = new Set(ancestors);
-      nextAncestors.add(node.id);
-      const descendants = [...visibleNodesById.values()].some(item => item.parent_id === node.id);
+    const collectLeaves = (node: LearningPreviewTreeNode): LearningPreviewTreeNode[] => {
+      const children = node.children.filter(child => child.node_type !== "structure-warning");
+      if (!children.length) return groups.includes(node.node_type) ? [] : [node];
+      return children.flatMap(collectLeaves);
+    };
+
+    return visibleNodes.map((treeNode, nodeIndex) => {
+      const node = nodesById.get(treeNode.id);
+      if (!node) return null;
+      const children = treeNode.children.filter(child => child.node_type !== "structure-warning");
+      const isLast = nodeIndex === visibleNodes.length - 1;
+      const isGroup = groups.includes(treeNode.node_type) || children.length > 0;
       const state = progressByPath[path.id]?.[node.id] ?? { is_completed: false, completed_count: 0 };
-      const isGroup = groups.includes(node.node_type) || descendants;
 
       if (isGroup) {
-        const childCount = [...visibleNodesById.values()].filter(item => item.parent_id === node.id).length;
-        const descendantIds = new Set<string>();
-        const collect = (id: string, visited: Set<string>) => {
-          for (const item of visibleNodesById.values()) {
-            if (item.parent_id !== id || visited.has(item.id)) continue;
-            visited.add(item.id);
-            descendantIds.add(item.id);
-            collect(item.id, visited);
-          }
-        };
-        collect(node.id, new Set([node.id]));
-        const leafNodes = [...visibleNodesById.values()].filter(item =>
-          descendantIds.has(item.id) &&
-          !groups.includes(item.node_type) &&
-          ![...visibleNodesById.values()].some(child => child.parent_id === item.id)
+        const childCount = children.length;
+        const leafNodes = collectLeaves(treeNode);
+        const finished = leafNodes.reduce((sum, leaf) =>
+          sum + (progressByPath[path.id]?.[leaf.id]?.is_completed ? 1 : 0), 0
         );
-        const finished = leafNodes.reduce((sum, item) =>
-          sum + (progressByPath[path.id]?.[item.id]?.is_completed ? 1 : 0), 0
-        );
-
         const expanded = expandedNodes.has(node.id);
+        const expandable = childCount > 0;
+
         return (
           <div
             className={styles.treeNode}
@@ -236,7 +239,9 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
                 <button
                   type="button"
                   className={styles.groupSummary}
-                  aria-expanded={expanded}
+                  aria-expanded={expandable ? expanded : undefined}
+                  aria-controls={expandable ? "learning-node-" + node.id : undefined}
+                  disabled={!expandable}
                   onClick={() => setExpandedNodes(current => {
                     const next = new Set(current);
                     if (next.has(node.id)) next.delete(node.id);
@@ -246,12 +251,25 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
                 >
                   <span className={styles.groupGlyph}><BookOpen size={15} /></span>
                   <span className={styles.groupTitle}>{node.title}</span>
-                  <span className={styles.groupCount}>{readOnly ? <>{fa(childCount)} زیرشاخه</> : <>{fa(finished)} / {fa(leafNodes.length)}</>}</span>
-                  <ChevronDown size={15} className={styles.chevron} />
+                  <span className={styles.groupCount}>
+                    {readOnly
+                      ? expandable ? <>{fa(childCount)} زیرشاخه</> : "بدون زیرشاخه"
+                      : <>{fa(finished)} / {fa(leafNodes.length)}</>}
+                  </span>
+                  {expandable ? <ChevronDown size={15} className={styles.chevron} /> : null}
                 </button>
                 {node.description ? <p className={styles.groupDescription}>{node.description}</p> : null}
               </div>
-              {expanded && <div className={styles.children} data-mindmap-children="true" data-multiple={childCount > 1 ? "true" : "false"}>{renderNode(path, node.id, depth + 1, nextAncestors)}</div>}
+              {expandable && expanded && (
+                <div
+                  className={styles.children}
+                  id={"learning-node-" + node.id}
+                  data-mindmap-children="true"
+                  data-multiple={childCount > 1 ? "true" : "false"}
+                >
+                  {renderNode(path, children, depth + 1)}
+                </div>
+              )}
             </div>
           </div>
         );
@@ -266,7 +284,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
 
       return (
         <div className={styles.treeNode} data-mindmap-node="true" key={node.id} data-last={isLast ? "true" : "false"} data-depth={depth}>
-          <article data-mindmap-activity="true" className={`${styles.activity} ${!readOnly && activityCompleted ? styles.completed : ""}`}>
+          <article data-mindmap-activity="true" className={styles.activity + (!readOnly && activityCompleted ? " " + styles.completed : "")}>
             <div className={styles.activityIcon}>{!readOnly && activityCompleted ? <Check size={15} /> : <Circle size={14} />}</div>
             <div className={styles.activityMain}>
               <div className={styles.activityHeading}>
@@ -288,12 +306,12 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
                 <div
                   className={styles.countTrack}
                   role="progressbar"
-                  aria-label={`پیشرفت ${node.title}`}
+                  aria-label={"پیشرفت " + node.title}
                   aria-valuemin={0}
                   aria-valuemax={targetCount}
                   aria-valuenow={Math.min(completedCount, targetCount)}
                 >
-                  <i style={{ width: `${targetCount > 0 ? Math.min(100, completedCount / targetCount * 100) : 0}%` }} />
+                  <i style={{ width: (targetCount > 0 ? Math.min(100, completedCount / targetCount * 100) : 0) + "%" }} />
                 </div>
               )}
             </div>
@@ -334,10 +352,10 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
     });
   }
 
-  function renderPathRoot(path: Path): ReactNode {
+  function renderPathRoot(path: Path, tree: LearningPreviewTreeNode): ReactNode {
     const expanded = expandedNodes.has(path.id);
-    const visibleParents = visibleNodeParentsByPath.get(path.id) ?? new Map<string, string | null>();
-    const directChildren = [...visibleParents.values()].filter(parentId => parentId === null).length;
+    const directChildren = tree.children.filter(node => node.node_type !== "structure-warning");
+    const expandable = directChildren.length > 0;
     return (
       <div className={styles.treeNode} data-mindmap-node="true" key={path.id} data-last="true" data-depth={0}>
         <div className={styles.group} data-mindmap-group="true" data-open={expanded ? "true" : "false"} data-path-root="true">
@@ -345,7 +363,9 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
             type="button"
             className={styles.groupSummary}
             data-mindmap-card="true"
-            aria-expanded={expanded}
+            aria-expanded={expandable ? expanded : undefined}
+            aria-controls={expandable ? "learning-path-" + path.id : undefined}
+            disabled={!expandable}
             onClick={() => setExpandedNodes(current => {
               const next = new Set(current);
               if (next.has(path.id)) next.delete(path.id);
@@ -355,34 +375,41 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
           >
             <span className={styles.groupGlyph}><GraduationCap size={16} /></span>
             <span className={styles.groupTitle}>{path.title}</span>
-            <span className={styles.groupCount}>{fa(directChildren)} مسیر</span>
-            <ChevronDown size={15} className={styles.chevron} />
+            <span className={styles.groupCount}>{fa(directChildren.length)} دوره</span>
+            {expandable ? <ChevronDown size={15} className={styles.chevron} /> : null}
           </button>
-          {expanded && <div className={styles.children} data-mindmap-children="true">{renderNode(path, null, 1)}</div>}
+          {expandable && expanded && (
+            <div className={styles.children} id={"learning-path-" + path.id} data-mindmap-children="true">
+              {renderNode(path, directChildren, 1)}
+            </div>
+          )}
         </div>
       </div>
     );
   }
 
   const pathStats = useMemo(() => Object.fromEntries(activePaths.map(path => {
-    const nodes = path.learning_path_nodes ?? [];
-    const visibleParents = visibleNodeParentsByPath.get(path.id) ?? new Map<string, string | null>();
-    const visibleNodesById = new Map<string, Node>();
-    for (const node of nodes) {
-      if (
-        visibleParents.has(node.id) &&
-        visibleParents.get(node.id) === node.parent_id &&
-        !visibleNodesById.has(node.id)
-      ) visibleNodesById.set(node.id, node);
-    }
-    const visibleNodes = [...visibleNodesById.values()];
-    const leaves = visibleNodes.filter(node =>
-      !groups.includes(node.node_type) &&
-      !visibleNodes.some(child => child.parent_id === node.id)
-    );
+    const tree = learningTreeByPath.get(path.id);
+    const nodesById = sourceNodesByPath.get(path.id) ?? new Map<string, Node>();
+    const leaves: LearningPreviewTreeNode[] = [];
+    const visit = (nodes: LearningPreviewTreeNode[]) => {
+      for (const node of nodes) {
+        if (node.node_type === "structure-warning") continue;
+        const children = node.children.filter(child => child.node_type !== "structure-warning");
+        if (!children.length) {
+          if (!groups.includes(node.node_type)) leaves.push(node);
+        } else {
+          visit(children);
+        }
+      }
+    };
+    visit(tree?.children ?? []);
+
     let total = 0;
     let done = 0;
-    for (const node of leaves) {
+    for (const leaf of leaves) {
+      const node = nodesById.get(leaf.id);
+      if (!node) continue;
       const state = progressByPath[path.id]?.[node.id] ?? { is_completed: false, completed_count: 0 };
       if (node.completion_mode === "count") {
         const target = Number.isInteger(node.target_count) ? Math.max(0, node.target_count ?? 0) : 0;
@@ -394,7 +421,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
       }
     }
     return [path.id, { total, done, percent: total ? Math.round(done / total * 100) : 0, activities: leaves.length }];
-  })), [activePaths, progressByPath, visibleNodeParentsByPath]);
+  })), [activePaths, learningTreeByPath, sourceNodesByPath, progressByPath]);
 
   const roadmapStats = Object.values(pathStats).reduce((sum, item) => ({
     total: sum.total + item.total,
@@ -402,7 +429,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
     activities: sum.activities + item.activities
   }), { total: 0, done: 0, activities: 0 });
   const roadmapPercent = roadmapStats.total ? Math.round(roadmapStats.done / roadmapStats.total * 100) : 0;
-  const structureWarnings = useMemo(() => buildLearningPreviewTree(activePaths).flatMap(tree =>
+  const structureWarnings = learningTrees.flatMap(tree =>
     tree.children
       .filter(node => node.node_type === "structure-warning")
       .map(node => ({
@@ -410,7 +437,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
         pathTitle: tree.title,
         items: node.children.map(child => child.title),
       }))
-  ), [activePaths]);
+  );
 
   return (
     <div className={styles.page}>
@@ -445,12 +472,12 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
           )}
           <div className={styles.treeHeading}>
             <h3>نقشه مسیر یادگیری</h3>
-            <span>{fa(rootNodeIds.length - paths.length)} درس</span>
+            <span>{fa(topLevelCourseCount)} دوره</span>
           </div>
           <div className={styles.treeTools}>
             <span>{fa(roadmapStats.activities)} واحد آموزشی</span>
             <button type="button" onClick={() => setExpandedNodes(new Set())} disabled={expandedNodes.size === 0}>جمع‌کردن همه</button>
-            <button type="button" onClick={() => setExpandedNodes(new Set(rootNodeIds))} disabled={rootNodeIds.length === 0 || rootNodeIds.every(id => expandedNodes.has(id))}>نمایش درس‌ها</button>
+            <button type="button" onClick={() => setExpandedNodes(new Set(expandableNodeIds))} disabled={expandableNodeIds.length === 0 || expandableNodeIds.every(id => expandedNodes.has(id))}>بازکردن همه</button>
           </div>
           <div className={styles.tree} data-mindmap="true" ref={mindMapRef}>
             <LearningMindMapConnectors containerRef={mindMapRef} />
@@ -460,7 +487,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
               <span>{fa(activePaths.length)} مسیر اصلی</span>
             </div>
             <div className={styles.treeBranches} data-mindmap-branches="true" data-multiple="true">
-              {activePaths.map(path => renderPathRoot(path))}
+              {activePaths.map(path => { const tree = learningTreeByPath.get(path.id); return tree ? renderPathRoot(path, tree) : null; })}
             </div>
           </div>
         </section>

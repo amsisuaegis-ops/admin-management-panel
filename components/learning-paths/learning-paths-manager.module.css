@@ -3276,3 +3276,19 @@ body[data-theme="dark"] .studentSelectionOption:hover{
 .nodeList[data-mindmap-editor="true"] .draftTreeBranches>.draftTreeItem::before,
 .nodeList[data-mindmap-editor="true"] .draftTreeChildren::before,
 .nodeList[data-mindmap-editor="true"] .draftTreeChildren>.draftTreeItem::before{display:none!important}
+
+
+/* Compact admin workspace: consistent density, clear hierarchy, no content loss. */
+.overviewStrip{gap:8px;margin-bottom:12px}
+.overviewTile{padding:10px 12px;border-radius:10px}
+.overviewTile strong{font-size:20px}
+.libraryToolbar{gap:7px;padding:8px;margin-bottom:10px;border-radius:10px}
+.searchBox,.filterBox{min-height:34px}
+.pathGrid{gap:10px}
+.pathCard{padding:14px;border-radius:11px}
+.pathCard h3{margin:9px 0 3px;font-size:13px}
+.studentName{margin-bottom:10px;font-size:10px}
+.pathDetails{margin-top:10px;padding-top:8px}
+.pathActions{gap:6px;margin-top:9px;padding-top:9px;flex-wrap:wrap}
+.pathActions .button{min-height:30px;padding:5px 8px;font-size:10px}
+@media(max-width:600px){.overviewTile{padding:9px}.overviewTile strong{font-size:18px}.pathCard{padding:12px}.pathActions .button{flex:1 1 auto;justify-content:center}}

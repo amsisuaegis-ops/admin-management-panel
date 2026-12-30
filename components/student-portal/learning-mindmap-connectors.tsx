@@ -50,6 +50,8 @@ export default function LearningMindMapConnectors({ containerRef }: Props) {
           svg.setAttribute("viewBox", "0 0 " + width + " " + height);
           svg.setAttribute("width", String(width));
           svg.setAttribute("height", String(height));
+          svg.style.width = width + "px";
+          svg.style.height = height + "px";
           const namespace = "http://www.w3.org/2000/svg";
           svg.replaceChildren(...paths.map(item => {
             const element = document.createElementNS(namespace, "path");

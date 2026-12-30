@@ -3292,3 +3292,26 @@ body[data-theme="dark"] .studentSelectionOption:hover{
 .pathActions{gap:6px;margin-top:9px;padding-top:9px;flex-wrap:wrap}
 .pathActions .button{min-height:30px;padding:5px 8px;font-size:10px}
 @media(max-width:600px){.overviewTile{padding:9px}.overviewTile strong{font-size:18px}.pathCard{padding:12px}.pathActions .button{flex:1 1 auto;justify-content:center}}
+
+/* Compact admin workspace: use the actual manager component classes. */
+.overviewStats{gap:7px;margin-bottom:10px}
+.overviewStat{padding:9px 11px;border-radius:9px}
+.overviewStat strong{font-size:19px}
+.libraryToolbar{gap:7px;padding:8px;margin-bottom:10px;border-radius:10px}
+.searchBox,.filterBox{min-height:34px}
+.pathGrid{gap:10px}
+.pathCard{padding:13px;border-radius:11px}
+.pathCard h3{margin:9px 0 3px;font-size:13px}
+.studentName{margin-bottom:10px;font-size:10px}
+.pathStats{gap:5px;margin-top:8px}
+.progressTrack{height:5px;margin:7px 0 4px}
+.pathDetails{margin-top:9px;padding-top:8px}
+.existingTree{gap:2px;padding-top:7px}
+.pathActions{gap:6px;margin-top:9px;flex-wrap:wrap}
+.pathActions .button{min-height:30px;padding:5px 8px;font-size:10px}
+@media(max-width:600px){
+ .overviewStat{padding:8px}
+ .overviewStat strong{font-size:17px}
+ .pathCard{padding:11px}
+ .pathActions .button{flex:1 1 auto;justify-content:center}
+}

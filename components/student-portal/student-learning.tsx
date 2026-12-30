@@ -116,8 +116,11 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
     };
   }, [router, studentId, realtimePathIdsKey]);
   const [progressByPath, setProgressByPath] = useState<Record<string, Record<string, Progress>>>(() => buildProgress(activePaths, studentId));
+  // Keep read-only previews scannable: show each assigned path, but leave its
+  // internal lessons/chapters collapsed until the reviewer opens that branch.
+  // This changes presentation only; all source nodes and progress remain intact.
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(() => readOnly
-    ? new Set(activePaths.flatMap(path => [path.id, ...(path.learning_path_nodes ?? []).map(node => node.id)]))
+    ? new Set(activePaths.map(path => path.id))
     : new Set());
   const visibleNodeParentsByPath = useMemo(
     () => getLearningPreviewVisibleNodeParents(activePaths),

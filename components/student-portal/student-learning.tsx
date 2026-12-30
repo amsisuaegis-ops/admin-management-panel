@@ -419,11 +419,18 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
   const structureWarnings = learningTrees.flatMap(tree =>
     tree.children
       .filter(node => node.node_type === "structure-warning")
-      .map(node => ({
-        id: node.id,
-        pathTitle: tree.title,
-        items: node.children.map(child => child.title),
-      }))
+      .map(node => {
+        const collectItems = (nodes: LearningPreviewTreeNode[]): string[] =>
+          nodes.flatMap(node => [
+            node.description ? node.title + " (" + node.description + ")" : node.title,
+            ...collectItems(node.children),
+          ]);
+        return {
+          id: node.id,
+          pathTitle: tree.title,
+          items: collectItems(node.children),
+        };
+      })
   );
 
   return (

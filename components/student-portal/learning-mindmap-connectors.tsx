@@ -30,7 +30,7 @@ export default function LearningMindMapConnectors({ containerRef, className }: P
         if (root && branches) {
           branches.querySelectorAll(':scope > [data-mindmap-node="true"]').forEach(node => {
             const target = node.querySelector(':scope > [data-mindmap-group="true"] > [data-mindmap-card="true"], :scope > [data-mindmap-card="true"]');
-            if (target) curve(root, target, "#a78bfa");
+            if (target) { const tone = getComputedStyle(node).getPropertyValue("--branch-tone").trim() || "#a78bfa"; curve(root, target, tone); }
           });
         }
 

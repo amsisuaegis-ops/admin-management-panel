@@ -1565,6 +1565,7 @@
   .previewOnly .previewBranchContent{margin-left:22px;padding-left:22px}
   .previewOnly .previewBranchContent>.previewChildren>.previewNode::before{width:22px;transform:translateX(-22px)}
   .page .treeNode>.group>.groupCard{flex-basis:235px;width:235px;min-width:235px}
+  .page .treeNode>.group>.groupSummary{flex-basis:235px;width:235px;min-width:235px}
   .page .treeNode>.group>.children{margin-left:22px;padding-left:22px}
   .page .treeNode>.group>.children>.treeNode::before{width:22px;transform:translateX(-22px)}
   .page .treeNode>.group>.children>.treeNode>.group>.groupCard,.page .treeNode>.group>.children>.treeNode>.activity{flex-basis:215px;width:215px;min-width:215px}

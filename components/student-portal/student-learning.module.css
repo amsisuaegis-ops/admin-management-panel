@@ -1562,3 +1562,21 @@
   border-inline-start-color: var(--branch-tone,var(--path-accent));
   background: color-mix(in srgb,var(--branch-tone,var(--path-accent)) 9%,var(--card));
 }
+
+
+/* Horizontal curved-branch mind map shared by student and manager preview trees. */
+.previewOnly{overflow-x:auto}
+.previewOnly .previewTree{min-width:680px;overflow-x:auto;padding:22px 18px;direction:ltr}
+.previewOnly .previewRootList,.previewOnly .previewChildren{display:flex;flex-direction:column;align-items:flex-start;gap:15px;width:max-content;min-width:100%;direction:ltr}
+.previewOnly .previewNode{display:flex;flex-direction:row;align-items:center;width:max-content;min-width:0;direction:ltr}
+.previewOnly .previewRootToggle,.previewOnly .previewChildToggle,.previewOnly .previewLeaf{width:260px;min-width:260px;text-align:start;direction:rtl;border-inline-start:3px solid var(--preview-branch,#a78bfa);border-radius:0 9px 9px 0;background:color-mix(in srgb,var(--preview-branch,#a78bfa) 7%,var(--card))}
+.previewOnly .previewNode[data-branch="course"],.previewOnly .previewNode[data-branch="section"]{--preview-branch:#b34bc7}
+.previewOnly .previewNode[data-branch="chapter"]{--preview-branch:#4b8ff0}
+.previewOnly .previewNode[data-branch="lesson"]{--preview-branch:#d89a5b}
+.previewOnly .previewBranchContent{position:relative;width:max-content;max-width:none;margin:0 0 0 34px;padding:0 0 0 34px;direction:ltr}
+.previewOnly .previewBranchContent::before{position:absolute;left:0;top:10%;bottom:10%;width:2px;border-radius:4px;background:var(--preview-branch,#a78bfa);content:"";opacity:.75}
+.previewOnly .previewChildren{margin:0;padding:0}
+.previewOnly .previewNode::before,.previewOnly .previewChildren::before{display:none!important}
+.previewOnly .previewNode>.previewBranchContent>.previewChildren>.previewNode::before{position:absolute;left:0;top:50%;display:block!important;width:34px;height:22px;border-top:2px solid var(--preview-branch,#a78bfa);border-radius:18px 0 0 0;content:"";transform:translateX(-34px)}
+.previewOnly .previewNode>.previewBranchContent>.previewChildren>.previewNode:last-child::before{border-top:0;border-bottom:2px solid var(--preview-branch,#a78bfa);border-radius:0 0 0 18px}
+@media(max-width:700px){.previewOnly .previewTree{min-width:620px}.previewOnly .previewBranchContent{margin-left:22px;padding-left:22px}.previewOnly .previewNode>.previewBranchContent>.previewChildren>.previewNode::before{width:22px;transform:translateX(-22px)}}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, type RefObject } from "react";
+import styles from "./student-learning.module.css";
 
 type Props = { containerRef: RefObject<HTMLDivElement | null> };
 
@@ -45,7 +46,7 @@ export default function LearningMindMapConnectors({ containerRef }: Props) {
           });
         });
 
-        const svg = container.querySelector<SVGSVGElement>(":scope > .mindMapConnectors");
+        const svg = container.querySelector<SVGSVGElement>('[data-mindmap-connectors="true"]');
         if (svg) {
           svg.setAttribute("viewBox", "0 0 " + width + " " + height);
           svg.setAttribute("width", String(width));
@@ -79,5 +80,5 @@ export default function LearningMindMapConnectors({ containerRef }: Props) {
     };
   }, [containerRef]);
 
-  return <svg className="mindMapConnectors" aria-hidden="true" focusable="false" />;
+  return <svg className={styles.mindMapConnectors} data-mindmap-connectors="true" aria-hidden="true" focusable="false" />;
 }

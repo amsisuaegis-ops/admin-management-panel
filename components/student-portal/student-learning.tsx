@@ -116,12 +116,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
     };
   }, [router, studentId, realtimePathIdsKey]);
   const [progressByPath, setProgressByPath] = useState<Record<string, Record<string, Progress>>>(() => buildProgress(activePaths, studentId));
-  // Keep read-only previews scannable: show each assigned path, but leave its
-  // internal lessons/chapters collapsed until the reviewer opens that branch.
-  // This changes presentation only; all source nodes and progress remain intact.
-  // In read-only previews, open the complete assigned roadmap on first view
-  // so the manager can scan every branch and leaf in one pass.
-  // This is presentation-only and does not alter learning data or progress.
+  // Expand the complete hierarchy in manager previews; this is presentation-only.
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(() => readOnly
     ? new Set(activePaths.flatMap(path => [
         path.id,
@@ -251,7 +246,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
                 >
                   <span className={styles.groupGlyph}><BookOpen size={15} /></span>
                   <span className={styles.groupTitle}>{node.title}</span>
-                  <span className={styles.groupCount}>{fa(finished)} / {fa(leafNodes.length)}</span>
+                  <span className={styles.groupCount}>{readOnly ? <>{fa(childCount)} زیرشاخه</> : <>{fa(finished)} / {fa(leafNodes.length)}</>}</span>
                   <ChevronDown size={15} className={styles.chevron} />
                 </button>
                 {node.description ? <p className={styles.groupDescription}>{node.description}</p> : null}
@@ -271,23 +266,25 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
 
       return (
         <div className={styles.treeNode} data-mindmap-node="true" key={node.id} data-last={isLast ? "true" : "false"} data-depth={depth}>
-          <article data-mindmap-activity="true" className={`${styles.activity} ${activityCompleted ? styles.completed : ""}`}>
-            <div className={styles.activityIcon}>{activityCompleted ? <Check size={15} /> : <Circle size={14} />}</div>
+          <article data-mindmap-activity="true" className={`${styles.activity} ${!readOnly && activityCompleted ? styles.completed : ""}`}>
+            <div className={styles.activityIcon}>{!readOnly && activityCompleted ? <Check size={15} /> : <Circle size={14} />}</div>
             <div className={styles.activityMain}>
               <div className={styles.activityHeading}>
                 <span className={styles.typeLabel}>{labels[node.node_type] ?? "فعالیت"}</span>
                 <strong>{node.title}</strong>
               </div>
               {node.description ? <p className={styles.activityDescription}>{node.description}</p> : null}
-              <div className={styles.activityMeta}>
-                {node.estimated_minutes && node.estimated_minutes > 0
-                  ? <span><Clock3 size={11} />{fa(node.estimated_minutes)} دقیقه</span>
-                  : null}
-                {isCount
-                  ? <span>{fa(completedCount)} از {fa(targetCount)} {node.unit_label || "واحد"}</span>
-                  : null}
-              </div>
-              {isCount && (
+              {!readOnly && (
+                <div className={styles.activityMeta}>
+                  {node.estimated_minutes && node.estimated_minutes > 0
+                    ? <span><Clock3 size={11} />{fa(node.estimated_minutes)} دقیقه</span>
+                    : null}
+                  {isCount
+                    ? <span>{fa(completedCount)} از {fa(targetCount)} {node.unit_label || "واحد"}</span>
+                    : null}
+                </div>
+              )}
+              {!readOnly && isCount && (
                 <div
                   className={styles.countTrack}
                   role="progressbar"
@@ -300,19 +297,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
                 </div>
               )}
             </div>
-            {readOnly ? (
-              <span className={styles.previewState}>
-                {isCount
-                  ? targetCount <= 0
-                    ? "هدف تعریف نشده"
-                    : countCompleted
-                      ? "تکمیل‌شده"
-                      : completedCount > 0
-                        ? "در حال انجام"
-                        : "شروع‌نشده"
-                  : state.is_completed ? "تکمیل‌شده" : "شروع‌نشده"}
-              </span>
-            ) : isCount ? (
+            {readOnly ? null : isCount ? (
               <div className={styles.countControls}>
                 <button
                   type="button"
@@ -447,13 +432,17 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
       ))}
       {paths.length ? (
         <section className={styles.pathCard} data-unified-roadmap="true">
-          <div className={styles.stats}>
-            <div><strong>{fa(roadmapPercent)}٪</strong><span>پیشرفت کل</span></div>
-            <div><strong>{fa(roadmapStats.done)} / {fa(roadmapStats.total)}</strong><span>واحد تکمیل‌شده</span></div>
-          </div>
-          <div className={styles.progressTrack} role="progressbar" aria-label="پیشرفت کل مسیر یادگیری" aria-valuemin={0} aria-valuemax={100} aria-valuenow={roadmapPercent}>
-            <i style={{ width: `${roadmapPercent}%` }} />
-          </div>
+          {!readOnly && (
+            <>
+              <div className={styles.stats}>
+                <div><strong>{fa(roadmapPercent)}٪</strong><span>پیشرفت کل</span></div>
+                <div><strong>{fa(roadmapStats.done)} / {fa(roadmapStats.total)}</strong><span>واحد تکمیل‌شده</span></div>
+              </div>
+              <div className={styles.progressTrack} role="progressbar" aria-label="پیشرفت کل مسیر یادگیری" aria-valuemin={0} aria-valuemax={100} aria-valuenow={roadmapPercent}>
+                <i style={{ width: `${roadmapPercent}%` }} />
+              </div>
+            </>
+          )}
           <div className={styles.treeHeading}>
             <h3>نقشه مسیر یادگیری</h3>
             <span>{fa(rootNodeIds.length - paths.length)} درس</span>

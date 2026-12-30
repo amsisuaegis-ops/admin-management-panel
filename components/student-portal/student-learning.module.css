@@ -1544,6 +1544,9 @@
 .page .tree{max-width:100%;overflow-x:auto;padding:18px 8px 22px;direction:ltr}
 .page .treeBranches{display:flex;flex-direction:column;align-items:flex-start;gap:18px;width:max-content;min-width:0;direction:ltr}
 .page .treeNode{position:relative;display:flex;align-items:center;width:max-content;min-width:0;direction:ltr}
+.page .treeBranches::before,.page .treeBranches>.treeNode::before{display:none}
+.page .group[data-open="true"] .groupSummary .chevron{transform:rotate(180deg)}
+
 .page .treeNode>.group{position:relative;display:flex;align-items:center;width:max-content;min-width:0;direction:ltr}
 .page .treeNode>.group>.groupCard{box-sizing:border-box;flex:0 0 265px;width:265px;min-width:265px;direction:rtl}
 .page .treeNode>.group>.groupSummary{box-sizing:border-box;display:flex;flex:0 0 265px;width:265px;min-width:265px;min-height:62px;border:1px solid color-mix(in srgb,var(--branch-tone,var(--path-accent)) 42%,var(--border));border-inline-start:4px solid var(--branch-tone,var(--path-accent));border-radius:10px;background:color-mix(in srgb,var(--branch-tone,var(--path-accent)) 8%,var(--card));direction:rtl}

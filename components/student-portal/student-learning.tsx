@@ -114,22 +114,9 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
     };
   }, [router, studentId, realtimePathIdsKey]);
   const [progressByPath, setProgressByPath] = useState<Record<string, Record<string, Progress>>>(() => buildProgress(activePaths, studentId));
-  const [expandedNodes, setExpandedNodes] = useState<Set<string>>(() => new Set());
-  const [collapsedPreviewNodes, setCollapsedPreviewNodes] = useState<Set<string>>(() => new Set());
-  const expandedPreviewNodes = useMemo(() => {
-    const expanded = new Set<string>();
-    const visit = (nodes: LearningPreviewTreeNode[]) => {
-      for (const node of nodes) {
-        if (node.children.length) expanded.add(node.id);
-        visit(node.children);
-      }
-    };
-    for (const tree of buildLearningPreviewTree(activePaths)) {
-      expanded.add(tree.id);
-      visit(tree.children);
-    }
-    return new Set([...expanded].filter(id => !collapsedPreviewNodes.has(id)));
-  }, [activePaths, collapsedPreviewNodes]);
+  const [expandedNodes, setExpandedNodes] = useState<Set<string>>(() => readOnly
+    ? new Set(activePaths.flatMap(path => [path.id, ...(path.learning_path_nodes ?? []).map(node => node.id)]))
+    : new Set());
   const visibleNodeParentsByPath = useMemo(
     () => getLearningPreviewVisibleNodeParents(activePaths),
     [activePaths],
@@ -426,25 +413,6 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
         items: node.children.map(child => child.title),
       }))
   ), [activePaths]);
-
-  if (readOnly) {
-    return (
-      <div className={styles.previewOnly}>
-        <div className={styles.previewTree} role="tree" aria-label="مسیر یادگیری">
-          {renderPreviewTree(
-            buildLearningPreviewTree(activePaths),
-            expandedPreviewNodes,
-            id => setCollapsedPreviewNodes(current => {
-              const next = new Set(current);
-              if (next.has(id)) next.delete(id);
-              else next.add(id);
-              return next;
-            }),
-          )}
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className={styles.page}>

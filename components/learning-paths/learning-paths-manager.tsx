@@ -852,7 +852,10 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
               </div>
             </details>
             {nodes.length ? (
-              <details open className={styles.nodeEditor}><summary><strong>درخت محتوای برنامه</strong><span>{fa(nodes.length)} گره · قابل ویرایش</span></summary><div className={styles.nodeList}>{renderDraftNodes()}</div></details>
+              <details open className={styles.nodeEditor}><summary><strong>درخت محتوای برنامه</strong><span>{fa(nodes.length)} گره · قابل ویرایش</span></summary><div className={styles.nodeList} data-mindmap-editor="true">
+                <div className={styles.mindMapEditorRoot}><GraduationCap size={17}/><strong>{pathTitle || "برنامه یادگیری جدید"}</strong><small>{fa(nodes.filter(node => node.parent_id === null).length)} مسیر اصلی</small></div>
+                <div className={styles.draftTreeBranches}>{renderDraftNodes()}</div>
+              </div></details>
             ) : (
               <div className={styles.treeEmpty}><FolderTree size={20}/><strong>ساختار آماده نیست</strong><span>از دکمهٔ افزودن درس، فصل، بخش یا قسمت استفاده کن.</span></div>
             )}

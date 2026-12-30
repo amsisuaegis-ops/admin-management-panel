@@ -1,135 +1,113 @@
 .page {
-  --tree-violet: #9b7bff;
-  --tree-cyan: #52d9f4;
-  --tree-green: #4de0a5;
+  --tree-violet: #9b8afb;
+  --tree-cyan: #79b9d8;
+  --tree-green: #72c6a0;
   display: grid;
   gap: 16px;
-  width: min(100%, 1080px);
-  margin: 0 auto;
-  padding: 0 0 32px;
+  width: min(100%, 1120px);
   min-width: 0;
+  margin: 0 auto;
+  padding: 4px 0 30px;
 }
 
 .roadmapHeading {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 4px 2px 6px;
-  color: var(--tree-violet);
+  gap: 12px;
+  padding: 7px 3px 9px;
+  color: var(--foreground);
 }
+
+.roadmapHeading > div {
+  min-width: 0;
+}
+
 .roadmapHeading > div > span {
-  color: var(--tree-cyan);
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 1.7px;
+  color: var(--muted-foreground);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1.2px;
 }
+
 .roadmapHeading h2 {
-  margin: 4px 0;
-  font-size: clamp(19px, 3vw, 24px);
+  margin: 5px 0;
+  font-size: clamp(19px, 3vw, 25px);
+  font-weight: 780;
   line-height: 1.35;
+  letter-spacing: -.35px;
 }
+
 .roadmapHeading p {
   margin: 0;
   color: var(--muted-foreground);
   font-size: 11px;
+  line-height: 1.8;
 }
+
 .roadmapHeading > svg {
-  width: 38px;
-  height: 38px;
-  padding: 9px;
-  border: 1px solid color-mix(in srgb, var(--tree-violet) 28%, transparent);
-  border-radius: 11px;
-  background: color-mix(in srgb, var(--tree-violet) 9%, var(--card));
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  padding: 10px;
+  border: 1px solid color-mix(in srgb, var(--tree-violet) 22%, var(--border));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--tree-violet) 8%, var(--card));
+  color: var(--tree-violet);
 }
 
 .pathCard,
 .empty {
   --path-accent: var(--tree-violet);
-  --path-glow: color-mix(in srgb, var(--path-accent) 9%, transparent);
   position: relative;
   min-width: 0;
-  padding: clamp(14px, 2vw, 21px);
+  padding: clamp(13px, 2vw, 21px);
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: 15px;
   background: var(--card);
 }
-.pathCard[data-path-index="1"] {
-  --path-accent: var(--tree-cyan);
-}
-.pathCard[data-path-index="2"] {
-  --path-accent: var(--tree-green);
-}
+
 .pathCard::before {
   position: absolute;
   inset-block: 0;
   inset-inline-start: 0;
-  width: 2px;
+  width: 3px;
   background: var(--path-accent);
   content: "";
-  opacity: .7;
-}
-
-.pathHeader {
-  display: flex;
-  align-items: flex-start;
-  gap: 11px;
-}
-.pathIcon {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  flex: 0 0 36px;
-  place-items: center;
-  border: 1px solid color-mix(in srgb, var(--path-accent) 30%, var(--border));
-  border-radius: 10px;
-  background: var(--path-glow);
-  color: var(--path-accent);
-}
-.pathTitle {
-  min-width: 0;
-}
-.pathTitle > span {
-  color: var(--path-accent);
-  font-size: 10px;
-  font-weight: 700;
-}
-.pathTitle h2 {
-  margin: 3px 0;
-  font-size: 18px;
-}
-.pathTitle p {
-  margin: 0;
-  color: var(--muted-foreground);
-  font-size: 10px;
-  line-height: 1.8;
+  opacity: .78;
 }
 
 .stats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin: 14px 0 10px;
+  gap: 9px;
+  margin: 13px 0 10px;
 }
+
 .stats > div {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 3px;
-  padding: 9px 11px;
+  gap: 4px;
+  padding: 10px 12px;
   border: 1px solid var(--border);
-  border-radius: 9px;
-  background: var(--surface-secondary);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface-secondary) 72%, var(--card));
 }
+
 .stats strong {
   color: var(--foreground);
-  font-size: 16px;
+  font-size: 18px;
   font-variant-numeric: tabular-nums;
+  line-height: 1.25;
 }
+
 .stats span {
   color: var(--muted-foreground);
   font-size: 9px;
 }
+
 .progressTrack,
 .countTrack {
   overflow: hidden;
@@ -137,286 +115,428 @@
   border-radius: 99px;
   background: var(--surface-secondary);
 }
+
 .progressTrack i,
 .countTrack i {
   display: block;
   height: 100%;
   border-radius: inherit;
   background: linear-gradient(90deg, var(--path-accent), var(--tree-green));
-  transition: width .25s ease;
+  transition: width .22s ease;
 }
-.dates {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin-top: 9px;
-  color: var(--muted-foreground);
-  font-size: 9px;
-}
-.dates > span {
-  padding: 5px 8px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--surface-secondary);
-}
-.dates .deadline {
-  border-color: color-mix(in srgb, var(--path-accent) 30%, var(--border));
-}
-.deadline strong {
-  margin-inline-start: 3px;
-  color: var(--foreground);
+
+.progressTrack {
+  margin: 8px 0 13px;
 }
 
 .treeHeading {
-  margin: 19px 0 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 16px 0 7px;
 }
+
 .treeHeading h3 {
   margin: 0;
+  color: var(--foreground);
   font-size: 13px;
-  font-weight: 700;
-}
-.tree {
-  position: relative;
-  display: grid;
-  gap: 0;
-  min-width: 0;
-  padding-inline-start: 25px;
-}
-.treeRoot {
-  position: relative;
-  min-width: 0;
-  margin-bottom: 5px;
-  padding: 7px 9px;
-  border: 1px solid color-mix(in srgb, var(--path-accent) 35%, var(--border));
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--path-accent) 5%, var(--card));
-}
-.terminalPrompt {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 5px;
-  overflow: hidden;
-  direction: ltr;
-  white-space: nowrap;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 9px;
-  line-height: 1.6;
-}
-.promptBranch {
-  flex: 0 0 auto;
-  color: var(--path-accent);
-  font-weight: 800;
-}
-.promptIdentity {
-  flex: 0 0 auto;
-  color: var(--tree-cyan);
   font-weight: 750;
 }
-.promptPath {
-  min-width: 0;
-  overflow: hidden;
+
+.treeHeading > span {
   color: var(--muted-foreground);
-  text-overflow: ellipsis;
-}
-.treeBranches {
-  position: relative;
-  display: grid;
-  min-width: 0;
-  gap: 2px;
-}
-.treeBranches[data-multiple="true"]::before {
-  position: absolute;
-  inset-block: 8px 12px;
-  inset-inline-start: -22px;
-  width: 1px;
-  background: color-mix(in srgb, var(--path-accent) 58%, transparent);
-  content: "";
-  pointer-events: none;
-}
-.treeNode {
-  position: relative;
-  min-width: 0;
-  padding-block: 2px;
-}
-.treeBranches > .treeNode::before,
-.children > .treeNode::before {
-  position: absolute;
-  inset-inline-start: -23px;
-  top: 50%;
-  display: flex;
-  width: 21px;
-  height: 15px;
-  align-items: center;
-  direction: ltr;
-  color: color-mix(in srgb, var(--path-accent) 85%, var(--tree-cyan));
-  content: "├──";
-  font: 700 9px/1 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  letter-spacing: -1px;
-  transform: translateY(-50%);
+  font-size: 9px;
   white-space: nowrap;
 }
-.treeNode[data-last="true"]::before {
-  color: var(--tree-cyan);
-  content: "└──";
-}
-.group {
-  min-width: 0;
-}
-.groupSummary {
-  position: relative;
+
+.treeTools {
   display: flex;
-  min-height: 38px;
   align-items: center;
-  gap: 8px;
-  padding: 6px 8px;
-  border: 1px solid color-mix(in srgb, var(--path-accent) 25%, var(--border));
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--path-accent) 4%, var(--card));
-  cursor: pointer;
-  list-style: none;
-}
-.groupSummary::-webkit-details-marker {
-  display: none;
-}
-.group[data-open="true"] > .groupSummary {
-  border-inline-start: 2px solid var(--path-accent);
-  background: color-mix(in srgb, var(--path-accent) 8%, var(--card));
-}
-.groupNumber,
-.activityNumber {
-  display: grid;
-  width: 20px;
-  height: 20px;
-  flex: 0 0 20px;
-  place-items: center;
-  border-radius: 6px;
-  background: var(--surface-secondary);
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0 0 9px;
   color: var(--muted-foreground);
-  font-size: 8px;
+  font-size: 9px;
+}
+
+.treeTools > span {
+  margin-inline-end: auto;
   font-variant-numeric: tabular-nums;
 }
+
+.treeTools button {
+  min-height: 28px;
+  padding: 4px 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-secondary);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 9px;
+  cursor: pointer;
+  transition: border-color .16s ease, background-color .16s ease;
+}
+
+.treeTools button:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--tree-violet) 42%, var(--border));
+  background: color-mix(in srgb, var(--tree-violet) 7%, var(--card));
+}
+
+.treeTools button:disabled {
+  opacity: .4;
+  cursor: default;
+}
+
+.tree {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  width: 100%;
+  min-width: 0;
+  min-height: 210px;
+  max-height: 70vh;
+  overflow: auto;
+  padding: 22px 18px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background:
+    radial-gradient(circle at 14% 48%, color-mix(in srgb, var(--tree-violet) 8%, transparent), transparent 34%),
+    color-mix(in srgb, var(--surface-secondary) 28%, var(--card));
+  direction: ltr;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+
+.mindMapConnectors {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.mindMapConnectors path {
+  fill: none;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: .82;
+}
+
+.mindMapRoot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 0 0 174px;
+  min-height: 76px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 11px;
+  border: 1px solid color-mix(in srgb, var(--tree-violet) 40%, var(--border));
+  border-radius: 12px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--tree-violet) 13%, var(--card)), var(--card));
+  color: var(--foreground);
+  text-align: center;
+  box-shadow: 0 5px 18px color-mix(in srgb, var(--tree-violet) 9%, transparent);
+}
+
+.mindMapRoot svg {
+  color: var(--tree-violet);
+}
+
+.mindMapRoot strong {
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.mindMapRoot span {
+  color: var(--muted-foreground);
+  font-size: 9px;
+}
+
+.treeBranches {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 0 0 auto;
+  min-width: max-content;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  margin-left: 28px;
+  padding: 8px 0 8px 30px;
+  direction: ltr;
+}
+
+.treeNode {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: max-content;
+  min-width: 0;
+  padding: 0;
+  direction: ltr;
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: 19px;
+  min-width: 0;
+  direction: ltr;
+}
+
+.groupCard {
+  flex: 0 0 170px;
+  width: 170px;
+  min-width: 170px;
+  direction: rtl;
+}
+
+.groupSummary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--branch-tone, var(--path-accent)) 35%, var(--border));
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--branch-tone, var(--path-accent)) 7%, var(--card));
+  color: var(--foreground);
+  font: inherit;
+  text-align: right;
+  direction: rtl;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: border-color .16s ease, background-color .16s ease, box-shadow .16s ease;
+}
+
+.group[data-path-root="true"] > .groupSummary {
+  flex: 0 0 188px;
+  width: 188px;
+  min-height: 52px;
+  border-radius: 11px;
+}
+
+.group[data-path-root="true"] > .groupSummary .groupTitle {
+  font-size: 12px;
+}
+
+.group[data-path-root="true"] > .groupSummary .groupCount {
+  margin-inline-start: auto;
+}
+
+.groupSummary:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--branch-tone, var(--path-accent)) 58%, var(--border));
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--branch-tone, var(--path-accent)) 9%, transparent);
+}
+
+.groupSummary:focus-visible,
+.checkButton:focus-visible,
+.countControls button:focus-visible {
+  outline: 2px solid var(--tree-cyan);
+  outline-offset: 3px;
+}
+
+.groupSummary:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.group[data-open="true"] > .groupCard > .groupSummary,
+.group[data-path-root="true"][data-open="true"] > .groupSummary {
+  border-color: color-mix(in srgb, var(--branch-tone, var(--path-accent)) 58%, var(--border));
+  background: color-mix(in srgb, var(--branch-tone, var(--path-accent)) 11%, var(--card));
+}
+
 .groupGlyph {
   display: grid;
-  width: 23px;
-  height: 23px;
-  flex: 0 0 23px;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
   place-items: center;
   border-radius: 7px;
-  background: var(--path-glow);
-  color: var(--path-accent);
+  background: color-mix(in srgb, var(--branch-tone, var(--path-accent)) 12%, var(--card));
+  color: var(--branch-tone, var(--path-accent));
 }
+
 .groupTitle {
   flex: 1;
   min-width: 0;
-  font-size: 12px;
-  font-weight: 700;
+  overflow: hidden;
+  color: var(--branch-tone, var(--foreground));
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
+
 .groupCount {
+  flex: 0 0 auto;
   padding: 3px 6px;
   border-radius: 6px;
-  background: var(--path-glow);
-  color: var(--path-accent);
-  font-size: 9px;
+  background: color-mix(in srgb, var(--branch-tone, var(--path-accent)) 9%, var(--card));
+  color: var(--muted-foreground);
+  font-size: 8px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
 .chevron {
   flex: 0 0 auto;
-  color: var(--path-accent);
+  color: var(--branch-tone, var(--path-accent));
   transition: transform .18s ease;
 }
-.group[data-open="true"] > .groupSummary .chevron {
+
+.group[data-open="true"] .chevron {
   transform: rotate(180deg);
 }
+
+.groupDescription {
+  max-width: 170px;
+  margin: 3px 0 0;
+  padding: 0 5px;
+  color: var(--muted-foreground);
+  font-size: 9px;
+  line-height: 1.6;
+  direction: rtl;
+}
+
 .children {
   position: relative;
-  display: grid;
-  gap: 2px;
-  margin: 3px 7px 2px 0;
-  padding: 3px 18px 3px 0;
+  display: flex;
+  min-width: max-content;
+  flex-direction: column;
+  justify-content: center;
+  gap: 11px;
+  margin: 0;
+  padding: 7px 0 7px 29px;
+  direction: ltr;
 }
-.children[data-multiple="true"]::before {
-  position: absolute;
-  inset-block: 2px 8px;
-  inset-inline-start: -18px;
-  width: 1px;
-  background: color-mix(in srgb, var(--path-accent) 52%, transparent);
-  content: "";
+
+.children > .treeNode > .group {
+  gap: 16px;
 }
-.children > .treeNode::before {
-  inset-inline-start: -18px;
-  width: 16px;
-  color: color-mix(in srgb, var(--path-accent) 88%, var(--tree-cyan));
+
+.children > .treeNode > .group > .groupCard {
+  flex-basis: 155px;
+  width: 155px;
+  min-width: 155px;
 }
-.children > .treeNode[data-last="true"]::before {
-  color: var(--tree-cyan);
+
+.children > .treeNode > .group > .groupCard > .groupSummary {
+  min-height: 39px;
+  padding: 6px 5px;
+  border-color: color-mix(in srgb, var(--branch-tone, var(--tree-cyan)) 28%, var(--border));
+  background: transparent;
+  box-shadow: none;
 }
-.children > .completed {
-  --activity-state: var(--tree-green);
+
+.children > .treeNode > .group > .groupCard > .groupSummary .groupGlyph {
+  display: none;
 }
+
+.children > .treeNode > .group > .groupCard > .groupSummary .groupTitle {
+  font-size: 10px;
+}
+
+.children > .treeNode > .group > .children {
+  gap: 8px;
+  padding-left: 24px;
+}
+
 .activity {
   display: flex;
-  min-width: 0;
-  min-height: 38px;
+  flex: 0 0 auto;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
+  min-width: 160px;
+  max-width: 235px;
+  min-height: 36px;
   padding: 6px 8px;
-  border: 1px solid var(--border);
+  border: 1px solid color-mix(in srgb, var(--branch-tone, var(--tree-violet)) 24%, var(--border));
   border-radius: 8px;
   background: var(--card);
+  direction: rtl;
+  transition: border-color .16s ease, background-color .16s ease;
 }
+
+.activity:hover {
+  border-color: color-mix(in srgb, var(--branch-tone, var(--tree-violet)) 42%, var(--border));
+  background: color-mix(in srgb, var(--branch-tone, var(--tree-violet)) 4%, var(--card));
+}
+
 .activityIcon {
   display: grid;
-  width: 23px;
-  height: 23px;
-  flex: 0 0 23px;
+  flex: 0 0 21px;
+  width: 21px;
+  height: 21px;
   place-items: center;
   border: 1px solid var(--border);
   border-radius: 7px;
   background: var(--surface-secondary);
   color: var(--muted-foreground);
 }
+
 .completed .activityIcon {
-  border-color: color-mix(in srgb, var(--tree-green) 35%, var(--border));
-  background: color-mix(in srgb, var(--tree-green) 10%, var(--card));
+  border-color: color-mix(in srgb, var(--tree-green) 40%, var(--border));
+  background: color-mix(in srgb, var(--tree-green) 11%, var(--card));
   color: var(--tree-green);
 }
+
 .activityMain {
   flex: 1;
   min-width: 0;
 }
+
 .activityHeading {
   display: flex;
   align-items: center;
-  gap: 6px;
   flex-wrap: wrap;
+  gap: 4px 6px;
 }
+
 .activityHeading strong {
-  font-size: 12px;
-  line-height: 1.6;
+  color: var(--foreground);
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1.55;
 }
+
 .typeLabel {
-  padding: 2px 6px;
-  border: 1px solid color-mix(in srgb, var(--path-accent) 22%, transparent);
+  flex: 0 0 auto;
+  padding: 1px 5px;
+  border: 1px solid color-mix(in srgb, var(--branch-tone, var(--path-accent)) 22%, transparent);
   border-radius: 5px;
-  background: var(--path-glow);
-  color: var(--path-accent);
-  font-size: 9px;
+  background: color-mix(in srgb, var(--branch-tone, var(--path-accent)) 8%, var(--card));
+  color: var(--branch-tone, var(--path-accent));
+  font-size: 8px;
   white-space: nowrap;
 }
-.activityMain p {
-  margin: 2px 0;
+
+.activityDescription {
+  margin: 2px 0 0;
   color: var(--muted-foreground);
   font-size: 9px;
-  line-height: 1.6;
+  line-height: 1.55;
 }
+
 .activityMeta {
   display: flex;
   flex-wrap: wrap;
-  gap: 9px;
+  gap: 8px;
   margin-top: 3px;
 }
+
 .activityMeta span {
   display: inline-flex;
   align-items: center;
@@ -424,11 +544,13 @@
   color: var(--muted-foreground);
   font-size: 8px;
 }
+
 .countTrack {
-  max-width: 210px;
+  max-width: 190px;
   height: 4px;
-  margin-top: 6px;
+  margin-top: 5px;
 }
+
 .checkButton,
 .countControls button {
   border: 1px solid var(--border);
@@ -437,47 +559,39 @@
   color: var(--foreground);
   cursor: pointer;
 }
+
 .checkButton {
-  min-width: 66px;
   flex: 0 0 auto;
+  min-width: 62px;
   padding: 6px 8px;
   font-size: 9px;
 }
+
 .completed .checkButton {
-  border-color: color-mix(in srgb, var(--tree-green) 30%, var(--border));
+  border-color: color-mix(in srgb, var(--tree-green) 38%, var(--border));
   color: var(--tree-green);
 }
-.previewState {
-  flex: 0 0 auto;
-  padding: 5px 7px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--surface-secondary);
-  color: var(--muted-foreground);
-  font-size: 8px;
-  white-space: nowrap;
-}
-.completed .previewState {
-  border-color: color-mix(in srgb, var(--tree-green) 30%, var(--border));
-  color: var(--tree-green);
-}
+
 .countControls {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
   gap: 5px;
 }
+
 .countControls button {
   display: grid;
-  width: 25px;
-  height: 25px;
+  width: 24px;
+  height: 24px;
   place-items: center;
 }
+
 .countControls button:disabled,
 .checkButton:disabled {
   cursor: not-allowed;
   opacity: .45;
 }
+
 .countControls span {
   min-width: 18px;
   color: var(--foreground);
@@ -485,1599 +599,336 @@
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
+
 .empty {
   display: flex;
   align-items: center;
   flex-direction: column;
   gap: 9px;
-  padding: 42px 18px;
+  padding: 38px 18px;
   color: var(--muted-foreground);
   text-align: center;
 }
+
 .empty h2 {
   margin: 0;
   color: var(--foreground);
   font-size: 15px;
 }
+
 .empty p {
   max-width: 420px;
   margin: 0;
   font-size: 11px;
   line-height: 1.8;
 }
+
 .error {
   padding: 10px 12px;
-  border: 1px solid rgba(239, 68, 68, .25);
+  border: 1px solid color-mix(in srgb, #ef4444 24%, var(--border));
   border-radius: 9px;
-  background: rgba(239, 68, 68, .08);
+  background: color-mix(in srgb, #ef4444 7%, var(--card));
   color: #ef4444;
   font-size: 11px;
+  line-height: 1.8;
 }
 
-@media (max-width: 640px) {
-  .page {
-    gap: 13px;
-    padding-bottom: 22px;
-  }
-  .pathCard,
-  .empty {
-    padding: 13px;
-    border-radius: 12px;
-  }
-  .stats {
-    gap: 6px;
-    margin-top: 11px;
-  }
-  .stats > div {
-    padding: 8px 9px;
-  }
-  .tree {
-    padding-inline-start: 21px;
-  }
-  .treeBranches > .treeNode::before {
-    inset-inline-start: -20px;
-    width: 18px;
-    font-size: 8px;
-  }
-  .treeBranches[data-multiple="true"]::before {
-    inset-inline-start: -20px;
-  }
-  .children {
-    padding-inline-end: 14px;
-  }
-  .children > .treeNode::before {
-    inset-inline-start: -14px;
-    width: 13px;
-    font-size: 8px;
-  }
-  .children[data-multiple="true"]::before {
-    inset-inline-start: -14px;
-  }
-  .activity {
-    gap: 6px;
-    padding: 6px;
-  }
-  .groupTitle,
-  .activityHeading strong {
-    font-size: 11px;
-  }
-  .activityIcon {
-    width: 21px;
-    height: 21px;
-    flex-basis: 21px;
-  }
-  .previewState {
-    padding: 4px 5px;
-    font-size: 7px;
-  }
-  .checkButton {
-    min-width: 58px;
-    padding: 6px 5px;
-    font-size: 8px;
-  }
-}
-@media (max-width: 380px) {
-  .pathCard,
-  .empty {
-    padding: 11px;
-  }
-  .tree {
-    padding-inline-start: 18px;
-  }
-  .treeBranches > .treeNode::before {
-    inset-inline-start: -17px;
-    width: 15px;
-    font-size: 7px;
-  }
-  .treeBranches[data-multiple="true"]::before {
-    inset-inline-start: -17px;
-  }
-  .children {
-    padding-inline-end: 11px;
-  }
-  .children > .treeNode::before {
-    inset-inline-start: -12px;
-    width: 10px;
-    font-size: 7px;
-  }
-  .children[data-multiple="true"]::before {
-    inset-inline-start: -12px;
-  }
-  .activity {
-    gap: 5px;
-    padding: 5px;
-  }
-  .activityHeading {
-    gap: 4px;
-  }
-  .typeLabel {
-    padding-inline: 4px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .chevron,
-  .progressTrack i,
-  .countTrack i {
-    transition: none;
-  }
-}
-
-
-/* Neon roadmap connectors: continuous rails, branch elbows and arrow tips. */
-.treeBranches,
-.children {
-  position: relative;
-  isolation: isolate;
-}
-.treeBranches::before {
-  position: absolute;
-  inset-block: 18px 18px;
-  inset-inline-start: -17px;
-  width: 2px;
-  border-radius: 99px;
-  background: linear-gradient(180deg, var(--path-accent), var(--tree-cyan) 58%, var(--tree-green));
-  box-shadow: 0 0 5px color-mix(in srgb, var(--path-accent) 65%, transparent),
-    0 0 11px color-mix(in srgb, var(--tree-cyan) 32%, transparent);
-  content: "";
-  pointer-events: none;
-}
-.children::before {
-  position: absolute;
-  inset-block: 17px 17px;
-  inset-inline-start: 0;
-  width: 2px;
-  border-radius: 99px;
-  background: linear-gradient(180deg, var(--tree-cyan), var(--tree-green));
-  box-shadow: 0 0 5px color-mix(in srgb, var(--tree-cyan) 60%, transparent),
-    0 0 10px color-mix(in srgb, var(--tree-green) 25%, transparent);
-  content: "";
-  pointer-events: none;
-}
-.treeBranches > .treeNode::before,
-.children > .treeNode::before {
-  position: absolute;
-  inset-inline-start: -17px;
-  top: 50%;
-  width: 17px;
-  height: 2px;
-  border: 0;
-  border-radius: 99px;
-  background: linear-gradient(90deg, var(--tree-cyan), var(--path-accent));
-  box-shadow: 0 0 5px color-mix(in srgb, var(--path-accent) 58%, transparent);
-  content: "";
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-.treeBranches > .treeNode::after,
-.children > .treeNode::after {
-  position: absolute;
-  inset-inline-start: -4px;
-  top: 50%;
-  width: 6px;
-  height: 6px;
-  border-top: 2px solid var(--tree-cyan);
-  border-inline-end: 2px solid var(--tree-cyan);
-  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--tree-cyan) 70%, transparent));
-  content: "";
-  transform: translateY(-50%) rotate(45deg);
-  pointer-events: none;
-}
-.treeNode[data-depth="1"] {
-  --branch-tone: var(--tree-cyan);
-}
-.treeNode[data-depth="2"],
-.treeNode[data-depth="3"] {
-  --branch-tone: var(--tree-green);
-}
-.treeNode[data-depth="1"] > .group > .groupSummary,
-.treeNode[data-depth="2"] > .group > .groupSummary {
-  border-color: color-mix(in srgb, var(--branch-tone) 30%, var(--border));
-}
-.treeNode[data-depth="1"] > .group > .groupSummary .groupGlyph,
-.treeNode[data-depth="2"] > .group > .groupSummary .groupGlyph {
-  color: var(--branch-tone);
-  background: color-mix(in srgb, var(--branch-tone) 10%, var(--card));
-}
-.treeNode[data-depth="1"] > .activity,
-.treeNode[data-depth="2"] > .activity,
-.treeNode[data-depth="3"] > .activity {
-  border-color: color-mix(in srgb, var(--branch-tone) 22%, var(--border));
-  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--branch-tone) 72%, transparent);
-}
-.groupSummary,
-.activity {
-  transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease;
-}
-.groupSummary:hover,
-.activity:hover {
-  border-color: color-mix(in srgb, var(--path-accent) 48%, var(--border));
-  box-shadow: 0 0 12px color-mix(in srgb, var(--path-accent) 10%, transparent);
-}
-.treeRoot {
-  border-color: color-mix(in srgb, var(--path-accent) 48%, var(--border));
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--path-accent) 8%, transparent),
-    0 0 14px color-mix(in srgb, var(--path-accent) 12%, transparent);
-}
-.promptBranch {
-  text-shadow: 0 0 7px color-mix(in srgb, var(--path-accent) 75%, transparent);
-}
-.promptIdentity {
-  text-shadow: 0 0 7px color-mix(in srgb, var(--tree-cyan) 65%, transparent);
-}
-@media (max-width: 640px) {
-  .treeBranches::before {
-    inset-inline-start: -14px;
-  }
-  .treeBranches > .treeNode::before,
-  .children > .treeNode::before {
-    inset-inline-start: -14px;
-    width: 14px;
-  }
-  .treeBranches > .treeNode::after,
-  .children > .treeNode::after {
-    inset-inline-start: -3px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .groupSummary,
-  .activity {
-    transition: none;
-  }
-}
-
-.treeBranches[data-multiple="true"]::before {
-  inset-block: 18px 18px;
-  inset-inline-start: -17px;
-  width: 2px;
-}
-.children[data-multiple="true"]::before {
-  inset-block: 17px 17px;
-  inset-inline-start: 0;
-  width: 2px;
-}
-.treeBranches > .treeNode[data-last="true"]::before,
-.children > .treeNode[data-last="true"]::before {
-  color: var(--tree-cyan);
-  content: "";
-}
-
-.treeRoot::after {
-  position: absolute;
-  inset-inline-start: 8px;
-  bottom: -8px;
-  width: 2px;
-  height: 8px;
-  border-radius: 99px;
-  background: linear-gradient(180deg, var(--path-accent), var(--tree-cyan));
-  box-shadow: 0 0 6px color-mix(in srgb, var(--path-accent) 55%, transparent);
-  content: "";
-}
-
-
-/* Unified roadmap branches: keep every assigned path inside one connected tree. */
-.pathCard[data-unified-roadmap="true"] {
-  padding: clamp(13px, 2vw, 19px);
-}
-.pathCard[data-unified-roadmap="true"] .treeHeading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-.pathCard[data-unified-roadmap="true"] .treeHeading > span {
-  color: var(--muted-foreground);
-  font-size: 9px;
-  white-space: nowrap;
-}
-.pathBranchHeading {
-  display: grid;
-  flex: 1;
-  min-width: 0;
-  gap: 2px;
-}
-.pathBranchCategory {
-  color: var(--path-accent);
-  font-size: 8px;
-  font-weight: 700;
-}
-.pathBranchPercent {
-  flex: 0 0 auto;
-  color: var(--path-accent);
-  font-size: 9px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-.pathBranchMeta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 5px 10px;
-  margin: 3px 8px 3px 0;
-  padding: 5px 9px;
-  border-inline-start: 1px solid color-mix(in srgb, var(--path-accent) 55%, transparent);
-  color: var(--muted-foreground);
-  font-size: 9px;
-}
-.pathBranchMeta p {
-  flex-basis: 100%;
-  margin: 0;
-  line-height: 1.7;
-}
-.pathBranchMeta > span {
-  white-space: nowrap;
-}
-@media (max-width: 520px) {
-  .pathCard[data-unified-roadmap="true"] {
-    padding: 11px 9px;
-  }
-  .pathCard[data-unified-roadmap="true"] .tree {
-    padding-inline-start: 20px;
-  }
-  .pathBranchPercent {
-    font-size: 8px;
-  }
-  .pathCard[data-unified-roadmap="true"] .groupSummary {
-    gap: 6px;
-    padding-inline: 6px;
-  }
-}
-
-
-/* Compact student roadmap: one title, quiet hierarchy, collapsed branches. */
-.pathCard[data-unified-roadmap="true"] .tree {
-  padding-inline-start: 0;
-}
-.pathCard[data-unified-roadmap="true"] .treeBranches {
-  gap: 5px;
-}
-.pathCard[data-unified-roadmap="true"] .treeBranches::before {
-  inset-inline-start: -10px;
-  inset-block: 17px;
-  opacity: .75;
-}
-.pathCard[data-unified-roadmap="true"] .treeBranches > .treeNode::before {
-  inset-inline-start: -10px;
-  width: 10px;
-  height: 1px;
-  border: 0;
-  border-radius: 99px;
-  background: color-mix(in srgb, var(--tree-cyan) 68%, var(--path-accent));
-  box-shadow: none;
-  content: "";
-  transform: translateY(-50%);
-}
-.pathCard[data-unified-roadmap="true"] .treeBranches > .treeNode::after {
-  inset-inline-start: -3px;
-  width: 5px;
-  height: 5px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--tree-cyan);
-  box-shadow: 0 0 5px color-mix(in srgb, var(--tree-cyan) 55%, transparent);
-  content: "";
-  transform: translateY(-50%);
-}
-.pathCard[data-unified-roadmap="true"] .groupSummary {
-  min-height: 43px;
-  gap: 9px;
-  padding: 7px 10px;
-  border-radius: 9px;
-}
-.pathCard[data-unified-roadmap="true"] .groupTitle {
-  font-size: 13px;
-}
-.pathCard[data-unified-roadmap="true"] .groupCount {
-  margin-inline-start: auto;
-  padding: 4px 8px;
-  font-size: 10px;
-}
-.pathCard[data-unified-roadmap="true"] .children {
-  margin-block: 5px 3px;
-  padding-inline-start: 17px;
-  padding-inline-end: 0;
-}
-.pathCard[data-unified-roadmap="true"] .children > .treeNode {
-  padding-block: 2px;
-}
-.pathCard[data-unified-roadmap="true"] .activity {
-  min-height: 34px;
-  padding: 5px 8px;
-  background: color-mix(in srgb, var(--surface-secondary) 45%, var(--card));
-}
-.pathCard[data-unified-roadmap="true"] .activityHeading {
-  gap: 5px;
-}
-.pathCard[data-unified-roadmap="true"] .activityHeading strong {
-  font-size: 11px;
-}
-.pathCard[data-unified-roadmap="true"] .typeLabel {
-  padding: 1px 5px;
-  font-size: 8px;
-}
-.pathCard[data-unified-roadmap="true"] .stats {
-  margin-block: 10px 8px;
-}
-.pathCard[data-unified-roadmap="true"] .treeHeading {
-  margin-top: 14px;
-}
-@media (max-width: 640px) {
-  .pathCard[data-unified-roadmap="true"] .treeBranches::before {
-    inset-inline-start: -8px;
-  }
-  .pathCard[data-unified-roadmap="true"] .children {
-    padding-inline-start: 12px;
-    padding-inline-end: 0;
-  }
-  .pathCard[data-unified-roadmap="true"] .groupSummary {
-    min-height: 40px;
-    padding-inline: 8px;
-  }
-}
-
-
-/* Controlled accordion: render descendants only after an explicit user action. */
-.pathCard[data-unified-roadmap="true"] .groupSummary {
-  width: 100%;
-  font: inherit;
-  color: inherit;
-  text-align: start;
-  appearance: none;
-  -webkit-appearance: none;
-}
-.pathCard[data-unified-roadmap="true"] .groupSummary:focus-visible {
-  outline: 2px solid var(--tree-cyan);
-  outline-offset: 2px;
-}
-.pathCard[data-unified-roadmap="true"] .group[data-open="true"] > .groupSummary {
-  border-inline-start: 2px solid var(--path-accent);
-  background: color-mix(in srgb, var(--path-accent) 7%, var(--card));
-}
-.pathCard[data-unified-roadmap="true"] .children {
-  overflow: hidden;
-}
-
-
-/* Final mobile-first roadmap controls and density refinement. */
-.pathCard[data-unified-roadmap="true"] .treeTools {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0 0 8px;
-}
-.pathCard[data-unified-roadmap="true"] .treeTools > span {
-  margin-inline-end: auto;
-  color: var(--muted-foreground);
-  font-size: 9px;
-  font-variant-numeric: tabular-nums;
-}
-.pathCard[data-unified-roadmap="true"] .treeTools button {
-  min-height: 27px;
-  padding: 4px 8px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--surface-secondary);
-  color: var(--muted-foreground);
-  font: inherit;
-  font-size: 9px;
-  cursor: pointer;
-}
-.pathCard[data-unified-roadmap="true"] .treeTools button:disabled {
-  opacity: .38;
-  cursor: default;
-}
-.pathCard[data-unified-roadmap="true"] .groupSummary {
-  min-height: 39px;
-  box-shadow: none;
-}
-.pathCard[data-unified-roadmap="true"] .treeBranches {
-  gap: 4px;
-}
-.pathCard[data-unified-roadmap="true"] .children {
-  gap: 3px;
-}
-.pathCard[data-unified-roadmap="true"] .activity {
-  min-height: 32px;
-  border-radius: 7px;
-  box-shadow: none;
-}
-.pathCard[data-unified-roadmap="true"] .previewState {
-  border: 0;
-  background: transparent;
-  padding-inline: 2px;
-}
-@media (max-width: 640px) {
-  .pathCard[data-unified-roadmap="true"] .treeTools { gap: 5px; }
-  .pathCard[data-unified-roadmap="true"] .treeTools button { min-height: 25px; padding-inline: 7px; }
-  .pathCard[data-unified-roadmap="true"] .groupSummary { min-height: 37px; }
-}
-
-
-/* Read-only learning tree: roots on the right, descendants branch left. */
-.previewOnly {
-  --preview-root: #b69cff;
-  --preview-branch: #38bdf8;
-  --preview-muted: var(--muted-foreground);
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  margin: 12px auto 0;
-  padding: 0 20px 30px;
-  direction: rtl;
-}
-
-.previewTree {
-  position: relative;
-  isolation: isolate;
-  width: min(100%, 880px);
-  min-width: 0;
-  margin-inline: auto;
-  padding: clamp(16px, 3vw, 28px);
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--preview-root) 22%, var(--border));
-  border-radius: 18px;
-  background:
-    radial-gradient(ellipse at 95% 0%, color-mix(in srgb, var(--preview-root) 11%, transparent), transparent 48%),
-    radial-gradient(ellipse at 5% 100%, color-mix(in srgb, var(--preview-branch) 7%, transparent), transparent 42%),
-    var(--card);
-  box-shadow: 0 12px 34px color-mix(in srgb, #000 12%, transparent);
-  color: var(--foreground);
-  direction: rtl;
-}
-
-.previewTree::before {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-end: 0;
-  width: 3px;
-  background: linear-gradient(180deg, var(--preview-root), var(--preview-branch) 55%, var(--preview-root));
-  content: "";
-  opacity: .9;
-}
-
-.previewRootList,
-.previewChildren {
-  display: grid;
-  justify-items: end;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.previewRootList {
-  width: 100%;
-  row-gap: 0;
-}
-
-.previewNode {
-  position: relative;
-  display: grid;
-  justify-items: end;
-  width: 100%;
-  min-width: 0;
-  direction: rtl;
-  text-align: right;
-}
-
-.previewRootToggle,
-.previewChildToggle {
-  position: relative;
-  display: inline-flex;
-  min-width: 0;
-  max-width: 100%;
-  align-items: center;
-  gap: 11px;
-  border: 1px solid var(--border);
-  color: var(--foreground);
-  font: inherit;
-  text-align: right;
-  direction: rtl;
-  cursor: pointer;
-  transition: border-color .2s ease, background .2s ease, box-shadow .2s ease, transform .2s ease;
-}
-
-.previewRootToggle {
-  width: min(100%, 430px);
-  min-height: 76px;
-  padding: 12px 14px;
-  border-color: color-mix(in srgb, var(--preview-root) 45%, var(--border));
-  border-radius: 14px;
-  background: linear-gradient(115deg, color-mix(in srgb, var(--preview-root) 12%, var(--card)), var(--card));
-  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 5%, transparent), 0 5px 18px color-mix(in srgb, var(--preview-root) 8%, transparent);
-}
-
-.previewRootToggle:hover,
-.previewChildToggle:hover {
-  transform: translateY(-1px);
-}
-
-.previewRootToggle:hover {
-  border-color: var(--preview-root);
-  box-shadow: 0 7px 22px color-mix(in srgb, var(--preview-root) 15%, transparent);
-}
-
-.previewRootToggle[aria-expanded="true"] {
-  border-color: color-mix(in srgb, var(--preview-root) 78%, var(--border));
-  background: linear-gradient(115deg, color-mix(in srgb, var(--preview-root) 17%, var(--card)), var(--card));
-}
-
-.previewChildToggle {
-  width: min(100%, 340px);
-  min-height: 60px;
-  padding: 9px 11px;
-  border-radius: 11px;
-  background: color-mix(in srgb, var(--preview-branch) 5%, var(--card));
-}
-
-.previewNodeIcon {
-  display: grid;
-  width: 42px;
-  height: 42px;
-  flex: 0 0 42px;
-  place-items: center;
-  border: 1px solid color-mix(in srgb, var(--preview-root) 40%, transparent);
-  border-radius: 11px;
-  background: color-mix(in srgb, var(--preview-root) 13%, var(--card));
-  color: var(--preview-root);
-}
-
-.previewChildToggle .previewNodeIcon {
-  width: 35px;
-  height: 35px;
-  flex-basis: 35px;
-  border-color: color-mix(in srgb, var(--branch-color, var(--preview-branch)) 38%, transparent);
-  background: color-mix(in srgb, var(--branch-color, var(--preview-branch)) 11%, var(--card));
-  color: var(--branch-color, var(--preview-branch));
-}
-
-.previewNodeInfo {
-  display: grid;
-  flex: 1;
-  min-width: 0;
-  gap: 2px;
-}
-
-.previewNodeEyebrow {
-  color: var(--preview-muted);
-  font-size: 8px;
-  font-weight: 800;
-  letter-spacing: 1.45px;
-  line-height: 1.4;
-  text-align: right;
-}
-
-.previewRootLabel,
-.previewChildLabel {
-  display: block;
-  width: max-content;
-  max-width: 100%;
-  color: var(--foreground);
-  font-size: 14px;
-  font-weight: 750;
-  line-height: 1.5;
-  white-space: nowrap;
-  text-align: right;
-  direction: ltr;
-}
-
-.previewRootLabel {
-  color: var(--preview-root);
-  font-size: 19px;
-  letter-spacing: .35px;
-}
-
-.previewChildLabel {
-  font-size: 14px;
-}
-
-.previewNodeCount {
-  flex: 0 0 auto;
-  padding: 5px 8px;
-  border: 1px solid color-mix(in srgb, var(--preview-root) 24%, transparent);
-  border-radius: 7px;
-  background: color-mix(in srgb, var(--preview-root) 8%, var(--card));
-  color: var(--preview-root);
-  font-size: 9px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.previewChildToggle .previewNodeCount {
-  border-color: color-mix(in srgb, var(--branch-color, var(--preview-branch)) 25%, transparent);
-  background: color-mix(in srgb, var(--branch-color, var(--preview-branch)) 8%, var(--card));
-  color: var(--branch-color, var(--preview-branch));
-}
-
-.previewChevron {
-  flex: 0 0 auto;
-  color: var(--preview-muted);
-  transition: transform .22s ease, color .22s ease;
-}
-
-.previewRootToggle[aria-expanded="true"] .previewChevron,
-.previewChildToggle[aria-expanded="true"] .previewChevron {
-  transform: rotate(180deg);
-  color: var(--preview-root);
-}
-
-.previewRootToggle:focus-visible,
-.previewChildToggle:focus-visible {
-  outline: 2px solid var(--preview-branch);
-  outline-offset: 4px;
-}
-
-.previewRootToggle:active,
-.previewChildToggle:active {
-  transform: translateY(0);
-}
-
-.previewRootToggle:disabled,
-.previewChildToggle:disabled {
-  cursor: default;
-  opacity: .82;
-}
-
-.previewRootToggle:disabled:hover,
-.previewChildToggle:disabled:hover {
-  transform: none;
-}
-
-.previewBranchContent {
-  width: max-content;
-  max-width: calc(100% - 12px);
-  animation: previewBranchIn .24s cubic-bezier(.2,.75,.25,1) both;
-}
-
-.previewChildren {
-  position: relative;
-  width: max-content;
-  max-width: 100%;
-  row-gap: 9px;
-  margin-block-start: 10px;
-  margin-inline-end: 34px;
-  padding-inline-end: 25px;
-}
-
-.previewChildren::before {
-  position: absolute;
-  inset-block: 27px 27px;
-  inset-inline-end: 0;
-  width: 2px;
-  border-radius: 99px;
-  background: linear-gradient(180deg, var(--preview-branch), var(--preview-root));
-  box-shadow: 0 0 9px color-mix(in srgb, var(--preview-branch) 35%, transparent);
-  content: "";
-}
-
-.previewChildren > .previewNode {
-  width: max-content;
-  max-width: 100%;
-}
-
-.previewChildren > .previewNode::before {
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-end: -25px;
-  width: 25px;
-  height: 2px;
-  border-radius: 99px;
-  background: linear-gradient(90deg, var(--preview-branch), var(--branch-color, var(--preview-branch)));
-  content: "";
-  transform: translateY(-50%);
-}
-
-.previewLeaf {
-  display: inline-flex;
-  min-height: 39px;
-  max-width: 100%;
-  align-items: center;
-  gap: 9px;
-  padding: 7px 10px;
-  border: 1px solid color-mix(in srgb, var(--branch-color, var(--preview-branch)) 28%, var(--border));
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--branch-color, var(--preview-branch)) 5%, var(--card));
-}
-
-.previewLeafDot {
-  width: 7px;
-  height: 7px;
-  flex: 0 0 7px;
-  border-radius: 50%;
-  background: var(--branch-color, var(--preview-branch));
-  box-shadow: 0 0 8px color-mix(in srgb, var(--branch-color, var(--preview-branch)) 55%, transparent);
-}
-
-.previewLeafCode {
-  padding: 3px 6px;
-  border: 1px solid color-mix(in srgb, var(--branch-color, var(--preview-branch)) 25%, transparent);
-  border-radius: 5px;
-  background: color-mix(in srgb, var(--branch-color, var(--preview-branch)) 9%, var(--card));
-  color: var(--branch-color, var(--preview-branch));
-  direction: ltr;
-  font: 750 8px/1.4 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  letter-spacing: .6px;
-}
-
-.previewLeafType {
-  color: var(--preview-muted);
-  font-size: 9px;
-  white-space: nowrap;
-}
-
-@keyframes previewBranchIn {
-  from { opacity: 0; transform: translateX(8px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
-@media (max-width: 640px) {
-  .previewOnly {
-    margin-top: 8px;
-    padding: 0 10px 22px;
-  }
-  .previewTree {
-    padding: 14px 12px;
-    border-radius: 14px;
-  }
-  .previewRootToggle {
-    min-height: 68px;
-    gap: 8px;
-    padding: 10px;
-  }
-  .previewRootToggle .previewNodeIcon {
-    width: 36px;
-    height: 36px;
-    flex-basis: 36px;
-  }
-  .previewRootLabel {
-    font-size: 17px;
-  }
-  .previewNodeCount {
-    padding: 4px 6px;
-    font-size: 8px;
-  }
-  .previewChildToggle {
-    min-height: 54px;
-    gap: 7px;
-    padding: 8px;
-  }
-  .previewChildren::before {
-    inset-block: 25px 25px;
-  }
-  .previewChildren {
-    margin-inline-end: 23px;
-    padding-inline-end: 18px;
-  }
-  .previewChildren > .previewNode::before {
-    inset-inline-end: -18px;
-    width: 18px;
-  }
-  .previewLeaf {
-    gap: 6px;
-    padding: 6px 8px;
-  }
-  .previewLeafType {
-    font-size: 8px;
-  }
-}
-
-@media (max-width: 380px) {
-  .previewOnly {
-    padding-inline: 6px;
-  }
-  .previewTree {
-    padding: 11px 9px;
-  }
-  .previewRootToggle {
-    gap: 6px;
-    padding: 8px;
-  }
-  .previewRootLabel {
-    font-size: 15px;
-  }
-  .previewNodeEyebrow {
-    font-size: 7px;
-    letter-spacing: 1px;
-  }
-  .previewChildren {
-    margin-inline-end: 17px;
-    padding-inline-end: 14px;
-  }
-  .previewChildren > .previewNode::before {
-    inset-inline-end: -14px;
-    width: 14px;
-  }
-  .previewLeafType {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .previewRootToggle,
-  .previewChildToggle,
-  .previewChevron,
-  .previewBranchContent {
-    animation: none;
-    transition: none;
-  }
-}
-
-
-/* Neon signal flow for the read-only STUDY roadmap connectors. */
-.previewTree::before {
-  background-size: 100% 220%;
-  animation: studyNeonRail 5s linear infinite;
-  box-shadow: 0 0 10px color-mix(in srgb, var(--preview-root) 38%, transparent);
-}
-
-.previewChildren::before {
-  background: linear-gradient(
-    180deg,
-    var(--branch-color, var(--preview-branch)) 0%,
-    color-mix(in srgb, var(--branch-color, var(--preview-branch)) 30%, white) 48%,
-    var(--branch-color, var(--preview-branch)) 100%
-  );
-  background-size: 100% 220%;
-  animation: studyNeonRail 3.8s linear infinite;
-  box-shadow:
-    0 0 7px color-mix(in srgb, var(--branch-color, var(--preview-branch)) 48%, transparent),
-    0 0 15px color-mix(in srgb, var(--branch-color, var(--preview-branch)) 22%, transparent);
-}
-
-.previewNode[data-branch="path"] > .previewBranchContent > .previewChildren::before {
-  background: linear-gradient(
-    180deg,
-    var(--preview-root) 0%,
-    var(--preview-branch) 52%,
-    var(--preview-root) 100%
-  );
-  box-shadow:
-    0 0 8px color-mix(in srgb, var(--preview-root) 42%, transparent),
-    0 0 16px color-mix(in srgb, var(--preview-branch) 24%, transparent);
-}
-
-.previewChildren > .previewNode::before {
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--branch-color, var(--preview-branch)) 30%, transparent),
-    var(--branch-color, var(--preview-branch)),
-    color-mix(in srgb, var(--branch-color, var(--preview-branch)) 30%, transparent)
-  );
-  background-size: 220% 100%;
-  animation: studyNeonBranch 3s ease-in-out infinite;
-  box-shadow: 0 0 8px color-mix(in srgb, var(--branch-color, var(--preview-branch)) 52%, transparent);
-}
-
-@keyframes studyNeonRail {
-  from { background-position: 0 0; }
-  to { background-position: 0 220%; }
-}
-
-@keyframes studyNeonBranch {
-  0%, 100% { background-position: 100% 0; opacity: .72; }
-  50% { background-position: 0 0; opacity: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .previewTree::before,
-  .previewChildren::before,
-  .previewChildren > .previewNode::before {
-    animation: none;
-  }
-}
-
-.activityDescription{
-  margin:5px 0 0;
-  color:var(--muted-foreground);
-  font-size:10px;
-  line-height:1.8;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-}
-
-.previewLeafDescription{
-  flex:1 1 100%;
-  min-width:0;
-  margin:3px 0 0;
-  color:var(--muted-foreground);
-  font-size:9px;
-  line-height:1.7;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-}
-
-.groupDescription{
-  margin:0 0 8px;
-  padding:0 38px 0 10px;
-  color:var(--muted-foreground);
-  font-size:9px;
-  line-height:1.7;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-}
-.previewNodeDescription{
-  display:block;
-  margin-top:3px;
-  color:var(--muted-foreground);
-  font-size:9px;
-  font-weight:400;
-  line-height:1.6;
-  white-space:pre-wrap;
-}
-
-
-/* Unified Whimsical-style mind map: each parent card connects horizontally to its child rail. */
-.previewOnly{max-width:100%;overflow-x:auto}
-.previewOnly .previewTree{min-width:0;overflow:visible;padding:20px 12px;direction:ltr}
-.previewOnly .previewRootList,.previewOnly .previewChildren{display:flex;flex-direction:column;align-items:flex-start;gap:14px;width:max-content;min-width:0;margin:0;padding:0;list-style:none;direction:ltr}
-.previewOnly .previewNode{position:relative;display:flex;align-items:center;width:max-content;direction:ltr}
-.previewOnly .previewRootList>.previewNode:nth-child(1){--preview-branch:#a855d8}
-.previewOnly .previewRootList>.previewNode:nth-child(2){--preview-branch:#4b8ff0}
-.previewOnly .previewRootList>.previewNode:nth-child(3){--preview-branch:#d69b58}
-.previewOnly .previewRootToggle,.previewOnly .previewChildToggle,.previewOnly .previewLeaf{box-sizing:border-box;flex:0 0 255px;width:255px;min-width:255px;text-align:start;direction:rtl;border:1px solid color-mix(in srgb,var(--preview-branch,#a855d8) 42%,var(--border));border-inline-start:4px solid var(--preview-branch,#a855d8);border-radius:10px;background:color-mix(in srgb,var(--preview-branch,#a855d8) 8%,var(--card))}
-.previewOnly .previewBranchContent{position:relative;flex:0 0 auto;width:max-content;margin:0 0 0 36px;padding:0 0 0 36px;direction:ltr}
-.previewOnly .previewBranchContent::before{position:absolute;left:0;top:12%;bottom:12%;width:2px;border-radius:3px;background:var(--preview-branch,#a855d8);content:"";opacity:.84}
-.previewOnly .previewBranchContent>.previewChildren{display:flex;flex-direction:column;gap:13px;margin:0;padding:0}
-.previewOnly .previewBranchContent>.previewChildren>.previewNode::before{position:absolute;left:0;top:50%;width:36px;height:22px;border-top:2px solid var(--preview-branch,#a855d8);border-radius:18px 0 0 0;content:"";transform:translateX(-36px)}
-.previewOnly .previewBranchContent>.previewChildren>.previewNode:last-child::before{border-top:0;border-bottom:2px solid var(--preview-branch,#a855d8);border-radius:0 0 0 18px}
-
-.page .tree{max-width:100%;overflow-x:auto;padding:18px 8px 22px;direction:ltr}
-.page .treeBranches{display:flex;flex-direction:column;align-items:flex-start;gap:18px;width:max-content;min-width:0;direction:ltr}
-.page .treeNode{position:relative;display:flex;align-items:center;width:max-content;min-width:0;direction:ltr}
-.page .treeBranches::before,.page .treeBranches>.treeNode::before{display:none}
-.page .group[data-open="true"] .groupSummary .chevron{transform:rotate(180deg)}
-
-.page .treeNode>.group{position:relative;display:flex;align-items:center;width:max-content;min-width:0;direction:ltr}
-.page .treeNode>.group>.groupCard{box-sizing:border-box;flex:0 0 265px;width:265px;min-width:265px;direction:rtl}
-.page .treeNode>.group>.groupSummary{box-sizing:border-box;display:flex;flex:0 0 265px;width:265px;min-width:265px;min-height:62px;border:1px solid color-mix(in srgb,var(--branch-tone,var(--path-accent)) 42%,var(--border));border-inline-start:4px solid var(--branch-tone,var(--path-accent));border-radius:10px;background:color-mix(in srgb,var(--branch-tone,var(--path-accent)) 8%,var(--card));direction:rtl}
-
-.page .treeNode>.group>.groupCard>.groupSummary{box-sizing:border-box;display:flex;width:100%;min-height:62px;border:1px solid color-mix(in srgb,var(--branch-tone,#a855d8) 42%,var(--border));border-inline-start:4px solid var(--branch-tone,#a855d8);border-radius:10px;background:color-mix(in srgb,var(--branch-tone,#a855d8) 8%,var(--card))}
-.page .treeNode>.group>.groupCard>.groupDescription{margin:5px 0 0;padding:0 8px;color:var(--muted-foreground);font-size:9px;line-height:1.6}
-.page .treeNode>.group>.children{position:relative;display:flex;flex:0 0 auto;flex-direction:column;justify-content:center;align-items:flex-start;gap:13px;width:max-content;min-width:0;margin:0 0 0 34px;padding:0 0 0 34px;border:0;direction:ltr}
-.page .treeNode>.group>.children::before{position:absolute;left:0;top:12%;bottom:12%;width:2px;border-radius:3px;background:var(--branch-tone,#a855d8);content:"";opacity:.84}
-.page .treeNode>.group>.children>.treeNode::before{position:absolute;left:0;top:50%;width:34px;height:22px;border-top:2px solid var(--branch-tone,#a855d8);border-radius:18px 0 0 0;content:"";transform:translateX(-34px)}
-.page .treeNode>.group>.children>.treeNode[data-last="true"]::before{border-top:0;border-bottom:2px solid var(--branch-tone,#a855d8);border-radius:0 0 0 18px}
-.page .treeNode>.activity{box-sizing:border-box;flex:0 0 265px;width:265px;min-width:265px;min-height:62px;border:1px solid color-mix(in srgb,var(--branch-tone,#a855d8) 35%,var(--border));border-inline-start:4px solid var(--branch-tone,#a855d8);border-radius:10px;background:color-mix(in srgb,var(--branch-tone,#a855d8) 7%,var(--card));direction:rtl}
-.page .treeNode>.group>.children>.treeNode>.group>.groupCard,.page .treeNode>.group>.children>.treeNode>.activity{flex-basis:245px;width:245px;min-width:245px}
-.page .treeNode[data-depth="1"]>.group>.groupCard>.groupSummary .groupGlyph{color:var(--branch-tone,#a855d8);background:color-mix(in srgb,var(--branch-tone,#a855d8) 12%,var(--card))}
-@media(max-width:700px){
-  .previewOnly .previewRootToggle,.previewOnly .previewChildToggle,.previewOnly .previewLeaf{flex-basis:225px;width:225px;min-width:225px}
-  .previewOnly .previewBranchContent{margin-left:22px;padding-left:22px}
-  .previewOnly .previewBranchContent>.previewChildren>.previewNode::before{width:22px;transform:translateX(-22px)}
-  .page .treeNode>.group>.groupCard{flex-basis:235px;width:235px;min-width:235px}
-  .page .treeNode>.group>.groupSummary{flex-basis:235px;width:235px;min-width:235px}
-  .page .treeNode>.group>.children{margin-left:22px;padding-left:22px}
-  .page .treeNode>.group>.children>.treeNode::before{width:22px;transform:translateX(-22px)}
-  .page .treeNode>.group>.children>.treeNode>.group>.groupCard,.page .treeNode>.group>.children>.treeNode>.activity{flex-basis:215px;width:215px;min-width:215px}
-}
-
-
-/* True radial mind-map renderer: horizontal hierarchy, organic branch elbows. */
-.page .tree{direction:ltr;display:flex;align-items:center;gap:0;overflow-x:auto;overflow-y:hidden;padding:28px 18px 30px;min-height:180px;scrollbar-width:thin}
-.page .treeBranches{display:flex;flex-direction:column;justify-content:center;gap:22px;min-width:max-content;padding:12px 0}
-.page .treeBranches::before,.page .treeBranches>.treeNode::before,.page .treeBranches>.treeNode::after{display:none!important}
-.page .treeNode{position:relative;display:flex;align-items:center;min-width:0;padding:0}
-.page .treeNode>.group{display:flex;align-items:center;gap:34px;min-width:0}
-.page .treeNode>.group>.groupSummary{direction:rtl;flex:0 0 230px;width:230px;min-height:58px;padding:12px 15px;border:1px solid color-mix(in srgb,var(--path-accent) 45%,var(--border));border-radius:12px;background:color-mix(in srgb,var(--path-accent) 7%,var(--card));box-shadow:0 5px 20px color-mix(in srgb,var(--path-accent) 9%,transparent)}
-.page .treeNode[data-depth="1"]>.group>.groupSummary,.page .treeNode[data-depth="2"]>.group>.groupSummary{flex-basis:190px;width:190px;min-height:44px;border:0;border-radius:0;background:transparent;box-shadow:none;padding:5px 2px}
-.page .treeNode[data-depth="1"]>.group>.groupSummary .groupGlyph,.page .treeNode[data-depth="2"]>.group>.groupSummary .groupGlyph{display:none}
-.page .treeNode[data-depth="1"]>.group>.groupSummary .groupTitle{font-size:15px;font-weight:750;color:var(--branch-tone,var(--path-accent))}
-.page .treeNode[data-depth="1"]>.group>.groupSummary .groupCount{margin-inline-start:0;background:transparent;color:var(--muted-foreground)}
-.page .treeNode[data-depth="1"]>.group>.groupSummary .chevron{margin-inline-start:auto}
-.page .treeNode>.group>.children{direction:ltr;display:flex;flex-direction:column;justify-content:center;gap:14px;position:relative;min-width:max-content;margin:0;padding:8px 0 8px 28px}
-.page .treeNode>.group>.children::before{content:"";position:absolute;left:0;top:calc(50% - 1px);width:28px;height:2px;background:var(--branch-tone,var(--path-accent));border-radius:4px}
-.page .treeNode>.group>.children>.treeNode{direction:ltr;display:flex;align-items:center;gap:26px}
-.page .treeNode>.group>.children>.treeNode::before{content:"";position:absolute;left:0;top:50%;width:26px;height:2px;background:var(--branch-tone,var(--path-accent));border-radius:4px;transform:translateY(-50%)}
-.page .treeNode>.group>.children>.treeNode>.group{display:flex;align-items:center;gap:22px}
-.page .treeNode>.group>.children>.treeNode>.group>.groupSummary{direction:rtl;flex:0 0 190px;width:190px;min-height:38px;padding:5px 2px;border:0;border-radius:0;background:transparent;box-shadow:none}
-.page .treeNode>.group>.children>.treeNode>.group>.groupSummary .groupGlyph{display:none}
-.page .treeNode>.group>.children>.treeNode>.group>.groupSummary .groupTitle{font-size:13px;color:var(--branch-tone,var(--path-accent))}
-.page .treeNode>.group>.children>.treeNode>.group>.children{padding-left:26px}
-.page .treeNode>.group>.children>.treeNode>.group>.children::before{width:26px}
-.page .treeNode>.group>.children>.treeNode>.group>.children>.treeNode{gap:0}
-.page .treeNode>.group>.children>.treeNode>.group>.children>.treeNode::before{width:24px}
-.page .treeNode>.group>.children>.treeNode>.group>.children>.treeNode>.activity{direction:rtl;min-width:220px;max-width:300px;border:0;border-radius:0;background:transparent;box-shadow:none;padding:5px 2px}
-.page .treeNode>.group>.children>.treeNode>.group>.children>.treeNode>.activity:hover{box-shadow:none}
-.page .treeNode>.group>.children>.treeNode>.group>.children>.treeNode>.activity .activityIcon{width:18px;height:18px;flex-basis:18px}
-.page .treeNode>.group>.children>.treeNode>.group>.children>.treeNode>.groupDescription{direction:rtl}
-.page .treeNode>.group>.children>.treeNode>.group>.groupDescription{direction:rtl}
-.page .treeNode>.group>.children>.treeNode>.group>.children>.treeNode>.group{gap:20px}
-.page .treeNode>.group>.children>.treeNode>.group>.children>.treeNode>.group>.groupSummary{flex-basis:170px;width:170px}
-.page .treeNode>.group>.children>.treeNode>.group>.children>.treeNode>.group>.children{padding-left:24px}
-.page .treeNode>.group>.children>.treeNode>.group>.children>.treeNode>.group>.children::before{width:24px}
-.page .treeNode>.group>.children>.treeNode>.group>.children>.treeNode>.group>.children>.treeNode>.activity{direction:rtl;min-width:190px}
-.page .treeNode>.group>.children>.treeNode>.group>.children>.treeNode>.group>.children>.treeNode>.activity{border:0;background:transparent;box-shadow:none}
-.page .treeNode>.group>.children>.treeNode>.group>.children>.treeNode>.group>.children>.treeNode>.activity .activityHeading strong{font-weight:550}
-.page .groupDescription{direction:rtl;max-width:230px}
-.page .treeTools{direction:rtl}
-.page .groupSummary:focus-visible,.page .checkButton:focus-visible,.page .countControls button:focus-visible{outline:2px solid var(--path-accent);outline-offset:3px}
-@media(max-width:640px){.page .tree{padding:20px 10px;min-height:140px}.page .treeNode>.group{gap:20px}.page .treeNode>.group>.groupSummary{flex-basis:190px;width:190px}.page .treeNode>.group>.children{gap:10px;padding-left:20px}.page .treeNode>.group>.children::before{width:20px}.page .treeNode>.group>.children>.treeNode::before{width:18px}.page .treeNode>.group>.children>.treeNode>.group>.groupSummary{flex-basis:160px;width:160px}}
-@media(prefers-reduced-motion:reduce){.page .groupSummary,.page .activity{transition:none}}
-
-/* Branch cards are deliberately light; connectors carry the hierarchy. */
-.page .treeNode>.group>.groupCard{direction:rtl;flex:0 0 190px;width:190px;min-width:190px}
-.page .treeNode>.group>.groupCard>.groupSummary{width:100%;min-height:44px;border:0;border-radius:0;background:transparent;box-shadow:none;padding:5px 2px}
-.page .treeNode>.group>.groupCard>.groupSummary .groupGlyph{display:none}
-.page .treeNode>.group>.groupCard>.groupSummary .groupTitle{font-size:15px;font-weight:750;color:var(--branch-tone,var(--path-accent))}
-.page .treeNode>.group>.groupCard>.groupSummary .groupCount{background:transparent;color:var(--muted-foreground)}
-.page .treeNode>.group>.groupCard>.groupSummary .chevron{margin-inline-start:auto}
-.page .treeNode>.group>.groupCard>.groupDescription{margin:2px 0;color:var(--muted-foreground);font-size:10px;line-height:1.7}
-.page .treeNode>.group>.children{padding-left:34px}
-.page .treeNode>.group>.children::before{left:0;top:14px;bottom:14px;width:2px;height:auto;border-radius:3px;background:var(--branch-tone,var(--path-accent))}
-.page .treeNode>.group>.children>.treeNode::before{left:0;top:50%;width:34px;height:18px;border-left:2px solid var(--branch-tone,var(--path-accent));border-bottom:2px solid var(--branch-tone,var(--path-accent));border-radius:0 0 0 13px;background:transparent;transform:translateY(-100%)}
-.page .treeNode>.group>.children>.treeNode:last-child::before{height:18px;border-top:2px solid var(--branch-tone,var(--path-accent));border-bottom:0;border-radius:13px 0 0 0;transform:translateY(0)}
-.page .treeNode>.group>.children>.treeNode>.groupCard{flex-basis:180px;width:180px;min-width:180px}
-.page .treeNode>.group>.children>.treeNode>.groupCard>.groupSummary .groupTitle{font-size:13px}
-.page .treeNode>.group>.children>.treeNode>.group>.children{padding-left:28px}
-.page .treeNode>.group>.children>.treeNode>.group>.children::before{left:0;top:12px;bottom:12px;width:2px;height:auto}
-.page .treeNode>.group>.children>.treeNode>.group>.children>.treeNode::before{width:28px;height:15px}
-.page .treeNode>.group>.children>.treeNode>.group>.children>.treeNode:last-child::before{height:15px}
-@media(max-width:640px){.page .treeNode>.group>.groupCard{flex-basis:170px;width:170px;min-width:170px}.page .treeNode>.group>.children{padding-left:25px}.page .treeNode>.group>.children>.treeNode::before{width:25px}.page .treeNode>.group>.children>.treeNode>.groupCard{flex-basis:155px;width:155px;min-width:155px}}
-
-
-/* True rooted mind map — one shared root, then curved branch rails. */
-.page .tree[data-mindmap="true"]{
-  direction:ltr;display:flex;align-items:center;gap:0;position:relative;
-  min-height:260px;max-height:72vh;overflow:auto;padding:34px 28px;
-  border:1px solid color-mix(in srgb,#8b5cf6 18%,var(--border));
-  border-radius:16px;background:
-    radial-gradient(circle at 18% 50%,rgba(139,92,246,.075),transparent 34%),
-    color-mix(in srgb,var(--card) 96%,#101827);
-  scrollbar-width:thin;overscroll-behavior:contain;
-}
-.page .mindMapRoot{
-  direction:rtl;z-index:1;flex:0 0 220px;min-height:88px;display:flex;
-  flex-direction:column;align-items:center;justify-content:center;gap:7px;
-  padding:14px;border:1px solid rgba(139,92,246,.58);border-radius:13px;
-  background:linear-gradient(145deg,rgba(139,92,246,.2),rgba(139,92,246,.07));
-  color:var(--foreground);box-shadow:0 8px 24px rgba(139,92,246,.12);
-}
-.page .mindMapRoot svg{color:#a78bfa}
-.page .mindMapRoot strong{font-size:14px;font-weight:800}
-.page .mindMapRoot span{font-size:10px;color:var(--muted-foreground)}
-.page .tree[data-mindmap="true"]>.treeBranches{
-  direction:ltr;position:relative;display:flex;flex:0 0 auto;flex-direction:column;
-  justify-content:center;gap:26px;min-width:max-content;margin-left:42px;padding:12px 0 12px 38px;
-}
-.page .tree[data-mindmap="true"]>.treeBranches::before{
-  content:"";position:absolute;left:0;top:calc(50% - 1px);width:38px;height:2px;
-  border-radius:3px;background:linear-gradient(90deg,#a78bfa,#7c6ad8);
-}
-.page .tree[data-mindmap="true"]>.treeBranches>.treeNode{
-  direction:ltr;position:relative;display:flex;align-items:center;min-width:0;
-}
-.page .tree[data-mindmap="true"]>.treeBranches>.treeNode::before{
-  content:"";position:absolute;left:0;top:50%;width:38px;height:calc(50% + 13px);
-  border-left:2px solid #8b5cf6;border-bottom:2px solid #8b5cf6;
-  border-radius:0 0 0 16px;background:transparent;transform:translateY(-100%);
-}
-.page .tree[data-mindmap="true"]>.treeBranches>.treeNode:last-child::before{
-  height:calc(50% + 13px);border-bottom:0;border-top:2px solid #8b5cf6;
-  border-radius:16px 0 0 0;transform:none;
-}
-.page .tree[data-mindmap="true"]>.treeBranches>.treeNode>.group{
-  direction:ltr;display:flex;align-items:center;gap:30px;
-}
-.page .tree[data-mindmap="true"]>.treeBranches>.treeNode>.group>.groupCard{
-  direction:rtl;flex:0 0 190px;width:190px;min-width:190px;
-}
-.page .tree[data-mindmap="true"]>.treeBranches>.treeNode>.group>.groupCard>.groupSummary{
-  width:100%;min-height:56px;padding:11px 13px;border:1px solid color-mix(in srgb,var(--branch-tone,#8b5cf6) 55%,var(--border));
-  border-radius:11px;background:color-mix(in srgb,var(--branch-tone,#8b5cf6) 9%,var(--card));
-  box-shadow:0 4px 15px color-mix(in srgb,var(--branch-tone,#8b5cf6) 10%,transparent);
-}
-.page .tree[data-mindmap="true"]>.treeBranches>.treeNode>.group>.groupCard>.groupSummary .groupTitle{
-  color:var(--branch-tone,#a78bfa);font-size:13px;font-weight:800;
-}
-.page .tree[data-mindmap="true"]>.treeBranches>.treeNode>.group>.children{
-  direction:ltr;position:relative;display:flex;flex-direction:column;justify-content:center;
-  gap:15px;min-width:max-content;margin:0;padding:9px 0 9px 38px;
-}
-.page .tree[data-mindmap="true"]>.treeBranches>.treeNode>.group>.children::before{
-  content:"";position:absolute;left:0;top:calc(50% - 1px);width:38px;height:2px;
-  border-radius:3px;background:var(--branch-tone,#8b5cf6);
-}
-.page .tree[data-mindmap="true"] .children>.treeNode{
-  position:relative;display:flex;align-items:center;min-width:0;
-}
-.page .tree[data-mindmap="true"] .children>.treeNode::before{
-  content:"";position:absolute;left:0;top:50%;width:38px;height:calc(50% + 8px);
-  border-left:2px solid var(--branch-tone,#8b5cf6);
-  border-bottom:2px solid var(--branch-tone,#8b5cf6);
-  border-radius:0 0 0 14px;background:transparent;transform:translateY(-100%);
-}
-.page .tree[data-mindmap="true"] .children>.treeNode:last-child::before{
-  border-bottom:0;border-top:2px solid var(--branch-tone,#8b5cf6);
-  border-radius:14px 0 0 0;transform:none;
-}
-.page .tree[data-mindmap="true"] .children>.treeNode>.group{
-  direction:ltr;display:flex;align-items:center;gap:28px;
-}
-.page .tree[data-mindmap="true"] .children>.treeNode>.group>.groupCard{
-  direction:rtl;flex:0 0 180px;width:180px;min-width:180px;
-}
-.page .tree[data-mindmap="true"] .children>.treeNode>.group>.groupCard>.groupSummary{
-  width:100%;min-height:42px;padding:7px 3px;border:0;border-radius:0;
-  background:transparent;box-shadow:none;text-align:right;
-}
-.page .tree[data-mindmap="true"] .children>.treeNode>.group>.groupCard>.groupSummary .groupGlyph{display:none}
-.page .tree[data-mindmap="true"] .children>.treeNode>.group>.groupCard>.groupSummary .groupTitle{
-  color:var(--branch-tone,#a78bfa);font-size:13px;font-weight:700;
-}
-.page .tree[data-mindmap="true"] .children>.treeNode>.group>.children{
-  direction:ltr;position:relative;display:flex;flex-direction:column;gap:12px;
-  min-width:max-content;margin:0;padding:8px 0 8px 34px;
-}
-.page .tree[data-mindmap="true"] .children>.treeNode>.group>.children::before{
-  content:"";position:absolute;left:0;top:calc(50% - 1px);width:34px;height:2px;
-  background:var(--branch-tone,#8b5cf6);border-radius:3px;
-}
-.page .tree[data-mindmap="true"] .activity{
-  direction:rtl;min-width:190px;max-width:270px;padding:7px 9px;
-  border:0;border-radius:0;background:transparent;box-shadow:none;
-}
-.page .tree[data-mindmap="true"] .activity:hover{box-shadow:none;background:color-mix(in srgb,var(--branch-tone,#8b5cf6) 6%,transparent)}
-.page .tree[data-mindmap="true"] .activityHeading strong{font-size:12px}
-.page .tree[data-mindmap="true"] .groupDescription{direction:rtl;max-width:190px}
-@media(max-width:640px){
- .page .tree[data-mindmap="true"]{max-height:68vh;min-height:220px;padding:22px 16px}
- .page .mindMapRoot{flex-basis:165px;min-height:76px;padding:10px}
- .page .mindMapRoot strong{font-size:12px}
- .page .tree[data-mindmap="true"]>.treeBranches{margin-left:26px;padding-left:27px;gap:20px}
- .page .tree[data-mindmap="true"]>.treeBranches::before{width:27px}
- .page .tree[data-mindmap="true"]>.treeBranches>.treeNode::before{width:27px}
- .page .tree[data-mindmap="true"]>.treeBranches>.treeNode>.group{gap:18px}
- .page .tree[data-mindmap="true"]>.treeBranches>.treeNode>.group>.groupCard{flex-basis:155px;width:155px;min-width:155px}
- .page .tree[data-mindmap="true"] .children>.treeNode>.group{gap:16px}
- .page .tree[data-mindmap="true"] .children>.treeNode>.group>.groupCard{flex-basis:145px;width:145px;min-width:145px}
-}
-@media(prefers-reduced-motion:reduce){.page .tree[data-mindmap="true"] *{scroll-behavior:auto!important}}
-
-
-/* SVG bezier connectors replace the previous square CSS rails. */
-.page .tree[data-mindmap="true"]{position:relative;isolation:isolate}
-.page .tree[data-mindmap="true"]>.mindMapConnectors{
-  position:absolute;inset:0;z-index:0;overflow:visible;pointer-events:none;
-}
-.page .tree[data-mindmap="true"]>.mindMapConnectors path{
-  fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.88;
-}
-.page .tree[data-mindmap="true"]>.mindMapRoot,
-.page .tree[data-mindmap="true"]>.treeBranches{position:relative;z-index:1}
-.page .tree[data-mindmap="true"]>.treeBranches::before,
-.page .tree[data-mindmap="true"]>.treeBranches>.treeNode::before,
-.page .tree[data-mindmap="true"] .children::before,
-.page .tree[data-mindmap="true"] .children>.treeNode::before{display:none!important}
-
-
-/* Compact, consistent roadmap presentation — visual-only, data and progress untouched. */
-.page .pathCard[data-unified-roadmap="true"]{padding:14px;border-radius:13px}
-.page .pathCard[data-unified-roadmap="true"] .stats{gap:10px;margin-bottom:8px}
-.page .pathCard[data-unified-roadmap="true"] .stats>div{gap:2px}
-.page .pathCard[data-unified-roadmap="true"] .stats strong{font-size:19px;line-height:1.2}
-.page .pathCard[data-unified-roadmap="true"] .stats span{font-size:10px}
-.page .pathCard[data-unified-roadmap="true"] .progressTrack{height:4px;margin:7px 0 12px}
-.page .pathCard[data-unified-roadmap="true"] .treeHeading{margin:0 0 5px}
-.page .pathCard[data-unified-roadmap="true"] .treeHeading h3{font-size:12px;font-weight:750}
-.page .pathCard[data-unified-roadmap="true"] .treeHeading>span{font-size:9px}
-.page .pathCard[data-unified-roadmap="true"] .treeTools{gap:7px;margin:0 0 9px;font-size:9px}
-.page .pathCard[data-unified-roadmap="true"] .treeTools button{min-height:26px;padding:3px 8px;font-size:9px}
-.page .tree[data-mindmap="true"]{min-height:190px;max-height:66vh;padding:20px 18px;border-radius:12px}
-.page .mindMapRoot{flex-basis:166px;min-height:68px;gap:4px;padding:9px;border-radius:10px}
-.page .mindMapRoot strong{font-size:12px}
-.page .mindMapRoot span{font-size:9px}
-.page .tree[data-mindmap="true"]>.treeBranches{gap:16px;margin-left:26px;padding:7px 0 7px 26px}
-.page .tree[data-mindmap="true"]>.treeBranches>.treeNode>.group{gap:18px}
-.page .tree[data-mindmap="true"]>.treeBranches>.treeNode>.group>.groupCard{flex-basis:155px;width:155px;min-width:155px}
-.page .tree[data-mindmap="true"]>.treeBranches>.treeNode>.group>.groupCard>.groupSummary{min-height:43px;padding:7px 9px;border-radius:9px}
-.page .tree[data-mindmap="true"]>.treeBranches>.treeNode>.group>.groupCard>.groupSummary .groupTitle{font-size:11px}
-.page .tree[data-mindmap="true"] .children>.treeNode>.group{gap:16px}
-.page .tree[data-mindmap="true"] .children>.treeNode>.group>.groupCard{flex-basis:145px;width:145px;min-width:145px}
-.page .tree[data-mindmap="true"] .children>.treeNode>.group>.groupCard>.groupSummary{min-height:34px;padding:5px 2px}
-.page .tree[data-mindmap="true"] .children>.treeNode>.group>.groupCard>.groupSummary .groupTitle{font-size:11px}
-.page .tree[data-mindmap="true"] .children>.treeNode>.group>.children{gap:7px;padding:5px 0 5px 25px}
-.page .tree[data-mindmap="true"] .activity{min-width:155px;max-width:220px;padding:5px 7px}
-.page .tree[data-mindmap="true"] .activityHeading strong{font-size:10px;line-height:1.5}
-.page .tree[data-mindmap="true"] .typeLabel{font-size:8px}
-.page .tree[data-mindmap="true"] .activityDescription{font-size:9px;line-height:1.5;margin-top:2px}
-.page .tree[data-mindmap="true"] .groupDescription{font-size:9px;line-height:1.5;margin:2px 0}
-@media(max-width:640px){
- .page .pathCard[data-unified-roadmap="true"]{padding:10px}
- .page .tree[data-mindmap="true"]{min-height:165px;max-height:62vh;padding:14px 10px}
- .page .mindMapRoot{flex-basis:132px;min-height:62px}
- .page .mindMapRoot strong{font-size:10px}
- .page .tree[data-mindmap="true"]>.treeBranches{margin-left:17px;padding-left:18px;gap:12px}
- .page .tree[data-mindmap="true"]>.treeBranches::before{width:18px}
- .page .tree[data-mindmap="true"]>.treeBranches>.treeNode::before{width:18px}
- .page .tree[data-mindmap="true"]>.treeBranches>.treeNode>.group{gap:12px}
- .page .tree[data-mindmap="true"]>.treeBranches>.treeNode>.group>.groupCard{flex-basis:132px;width:132px;min-width:132px}
- .page .tree[data-mindmap="true"] .children>.treeNode>.group{gap:10px}
- .page .tree[data-mindmap="true"] .children>.treeNode>.group>.groupCard{flex-basis:122px;width:122px;min-width:122px}
- .page .tree[data-mindmap="true"] .children>.treeNode>.group>.children{padding-left:18px}
- .page .tree[data-mindmap="true"] .activity{min-width:135px;max-width:175px}
-}
-
-/* Compact roadmap: target the actual rendered tree classes. */
-.page .pathCard{padding:13px;border-radius:12px}
-.page .stats{gap:7px;margin:10px 0 8px}
-.page .stats>div{gap:2px;padding:7px 9px}
-.page .stats strong{font-size:15px}
-.page .treeHeading{margin:13px 0 6px}
-.page .tree{padding-inline-start:20px}
-.page .treeRoot{margin-bottom:4px;padding:6px 8px}
-.page .treeBranches{gap:1px}
-.page .treeNode{padding-block:1px}
-.page .groupSummary{min-height:33px;gap:6px;padding:5px 7px;border-radius:7px}
-.page .groupNumber,.page .activityNumber{width:18px;height:18px;flex-basis:18px}
-.page .groupGlyph{width:20px;height:20px;flex-basis:20px}
-.page .groupTitle{font-size:11px}
-.page .groupCount{padding:2px 5px;font-size:8px}
-.page .children{gap:1px;margin-block:2px;padding-block:2px}
-.page .activity{min-height:32px;gap:6px;padding:4px 7px;border-radius:7px}
-.page .activityIcon{width:20px;height:20px;flex-basis:20px}
-@media(max-width:640px){
- .page{gap:11px}
- .page .pathCard{padding:10px}
- .page .pathTitle h2{font-size:15px}
- .page .tree{padding-inline-start:17px}
- .page .treeBranches>.treeNode::before{inset-inline-start:-17px;width:16px}
- .page .children{margin-inline-end:3px;padding-inline-end:9px}
- .page .children>.treeNode::before{inset-inline-start:-12px;width:11px}
- .page .groupSummary{gap:5px;padding:5px}
- .page .groupTitle{font-size:10px}
- .page .groupCount{font-size:8px}
- .page .activity{gap:5px;padding:4px 5px}
-}
-
-/* Premium learning experience — restrained palette, clear rhythm, accessible contrast. */
-.page{
-  --tree-violet:#9b8afb;--tree-cyan:#79b9d8;--tree-green:#72c6a0;
-  width:min(100%,1120px);gap:18px;padding:4px 0 36px;
-}
-.roadmapHeading{padding:8px 3px 10px;color:var(--foreground)}
-.roadmapHeading>div>span{color:var(--muted-foreground);font-size:10px;letter-spacing:1.35px}
-.roadmapHeading h2{margin:5px 0;font-size:clamp(20px,3vw,26px);font-weight:780;letter-spacing:-.45px}
-.roadmapHeading p{font-size:12px;line-height:1.8}
-.roadmapHeading>svg{width:42px;height:42px;padding:10px;border-radius:13px;background:color-mix(in srgb,var(--tree-violet) 8%,var(--card));border-color:color-mix(in srgb,var(--tree-violet) 20%,var(--border))}
-.pathCard[data-unified-roadmap="true"]{
-  padding:clamp(16px,2.5vw,26px);border-radius:18px;
-  border-color:color-mix(in srgb,var(--border) 82%,var(--tree-violet));
-  box-shadow:0 12px 34px rgba(0,0,0,.045);
-}
-.pathCard[data-unified-roadmap="true"]::before{width:3px;opacity:.9}
-.stats{gap:10px;margin:17px 0 12px}
-.stats>div{gap:5px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--surface-secondary) 68%,var(--card))}
-.stats strong{font-size:20px;letter-spacing:-.35px}
-.stats span{font-size:10px}
-.progressTrack{height:6px;border-radius:99px}
-.treeHeading{margin:23px 0 9px}
-.treeHeading h3{font-size:14px;font-weight:750;letter-spacing:-.15px}
-.treeTools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;color:var(--muted-foreground);font-size:10px}
-.treeTools button{min-height:30px;padding:5px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface-secondary);color:var(--foreground);font:inherit;font-size:10px;transition:background .16s,border-color .16s}
-.treeTools button:hover:not(:disabled){border-color:color-mix(in srgb,var(--tree-violet) 45%,var(--border));background:color-mix(in srgb,var(--tree-violet) 7%,var(--card))}
-.treeTools button:disabled{opacity:.45}
-.tree[data-mindmap="true"]{min-height:230px;max-height:70vh;padding:24px 22px;border:1px solid var(--border);border-radius:14px;background:color-mix(in srgb,var(--surface-secondary) 28%,var(--card));scrollbar-width:thin}
-.mindMapRoot{flex-basis:184px;min-height:82px;gap:6px;padding:13px;border:1px solid color-mix(in srgb,var(--tree-violet) 40%,var(--border));border-radius:13px;background:linear-gradient(145deg,color-mix(in srgb,var(--tree-violet) 13%,var(--card)),var(--card));box-shadow:0 5px 18px rgba(0,0,0,.06)}
-.mindMapRoot strong{font-size:13px;font-weight:800}
-.mindMapRoot span{font-size:10px}
-.tree[data-mindmap="true"]>.treeBranches{gap:19px;margin-left:30px;padding:10px 0 10px 30px}
-.tree[data-mindmap="true"]>.treeBranches>.treeNode>.group{gap:22px}
-.tree[data-mindmap="true"]>.treeBranches>.treeNode>.group>.groupCard{flex-basis:174px;width:174px;min-width:174px}
-.tree[data-mindmap="true"]>.treeBranches>.treeNode>.group>.groupCard>.groupSummary{min-height:52px;padding:10px 12px;border-radius:11px;background:color-mix(in srgb,var(--branch-tone,#8b5cf6) 7%,var(--card));box-shadow:none}
-.tree[data-mindmap="true"]>.treeBranches>.treeNode>.group>.groupCard>.groupSummary .groupTitle{font-size:12px;font-weight:750}
-.tree[data-mindmap="true"] .children>.treeNode>.group{gap:18px}
-.tree[data-mindmap="true"] .children>.treeNode>.group>.groupCard{flex-basis:160px;width:160px;min-width:160px}
-.tree[data-mindmap="true"] .children>.treeNode>.group>.groupCard>.groupSummary{min-height:40px;padding:7px 4px}
-.tree[data-mindmap="true"] .children>.treeNode>.group>.groupCard>.groupSummary .groupTitle{font-size:11px}
-.tree[data-mindmap="true"] .activity{min-width:170px;max-width:245px;padding:8px 10px;border:1px solid color-mix(in srgb,var(--branch-tone,var(--tree-violet)) 22%,var(--border));border-radius:10px;background:var(--card);box-shadow:none}
-.tree[data-mindmap="true"] .activity:hover{background:color-mix(in srgb,var(--branch-tone,var(--tree-violet)) 5%,var(--card));box-shadow:0 3px 12px rgba(0,0,0,.05)}
-.tree[data-mindmap="true"] .activityHeading strong{font-size:11px;line-height:1.65}
-.tree[data-mindmap="true"] .typeLabel{font-size:9px}
-.tree[data-mindmap="true"] .activityDescription,.tree[data-mindmap="true"] .groupDescription{font-size:10px;line-height:1.7}
-.tree[data-mindmap="true"] .mindMapConnectors path{stroke-width:2;opacity:.72}
-@media(max-width:640px){
- .page{gap:13px}.pathCard[data-unified-roadmap="true"]{padding:13px 11px;border-radius:14px}
- .stats{gap:7px;margin:12px 0 9px}.stats>div{padding:9px 10px}.stats strong{font-size:17px}
- .treeHeading{margin-top:18px}.tree[data-mindmap="true"]{min-height:190px;max-height:64vh;padding:17px 12px}
- .mindMapRoot{flex-basis:148px;min-height:70px;padding:10px}.mindMapRoot strong{font-size:11px}
- .tree[data-mindmap="true"]>.treeBranches{margin-left:20px;padding-left:21px;gap:14px}
- .tree[data-mindmap="true"]>.treeBranches>.treeNode>.group{gap:14px}
- .tree[data-mindmap="true"]>.treeBranches>.treeNode>.group>.groupCard{flex-basis:145px;width:145px;min-width:145px}
- .tree[data-mindmap="true"] .children>.treeNode>.group{gap:12px}
- .tree[data-mindmap="true"] .children>.treeNode>.group>.groupCard{flex-basis:132px;width:132px;min-width:132px}
- .tree[data-mindmap="true"] .activity{min-width:145px;max-width:190px;padding:7px 8px}
-}
-@media(prefers-reduced-motion:reduce){.treeTools button,.tree[data-mindmap="true"] *{transition:none!important}}
-
-
-/* Manager preview density: compact cards without hiding the learning hierarchy. */
 .pathCard[data-preview-density="compact"] {
-  padding: 10px 12px;
-  border-radius: 12px;
+  padding: 9px 10px;
+  border-radius: 11px;
 }
+
 .pathCard[data-preview-density="compact"] .treeHeading {
-  margin: 8px 0 4px;
+  margin: 7px 0 4px;
 }
+
 .pathCard[data-preview-density="compact"] .treeHeading h3 {
   font-size: 11px;
 }
+
 .pathCard[data-preview-density="compact"] .treeTools {
   gap: 5px;
   margin-bottom: 5px;
 }
+
 .pathCard[data-preview-density="compact"] .treeTools button {
   min-height: 23px;
   padding: 2px 7px;
   font-size: 8px;
 }
-.pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] {
-  min-height: 130px;
-  max-height: 58vh;
-  padding: 10px;
+
+.pathCard[data-preview-density="compact"] .tree {
+  min-height: 112px;
+  max-height: 54vh;
+  padding: 9px 7px;
 }
+
 .pathCard[data-preview-density="compact"] .mindMapRoot {
-  flex-basis: 120px;
-  min-height: 56px;
+  flex-basis: 112px;
+  min-height: 49px;
   gap: 3px;
-  padding: 7px;
+  padding: 6px;
 }
+
 .pathCard[data-preview-density="compact"] .mindMapRoot strong {
-  font-size: 10px;
+  font-size: 9px;
 }
+
 .pathCard[data-preview-density="compact"] .mindMapRoot span {
-  font-size: 8px;
+  font-size: 7px;
 }
-.pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] > .treeBranches {
+
+.pathCard[data-preview-density="compact"] .treeBranches {
+  gap: 6px;
+  margin-left: 12px;
+  padding: 4px 0 4px 14px;
+}
+
+.pathCard[data-preview-density="compact"] .treeBranches > .treeNode > .group {
   gap: 8px;
-  margin-left: 14px;
-  padding-block: 4px;
-  padding-left: 16px;
 }
-.pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] > .treeBranches > .treeNode > .group {
-  gap: 10px;
-}
-.pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] > .treeBranches > .treeNode > .group > .groupCard {
+
+.pathCard[data-preview-density="compact"] .treeBranches > .treeNode > .group > .groupCard {
   flex-basis: 128px;
   width: 128px;
   min-width: 128px;
 }
-.pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] > .treeBranches > .treeNode > .group > .groupCard > .groupSummary {
+
+.pathCard[data-preview-density="compact"] .treeBranches > .treeNode > .group > .groupCard > .groupSummary {
   min-height: 32px;
   gap: 5px;
   padding: 4px 7px;
   border-radius: 7px;
 }
-.pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] > .treeBranches > .treeNode > .group > .groupCard > .groupSummary .groupTitle {
-  font-size: 10px;
+
+.pathCard[data-preview-density="compact"] .treeBranches > .treeNode > .group > .groupCard > .groupSummary .groupTitle {
+  font-size: 9px;
 }
+
 .pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] .children > .treeNode > .group {
-  gap: 9px;
+  gap: 7px;
 }
+
 .pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] .children > .treeNode > .group > .groupCard {
-  flex-basis: 116px;
-  width: 116px;
-  min-width: 116px;
+  flex-basis: 112px;
+  width: 112px;
+  min-width: 112px;
 }
+
 .pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] .children > .treeNode > .group > .groupCard > .groupSummary {
   min-height: 27px;
-  padding: 3px 2px;
+  padding: 3px 4px;
 }
+
 .pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] .children > .treeNode > .group > .groupCard > .groupSummary .groupTitle {
-  font-size: 9px;
+  font-size: 8px;
 }
+
 .pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] .children > .treeNode > .group > .children {
   gap: 4px;
-  padding-block: 3px;
-  padding-left: 16px;
+  padding-left: 14px;
 }
+
 .pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] .activity {
-  min-width: 128px;
-  max-width: 178px;
+  min-width: 118px;
+  max-width: 155px;
   min-height: 27px;
-  gap: 5px;
-  padding: 3px 6px;
-  border-radius: 7px;
+  gap: 4px;
+  padding: 3px 5px;
+  border-radius: 6px;
 }
+
 .pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] .activityIcon {
-  width: 17px;
-  height: 17px;
-  flex-basis: 17px;
+  width: 16px;
+  height: 16px;
+  flex-basis: 16px;
 }
-.pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] .activityHeading {
-  gap: 3px;
-}
+
 .pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] .activityHeading strong {
-  font-size: 9px;
+  font-size: 8px;
   line-height: 1.35;
 }
+
 .pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] .typeLabel {
-  padding: 1px 4px;
+  padding: 1px 3px;
   font-size: 7px;
 }
+
 .pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] .activityDescription,
 .pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] .groupDescription {
   display: -webkit-box;
   overflow: hidden;
+  margin-block: 1px;
+  font-size: 7px;
+  line-height: 1.3;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 1;
-  font-size: 8px;
-  line-height: 1.35;
-  margin-block: 1px;
 }
+
 @media (max-width: 640px) {
+  .page {
+    gap: 12px;
+    padding-bottom: 22px;
+  }
+
+  .pathCard,
+  .empty {
+    padding: 11px;
+    border-radius: 12px;
+  }
+
+  .roadmapHeading h2 {
+    font-size: 19px;
+  }
+
+  .roadmapHeading p {
+    font-size: 10px;
+  }
+
+  .tree {
+    min-height: 175px;
+    max-height: 64vh;
+    padding: 16px 10px;
+  }
+
+  .mindMapRoot {
+    flex-basis: 140px;
+    min-height: 65px;
+    padding: 9px;
+  }
+
+  .treeBranches {
+    gap: 13px;
+    margin-left: 18px;
+    padding-left: 19px;
+  }
+
+  .treeBranches > .treeNode > .group {
+    gap: 12px;
+  }
+
+  .treeBranches > .treeNode > .group > .groupCard {
+    flex-basis: 140px;
+    width: 140px;
+    min-width: 140px;
+  }
+
+  .children {
+    gap: 9px;
+    padding-left: 19px;
+  }
+
+  .children > .treeNode > .group {
+    gap: 10px;
+  }
+
+  .children > .treeNode > .group > .groupCard {
+    flex-basis: 128px;
+    width: 128px;
+    min-width: 128px;
+  }
+
+  .children > .treeNode > .group > .children {
+    padding-left: 17px;
+  }
+
+  .activity {
+    min-width: 135px;
+    max-width: 180px;
+    padding: 5px 6px;
+  }
+
+  .activityHeading strong {
+    font-size: 9px;
+  }
+
+  .groupTitle {
+    font-size: 10px;
+  }
+
   .pathCard[data-preview-density="compact"] {
-    padding: 8px;
+    padding: 7px;
   }
-  .pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] {
-    min-height: 112px;
-    max-height: 54vh;
-    padding: 8px 6px;
+
+  .pathCard[data-preview-density="compact"] .tree {
+    min-height: 104px;
+    max-height: 52vh;
+    padding: 7px 5px;
   }
+
   .pathCard[data-preview-density="compact"] .mindMapRoot {
-    flex-basis: 105px;
-    min-height: 50px;
+    flex-basis: 98px;
+    min-height: 45px;
   }
-  .pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] > .treeBranches {
-    gap: 6px;
-    margin-left: 10px;
-    padding-left: 12px;
+
+  .pathCard[data-preview-density="compact"] .treeBranches {
+    gap: 5px;
+    margin-left: 9px;
+    padding-left: 11px;
   }
-  .pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] > .treeBranches > .treeNode > .group {
-    gap: 7px;
-  }
-  .pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] > .treeBranches > .treeNode > .group > .groupCard {
-    flex-basis: 112px;
-    width: 112px;
-    min-width: 112px;
-  }
-  .pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] .children > .treeNode > .group {
+
+  .pathCard[data-preview-density="compact"] .treeBranches > .treeNode > .group {
     gap: 6px;
   }
+
+  .pathCard[data-preview-density="compact"] .treeBranches > .treeNode > .group > .groupCard {
+    flex-basis: 108px;
+    width: 108px;
+    min-width: 108px;
+  }
+
   .pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] .children > .treeNode > .group > .groupCard {
-    flex-basis: 102px;
-    width: 102px;
-    min-width: 102px;
+    flex-basis: 98px;
+    width: 98px;
+    min-width: 98px;
   }
-  .pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] .children > .treeNode > .group > .children {
-    padding-left: 12px;
-  }
+
   .pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] .activity {
-    min-width: 112px;
-    max-width: 148px;
+    min-width: 106px;
+    max-width: 135px;
     padding: 3px 4px;
   }
 }
 
-/* Empty structural groups remain visible but are not presented as expandable controls. */
-.pathCard[data-unified-roadmap="true"] .groupSummary:disabled {
-  cursor: default;
-  opacity: 1;
+@media (max-width: 380px) {
+  .tree {
+    padding-inline: 7px;
+  }
+
+  .mindMapRoot {
+    flex-basis: 120px;
+  }
+
+  .treeBranches {
+    margin-left: 12px;
+    padding-left: 14px;
+  }
+
+  .treeBranches > .treeNode > .group > .groupCard {
+    flex-basis: 125px;
+    width: 125px;
+    min-width: 125px;
+  }
+
+  .children > .treeNode > .group > .groupCard {
+    flex-basis: 115px;
+    width: 115px;
+    min-width: 115px;
+  }
+
+  .activity {
+    min-width: 120px;
+    max-width: 155px;
+  }
 }
-.pathCard[data-unified-roadmap="true"] .groupSummary:disabled:hover {
-  border-color: color-mix(in srgb, var(--path-accent) 25%, var(--border));
-  box-shadow: none;
-}
-.pathCard[data-unified-roadmap="true"] .groupSummary:focus-visible {
-  outline: 2px solid var(--tree-cyan);
-  outline-offset: 2px;
+
+@media (prefers-reduced-motion: reduce) {
+  .groupSummary,
+  .chevron,
+  .activity,
+  .progressTrack i,
+  .countTrack i,
+  .treeTools button {
+    transition: none;
+  }
 }

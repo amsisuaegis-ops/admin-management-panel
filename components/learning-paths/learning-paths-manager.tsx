@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { useMemo, useRef, useState, useTransition, type FormEvent, type ReactNode, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
-import { BookOpenCheck, Plus, Trash2, FolderTree, Archive, RotateCcw, Send, ChevronDown, Target, Search, Layers3, ArrowUp, ArrowDown } from "lucide-react";
+import { BookOpenCheck, Plus, Trash2, FolderTree, Archive, RotateCcw, Send, ChevronDown, Target, Search, Layers3, ArrowUp, ArrowDown, GraduationCap } from "lucide-react";
 import { createLearningPath, createLearningPathsForStudents, restoreLearningPath, updateLearningPathStatus } from "@/app/learning-paths/actions";
 import StudentLearning from "@/components/student-portal/student-learning";
+import LearningMindMapConnectors from "@/components/student-portal/learning-mindmap-connectors";
 import NumericStepper from "@/components/shared/numeric-stepper";
 import styles from "./learning-paths-manager.module.css";
 import { getLearningPathRestoreStatus } from "@/lib/learning-path-status";
@@ -34,6 +35,7 @@ const fa = (n: number) => n.toLocaleString("fa-IR");
 
 export default function LearningPathsManager({ students, paths, roadmaps, loadError }: { students: Student[]; paths: Path[]; roadmaps: RoadmapTemplate[]; loadError: string | null }) {
   const router = useRouter();
+  const editorMindMapRef = useRef<HTMLDivElement>(null);
   const [nodes, setNodes] = useState<NodeDraft[]>([]);
   const [expandedDraftNodes, setExpandedDraftNodes] = useState<Set<string>>(new Set());
   const [pending, startTransition] = useTransition();
@@ -316,8 +318,8 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       const isExpanded = expandedDraftNodes.has(node.id);
       const activityTypeOptions = nodeTypes.filter(type => !groupTypes.includes(type.value));
       return (
-        <div className={styles.draftTreeItem} key={node.id} data-node-kind={isTrack ? "track" : isChapter ? "chapter" : isLesson ? "lesson" : "activity"} data-last={index === children.length - 1 ? "true" : "false"}>
-          <article className={`${styles.nodeRow} ${isTrack ? styles.trackRow : isChapter ? styles.chapterRow : styles.activityRow}`} data-node-kind={isTrack ? "track" : isChapter ? "chapter" : "activity"}>
+        <div className={styles.draftTreeItem} key={node.id} data-mindmap-node="true" data-mindmap-group="true" style={node.parent_id === null ? { "--branch-tone": /network\s*\+|networkplus/i.test(node.title) ? "#b34bc7" : /linux/i.test(node.title) ? "#4b8ff0" : index % 2 === 0 ? "#b34bc7" : "#4b8ff0" } as CSSProperties : undefined} data-node-kind={isTrack ? "track" : isChapter ? "chapter" : isLesson ? "lesson" : "activity"} data-last={index === children.length - 1 ? "true" : "false"}>
+          <article className={`${styles.nodeRow} ${isTrack ? styles.trackRow : isChapter ? styles.chapterRow : styles.activityRow}`} data-mindmap-card="true" data-node-kind={isTrack ? "track" : isChapter ? "chapter" : "activity"}>
             <span className={styles.nodeBranch} aria-hidden="true">{index === children.length - 1 ? "└──" : "├──"}</span>
             <span className={styles.nodeIndex}>{fa(index + 1)}</span>
             <div className={styles.nodeFields}>
@@ -358,7 +360,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
               </details>}
             </div>
           </article>
-          {childCount > 0 && isExpanded && <div className={styles.draftTreeChildren}>{renderDraftNodes(node.id, nextAncestors)}</div>}
+          {childCount > 0 && isExpanded && <div className={styles.draftTreeChildren} data-mindmap-children="true">{renderDraftNodes(node.id, nextAncestors)}</div>}
         </div>
       );
     });
@@ -852,7 +854,11 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
               </div>
             </details>
             {nodes.length ? (
-              <details open className={styles.nodeEditor}><summary><strong>درخت محتوای برنامه</strong><span>{fa(nodes.length)} گره · قابل ویرایش</span></summary><div className={styles.nodeList}>{renderDraftNodes()}</div></details>
+              <details open className={styles.nodeEditor}><summary><strong>درخت محتوای برنامه</strong><span>{fa(nodes.length)} گره · قابل ویرایش</span></summary><div className={styles.nodeList} data-mindmap-editor="true" ref={editorMindMapRef}>
+                <LearningMindMapConnectors containerRef={editorMindMapRef} className={styles.editorMindMapConnectors} />
+                <div className={styles.mindMapEditorRoot} data-mindmap-root="true"><GraduationCap size={17}/><strong>{pathTitle || "برنامه یادگیری جدید"}</strong><small>{fa(nodes.filter(node => node.parent_id === null).length)} مسیر اصلی</small></div>
+                <div className={styles.draftTreeBranches} data-mindmap-branches="true">{renderDraftNodes()}</div>
+              </div></details>
             ) : (
               <div className={styles.treeEmpty}><FolderTree size={20}/><strong>ساختار آماده نیست</strong><span>از دکمهٔ افزودن درس، فصل، بخش یا قسمت استفاده کن.</span></div>
             )}

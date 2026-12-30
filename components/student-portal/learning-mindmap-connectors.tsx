@@ -69,7 +69,7 @@ export default function LearningMindMapConnectors({ containerRef }: Props) {
     resizeObserver.observe(container);
     observeNodes();
     const mutationObserver = new MutationObserver(() => { observeNodes(); draw(); });
-    mutationObserver.observe(container, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style"] });
+    mutationObserver.observe(container, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
     container.addEventListener("scroll", draw, { passive: true });
     draw();
     return () => {

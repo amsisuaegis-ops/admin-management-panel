@@ -133,9 +133,6 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(() => readOnly
     ? new Set(expandableNodeIds)
     : new Set());
-  useEffect(() => {
-    if (readOnly) setExpandedNodes(new Set(expandableNodeIds));
-  }, [readOnly, expandableNodeIds]);
   const topLevelCourseCount = useMemo(
     () => learningTrees.reduce((sum, tree) =>
       sum + tree.children.filter(node => node.node_type !== "structure-warning").length, 0),
@@ -491,10 +488,12 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
 
 
 export default function StudentLearning(props: { paths: Path[]; studentId: string; readOnly?: boolean }) {
-  const progressKey = JSON.stringify([props.studentId, (props.paths ?? []).map(path => [
+  const progressKey = JSON.stringify([props.studentId, Boolean(props.readOnly), (props.paths ?? []).map(path => [
     path.id,
     (path.learning_path_nodes ?? []).map(node => [
       node.id,
+      node.parent_id,
+      node.node_type,
       node.is_archived,
       (node.learning_path_progress ?? []).map(row => [row.student_id, row.is_completed, row.completed_count])
     ])

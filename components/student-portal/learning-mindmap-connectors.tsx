@@ -29,7 +29,7 @@ export default function LearningMindMapConnectors({ containerRef }: Props) {
         const branches = container.querySelector('[data-mindmap-branches="true"]');
         if (root && branches) {
           branches.querySelectorAll(':scope > [data-mindmap-node="true"]').forEach(node => {
-            const target = node.querySelector(':scope > [data-mindmap-group="true"] > [data-mindmap-card="true"]');
+            const target = node.querySelector(':scope > [data-mindmap-group="true"] > [data-mindmap-card="true"], :scope > [data-mindmap-card="true"]');
             if (target) curve(root, target, "#a78bfa");
           });
         }
@@ -39,9 +39,9 @@ export default function LearningMindMapConnectors({ containerRef }: Props) {
           const children = group.querySelector(':scope > [data-mindmap-children="true"]');
           if (!card || !children) return;
           const owner = group.closest('[data-mindmap-node="true"]') ?? group;
-          const tone = getComputedStyle(owner).getPropertyValue("--branch-tone").trim() || "#8b5cf6";
+          const tone = getComputedStyle(owner).getPropertyValue("--branch-tone").trim() || getComputedStyle(card).getPropertyValue("--mindmap-tone").trim() || "#8b5cf6";
           children.querySelectorAll(':scope > [data-mindmap-node="true"]').forEach(node => {
-            const target = node.querySelector(':scope > [data-mindmap-group="true"] > [data-mindmap-card="true"], :scope > [data-mindmap-activity="true"]');
+            const target = node.querySelector(':scope > [data-mindmap-group="true"] > [data-mindmap-card="true"], :scope > [data-mindmap-card="true"], :scope > [data-mindmap-activity="true"]');
             if (target) curve(card, target, tone);
           });
         });

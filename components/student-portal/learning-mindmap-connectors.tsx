@@ -3,9 +3,9 @@
 import { useEffect, type RefObject } from "react";
 import styles from "./student-learning.module.css";
 
-type Props = { containerRef: RefObject<HTMLDivElement | null> };
+type Props = { containerRef: RefObject<HTMLDivElement | null>; className?: string };
 
-export default function LearningMindMapConnectors({ containerRef }: Props) {
+export default function LearningMindMapConnectors({ containerRef, className }: Props) {
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -80,5 +80,5 @@ export default function LearningMindMapConnectors({ containerRef }: Props) {
     };
   }, [containerRef]);
 
-  return <svg className={styles.mindMapConnectors} data-mindmap-connectors="true" aria-hidden="true" focusable="false" />;
+  return <svg className={className ?? styles.mindMapConnectors} data-mindmap-connectors="true" aria-hidden="true" focusable="false" />;
 }

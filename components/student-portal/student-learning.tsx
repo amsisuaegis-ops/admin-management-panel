@@ -450,7 +450,12 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
             <button type="button" onClick={() => setExpandedNodes(new Set())} disabled={expandedNodes.size === 0}>جمع‌کردن همه</button>
             <button type="button" onClick={() => setExpandedNodes(new Set(rootNodeIds))} disabled={rootNodeIds.length === 0 || rootNodeIds.every(id => expandedNodes.has(id))}>نمایش درس‌ها</button>
           </div>
-          <div className={styles.tree}>
+          <div className={styles.tree} data-mindmap="true">
+            <div className={styles.mindMapRoot} aria-label="ریشه نقشه یادگیری">
+              <GraduationCap size={19} />
+              <strong>برنامه یادگیری</strong>
+              <span>{fa(activePaths.length)} مسیر اصلی</span>
+            </div>
             <div className={styles.treeBranches} data-multiple="true">
               {activePaths.map(path => renderPathRoot(path))}
             </div>

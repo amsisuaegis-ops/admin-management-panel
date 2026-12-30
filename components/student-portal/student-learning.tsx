@@ -431,7 +431,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
         </div>
       ))}
       {paths.length ? (
-        <section className={styles.pathCard} data-unified-roadmap="true">
+        <section className={styles.pathCard} data-unified-roadmap="true" data-preview-density={readOnly ? "compact" : undefined}>
           {!readOnly && (
             <>
               <div className={styles.stats}>

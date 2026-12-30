@@ -1546,6 +1546,8 @@
 .page .treeNode{position:relative;display:flex;align-items:center;width:max-content;min-width:0;direction:ltr}
 .page .treeNode>.group{position:relative;display:flex;align-items:center;width:max-content;min-width:0;direction:ltr}
 .page .treeNode>.group>.groupCard{box-sizing:border-box;flex:0 0 265px;width:265px;min-width:265px;direction:rtl}
+.page .treeNode>.group>.groupSummary{box-sizing:border-box;display:flex;flex:0 0 265px;width:265px;min-width:265px;min-height:62px;border:1px solid color-mix(in srgb,var(--branch-tone,var(--path-accent)) 42%,var(--border));border-inline-start:4px solid var(--branch-tone,var(--path-accent));border-radius:10px;background:color-mix(in srgb,var(--branch-tone,var(--path-accent)) 8%,var(--card));direction:rtl}
+
 .page .treeNode>.group>.groupCard>.groupSummary{box-sizing:border-box;display:flex;width:100%;min-height:62px;border:1px solid color-mix(in srgb,var(--branch-tone,#a855d8) 42%,var(--border));border-inline-start:4px solid var(--branch-tone,#a855d8);border-radius:10px;background:color-mix(in srgb,var(--branch-tone,#a855d8) 8%,var(--card))}
 .page .treeNode>.group>.groupCard>.groupDescription{margin:5px 0 0;padding:0 8px;color:var(--muted-foreground);font-size:9px;line-height:1.6}
 .page .treeNode>.group>.children{position:relative;display:flex;flex:0 0 auto;flex-direction:column;justify-content:center;align-items:flex-start;gap:13px;width:max-content;min-width:0;margin:0 0 0 34px;padding:0 0 0 34px;border:0;direction:ltr}

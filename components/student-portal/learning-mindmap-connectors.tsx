@@ -34,22 +34,22 @@ export default function LearningMindMapConnectors({ containerRef }: Props) {
           paths.push({ d: "M " + x1 + " " + y1 + " C " + (x1 + bend) + " " + y1 + ", " + (x2 - bend) + " " + y2 + ", " + x2 + " " + y2, tone });
         };
 
-        const root = container.querySelector(".mindMapRoot");
-        const branches = container.querySelector(".treeBranches");
+        const root = container.querySelector("[data-mindmap-root="true"]");
+        const branches = container.querySelector("[data-mindmap-branches="true"]");
         if (root && branches) {
-          branches.querySelectorAll(":scope > .treeNode").forEach(node => {
-            const target = node.querySelector(":scope > .group > .groupCard");
+          branches.querySelectorAll(":scope > [data-mindmap-node="true"]").forEach(node => {
+            const target = node.querySelector(":scope > .group > [data-mindmap-card="true"]");
             if (target) curve(root, target, "#a78bfa");
           });
         }
 
-        container.querySelectorAll(".group").forEach(group => {
-          const card = group.querySelector(":scope > .groupCard");
-          const children = group.querySelector(":scope > .children");
+        container.querySelectorAll("[data-mindmap-group=\"true\"]").forEach(group => {
+          const card = group.querySelector(":scope > [data-mindmap-card="true"]");
+          const children = group.querySelector(":scope > [data-mindmap-children="true"]");
           if (!card || !children) return;
-          const tone = getComputedStyle(group.closest(".treeNode") ?? group).getPropertyValue("--branch-tone").trim() || "#8b5cf6";
-          children.querySelectorAll(":scope > .treeNode").forEach(node => {
-            const target = node.querySelector(":scope > .group > .groupCard, :scope > .activity");
+          const tone = getComputedStyle(group.closest("[data-mindmap-node="true"]") ?? group).getPropertyValue("--branch-tone").trim() || "#8b5cf6";
+          children.querySelectorAll(":scope > [data-mindmap-node="true"]").forEach(node => {
+            const target = node.querySelector(":scope > .group > [data-mindmap-card="true"], :scope > .activity");
             if (target) curve(card, target, tone);
           });
         });
@@ -71,7 +71,7 @@ export default function LearningMindMapConnectors({ containerRef }: Props) {
     };
 
     const resizeObserver = new ResizeObserver(draw);
-    const observeNodes = () => container.querySelectorAll(".mindMapRoot, .treeBranches, .treeNode, .groupCard, .activity, .children").forEach(node => resizeObserver.observe(node));
+    const observeNodes = () => container.querySelectorAll("[data-mindmap-root="true"], [data-mindmap-branches="true"], [data-mindmap-node="true"], [data-mindmap-card="true"], .activity, [data-mindmap-children="true"]").forEach(node => resizeObserver.observe(node));
     resizeObserver.observe(container);
     observeNodes();
     const mutationObserver = new MutationObserver(() => { observeNodes(); draw(); });

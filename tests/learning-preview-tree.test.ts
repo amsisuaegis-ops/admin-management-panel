@@ -85,7 +85,7 @@ describe("learning preview tree", () => {
         { id: "unknown", parent_id: "chapter", title: "Unknown", node_type: "mystery", position: 0 },
         { id: "nested", parent_id: "unknown", title: "Nested", node_type: "task", position: 0 },
         { id: "invalid-root", parent_id: null, title: "Invalid root", node_type: "chapter", position: 1 },
-        { id: "blank-id", parent_id: null, title: "Blank ID", node_type: "section", position: 2 },
+        { id: " ", parent_id: null, title: "Blank ID", node_type: "section", position: 2 },
       ]),
     ]);
     const warning = result.children.find(node => node.node_type === "structure-warning");

@@ -217,6 +217,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
         return (
           <div
             className={styles.treeNode}
+            data-mindmap-node="true"
             key={node.id}
             data-last={isLast ? "true" : "false"}
             data-depth={depth}
@@ -226,8 +227,8 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
                 : nodeIndex % 2 === 0 ? "#b34bc7" : "#4b8ff0"
             } as CSSProperties : undefined}
           >
-            <div className={styles.group} data-open={expanded ? "true" : "false"}>
-              <div className={styles.groupCard}>
+            <div className={styles.group} data-mindmap-group="true" data-open={expanded ? "true" : "false"}>
+              <div className={styles.groupCard} data-mindmap-card="true">
                 <button
                   type="button"
                   className={styles.groupSummary}
@@ -246,7 +247,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
                 </button>
                 {node.description ? <p className={styles.groupDescription}>{node.description}</p> : null}
               </div>
-              {expanded && <div className={styles.children} data-multiple={childCount > 1 ? "true" : "false"}>{renderNode(path, node.id, depth + 1, nextAncestors)}</div>}
+              {expanded && <div className={styles.children} data-mindmap-children="true" data-multiple={childCount > 1 ? "true" : "false"}>{renderNode(path, node.id, depth + 1, nextAncestors)}</div>}
             </div>
           </div>
         );
@@ -260,8 +261,8 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
       const busy = pending && pendingId === node.id;
 
       return (
-        <div className={styles.treeNode} key={node.id} data-last={isLast ? "true" : "false"} data-depth={depth}>
-          <article className={`${styles.activity} ${activityCompleted ? styles.completed : ""}`}>
+        <div className={styles.treeNode} data-mindmap-node="true" key={node.id} data-last={isLast ? "true" : "false"} data-depth={depth}>
+          <article data-mindmap-activity="true" className={`${styles.activity} ${activityCompleted ? styles.completed : ""}`}>
             <div className={styles.activityIcon}>{activityCompleted ? <Check size={15} /> : <Circle size={14} />}</div>
             <div className={styles.activityMain}>
               <div className={styles.activityHeading}>
@@ -344,11 +345,12 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
     const visibleParents = visibleNodeParentsByPath.get(path.id) ?? new Map<string, string | null>();
     const directChildren = [...visibleParents.values()].filter(parentId => parentId === null).length;
     return (
-      <div className={styles.treeNode} key={path.id} data-last="true" data-depth={0}>
-        <div className={styles.group} data-open={expanded ? "true" : "false"} data-path-root="true">
+      <div className={styles.treeNode} data-mindmap-node="true" key={path.id} data-last="true" data-depth={0}>
+        <div className={styles.group} data-mindmap-group="true" data-open={expanded ? "true" : "false"} data-path-root="true">
           <button
             type="button"
             className={styles.groupSummary}
+            data-mindmap-card="true"
             aria-expanded={expanded}
             onClick={() => setExpandedNodes(current => {
               const next = new Set(current);
@@ -362,7 +364,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
             <span className={styles.groupCount}>{fa(directChildren)} مسیر</span>
             <ChevronDown size={15} className={styles.chevron} />
           </button>
-          {expanded && <div className={styles.children}>{renderNode(path, null, 1)}</div>}
+          {expanded && <div className={styles.children} data-mindmap-children="true">{renderNode(path, null, 1)}</div>}
         </div>
       </div>
     );
@@ -454,12 +456,12 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
           </div>
           <div className={styles.tree} data-mindmap="true" ref={mindMapRef}>
             <LearningMindMapConnectors containerRef={mindMapRef} />
-            <div className={styles.mindMapRoot} aria-label="ریشه نقشه یادگیری">
+            <div className={styles.mindMapRoot} data-mindmap-root="true" aria-label="ریشه نقشه یادگیری">
               <GraduationCap size={19} />
               <strong>برنامه یادگیری</strong>
               <span>{fa(activePaths.length)} مسیر اصلی</span>
             </div>
-            <div className={styles.treeBranches} data-multiple="true">
+            <div className={styles.treeBranches} data-mindmap-branches="true" data-multiple="true">
               {activePaths.map(path => renderPathRoot(path))}
             </div>
           </div>

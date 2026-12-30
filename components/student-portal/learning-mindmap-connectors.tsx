@@ -31,7 +31,7 @@ export default function LearningMindMapConnectors({ containerRef }: Props) {
           const x2 = x(to, "left");
           const y2 = y(to);
           const bend = Math.max(28, Math.min(110, (x2 - x1) * 0.48));
-          paths.push(`<path d="M ${x1} ${y1} C ${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}" stroke="${tone}" />`);
+          paths.push({ d: "M " + x1 + " " + y1 + " C " + (x1 + bend) + " " + y1 + ", " + (x2 - bend) + " " + y2 + ", " + x2 + " " + y2, tone });
         };
 
         const root = container.querySelector(".mindMapRoot");
@@ -56,27 +56,25 @@ export default function LearningMindMapConnectors({ containerRef }: Props) {
 
         const svg = container.querySelector<SVGSVGElement>(":scope > .mindMapConnectors");
         if (svg) {
-          svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+          svg.setAttribute("viewBox", "0 0 " + width + " " + height);
           svg.setAttribute("width", String(width));
           svg.setAttribute("height", String(height));
           const namespace = "http://www.w3.org/2000/svg";
           svg.replaceChildren(...paths.map(item => {
-            const path = document.createElementNS(namespace, "path");
-            path.setAttribute("d", item.d);
-            path.setAttribute("stroke", item.tone);
-            return path;
+            const element = document.createElementNS(namespace, "path");
+            element.setAttribute("d", item.d);
+            element.setAttribute("stroke", item.tone);
+            return element;
           }));
         }
       });
     };
 
     const resizeObserver = new ResizeObserver(draw);
+    const observeNodes = () => container.querySelectorAll(".mindMapRoot, .treeBranches, .treeNode, .groupCard, .activity, .children").forEach(node => resizeObserver.observe(node));
     resizeObserver.observe(container);
-    container.querySelectorAll(".mindMapRoot, .treeBranches, .treeNode, .groupCard, .activity, .children").forEach(node => resizeObserver.observe(node));
-    const mutationObserver = new MutationObserver(() => {
-      container.querySelectorAll(".mindMapRoot, .treeBranches, .treeNode, .groupCard, .activity, .children").forEach(node => resizeObserver.observe(node));
-      draw();
-    });
+    observeNodes();
+    const mutationObserver = new MutationObserver(() => { observeNodes(); draw(); });
     mutationObserver.observe(container, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style"] });
     container.addEventListener("scroll", draw, { passive: true });
     draw();

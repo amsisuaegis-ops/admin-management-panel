@@ -3252,7 +3252,7 @@ body[data-theme="dark"] .studentSelectionOption:hover{
  border-radius:12px 0 0 0;transform:none
 }
 .draftTreeBranches .nodeBranch{display:none!important}
-.draftTreeBranches .nodeRow{direction:rtl;flex:0 0 330px;width:330px;min-height:58px;border-inline-start:3px solid var(--mindmap-tone,#8b5cf6)}
+.draftTreeBranches .nodeRow{direction:rtl;flex:0 0 330px;width:330px;min-height:58px;border-inline-start:3px solid var(--branch-tone,#8b5cf6)}
 .draftTreeBranches .draftTreeChildren .nodeRow{flex-basis:300px;width:300px}
 .draftTreeBranches .draftTreeChildren .draftTreeChildren .nodeRow{flex-basis:260px;width:260px}
 @media(max-width:640px){

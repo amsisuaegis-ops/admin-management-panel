@@ -1848,3 +1848,63 @@
  .page .groupCount{font-size:8px}
  .page .activity{gap:5px;padding:4px 5px}
 }
+
+/* Premium learning experience — restrained palette, clear rhythm, accessible contrast. */
+.page{
+  --tree-violet:#9b8afb;--tree-cyan:#79b9d8;--tree-green:#72c6a0;
+  width:min(100%,1120px);gap:18px;padding:4px 0 36px;
+}
+.roadmapHeading{padding:8px 3px 10px;color:var(--foreground)}
+.roadmapHeading>div>span{color:var(--muted-foreground);font-size:10px;letter-spacing:1.35px}
+.roadmapHeading h2{margin:5px 0;font-size:clamp(20px,3vw,26px);font-weight:780;letter-spacing:-.45px}
+.roadmapHeading p{font-size:12px;line-height:1.8}
+.roadmapHeading>svg{width:42px;height:42px;padding:10px;border-radius:13px;background:color-mix(in srgb,var(--tree-violet) 8%,var(--card));border-color:color-mix(in srgb,var(--tree-violet) 20%,var(--border))}
+.pathCard[data-unified-roadmap="true"]{
+  padding:clamp(16px,2.5vw,26px);border-radius:18px;
+  border-color:color-mix(in srgb,var(--border) 82%,var(--tree-violet));
+  box-shadow:0 12px 34px rgba(0,0,0,.045);
+}
+.pathCard[data-unified-roadmap="true"]::before{width:3px;opacity:.9}
+.stats{gap:10px;margin:17px 0 12px}
+.stats>div{gap:5px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--surface-secondary) 68%,var(--card))}
+.stats strong{font-size:20px;letter-spacing:-.35px}
+.stats span{font-size:10px}
+.progressTrack{height:6px;border-radius:99px}
+.treeHeading{margin:23px 0 9px}
+.treeHeading h3{font-size:14px;font-weight:750;letter-spacing:-.15px}
+.treeTools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;color:var(--muted-foreground);font-size:10px}
+.treeTools button{min-height:30px;padding:5px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface-secondary);color:var(--foreground);font:inherit;font-size:10px;transition:background .16s,border-color .16s}
+.treeTools button:hover:not(:disabled){border-color:color-mix(in srgb,var(--tree-violet) 45%,var(--border));background:color-mix(in srgb,var(--tree-violet) 7%,var(--card))}
+.treeTools button:disabled{opacity:.45}
+.tree[data-mindmap="true"]{min-height:230px;max-height:70vh;padding:24px 22px;border:1px solid var(--border);border-radius:14px;background:color-mix(in srgb,var(--surface-secondary) 28%,var(--card));scrollbar-width:thin}
+.mindMapRoot{flex-basis:184px;min-height:82px;gap:6px;padding:13px;border:1px solid color-mix(in srgb,var(--tree-violet) 40%,var(--border));border-radius:13px;background:linear-gradient(145deg,color-mix(in srgb,var(--tree-violet) 13%,var(--card)),var(--card));box-shadow:0 5px 18px rgba(0,0,0,.06)}
+.mindMapRoot strong{font-size:13px;font-weight:800}
+.mindMapRoot span{font-size:10px}
+.tree[data-mindmap="true"]>.treeBranches{gap:19px;margin-left:30px;padding:10px 0 10px 30px}
+.tree[data-mindmap="true"]>.treeBranches>.treeNode>.group{gap:22px}
+.tree[data-mindmap="true"]>.treeBranches>.treeNode>.group>.groupCard{flex-basis:174px;width:174px;min-width:174px}
+.tree[data-mindmap="true"]>.treeBranches>.treeNode>.group>.groupCard>.groupSummary{min-height:52px;padding:10px 12px;border-radius:11px;background:color-mix(in srgb,var(--branch-tone,#8b5cf6) 7%,var(--card));box-shadow:none}
+.tree[data-mindmap="true"]>.treeBranches>.treeNode>.group>.groupCard>.groupSummary .groupTitle{font-size:12px;font-weight:750}
+.tree[data-mindmap="true"] .children>.treeNode>.group{gap:18px}
+.tree[data-mindmap="true"] .children>.treeNode>.group>.groupCard{flex-basis:160px;width:160px;min-width:160px}
+.tree[data-mindmap="true"] .children>.treeNode>.group>.groupCard>.groupSummary{min-height:40px;padding:7px 4px}
+.tree[data-mindmap="true"] .children>.treeNode>.group>.groupCard>.groupSummary .groupTitle{font-size:11px}
+.tree[data-mindmap="true"] .activity{min-width:170px;max-width:245px;padding:8px 10px;border:1px solid color-mix(in srgb,var(--branch-tone,var(--tree-violet)) 22%,var(--border));border-radius:10px;background:var(--card);box-shadow:none}
+.tree[data-mindmap="true"] .activity:hover{background:color-mix(in srgb,var(--branch-tone,var(--tree-violet)) 5%,var(--card));box-shadow:0 3px 12px rgba(0,0,0,.05)}
+.tree[data-mindmap="true"] .activityHeading strong{font-size:11px;line-height:1.65}
+.tree[data-mindmap="true"] .typeLabel{font-size:9px}
+.tree[data-mindmap="true"] .activityDescription,.tree[data-mindmap="true"] .groupDescription{font-size:10px;line-height:1.7}
+.tree[data-mindmap="true"] .mindMapConnectors path{stroke-width:2;opacity:.72}
+@media(max-width:640px){
+ .page{gap:13px}.pathCard[data-unified-roadmap="true"]{padding:13px 11px;border-radius:14px}
+ .stats{gap:7px;margin:12px 0 9px}.stats>div{padding:9px 10px}.stats strong{font-size:17px}
+ .treeHeading{margin-top:18px}.tree[data-mindmap="true"]{min-height:190px;max-height:64vh;padding:17px 12px}
+ .mindMapRoot{flex-basis:148px;min-height:70px;padding:10px}.mindMapRoot strong{font-size:11px}
+ .tree[data-mindmap="true"]>.treeBranches{margin-left:20px;padding-left:21px;gap:14px}
+ .tree[data-mindmap="true"]>.treeBranches>.treeNode>.group{gap:14px}
+ .tree[data-mindmap="true"]>.treeBranches>.treeNode>.group>.groupCard{flex-basis:145px;width:145px;min-width:145px}
+ .tree[data-mindmap="true"] .children>.treeNode>.group{gap:12px}
+ .tree[data-mindmap="true"] .children>.treeNode>.group>.groupCard{flex-basis:132px;width:132px;min-width:132px}
+ .tree[data-mindmap="true"] .activity{min-width:145px;max-width:190px;padding:7px 8px}
+}
+@media(prefers-reduced-motion:reduce){.treeTools button,.tree[data-mindmap="true"] *{transition:none!important}}

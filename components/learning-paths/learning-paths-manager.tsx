@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useState, useTransition, type FormEvent, type ReactNode, type CSSProperties } from "react";
+import { useMemo, useRef, useState, useTransition, type FormEvent, type ReactNode, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpenCheck, Plus, Trash2, FolderTree, Archive, RotateCcw, Send, ChevronDown, Target, Search, Layers3, ArrowUp, ArrowDown, GraduationCap } from "lucide-react";
 import { createLearningPath, createLearningPathsForStudents, restoreLearningPath, updateLearningPathStatus } from "@/app/learning-paths/actions";
 import StudentLearning from "@/components/student-portal/student-learning";
+import LearningMindMapConnectors from "@/components/student-portal/learning-mindmap-connectors";
 import NumericStepper from "@/components/shared/numeric-stepper";
 import styles from "./learning-paths-manager.module.css";
 import { getLearningPathRestoreStatus } from "@/lib/learning-path-status";
@@ -34,6 +35,7 @@ const fa = (n: number) => n.toLocaleString("fa-IR");
 
 export default function LearningPathsManager({ students, paths, roadmaps, loadError }: { students: Student[]; paths: Path[]; roadmaps: RoadmapTemplate[]; loadError: string | null }) {
   const router = useRouter();
+  const editorMindMapRef = useRef<HTMLDivElement>(null);
   const [nodes, setNodes] = useState<NodeDraft[]>([]);
   const [expandedDraftNodes, setExpandedDraftNodes] = useState<Set<string>>(new Set());
   const [pending, startTransition] = useTransition();
@@ -852,8 +854,8 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
               </div>
             </details>
             {nodes.length ? (
-              <details open className={styles.nodeEditor}><summary><strong>درخت محتوای برنامه</strong><span>{fa(nodes.length)} گره · قابل ویرایش</span></summary><div className={styles.nodeList} data-mindmap-editor="true">
-                <svg className={styles.editorMindMapConnectors} data-mindmap-connectors="true" aria-hidden="true" focusable="false" />
+              <details open className={styles.nodeEditor}><summary><strong>درخت محتوای برنامه</strong><span>{fa(nodes.length)} گره · قابل ویرایش</span></summary><div className={styles.nodeList} data-mindmap-editor="true" ref={editorMindMapRef}>
+                <LearningMindMapConnectors containerRef={editorMindMapRef} className={styles.editorMindMapConnectors} />
                 <div className={styles.mindMapEditorRoot} data-mindmap-root="true"><GraduationCap size={17}/><strong>{pathTitle || "برنامه یادگیری جدید"}</strong><small>{fa(nodes.filter(node => node.parent_id === null).length)} مسیر اصلی</small></div>
                 <div className={styles.draftTreeBranches} data-mindmap-branches="true">{renderDraftNodes()}</div>
               </div></details>

@@ -8,6 +8,7 @@ import { createClient as createBrowserClient } from "@/lib/supabase/client";
 import { getStudentLearningRealtimePathFilters, isStudentLearningRealtimeEligible, matchesStudentLearningRealtimeDelete } from "@/lib/student-learning-realtime";
 import { buildLearningPreviewTree, getLearningPreviewVisibleNodeParents } from "@/lib/learning-preview-tree";
 import styles from "./student-learning.module.css";
+import LearningMindMapConnectors from "./learning-mindmap-connectors";
 
 type Node = {
   id: string; parent_id: string | null; title: string; description: string | null;
@@ -39,6 +40,7 @@ function buildProgress(paths: Path[], studentId: string) {
 
 function StudentLearningContent({ paths, studentId, readOnly = false }: { paths: Path[]; studentId: string; readOnly?: boolean }) {
   const router = useRouter();
+  const mindMapRef = useRef<HTMLDivElement>(null);
   const activePaths = useMemo(() => paths.map(path => ({ ...path, learning_path_nodes: (path.learning_path_nodes ?? []).filter(node => !node.is_archived) })), [paths]);
   const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const realtimePathIdsKey = useMemo(
@@ -420,7 +422,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
         <div>
           <span>مسیرهای آموزشی</span>
           <h2>{paths.length === 1 ? paths[0].title : "مسیرهای یادگیری"}</h2>
-          <p>مسیرهای آموزشی و فصل‌های قابل پیگیری در یک ساختار درختی</p>
+          <p>نقشه یکپارچه مسیرهای آموزشی و فصل‌های قابل پیگیری</p>
         </div>
         <BookOpen size={21} />
       </div>
@@ -442,7 +444,7 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
             <i style={{ width: `${roadmapPercent}%` }} />
           </div>
           <div className={styles.treeHeading}>
-            <h3>ساختار مسیر</h3>
+            <h3>نقشه مسیر یادگیری</h3>
             <span>{fa(rootNodeIds.length - paths.length)} درس</span>
           </div>
           <div className={styles.treeTools}>
@@ -450,7 +452,8 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
             <button type="button" onClick={() => setExpandedNodes(new Set())} disabled={expandedNodes.size === 0}>جمع‌کردن همه</button>
             <button type="button" onClick={() => setExpandedNodes(new Set(rootNodeIds))} disabled={rootNodeIds.length === 0 || rootNodeIds.every(id => expandedNodes.has(id))}>نمایش درس‌ها</button>
           </div>
-          <div className={styles.tree} data-mindmap="true">
+          <div className={styles.tree} data-mindmap="true" ref={mindMapRef}>
+            <LearningMindMapConnectors containerRef={mindMapRef} />
             <div className={styles.mindMapRoot} aria-label="ریشه نقشه یادگیری">
               <GraduationCap size={19} />
               <strong>برنامه یادگیری</strong>

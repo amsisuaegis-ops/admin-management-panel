@@ -3182,3 +3182,22 @@ body[data-theme="dark"] .studentSelectionOption:hover{
 .pathDetails .treeItem>.treeBranch>.treeItem::before{position:absolute;left:0;top:50%;width:34px;height:22px;border-top:2px solid var(--branch-color,#a855d8);border-radius:18px 0 0 0;content:"";transform:translateX(-34px)}
 .pathDetails .treeItem>.treeBranch>.treeItem:last-child::before{border-top:0;border-bottom:2px solid var(--branch-color,#a855d8);border-radius:0 0 0 18px}
 @media(max-width:700px){.nodeEditor .draftTreeItem>.nodeRow{flex-basis:245px;width:245px}.nodeEditor .draftTreeItem>.draftTreeChildren{min-width:225px;margin-left:22px;padding-left:22px}.nodeEditor .draftTreeItem>.draftTreeChildren>.draftTreeItem>.nodeRow{flex-basis:225px;width:225px}.nodeEditor .draftTreeItem>.draftTreeChildren>.draftTreeItem::before{width:22px;transform:translateX(-22px)}.pathDetails .treeNode{width:220px}.pathDetails .treeItem>.treeBranch{margin-left:22px;padding-left:22px}.pathDetails .treeItem>.treeBranch>.treeItem::before{width:22px;transform:translateX(-22px)}}
+
+
+/* Mind-map editor: editable nodes follow the same curved, left-to-right branch language. */
+.nodeList{display:flex;flex-direction:column;align-items:flex-start;gap:22px;overflow-x:auto;padding:18px 12px 22px;direction:ltr}
+.draftTreeItem{display:flex;align-items:center;gap:28px;min-width:max-content;position:relative}
+.draftTreeItem>.nodeRow{direction:rtl;flex:0 0 330px;width:330px;border-inline-start:3px solid var(--mindmap-tone,#8b5cf6);background:color-mix(in srgb,var(--mindmap-tone,#8b5cf6) 5%,var(--card))}
+.draftTreeItem[data-node-kind="track"]{--mindmap-tone:#8b5cf6}
+.nodeList>.draftTreeItem:nth-child(1){--mindmap-tone:#8b5cf6}
+.nodeList>.draftTreeItem:nth-child(2){--mindmap-tone:#4b8ff0}
+.nodeList>.draftTreeItem:nth-child(3){--mindmap-tone:#d49a55}
+.draftTreeItem>.nodeRow .nodeBranch{display:none}
+.draftTreeChildren{direction:ltr;display:flex;flex-direction:column;gap:14px;position:relative;margin:0;padding:8px 0 8px 28px;border:0;min-width:max-content}
+.draftTreeChildren::before{content:"";position:absolute;left:0;top:calc(50% - 1px);width:28px;height:2px;border-radius:4px;background:var(--mindmap-tone,#8b5cf6)}
+.draftTreeChildren>.draftTreeItem{gap:26px}
+.draftTreeChildren>.draftTreeItem::before{content:"";position:absolute;left:0;top:50%;width:26px;height:2px;border-radius:4px;background:var(--mindmap-tone,#8b5cf6);transform:translateY(-50%)}
+.draftTreeChildren>.draftTreeItem>.nodeRow{flex-basis:300px;width:300px}
+.draftTreeChildren>.draftTreeItem>.draftTreeChildren{padding-left:24px}
+.draftTreeChildren>.draftTreeItem>.draftTreeChildren::before{width:24px}
+@media(max-width:850px){.nodeList{gap:16px}.draftTreeItem{gap:18px}.draftTreeItem>.nodeRow{flex-basis:290px;width:290px}.draftTreeChildren{gap:10px;padding-left:20px}.draftTreeChildren::before{width:20px}.draftTreeChildren>.draftTreeItem::before{width:18px}}

@@ -2,11 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState, useTransition, type CSSProperties, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { BookOpen, Check, ChevronDown, Circle, Clock3, FolderTree, GraduationCap, Minus, Plus } from "lucide-react";
+import { BookOpen, Check, ChevronDown, Circle, Clock3, GraduationCap, Minus, Plus } from "lucide-react";
 import { setLearningPathProgress } from "@/app/my-learning/actions";
 import { createClient as createBrowserClient } from "@/lib/supabase/client";
 import { getStudentLearningRealtimePathFilters, isStudentLearningRealtimeEligible, matchesStudentLearningRealtimeDelete } from "@/lib/student-learning-realtime";
-import { buildLearningPreviewTree, getLearningPreviewVisibleNodeParents, type LearningPreviewTreeNode } from "@/lib/learning-preview-tree";
+import { buildLearningPreviewTree, getLearningPreviewVisibleNodeParents } from "@/lib/learning-preview-tree";
 import styles from "./student-learning.module.css";
 
 type Node = {
@@ -18,62 +18,6 @@ type Node = {
 type Path = { id: string; title: string; description: string | null; category: string; starts_on: string | null; ends_on: string | null; learning_path_nodes: Node[] };
 type Progress = { is_completed: boolean; completed_count: number };
 
-
-function renderPreviewTree(
-  nodes: LearningPreviewTreeNode[],
-  expandedNodes: Set<string>,
-  onToggle: (id: string) => void,
-  level = 1
-): ReactNode {
-  return (
-    <ul className={level === 1 ? styles.previewRootList : styles.previewChildren} role={level === 1 ? undefined : "group"}>
-      {nodes.map(node => {
-        const children = node.children ?? [];
-        const hasChildren = children.length > 0;
-        const isRoot = level === 1;
-        const isGroup = isRoot || ["section", "chapter", "lesson"].includes(node.node_type) || hasChildren;
-        const expanded = expandedNodes.has(node.id);
-        const BranchIcon = isRoot ? GraduationCap : node.node_type === "chapter" ? FolderTree : BookOpen;
-        return (
-          <li className={styles.previewNode} key={node.id} data-branch={node.node_type} role="treeitem" aria-level={level} aria-selected={false} aria-expanded={isGroup && hasChildren ? expanded : undefined}>
-            {isGroup ? (
-              <button
-                type="button"
-                className={isRoot ? styles.previewRootToggle : styles.previewChildToggle}
-                aria-expanded={hasChildren ? expanded : undefined}
-                aria-controls={hasChildren ? `preview-branch-${node.id}` : undefined}
-                disabled={!hasChildren}
-                onClick={() => hasChildren && onToggle(node.id)}
-              >
-                <span className={styles.previewNodeIcon} aria-hidden="true"><BranchIcon size={isRoot ? 21 : 18} strokeWidth={1.8} /></span>
-                <span className={styles.previewNodeInfo}>
-                  <span className={styles.previewNodeEyebrow}>{node.eyebrow}</span>
-                  <span className={isRoot ? styles.previewRootLabel : styles.previewChildLabel}>{node.title}</span>
-                  {node.description ? <span className={styles.previewNodeDescription}>{node.description}</span> : null}
-                </span>
-                <span className={styles.previewNodeCount}>{fa(children.length)} {node.childrenLabel}</span>
-                {hasChildren ? <ChevronDown size={16} className={styles.previewChevron} aria-hidden="true" /> : null}
-              </button>
-            ) : (
-              <div className={styles.previewLeaf}>
-                <span className={styles.previewLeafDot} aria-hidden="true" />
-                <span className={styles.previewNodeEyebrow}>{node.eyebrow}</span>
-                <span className={styles.previewChildLabel}>{node.title}</span>
-                {node.description ? <span className={styles.previewLeafDescription}>{node.description}</span> : null}
-                <span className={styles.previewLeafType}>واحد آموزشی</span>
-              </div>
-            )}
-            {isGroup && hasChildren && expanded ? (
-              <div id={`preview-branch-${node.id}`} className={styles.previewBranchContent}>
-                {renderPreviewTree(children, expandedNodes, onToggle, level + 1)}
-              </div>
-            ) : null}
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
 
 const groups = ["chapter", "section", "lesson"];
 const labels: Record<string, string> = { chapter: "فصل", section: "درس", video: "ویدئو", lesson: "بخش قدیمی", episode: "قسمت", task: "فعالیت", practice: "تمرین", reading: "مطالعه", project: "پروژه", milestone: "مرحله" };
@@ -170,22 +114,9 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
     };
   }, [router, studentId, realtimePathIdsKey]);
   const [progressByPath, setProgressByPath] = useState<Record<string, Record<string, Progress>>>(() => buildProgress(activePaths, studentId));
-  const [expandedNodes, setExpandedNodes] = useState<Set<string>>(() => new Set());
-  const [collapsedPreviewNodes, setCollapsedPreviewNodes] = useState<Set<string>>(() => new Set());
-  const expandedPreviewNodes = useMemo(() => {
-    const expanded = new Set<string>();
-    const visit = (nodes: LearningPreviewTreeNode[]) => {
-      for (const node of nodes) {
-        if (node.children.length) expanded.add(node.id);
-        visit(node.children);
-      }
-    };
-    for (const tree of buildLearningPreviewTree(activePaths)) {
-      expanded.add(tree.id);
-      visit(tree.children);
-    }
-    return new Set([...expanded].filter(id => !collapsedPreviewNodes.has(id)));
-  }, [activePaths, collapsedPreviewNodes]);
+  const [expandedNodes, setExpandedNodes] = useState<Set<string>>(() => readOnly
+    ? new Set(activePaths.flatMap(path => [path.id, ...(path.learning_path_nodes ?? []).map(node => node.id)]))
+    : new Set());
   const visibleNodeParentsByPath = useMemo(
     () => getLearningPreviewVisibleNodeParents(activePaths),
     [activePaths],
@@ -482,25 +413,6 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
         items: node.children.map(child => child.title),
       }))
   ), [activePaths]);
-
-  if (readOnly) {
-    return (
-      <div className={styles.previewOnly}>
-        <div className={styles.previewTree} role="tree" aria-label="مسیر یادگیری">
-          {renderPreviewTree(
-            buildLearningPreviewTree(activePaths),
-            expandedPreviewNodes,
-            id => setCollapsedPreviewNodes(current => {
-              const next = new Set(current);
-              if (next.has(id)) next.delete(id);
-              else next.add(id);
-              return next;
-            }),
-          )}
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className={styles.page}>

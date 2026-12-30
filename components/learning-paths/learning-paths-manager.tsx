@@ -629,39 +629,6 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     });
   }
 
-  function renderExistingNodes(items: ExistingNode[], parentId: string | null = null, ancestors = new Set<string>()): ReactNode {
-    const children = items
-      .filter(node => node.parent_id === parentId && !ancestors.has(node.id))
-      .sort((a, b) => a.position - b.position);
-    if (!children.length) return null;
-
-    return (
-      <ul className={styles.treeBranch}>
-        {children.map((node, index) => {
-          const nextAncestors = new Set(ancestors);
-          nextAncestors.add(node.id);
-          const typeLabel = nodeTypes.find(type => type.value === node.node_type)?.label
-            ?? (node.node_type === "chapter" ? "فصل آموزشی" : "فعالیت");
-          const displayTitle = node.title.trim()
-            ? node.title
-            : `${typeLabel} بدون عنوان ${fa(index + 1)}`;
-          const childCount = items.filter(item => item.parent_id === node.id).length;
-
-          return (
-            <li className={styles.treeItem} key={node.id}>
-              <div className={styles.treeNode} title={displayTitle}>
-                <span className={styles.treeType}>{typeLabel}</span>
-                <strong className={styles.treeTitle}>{displayTitle}</strong>
-                {childCount > 0 && <small className={styles.treeMeta}>{fa(childCount)} زیرمجموعه</small>}
-              </div>
-              {renderExistingNodes(items, node.id, nextAncestors)}
-            </li>
-          );
-        })}
-      </ul>
-    );
-  }
-
   const filteredPaths = useMemo(() => paths.filter(path => {
     const query = pathQuery.trim().toLocaleLowerCase();
     const student = path.students ? `${path.students.first_name} ${path.students.last_name} ${path.students.student_code}` : "";
@@ -988,7 +955,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
             <div className={styles.progressMeta}><span>پیشرفت</span><strong>{fa(progress.percent)}٪</strong></div>
             <div className={styles.progressTrack}><i style={{width:`${progress.percent}%`}}/></div>
             {progress.total > 0 && <div className={styles.progressFoot}>{fa(progress.done)} از {fa(progress.total)} واحد</div>}
-            <details className={styles.pathDetails}><summary><span>ساختار مسیر</span><small>{fa(pathNodes.length)} مورد</small><ChevronDown size={14}/></summary><div className={styles.existingTree}>{renderExistingNodes(pathNodes)}</div></details>
+            <details className={styles.pathDetails}><summary><span>ساختار مسیر</span><small>{fa(pathNodes.length)} مورد</small><ChevronDown size={14}/></summary><div className={styles.existingTree}><StudentLearning readOnly studentId={path.student_id} paths={[{ id: path.id, title: path.title, description: path.description, category: path.category, starts_on: path.starts_on, ends_on: path.ends_on, learning_path_nodes: pathNodes.map(node => ({ ...node, completion_mode: node.completion_mode === "count" ? "count" as const : node.completion_mode === "checkbox" ? "checkbox" as const : null, learning_path_progress: node.learning_path_progress ?? [] })) }]} /></div></details>
             <div className={styles.pathActions}>{path.status !== "archived" && <button type="button" className="button button-light" disabled={pending} onClick={()=>openExistingPath(path)}>ویرایش ساختار</button>}{path.status === "draft" && <button type="button" className="button button-primary" disabled={pending} onClick={()=>changeStatus(path.id,"published")}><Send size={14}/> انتشار</button>}{path.status !== "archived" && <button type="button" className="button button-light" disabled={pending} onClick={()=>changeStatus(path.id,"archived")}><Archive size={14}/> بایگانی</button>}{restoreStatus === "draft" && <button type="button" className="button button-light" disabled={pending} onClick={()=>restorePath(path.id)}><RotateCcw size={14}/> بازگردانی به پیش‌نویس</button>}</div>
           </article>;
         })}

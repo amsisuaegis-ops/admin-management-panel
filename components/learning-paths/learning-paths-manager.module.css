@@ -3170,3 +3170,14 @@ body[data-theme="dark"] .studentSelectionOption:hover{
 .nodeEditor .draftTreeChildren>.draftTreeItem:last-child::before{border-top:0;border-bottom:2px solid var(--mindmap-tone,#a78bfa);border-radius:0 0 0 18px}
 .nodeEditor .draftTreeChildren>.draftTreeItem>.nodeRow{flex-basis:300px;width:300px}
 @media(max-width:700px){.nodeEditor .draftTreeItem>.nodeRow{flex-basis:280px;width:280px}.nodeEditor .draftTreeChildren{min-width:260px;margin-left:22px;padding-left:22px}.nodeEditor .draftTreeChildren>.draftTreeItem>.nodeRow{flex-basis:260px;width:260px}.nodeEditor .draftTreeChildren>.draftTreeItem::before{width:22px;transform:translateX(-22px)}}
+
+
+/* Saved learning-path cards use the same horizontal branch grammar. */
+.pathDetails .existingTree{display:flex;flex-direction:column;align-items:flex-start;gap:14px;overflow-x:auto;direction:ltr}
+.pathDetails .treeBranch{display:flex;flex-direction:column;align-items:flex-start;gap:12px;width:max-content;min-width:100%;direction:ltr}
+.pathDetails .treeItem{display:flex;align-items:center;width:max-content;direction:ltr}
+.pathDetails .treeNode{width:240px;min-height:38px;border:0;border-inline-start:3px solid #b34bc7;border-radius:0 8px 8px 0;background:color-mix(in srgb,#b34bc7 7%,var(--card));direction:rtl}
+.pathDetails .treeItem>.treeBranch{position:relative;gap:10px;margin:0 0 0 28px;padding:0 0 0 28px;border:0}
+.pathDetails .treeItem>.treeBranch::before{position:absolute;left:0;top:10%;bottom:10%;width:2px;border-radius:4px;background:#b34bc7;content:""}
+.pathDetails .treeItem>.treeBranch>.treeItem::before{position:absolute;left:0;top:50%;width:28px;height:20px;border-top:2px solid #b34bc7;border-radius:16px 0 0 0;content:"";transform:translateX(-28px)}
+.pathDetails .treeItem>.treeBranch>.treeItem:last-child::before{border-top:0;border-bottom:2px solid #b34bc7;border-radius:0 0 0 16px}

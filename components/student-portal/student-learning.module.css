@@ -1526,101 +1526,30 @@
 }
 
 
-/* Keep each course branch in its Whimsical palette color through all descendants. */
-.treeNode[data-depth="0"] { --branch-tone: var(--path-accent); }
-.treeNode[data-depth="1"],
-.treeNode[data-depth="2"],
-.treeNode[data-depth="3"],
-.treeNode[data-depth="4"] { --branch-tone: inherit; }
-.treeNode[data-depth="0"] > .group > .groupSummary,
-.treeNode[data-depth="1"] > .group > .groupSummary,
-.treeNode[data-depth="2"] > .group > .groupSummary,
-.treeNode[data-depth="3"] > .group > .groupSummary {
-  border-color: color-mix(in srgb,var(--branch-tone,var(--path-accent)) 32%,var(--border));
-  background: color-mix(in srgb,var(--branch-tone,var(--path-accent)) 5%,var(--card));
-}
-.treeNode[data-depth="0"] > .group > .groupSummary .groupGlyph,
-.treeNode[data-depth="1"] > .group > .groupSummary .groupGlyph,
-.treeNode[data-depth="2"] > .group > .groupSummary .groupGlyph,
-.treeNode[data-depth="3"] > .group > .groupSummary .groupGlyph {
-  color: var(--branch-tone,var(--path-accent));
-  background: color-mix(in srgb,var(--branch-tone,var(--path-accent)) 12%,var(--card));
-}
-.treeBranches > .treeNode::before,
-.children > .treeNode::before {
-  background: color-mix(in srgb,var(--branch-tone,var(--path-accent)) 78%,var(--tree-cyan));
-  box-shadow: 0 0 6px color-mix(in srgb,var(--branch-tone,var(--path-accent)) 48%,transparent);
-}
-.treeBranches > .treeNode::after,
-.children > .treeNode::after {
-  border-color: var(--branch-tone,var(--tree-cyan));
-  filter: drop-shadow(0 0 3px color-mix(in srgb,var(--branch-tone,var(--tree-cyan)) 70%,transparent));
-}
-.treeNode[data-depth="0"] > .group[data-open="true"] > .groupSummary,
-.treeNode[data-depth="1"] > .group[data-open="true"] > .groupSummary,
-.treeNode[data-depth="2"] > .group[data-open="true"] > .groupSummary {
-  border-inline-start-color: var(--branch-tone,var(--path-accent));
-  background: color-mix(in srgb,var(--branch-tone,var(--path-accent)) 9%,var(--card));
-}
-
-
-/* Horizontal curved-branch mind map shared by student and manager preview trees. */
-.previewOnly{overflow-x:auto}
-.previewOnly .previewTree{min-width:680px;overflow-x:auto;padding:22px 18px;direction:ltr}
-.previewOnly .previewRootList,.previewOnly .previewChildren{display:flex;flex-direction:column;align-items:flex-start;gap:15px;width:max-content;min-width:100%;direction:ltr}
-.previewOnly .previewNode{display:flex;flex-direction:row;align-items:center;width:max-content;min-width:0;direction:ltr}
-.previewOnly .previewRootToggle,.previewOnly .previewChildToggle,.previewOnly .previewLeaf{width:260px;min-width:260px;text-align:start;direction:rtl;border-inline-start:3px solid var(--preview-branch,#a78bfa);border-radius:0 9px 9px 0;background:color-mix(in srgb,var(--preview-branch,#a78bfa) 7%,var(--card))}
-.previewOnly .previewNode[data-branch="course"],.previewOnly .previewNode[data-branch="section"]{--preview-branch:#b34bc7}
-.previewOnly .previewNode[data-branch="chapter"]{--preview-branch:#4b8ff0}
-.previewOnly .previewNode[data-branch="lesson"]{--preview-branch:#d89a5b}
-.previewOnly .previewBranchContent{position:relative;width:max-content;max-width:none;margin:0 0 0 34px;padding:0 0 0 34px;direction:ltr}
-.previewOnly .previewBranchContent::before{position:absolute;left:0;top:10%;bottom:10%;width:2px;border-radius:4px;background:var(--preview-branch,#a78bfa);content:"";opacity:.75}
-.previewOnly .previewChildren{margin:0;padding:0}
-.previewOnly .previewNode::before,.previewOnly .previewChildren::before{display:none!important}
-.previewOnly .previewNode>.previewBranchContent>.previewChildren>.previewNode::before{position:absolute;left:0;top:50%;display:block!important;width:34px;height:22px;border-top:2px solid var(--preview-branch,#a78bfa);border-radius:18px 0 0 0;content:"";transform:translateX(-34px)}
-.previewOnly .previewNode>.previewBranchContent>.previewChildren>.previewNode:last-child::before{border-top:0;border-bottom:2px solid var(--preview-branch,#a78bfa);border-radius:0 0 0 18px}
-@media(max-width:700px){.previewOnly .previewTree{min-width:620px}.previewOnly .previewBranchContent{margin-left:22px;padding-left:22px}.previewOnly .previewNode>.previewBranchContent>.previewChildren>.previewNode::before{width:22px;transform:translateX(-22px)}}
-
-
-/* Main interactive student roadmap: horizontal mind-map branches, same progress controls. */
-.page .treeBranches{display:flex;flex-direction:column;align-items:flex-start;gap:14px;width:max-content;min-width:100%;direction:ltr}
-.page .treeNode{display:flex;align-items:center;width:max-content;min-width:0;direction:ltr}
-.page .treeNode>.group,.page .treeNode>.activity{width:260px;min-width:260px;direction:rtl}
-.page .treeNode>.children{position:relative;display:flex;flex-direction:column;justify-content:center;gap:12px;width:max-content;min-width:260px;margin:0 0 0 30px;padding:0 0 0 30px;border:0;direction:ltr}
-.page .treeNode>.children::before{position:absolute;left:0;top:10%;bottom:10%;width:2px;border-radius:4px;background:var(--path-accent,#a78bfa);content:"";opacity:.7}
-.page .treeNode>.children>.treeNode::before{position:absolute;left:0;top:50%;display:block;width:30px;height:22px;border-top:2px solid var(--path-accent,#a78bfa);border-radius:18px 0 0 0;content:"";transform:translateX(-30px)}
-.page .treeNode>.children>.treeNode[data-last="true"]::before{border-top:0;border-bottom:2px solid var(--path-accent,#a78bfa);border-radius:0 0 0 18px}
-.page .treeBranches>.treeNode::before,.page .children>.treeNode::before{display:none}
-@media(max-width:700px){.page .treeNode>.children{margin-left:20px;padding-left:20px}.page .treeNode>.children>.treeNode::before{width:20px;transform:translateX(-20px)}}
-
-/* Correct the nested group selector: child branches live inside each group wrapper. */
-.page .treeNode>.group>.children{position:relative;display:flex;flex-direction:column;justify-content:center;gap:12px;width:max-content;min-width:260px;margin:0 0 0 30px;padding:0 0 0 30px;border:0;direction:ltr}
-.page .treeNode>.group>.children::before{position:absolute;left:0;top:10%;bottom:10%;width:2px;border-radius:4px;background:var(--path-accent,#a78bfa);content:"";opacity:.7}
-.page .treeNode>.group>.children>.treeNode::before{position:absolute;left:0;top:50%;display:block;width:30px;height:22px;border-top:2px solid var(--path-accent,#a78bfa);border-radius:18px 0 0 0;content:"";transform:translateX(-30px)}
-.page .treeNode>.group>.children>.treeNode[data-last="true"]::before{border-top:0;border-bottom:2px solid var(--path-accent,#a78bfa);border-radius:0 0 0 18px}
-@media(max-width:700px){.page .treeNode>.group>.children{margin-left:20px;padding-left:20px}.page .treeNode>.group>.children>.treeNode::before{width:20px;transform:translateX(-20px)}}
-
-/* Keep each root course color on its complete descendant branch. */
-.page .treeNode[style*="--branch-tone"]{--path-accent:var(--branch-tone)}
-.page .treeNode>.group>.children{background:transparent}
-.page .treeNode>.group>.children>.treeNode{position:relative}
-.page .treeNode>.group>.children>.treeNode>.group,
-.page .treeNode>.group>.children>.treeNode>.activity{position:relative}
-.page .treeNode>.group>.children>.treeNode>.group>.children::before{background:var(--path-accent,#a78bfa)}
-
-
-/* Real student roadmap DOM: .tree > .treeBranches > .treeNode; groups wrap .children. */
-.page .tree{overflow-x:auto;max-width:100%;padding:18px 8px 22px;direction:ltr}
-.page .treeBranches{display:flex;flex-direction:column;align-items:flex-start;gap:18px;width:max-content;min-width:100%;direction:ltr}
+/* Unified mind-map presentation for manager preview and interactive student roadmap. */
+.previewOnly{max-width:100%;overflow-x:auto}
+.previewOnly .previewTree{min-width:0;overflow:visible;padding:20px 12px;direction:ltr}
+.previewOnly .previewRootList,.previewOnly .previewChildren{display:flex;flex-direction:column;align-items:flex-start;gap:14px;width:max-content;min-width:0;margin:0;padding:0;list-style:none;direction:ltr}
+.previewOnly .previewNode{position:relative;display:flex;align-items:center;width:max-content;direction:ltr}
+.previewOnly .previewRootList>.previewNode:nth-child(1){--preview-branch:#a855d8}
+.previewOnly .previewRootList>.previewNode:nth-child(2){--preview-branch:#4b8ff0}
+.previewOnly .previewRootList>.previewNode:nth-child(3){--preview-branch:#d69b58}
+.previewOnly .previewRootToggle,.previewOnly .previewChildToggle,.previewOnly .previewLeaf{box-sizing:border-box;flex:0 0 255px;width:255px;min-width:255px;text-align:start;direction:rtl;border:1px solid color-mix(in srgb,var(--preview-branch,#a855d8) 42%,var(--border));border-inline-start:4px solid var(--preview-branch,#a855d8);border-radius:10px;background:color-mix(in srgb,var(--preview-branch,#a855d8) 8%,var(--card))}
+.previewOnly .previewBranchContent{position:relative;flex:0 0 auto;width:max-content;margin:0 0 0 36px;padding:0 0 0 36px;direction:ltr}
+.previewOnly .previewBranchContent::before{position:absolute;left:0;top:12%;bottom:12%;width:2px;border-radius:3px;background:var(--preview-branch,#a855d8);content:"";opacity:.84}
+.previewOnly .previewBranchContent>.previewChildren{display:flex;flex-direction:column;gap:13px;margin:0;padding:0}
+.previewOnly .previewBranchContent>.previewChildren>.previewNode::before{position:absolute;left:0;top:50%;width:36px;height:22px;border-top:2px solid var(--preview-branch,#a855d8);border-radius:18px 0 0 0;content:"";transform:translateX(-36px)}
+.previewOnly .previewBranchContent>.previewChildren>.previewNode:last-child::before{border-top:0;border-bottom:2px solid var(--preview-branch,#a855d8);border-radius:0 0 0 18px}
+.page .tree{max-width:100%;overflow-x:auto;padding:18px 8px 22px;direction:ltr}
+.page .treeBranches{display:flex;flex-direction:column;align-items:flex-start;gap:18px;width:max-content;min-width:0;direction:ltr}
 .page .treeNode{position:relative;display:flex;align-items:center;width:max-content;min-width:0;direction:ltr}
 .page .treeNode>.group{box-sizing:border-box;flex:0 0 265px;width:265px;min-width:265px;direction:rtl}
-.page .treeNode>.group>.groupSummary{box-sizing:border-box;width:100%;min-height:62px;border:1px solid color-mix(in srgb,var(--path-accent) 42%,var(--border));border-inline-start:4px solid var(--branch-tone,var(--path-accent));border-radius:10px;background:color-mix(in srgb,var(--branch-tone,var(--path-accent)) 8%,var(--card))}
-.page .treeNode>.activity{box-sizing:border-box;flex:0 0 265px;width:265px;min-width:265px;min-height:62px;border:1px solid color-mix(in srgb,var(--path-accent) 35%,var(--border));border-inline-start:4px solid var(--path-accent);border-radius:10px;background:color-mix(in srgb,var(--path-accent) 7%,var(--card));direction:rtl}
-.page .treeNode>.group>.children{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:13px;width:max-content;min-width:250px;margin:0 0 0 32px;padding:0 0 0 32px;border:0;direction:ltr}
-.page .treeNode>.group>.children::before{position:absolute;left:0;top:12%;bottom:12%;width:2px;border-radius:3px;background:var(--branch-tone,var(--path-accent));content:"";opacity:.82}
-.page .treeNode>.group>.children>.treeNode::before{position:absolute;left:0;top:50%;width:32px;height:22px;border-top:2px solid var(--branch-tone,var(--path-accent));border-radius:18px 0 0 0;content:"";transform:translateX(-32px)}
-.page .treeNode>.group>.children>.treeNode[data-last="true"]::before{border-top:0;border-bottom:2px solid var(--branch-tone,var(--path-accent));border-radius:0 0 0 18px}
-.page .treeNode>.group>.children>.treeNode>.group{flex-basis:250px;width:250px;min-width:250px}
-.page .treeNode>.group>.children>.treeNode>.activity{flex-basis:250px;width:250px;min-width:250px}
-.page .treeBranches>.treeNode::before{display:none}
-@media(max-width:700px){.page .tree{padding-inline:4px}.page .treeNode>.group,.page .treeNode>.activity{flex-basis:245px;width:245px;min-width:245px}.page .treeNode>.group>.children{min-width:230px;margin-left:22px;padding-left:22px}.page .treeNode>.group>.children>.treeNode::before{width:22px;transform:translateX(-22px)}.page .treeNode>.group>.children>.treeNode>.group,.page .treeNode>.group>.children>.treeNode>.activity{flex-basis:230px;width:230px;min-width:230px}}
+.page .treeNode>.group>.groupSummary{box-sizing:border-box;width:100%;min-height:62px;border:1px solid color-mix(in srgb,var(--branch-tone,#a855d8) 42%,var(--border));border-inline-start:4px solid var(--branch-tone,#a855d8);border-radius:10px;background:color-mix(in srgb,var(--branch-tone,#a855d8) 8%,var(--card))}
+.page .treeNode>.activity{box-sizing:border-box;flex:0 0 265px;width:265px;min-width:265px;min-height:62px;border:1px solid color-mix(in srgb,var(--branch-tone,#a855d8) 35%,var(--border));border-inline-start:4px solid var(--branch-tone,#a855d8);border-radius:10px;background:color-mix(in srgb,var(--branch-tone,#a855d8) 7%,var(--card));direction:rtl}
+.page .treeNode>.group>.children{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:13px;width:max-content;min-width:240px;margin:0 0 0 34px;padding:0 0 0 34px;border:0;direction:ltr}
+.page .treeNode>.group>.children::before{position:absolute;left:0;top:12%;bottom:12%;width:2px;border-radius:3px;background:var(--branch-tone,#a855d8);content:"";opacity:.84}
+.page .treeNode>.group>.children>.treeNode::before{position:absolute;left:0;top:50%;width:34px;height:22px;border-top:2px solid var(--branch-tone,#a855d8);border-radius:18px 0 0 0;content:"";transform:translateX(-34px)}
+.page .treeNode>.group>.children>.treeNode[data-last="true"]::before{border-top:0;border-bottom:2px solid var(--branch-tone,#a855d8);border-radius:0 0 0 18px}
+.page .treeNode>.group>.children>.treeNode>.group,.page .treeNode>.group>.children>.treeNode>.activity{flex-basis:245px;width:245px;min-width:245px}
+.page .treeNode[data-depth="0"]>.group>.groupSummary .groupGlyph{color:var(--branch-tone,#a855d8);background:color-mix(in srgb,var(--branch-tone,#a855d8) 12%,var(--card))}
+@media(max-width:700px){.previewOnly .previewRootToggle,.previewOnly .previewChildToggle,.previewOnly .previewLeaf{flex-basis:225px;width:225px;min-width:225px}.previewOnly .previewBranchContent{margin-left:22px;padding-left:22px}.previewOnly .previewBranchContent>.previewChildren>.previewNode::before{width:22px;transform:translateX(-22px)}.page .treeNode>.group,.page .treeNode>.activity{flex-basis:235px;width:235px;min-width:235px}.page .treeNode>.group>.children{min-width:215px;margin-left:22px;padding-left:22px}.page .treeNode>.group>.children>.treeNode::before{width:22px;transform:translateX(-22px)}.page .treeNode>.group>.children>.treeNode>.group,.page .treeNode>.group>.children>.treeNode>.activity{flex-basis:215px;width:215px;min-width:215px}}

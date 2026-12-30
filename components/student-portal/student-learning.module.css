@@ -1752,3 +1752,19 @@
  .page .tree[data-mindmap="true"] .children>.treeNode>.group>.groupCard{flex-basis:145px;width:145px;min-width:145px}
 }
 @media(prefers-reduced-motion:reduce){.page .tree[data-mindmap="true"] *{scroll-behavior:auto!important}}
+
+
+/* SVG bezier connectors replace the previous square CSS rails. */
+.page .tree[data-mindmap="true"]{position:relative;isolation:isolate}
+.page .tree[data-mindmap="true"]>.mindMapConnectors{
+  position:absolute;inset:0;z-index:0;overflow:visible;pointer-events:none;
+}
+.page .tree[data-mindmap="true"]>.mindMapConnectors path{
+  fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.88;
+}
+.page .tree[data-mindmap="true"]>.mindMapRoot,
+.page .tree[data-mindmap="true"]>.treeBranches{position:relative;z-index:1}
+.page .tree[data-mindmap="true"]>.treeBranches::before,
+.page .tree[data-mindmap="true"]>.treeBranches>.treeNode::before,
+.page .tree[data-mindmap="true"] .children::before,
+.page .tree[data-mindmap="true"] .children>.treeNode::before{display:none!important}

@@ -3174,9 +3174,9 @@ body[data-theme="dark"] .studentSelectionOption:hover{
 .pathDetails .treeBranch{display:flex;flex-direction:column;align-items:flex-start;gap:14px;width:max-content;min-width:0;margin:0;padding:0;list-style:none;direction:ltr}
 .pathDetails .treeItem{position:relative;display:flex;align-items:center;gap:0;width:max-content;direction:ltr}
 .pathDetails .treeNode{box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;width:245px;min-height:58px;padding:10px 13px;border:1px solid color-mix(in srgb,var(--branch-color,#a855d8) 40%,var(--border));border-inline-start:4px solid var(--branch-color,#a855d8);border-radius:10px;background:color-mix(in srgb,var(--branch-color,#a855d8) 7%,var(--card));direction:rtl}
-.pathDetails .treeBranch>.treeItem:nth-child(1){--branch-color:#a855d8}
-.pathDetails .treeBranch>.treeItem:nth-child(2){--branch-color:#4b8ff0}
-.pathDetails .treeBranch>.treeItem:nth-child(3){--branch-color:#d69b58}
+.pathDetails .existingTree > .treeBranch > .treeItem:nth-child(1){--branch-color:#a855d8}
+.pathDetails .existingTree > .treeBranch > .treeItem:nth-child(2){--branch-color:#4b8ff0}
+.pathDetails .existingTree > .treeBranch > .treeItem:nth-child(3){--branch-color:#d69b58}
 .pathDetails .treeItem>.treeBranch{position:relative;display:flex;flex-direction:column;gap:13px;margin:0 0 0 34px;padding:0 0 0 34px}
 .pathDetails .treeItem>.treeBranch::before{position:absolute;left:0;top:12%;bottom:12%;width:2px;border-radius:3px;background:var(--branch-color,#a855d8);content:"";opacity:.84}
 .pathDetails .treeItem>.treeBranch>.treeItem::before{position:absolute;left:0;top:50%;width:34px;height:22px;border-top:2px solid var(--branch-color,#a855d8);border-radius:18px 0 0 0;content:"";transform:translateX(-34px)}

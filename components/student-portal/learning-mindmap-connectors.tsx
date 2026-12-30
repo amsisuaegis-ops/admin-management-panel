@@ -68,7 +68,7 @@ export default function LearningMindMapConnectors({ containerRef, className }: P
     const observeNodes = () => container.querySelectorAll('[data-mindmap-root="true"], [data-mindmap-branches="true"], [data-mindmap-node="true"], [data-mindmap-card="true"], [data-mindmap-activity="true"], [data-mindmap-children="true"]').forEach(node => resizeObserver.observe(node));
     resizeObserver.observe(container);
     observeNodes();
-    const mutationObserver = new MutationObserver(() => { observeNodes(); draw(); });
+    const mutationObserver = new MutationObserver(mutations => { const relevant = mutations.some(mutation => !(mutation.target instanceof Element && mutation.target.closest('[data-mindmap-connectors="true"]'))); if (relevant) { observeNodes(); draw(); } });
     mutationObserver.observe(container, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
     container.addEventListener("scroll", draw, { passive: true });
     draw();

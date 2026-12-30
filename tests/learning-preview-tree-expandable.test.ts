@@ -15,6 +15,10 @@ describe("learning preview expansion index", () => {
         { id: "empty-chapter", parent_id: "course", title: "Empty chapter", node_type: "chapter", position: 1 },
         { id: "orphan", parent_id: "missing", title: "Orphan", node_type: "chapter", position: 2 },
       ],
+    }, {
+      id: "path-empty",
+      title: "Empty path",
+      learning_path_nodes: [],
     }]);
 
     assert.deepEqual(ids, ["path-1", "course", "chapter", "section"]);

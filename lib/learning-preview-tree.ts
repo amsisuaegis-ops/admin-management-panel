@@ -261,10 +261,10 @@ export function getLearningPreviewVisibleNodeParents(
 }
 
 /** Returns the path root and every expandable structural node exactly once. */
-export function getLearningPreviewExpandableNodeIds(paths: LearningPreviewPath[]): string[] {
+export function getLearningPreviewExpandableNodeIdsFromTrees(trees: LearningPreviewTreeNode[]): string[] {
   const ids: string[] = [];
-  for (const tree of buildLearningPreviewTree(paths)) {
-    ids.push(tree.id);
+  for (const tree of trees) {
+    if (tree.children.some(node => node.node_type !== "structure-warning")) ids.push(tree.id);
     const visit = (nodes: LearningPreviewTreeNode[]) => {
       for (const node of nodes) {
         if (node.node_type === "structure-warning") continue;
@@ -275,4 +275,8 @@ export function getLearningPreviewExpandableNodeIds(paths: LearningPreviewPath[]
     visit(tree.children);
   }
   return ids;
+}
+
+export function getLearningPreviewExpandableNodeIds(paths: LearningPreviewPath[]): string[] {
+  return getLearningPreviewExpandableNodeIdsFromTrees(buildLearningPreviewTree(paths));
 }

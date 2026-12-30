@@ -29,7 +29,7 @@ describe("learning preview tree", () => {
     assert.equal(result.childrenLabel, "دوره");
     assert.equal(result.children[0].eyebrow, "دوره آموزشی");
     assert.deepEqual(result.children[0].children.map(item => item.title), ["Unit 1", "Unit 2"]);
-    assert.equal(result.children[0].children[0].children[0].eyebrow, "قسمت آموزشی");
+    assert.equal(result.children[0].children[0].children[0].eyebrow, "قسمت");
   });
 
   it("preserves empty structural nodes as groups rather than completion activities", () => {

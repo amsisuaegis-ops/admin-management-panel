@@ -6,7 +6,7 @@ import { BookOpen, Check, ChevronDown, Circle, Clock3, GraduationCap, Minus, Plu
 import { setLearningPathProgress } from "@/app/my-learning/actions";
 import { createClient as createBrowserClient } from "@/lib/supabase/client";
 import { getStudentLearningRealtimePathFilters, isStudentLearningRealtimeEligible, matchesStudentLearningRealtimeDelete } from "@/lib/student-learning-realtime";
-import { buildLearningPreviewTree, type LearningPreviewTreeNode } from "@/lib/learning-preview-tree";
+import { buildLearningPreviewTree, getLearningPreviewExpandableNodeIdsFromTrees, type LearningPreviewTreeNode } from "@/lib/learning-preview-tree";
 import styles from "./student-learning.module.css";
 import LearningMindMapConnectors from "./learning-mindmap-connectors";
 
@@ -124,23 +124,10 @@ function StudentLearningContent({ paths, studentId, readOnly = false }: { paths:
     () => new Map(activePaths.map(path => [path.id, new Map(path.learning_path_nodes.map(node => [node.id, node]))])),
     [activePaths],
   );
-  const expandableNodeIds = useMemo(() => {
-    const ids: string[] = [];
-    for (const tree of learningTrees) {
-      ids.push(tree.id);
-      const visit = (nodes: LearningPreviewTreeNode[]) => {
-        for (const node of nodes) {
-          if (node.node_type === "structure-warning") continue;
-          if (groups.includes(node.node_type) && node.children.some(child => child.node_type !== "structure-warning")) {
-            ids.push(node.id);
-          }
-          visit(node.children);
-        }
-      };
-      visit(tree.children);
-    }
-    return ids;
-  }, [learningTrees]);
+  const expandableNodeIds = useMemo(
+    () => getLearningPreviewExpandableNodeIdsFromTrees(learningTrees),
+    [learningTrees],
+  );
   const [progressByPath, setProgressByPath] = useState<Record<string, Record<string, Progress>>>(() => buildProgress(activePaths, studentId));
   // Manager preview expansion is presentation-only and never writes student progress.
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(() => readOnly

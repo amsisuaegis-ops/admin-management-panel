@@ -1908,3 +1908,162 @@
  .tree[data-mindmap="true"] .activity{min-width:145px;max-width:190px;padding:7px 8px}
 }
 @media(prefers-reduced-motion:reduce){.treeTools button,.tree[data-mindmap="true"] *{transition:none!important}}
+
+
+/* Manager preview density: compact cards without hiding the learning hierarchy. */
+.pathCard[data-preview-density="compact"] {
+  padding: 10px 12px;
+  border-radius: 12px;
+}
+.pathCard[data-preview-density="compact"] .treeHeading {
+  margin: 8px 0 4px;
+}
+.pathCard[data-preview-density="compact"] .treeHeading h3 {
+  font-size: 11px;
+}
+.pathCard[data-preview-density="compact"] .treeTools {
+  gap: 5px;
+  margin-bottom: 5px;
+}
+.pathCard[data-preview-density="compact"] .treeTools button {
+  min-height: 23px;
+  padding: 2px 7px;
+  font-size: 8px;
+}
+.pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] {
+  min-height: 130px;
+  max-height: 58vh;
+  padding: 10px;
+}
+.pathCard[data-preview-density="compact"] .mindMapRoot {
+  flex-basis: 120px;
+  min-height: 56px;
+  gap: 3px;
+  padding: 7px;
+}
+.pathCard[data-preview-density="compact"] .mindMapRoot strong {
+  font-size: 10px;
+}
+.pathCard[data-preview-density="compact"] .mindMapRoot span {
+  font-size: 8px;
+}
+.pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] > .treeBranches {
+  gap: 8px;
+  margin-left: 14px;
+  padding-block: 4px;
+  padding-left: 16px;
+}
+.pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] > .treeBranches > .treeNode > .group {
+  gap: 10px;
+}
+.pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] > .treeBranches > .treeNode > .group > .groupCard {
+  flex-basis: 128px;
+  width: 128px;
+  min-width: 128px;
+}
+.pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] > .treeBranches > .treeNode > .group > .groupCard > .groupSummary {
+  min-height: 32px;
+  gap: 5px;
+  padding: 4px 7px;
+  border-radius: 7px;
+}
+.pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] > .treeBranches > .treeNode > .group > .groupCard > .groupSummary .groupTitle {
+  font-size: 10px;
+}
+.pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] .children > .treeNode > .group {
+  gap: 9px;
+}
+.pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] .children > .treeNode > .group > .groupCard {
+  flex-basis: 116px;
+  width: 116px;
+  min-width: 116px;
+}
+.pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] .children > .treeNode > .group > .groupCard > .groupSummary {
+  min-height: 27px;
+  padding: 3px 2px;
+}
+.pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] .children > .treeNode > .group > .groupCard > .groupSummary .groupTitle {
+  font-size: 9px;
+}
+.pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] .children > .treeNode > .group > .children {
+  gap: 4px;
+  padding-block: 3px;
+  padding-left: 16px;
+}
+.pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] .activity {
+  min-width: 128px;
+  max-width: 178px;
+  min-height: 27px;
+  gap: 5px;
+  padding: 3px 6px;
+  border-radius: 7px;
+}
+.pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] .activityIcon {
+  width: 17px;
+  height: 17px;
+  flex-basis: 17px;
+}
+.pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] .activityHeading {
+  gap: 3px;
+}
+.pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] .activityHeading strong {
+  font-size: 9px;
+  line-height: 1.35;
+}
+.pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] .typeLabel {
+  padding: 1px 4px;
+  font-size: 7px;
+}
+.pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] .activityDescription,
+.pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] .groupDescription {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  font-size: 8px;
+  line-height: 1.35;
+  margin-block: 1px;
+}
+@media (max-width: 640px) {
+  .pathCard[data-preview-density="compact"] {
+    padding: 8px;
+  }
+  .pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] {
+    min-height: 112px;
+    max-height: 54vh;
+    padding: 8px 6px;
+  }
+  .pathCard[data-preview-density="compact"] .mindMapRoot {
+    flex-basis: 105px;
+    min-height: 50px;
+  }
+  .pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] > .treeBranches {
+    gap: 6px;
+    margin-left: 10px;
+    padding-left: 12px;
+  }
+  .pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] > .treeBranches > .treeNode > .group {
+    gap: 7px;
+  }
+  .pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] > .treeBranches > .treeNode > .group > .groupCard {
+    flex-basis: 112px;
+    width: 112px;
+    min-width: 112px;
+  }
+  .pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] .children > .treeNode > .group {
+    gap: 6px;
+  }
+  .pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] .children > .treeNode > .group > .groupCard {
+    flex-basis: 102px;
+    width: 102px;
+    min-width: 102px;
+  }
+  .pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] .children > .treeNode > .group > .children {
+    padding-left: 12px;
+  }
+  .pathCard[data-preview-density="compact"] .tree[data-mindmap="true"] .activity {
+    min-width: 112px;
+    max-width: 148px;
+    padding: 3px 4px;
+  }
+}

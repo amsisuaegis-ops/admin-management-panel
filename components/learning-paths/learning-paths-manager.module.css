@@ -3189,9 +3189,9 @@ body[data-theme="dark"] .studentSelectionOption:hover{
 .draftTreeItem{display:flex;align-items:center;gap:28px;min-width:max-content;position:relative}
 .draftTreeItem>.nodeRow{direction:rtl;flex:0 0 330px;width:330px;border-inline-start:3px solid var(--mindmap-tone,#8b5cf6);background:color-mix(in srgb,var(--mindmap-tone,#8b5cf6) 5%,var(--card))}
 .draftTreeItem[data-node-kind="track"]{--mindmap-tone:#8b5cf6}
-.draftTreeItem[data-node-kind="chapter"]{--mindmap-tone:#4b8ff0}
-.draftTreeItem[data-node-kind="lesson"]{--mindmap-tone:#d49a55}
-.draftTreeItem[data-node-kind="activity"]{--mindmap-tone:#22a88c}
+.nodeList>.draftTreeItem:nth-child(1){--mindmap-tone:#8b5cf6}
+.nodeList>.draftTreeItem:nth-child(2){--mindmap-tone:#4b8ff0}
+.nodeList>.draftTreeItem:nth-child(3){--mindmap-tone:#d49a55}
 .draftTreeItem>.nodeRow .nodeBranch{display:none}
 .draftTreeChildren{direction:ltr;display:flex;flex-direction:column;gap:14px;position:relative;margin:0;padding:8px 0 8px 28px;border:0;min-width:max-content}
 .draftTreeChildren::before{content:"";position:absolute;left:0;top:calc(50% - 1px);width:28px;height:2px;border-radius:4px;background:var(--mindmap-tone,#8b5cf6)}

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   getManagedNodeRelations,
+  isLastCollectionChapter,
   getManagedParentCandidates,
   moveManagedSubtree,
   normalizeManagedTree,
@@ -39,6 +40,13 @@ describe("learning tree manager operations", () => {
     assert.deepEqual(result.nodes.map(node => node.id), collection.map(node => node.id));
     assert.equal(result.nodes[0].sourceTag, "keep-a");
     assert.deepEqual(result.nodes.map(node => node.position), [0, 1, 2, 3, 4, 5]);
+  });
+
+  it("identifies the last chapter so collection edits cannot leave a course empty", () => {
+    assert.equal(isLastCollectionChapter(collection, "chapter-a"), false);
+    assert.equal(isLastCollectionChapter(collection, "chapter-a2"), true);
+    assert.equal(isLastCollectionChapter(collection, "chapter-b"), true);
+    assert.equal(isLastCollectionChapter(collection, "course-a"), false);
   });
 
   it("reorders siblings without moving their descendants", () => {

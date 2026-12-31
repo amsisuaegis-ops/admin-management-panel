@@ -97,6 +97,17 @@ export function buildLearningTree<T extends LearningTreeSourceNode>(
     if (!invalidRecords.includes(node)) invalidRecords.push(node);
   }
 
+  if (policy.model === "assigned-path") {
+    const parentIdsWithChildren = new Set(valid.flatMap(node => node.parentId === null ? [] : [node.parentId]));
+    for (const node of valid) {
+      if (["video", "episode", "task", "practice", "reading", "project", "milestone"].includes(node.nodeType) &&
+          parentIdsWithChildren.has(node.id)) {
+        diagnostics.push(diagnostic("ACTIVITY_HAS_CHILDREN", "Activity nodes cannot contain child nodes.", { nodeId: node.id, parentId: node.parentId, sourceIndex: indexById.get(node.id) }));
+        if (!invalidRecords.includes(node)) invalidRecords.push(node);
+      }
+    }
+  }
+
   const blocked = new Set(invalidRecords.map(node => node.id));
   const reachable = new Set<string>();
   const stack = validRoots.filter(root => !blocked.has(root.id)).slice().reverse();
@@ -144,16 +155,6 @@ export function buildLearningTree<T extends LearningTreeSourceNode>(
       const code = node.parentId !== null && !byId.has(node.parentId) ? "ORPHAN_NODE" : "UNREACHABLE_NODE";
       diagnostics.push(diagnostic(code, code === "ORPHAN_NODE" ? "Node cannot be attached because its parent is unavailable." : "Node is not reachable from a valid root.", { nodeId: node.id, parentId: node.parentId, sourceIndex: indexById.get(node.id) }));
       invalidRecords.push(node);
-    }
-  }
-
-  if (policy.model === "assigned-path") {
-    const parentIdsWithChildren = new Set(valid.flatMap(node => node.parentId === null ? [] : [node.parentId]));
-    for (const node of valid) {
-      if (["video", "episode", "task", "practice", "reading", "project", "milestone"].includes(node.nodeType) &&
-          parentIdsWithChildren.has(node.id)) {
-        diagnostics.push(diagnostic("ACTIVITY_HAS_CHILDREN", "Activity nodes cannot contain child nodes.", { nodeId: node.id, parentId: node.parentId, sourceIndex: indexById.get(node.id) }));
-      }
     }
   }
 

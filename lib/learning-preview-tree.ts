@@ -57,6 +57,7 @@ const pluralNodeLabels: Record<string, string> = {
 };
 
 const groupNodeTypes = new Set(["section", "chapter", "lesson"]);
+const activityNodeTypes = new Set(["video", "episode", "task", "practice", "reading", "project", "milestone"]);
 
 function compareNodes(a: LearningPreviewSourceNode, b: LearningPreviewSourceNode): number {
   const aPosition = Number.isFinite(a.position) ? a.position : Number.MAX_SAFE_INTEGER;
@@ -112,8 +113,17 @@ export function buildLearningPreviewTree(paths: LearningPreviewPath[]): Learning
       }
     }
 
+    const sourceById = new Map(uniqueNodes.map(node => [node.id, node] as const));
     const orderedNodes = uniqueNodes.slice().sort(compareNodes);
-    const adaptedNodes = orderedNodes.map(node => adaptAssignedPathNode(node));
+    // Keep the activity itself in the canonical tree, but detach its invalid
+    // children for the engine build so those children can be shown in the
+    // warning branch without hiding the valid activity (legacy preview parity).
+    const adaptedNodes = orderedNodes.map(node => {
+      const parent = node.parent_id === null ? undefined : sourceById.get(node.parent_id);
+      return adaptAssignedPathNode(
+        parent && activityNodeTypes.has(parent.node_type) ? { ...node, parent_id: null } : node,
+      );
+    });
     const built = buildLearningTree(adaptedNodes, assignedPathPolicy);
     const visibleIds = new Set<string>();
     const pending = built.roots.slice();
@@ -124,7 +134,6 @@ export function buildLearningPreviewTree(paths: LearningPreviewPath[]): Learning
       pending.push(...current.children);
     }
 
-    const sourceById = new Map(uniqueNodes.map(node => [node.id, node] as const));
     const children = built.roots.map(toPreviewNode);
     const orphanedNodes = uniqueNodes
       .filter(node => !visibleIds.has(node.id))

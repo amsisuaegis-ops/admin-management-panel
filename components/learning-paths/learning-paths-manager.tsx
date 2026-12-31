@@ -353,8 +353,9 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       const isGroup = isTrack || isChapter || isLesson;
       const childCount = nodes.filter(item => item.parent_id === node.id).length;
       const isExpanded = expandedDraftNodes.has(node.id);
-      const parentCandidates = getManagedParentCandidates(nodes, "assigned-path", node.id)
-        .filter(parent => parent.id !== node.parent_id);
+      const parentCandidates = selectedNodeId === node.id
+        ? getManagedParentCandidates(nodes, "assigned-path", node.id).filter(parent => parent.id !== node.parent_id)
+        : [];
       const currentParent = node.parent_id ? nodes.find(item => item.id === node.parent_id) : null;
       const activityTypeOptions = nodeTypes.filter(type => !groupTypes.includes(type.value));
       return (
@@ -375,7 +376,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
                 {isGroup && childCount > 0 && <button type="button" className={styles.nodeExpandButton} aria-expanded={isExpanded} aria-label={isExpanded ? "جمع‌کردن زیرمجموعه‌ها" : "نمایش زیرمجموعه‌ها"} onClick={() => setExpandedDraftNodes(current => { const next = new Set(current); if (next.has(node.id)) next.delete(node.id); else next.add(node.id); return next; })}><span>{fa(childCount)}</span><ChevronDown size={14}/></button>}
                 <button type="button" className={styles.removeNode} disabled={isTrack && nodes.filter(item => item.node_type === "section" && item.parent_id === null).length <= 1} title={isTrack && nodes.filter(item => item.node_type === "section" && item.parent_id === null).length <= 1 ? "حداقل یک درس باید باقی بماند" : "حذف مورد"} onClick={() => removeNode(node.id)} aria-label="حذف مورد و زیرمجموعه‌ها"><Trash2 size={15}/></button>
               </div>
-              {(currentParent || parentCandidates.length > 0) && <div className={styles.nodeParent}>
+              {selectedNodeId === node.id && (currentParent || parentCandidates.length > 0) && <div className={styles.nodeParent}>
                 <span>والد فعلی: {currentParent?.title ?? "ریشه مسیر"}</span>
                 {parentCandidates.length > 0 && <select aria-label={`انتقال ${node.title || "گره"} به والد دیگر`} value="" disabled={pending} onChange={event => moveNodeToParent(node.id, event.target.value)}>
                   <option value="">انتقال زیر‌درخت به والد…</option>

@@ -15,7 +15,7 @@ import { getManagedNodeRelations, getManagedParentCandidates, moveManagedSubtree
 import { getReusableRoadmapStructureError } from "@/lib/learning-roadmap-validation";
 
 type Student = { id: string; first_name: string; last_name: string; student_code: string; auth_user_id: string | null };
-type NodeDraft = { id: string; parent_id: string | null; title: string; description: string; node_type: string; completion_mode: "checkbox" | "count" | null; target_count: string; unit_label: string; estimated_minutes: string; source_roadmap_id?: string | null; source_roadmap_node_id?: string | null };
+type NodeDraft = ManagedTreeRecord & { description: string; completion_mode: "checkbox" | "count" | null; target_count: string; unit_label: string; estimated_minutes: string; source_roadmap_id?: string | null; source_roadmap_node_id?: string | null };
 type ExistingNode = { id: string; parent_id: string | null; title: string; description: string | null; node_type: string; completion_mode: string | null; target_count: number | null; unit_label: string | null; estimated_minutes: number | null; position: number; learning_path_progress?: { is_completed: boolean; completed_count: number; student_id: string }[] };
 type Path = { id: string; student_id: string; title: string; description: string | null; category: string; status: string; starts_on: string | null; ends_on: string | null; students: { first_name: string; last_name: string; student_code: string } | null; learning_path_nodes: ExistingNode[] };
 type RoadmapTemplate = { id: string; name: string; description: string | null; status: string; learning_roadmap_nodes: { id: string; parent_id: string | null; title: string; description: string | null; node_type: "course" | "chapter" | "lesson"; estimated_minutes: number | null; position: number; is_archived?: boolean }[] };
@@ -29,7 +29,7 @@ const nodeTypes = [
 ];
 const groupTypes = ["chapter", "section", "lesson"];
 const emptyNode = (type = "chapter"): NodeDraft => ({
-  id: crypto.randomUUID(), parent_id: null, title: "", description: "", node_type: type,
+  id: crypto.randomUUID(), parent_id: null, title: "", description: "", node_type: type, position: 0,
   completion_mode: groupTypes.includes(type) ? null : "checkbox", target_count: "", unit_label: "", estimated_minutes: "", source_roadmap_id: null, source_roadmap_node_id: null
 });
 
@@ -317,9 +317,9 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     if (siblingIndex < 0 || targetIndex < 0 || targetIndex >= siblings.length) return;
     const orderedIds = siblings.map(item => item.id);
     [orderedIds[siblingIndex], orderedIds[targetIndex]] = [orderedIds[targetIndex], orderedIds[siblingIndex]];
-    const result = reorderManagedSiblings(nodes as ManagedTreeRecord[], "assigned-path", node.parent_id, orderedIds);
+    const result = reorderManagedSiblings(nodes, "assigned-path", node.parent_id, orderedIds);
     if (!result.ok) { setError(result.error); return; }
-    const nextNodes = result.nodes as NodeDraft[];
+    const nextNodes = result.nodes;
     setNodes(nextNodes);
     setError("");
   }
@@ -329,9 +329,9 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     if (!node || !destinationParentId || destinationParentId === node.parent_id) return;
     const destinationSiblings = nodes.filter(item => item.parent_id === destinationParentId && item.id !== id)
       .sort((a, b) => a.position - b.position);
-    const result = moveManagedSubtree(nodes as ManagedTreeRecord[], "assigned-path", id, destinationParentId, destinationSiblings.length);
+    const result = moveManagedSubtree(nodes, "assigned-path", id, destinationParentId, destinationSiblings.length);
     if (!result.ok) { setError(result.error); return; }
-    const nextNodes = result.nodes as NodeDraft[];
+    const nextNodes = result.nodes;
     setNodes(nextNodes);
     setChapterCounts(Object.fromEntries(
       nextNodes.filter(item => item.node_type === "section" && item.parent_id === null)
@@ -353,7 +353,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       const isGroup = isTrack || isChapter || isLesson;
       const childCount = nodes.filter(item => item.parent_id === node.id).length;
       const isExpanded = expandedDraftNodes.has(node.id);
-      const parentCandidates = getManagedParentCandidates(nodes as ManagedTreeRecord[], "assigned-path", node.id)
+      const parentCandidates = getManagedParentCandidates(nodes, "assigned-path", node.id)
         .filter(parent => parent.id !== node.parent_id);
       const currentParent = node.parent_id ? nodes.find(item => item.id === node.parent_id) : null;
       const activityTypeOptions = nodeTypes.filter(type => !groupTypes.includes(type.value));
@@ -427,7 +427,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
         return;
       }
     }
-    const removed = new Set([id, ...getManagedNodeRelations(nodes as ManagedTreeRecord[], "assigned-path", id).descendantIds]);
+    const removed = new Set([id, ...getManagedNodeRelations(nodes, "assigned-path", id).descendantIds]);
     setNodes(current => current.filter(node => !removed.has(node.id)));
     if (selectedNodeId && removed.has(selectedNodeId)) setSelectedNodeId(null);
     if (target?.node_type === "chapter" && target.parent_id) {
@@ -542,7 +542,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       setError("ابتدا دست‌کم یک هنرجو را انتخاب کن.");
       return;
     }
-    const tree = normalizeManagedTree(serializedNodes as ManagedTreeRecord[], "assigned-path");
+    const tree = normalizeManagedTree(serializedNodes, "assigned-path");
     if (!tree.ok) { setError(tree.error); return; }
     const canonicalNodes = tree.nodes.map((node, position) => ({ ...node, position }));
     const formData = new FormData(event.currentTarget);
@@ -840,7 +840,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
           <div className={styles.nodeBuilder}>
             {selectedNodeId && (() => {
               const selected = nodes.find(node => node.id === selectedNodeId);
-              const relations = selected ? getManagedNodeRelations(nodes as ManagedTreeRecord[], "assigned-path", selected.id) : null;
+              const relations = selected ? getManagedNodeRelations(nodes, "assigned-path", selected.id) : null;
               const parent = selected?.parent_id ? nodes.find(node => node.id === selected.parent_id) : null;
               return selected && relations ? <div className={styles.accountNotice} role="status">
                 گره انتخاب‌شده: <strong>{selected.title || "بدون عنوان"}</strong> · والد: <strong>{parent?.title || "ریشه مسیر"}</strong> · سطح: {fa(relations.ancestorIds.length + 1)} · زیرمجموعه: {fa(relations.descendantIds.length)}

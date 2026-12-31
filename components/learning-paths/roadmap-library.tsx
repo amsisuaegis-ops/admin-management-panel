@@ -321,7 +321,7 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
                               <input aria-label={`عنوان فصل ${chapterIndex+1} از ${course.title || "درس"}`} value={chapter.title} onChange={event=>updateNode(chapter.id,{title:event.target.value})} maxLength={180} placeholder="عنوان فصل" required/>
                               <div className={styles.editorMindmapActions}>
                                 <button type="button" className={styles.iconButton} aria-pressed={selectedNodeId === chapter.id} onClick={() => setSelectedNodeId(selectedNodeId === chapter.id ? null : chapter.id)}>{selectedNodeId === chapter.id ? "انتخاب شد" : "انتخاب"}</button>
-                                <select aria-label={`انتقال فصل ${chapter.title} به درس دیگر`} value="" disabled={pending} onChange={event => moveNodeToParent(chapter.id, event.target.value)}>
+                                <select className={styles.parentMoveSelect} aria-label={`انتقال فصل ${chapter.title} به درس دیگر`} value="" disabled={pending} onChange={event => moveNodeToParent(chapter.id, event.target.value)}>
                                   <option value="">انتقال به درس…</option>
                                   {getManagedParentCandidates(nodes as ManagedTreeRecord[], "collection", chapter.id).filter(parent => parent.id !== chapter.parent_id).map(parent => <option key={parent.id} value={parent.id}>{parent.title}</option>)}
                                 </select>
@@ -337,7 +337,7 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
                                 <input aria-label={`عنوان قسمت ${lessonIndex+1}`} value={lesson.title} onChange={event=>updateNode(lesson.id,{title:event.target.value})} maxLength={180} placeholder="عنوان قسمت" required/>
                                 <div className={styles.editorMindmapActions}>
                                   <button type="button" className={styles.iconButton} aria-pressed={selectedNodeId === lesson.id} onClick={() => setSelectedNodeId(selectedNodeId === lesson.id ? null : lesson.id)}>{selectedNodeId === lesson.id ? "انتخاب شد" : "انتخاب"}</button>
-                                  <select aria-label={`انتقال قسمت ${lesson.title} به فصل دیگر`} value="" disabled={pending} onChange={event => moveNodeToParent(lesson.id, event.target.value)}>
+                                  <select className={styles.parentMoveSelect} aria-label={`انتقال قسمت ${lesson.title} به فصل دیگر`} value="" disabled={pending} onChange={event => moveNodeToParent(lesson.id, event.target.value)}>
                                     <option value="">انتقال به فصل…</option>
                                     {getManagedParentCandidates(nodes as ManagedTreeRecord[], "collection", lesson.id).filter(parent => parent.id !== lesson.parent_id).map(parent => <option key={parent.id} value={parent.id}>{parent.title}</option>)}
                                   </select>

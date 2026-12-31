@@ -2,9 +2,12 @@ import type { LearningTreeNode, LearningTreeSourceNode } from "./types.ts";
 
 export function flattenTree<T extends LearningTreeSourceNode>(roots: readonly LearningTreeNode<T>[]): T[] {
   const result: T[] = [];
+  const seen = new Set<string>();
   const stack = roots.slice().reverse();
   while (stack.length) {
     const node = stack.pop()!;
+    if (seen.has(node.id)) throw new Error("Cannot flatten tree: duplicate node or cycle detected.");
+    seen.add(node.id);
     result.push(node.source);
     for (let i = node.children.length - 1; i >= 0; i--) stack.push(node.children[i]);
   }

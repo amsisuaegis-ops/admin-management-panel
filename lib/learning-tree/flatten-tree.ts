@@ -13,6 +13,7 @@ export function flattenTree<T extends LearningTreeSourceNode>(roots: readonly Le
 
 export function toPreorder<T extends LearningTreeSourceNode>(nodes: readonly T[]): T[] {
   const byId = new Map(nodes.map(node => [node.id, node]));
+  if (byId.size !== nodes.length) throw new Error("Cannot create preorder: duplicate node identifiers were found.");
   const children = new Map<string, T[]>();
   const roots: T[] = [];
   for (const node of nodes) {
@@ -24,18 +25,22 @@ export function toPreorder<T extends LearningTreeSourceNode>(nodes: readonly T[]
     }
   }
   const result: T[] = [];
+  const seen = new Set<string>();
   const stack = roots.slice().reverse();
   while (stack.length) {
     const node = stack.pop()!;
+    if (seen.has(node.id)) throw new Error("Cannot create preorder: a cycle or repeated reference was found.");
+    seen.add(node.id);
     result.push(node);
     const nested = (children.get(node.id) ?? []).slice().reverse();
     stack.push(...nested);
   }
-  return result.length === byId.size ? result : result;
+  if (result.length !== nodes.length) throw new Error("Cannot create preorder: one or more nodes are unreachable.");
+  return result;
 }
 
 export function rebuildFromPreorder<T extends LearningTreeSourceNode>(nodes: readonly T[]): T[] {
   const ordered = toPreorder(nodes);
-  if (ordered.length !== nodes.length) throw new Error("Cannot rebuild preorder: one or more nodes are unreachable or identifiers are duplicated.");
+  if (ordered.length !== nodes.length) throw new Error("Cannot rebuild preorder: one or more nodes are unreachable.");
   return ordered;
 }

@@ -68,6 +68,12 @@ export function buildLearningTree<T extends LearningTreeSourceNode>(
   }
 
   const validRoots = valid.filter(node => node.parentId === null && policy.rootTypes.includes(node.nodeType) && policy.allowedTypes.includes(node.nodeType)).sort(compare);
+  if (policy.allowMultipleRoots === false) {
+    for (const root of validRoots.slice(1)) {
+      diagnostics.push(diagnostic("INVALID_ROOT", "This model permits only one root node.", { nodeId: root.id, parentId: null, sourceIndex: indexById.get(root.id) }));
+      invalidRecords.push(root);
+    }
+  }
   for (const node of valid.filter(n => n.parentId === null && !policy.rootTypes.includes(n.nodeType))) {
     diagnostics.push(diagnostic("INVALID_ROOT", "Node type is not permitted at the root.", { nodeId: node.id, parentId: null, sourceIndex: indexById.get(node.id) }));
     invalidRecords.push(node);

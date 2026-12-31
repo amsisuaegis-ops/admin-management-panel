@@ -10,7 +10,9 @@ import {
   type ManagedTreeRecord,
 } from "../lib/learning-tree/manager-operations.ts";
 
-const collection: ManagedTreeRecord[] = [
+type TestTreeRecord = ManagedTreeRecord & { sourceTag?: string; completion_mode?: string; source_roadmap_node_id?: string };
+
+const collection: TestTreeRecord[] = [
   { id: "course-a", parent_id: null, node_type: "course", title: "A", position: 0, sourceTag: "keep-a" },
   { id: "chapter-a", parent_id: "course-a", node_type: "chapter", title: "A1", position: 1, sourceTag: "keep-b" },
   { id: "lesson-a", parent_id: "chapter-a", node_type: "lesson", title: "A1.1", position: 2, sourceTag: "keep-c" },
@@ -19,7 +21,7 @@ const collection: ManagedTreeRecord[] = [
   { id: "chapter-b", parent_id: "course-b", node_type: "chapter", title: "B1", position: 5 },
 ];
 
-const assigned: ManagedTreeRecord[] = [
+const assigned: TestTreeRecord[] = [
   { id: "section", parent_id: null, node_type: "section", title: "Course", position: 0 },
   { id: "chapter", parent_id: "section", node_type: "chapter", title: "Chapter", position: 1 },
   { id: "lesson", parent_id: "chapter", node_type: "lesson", title: "Legacy group", position: 2 },

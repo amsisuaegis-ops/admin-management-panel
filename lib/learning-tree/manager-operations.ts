@@ -94,6 +94,12 @@ function canonicalize<T extends ManagedTreeRecord>(
   }
 }
 
+export function isLastCollectionChapter(records: readonly ManagedTreeRecord[], nodeId: string): boolean {
+  const node = records.find(record => record.id === nodeId);
+  return Boolean(node && node.node_type === "chapter" && node.parent_id
+    && records.filter(record => record.node_type === "chapter" && record.parent_id === node.parent_id).length <= 1);
+}
+
 export function validateManagedTree(
   records: readonly ManagedTreeRecord[],
   model: ManagedTreeModel,

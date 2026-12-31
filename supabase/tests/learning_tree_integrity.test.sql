@@ -1,5 +1,5 @@
 
-select plan(49);
+select plan(52);
 
 -- Isolated fixtures: this file runs only against the disposable local Supabase DB.
 insert into auth.users (

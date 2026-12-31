@@ -57,6 +57,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   const [pathStatusFilter, setPathStatusFilter] = useState("active");
   const [showBuilder, setShowBuilder] = useState(true);
   const [editingPathId, setEditingPathId] = useState<string | null>(null);
+  const [editingPathUpdatedAt, setEditingPathUpdatedAt] = useState<string | null>(null);
   const [courseInput, setCourseInput] = useState("");
   const [chapterCounts, setChapterCounts] = useState<Record<string, string>>({});
   const [selectedTemplateId, setSelectedTemplateId] = useState("");
@@ -174,7 +175,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
 
   function openExistingPath(path: Path) {
     setSelectedNodeId(null);
-    setEditingPathId(path.id); setPathTitle(path.title); setAdditionalPathTitles([]); setSelectedStudentId(path.student_id); setSelectedStudentIds([path.student_id]);
+    setEditingPathId(path.id); setEditingPathUpdatedAt(path.updated_at); setPathTitle(path.title); setAdditionalPathTitles([]); setSelectedStudentId(path.student_id); setSelectedStudentIds([path.student_id]);
     setPathDescription(path.description ?? ""); setPathCategory(path.category);
     setStartsOn(path.starts_on ?? ""); setEndsOn(path.ends_on ?? "");
     const orderedNodes = (path.learning_path_nodes ?? []).slice().sort((a, b) => a.position - b.position);
@@ -207,6 +208,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       return;
     }
     setEditingPathId(null);
+    setEditingPathUpdatedAt(null);
     setSelectedNodeId(null);
     setPathDescription(""); setPathCategory("academic"); setStartsOn(""); setEndsOn("");
     setPathTitle("برنامه یادگیری جدید");
@@ -569,8 +571,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     formData.set("nodes_json", JSON.stringify(canonicalNodes));
     if (editingPathId) {
       formData.set("path_id", editingPathId);
-      const expectedUpdatedAt = paths.find(path => path.id === editingPathId)?.updated_at;
-      if (expectedUpdatedAt) formData.set("expected_updated_at", expectedUpdatedAt);
+      if (editingPathUpdatedAt) formData.set("expected_updated_at", editingPathUpdatedAt);
     }
     if (!editingPathId && targetStudentIds.length > 1) {
       startTransition(async () => {
@@ -641,6 +642,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       setSelectedNodeId(null);
       setBuilderStep(1);
       setEditingPathId(null);
+      setEditingPathUpdatedAt(null);
       setPathDescription(""); setPathCategory("academic"); setStartsOn(""); setEndsOn("");
       setAdditionalPathTitles([]);
       setSelectedTemplateId("");

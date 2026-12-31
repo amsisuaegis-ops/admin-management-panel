@@ -69,6 +69,29 @@ describe("shared learning tree integration parity", () => {
     ]), null);
   });
 
+
+  it("preserves first-error source ordering for Collection validation", () => {
+    assert.equal(
+      getReusableRoadmapStructureError([
+        { id: "course", parent_id: null, node_type: "course" },
+        { id: "missing-parent", parent_id: "missing", node_type: "chapter" },
+        { id: "course", parent_id: null, node_type: "course" },
+      ]),
+      "ابتدا باید والد هر مورد در ساختار تعریف شود.",
+    );
+  });
+
+  it("preserves first-error source ordering for Assigned Path validation", () => {
+    assert.equal(
+      getLearningPathHierarchyError([
+        { id: "section", parent_id: null, node_type: "section" },
+        { id: "missing-parent", parent_id: "missing", node_type: "chapter" },
+        { id: "section", parent_id: null, node_type: "section" },
+      ]),
+      "ابتدا باید مورد والد را در ساختار تعریف کنید.",
+    );
+  });
+
   it("preserves adapter identity, parent, ordering and source metadata", () => {
     const collection = adaptCollectionNode({
       id: "lesson", parent_id: "chapter", node_type: "lesson",

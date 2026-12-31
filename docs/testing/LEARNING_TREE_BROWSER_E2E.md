@@ -37,5 +37,6 @@ After configuring the repository variable and protected environment, open PR #28
 - Collection library visibility.
 - Student authentication and assigned learning page visibility.
 - Establishment of the Supabase Realtime WebSocket from the student learning page.
+- Acknowledgement (`phx_reply` with `status=ok`) of the Realtime channel join; a raw WebSocket upgrade alone is not treated as a successful subscription.
 
 These are browser smoke tests. A WebSocket connection is not proof that a Postgres change event was delivered or that the UI refreshed without manual reload. Full live synchronization verification still requires a controlled mutation in the isolated Preview database, followed by an assertion in a second browser session. Do not run such a mutation against production.

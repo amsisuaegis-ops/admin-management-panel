@@ -10,6 +10,8 @@ import NumericStepper from "@/components/shared/numeric-stepper";
 import styles from "./learning-paths-manager.module.css";
 import { getLearningPathRestoreStatus } from "@/lib/learning-path-status";
 import { calculateLearningPathProgress } from "@/lib/learning-path-progress";
+import { adaptAssignedPathNode } from "@/lib/learning-tree/adapters";
+import { getReusableRoadmapStructureError } from "@/lib/learning-roadmap-validation";
 
 type Student = { id: string; first_name: string; last_name: string; student_code: string; auth_user_id: string | null };
 type NodeDraft = { id: string; parent_id: string | null; title: string; description: string; node_type: string; completion_mode: "checkbox" | "count" | null; target_count: string; unit_label: string; estimated_minutes: string; source_roadmap_id?: string | null; source_roadmap_node_id?: string | null };
@@ -222,25 +224,39 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     const sourceNodes = [...(template.learning_roadmap_nodes ?? [])].filter(node => !node.is_archived).sort((a, b) => a.position - b.position);
     if (!sourceNodes.length) { setError("این مجموعه آموزشی هنوز ساختار ندارد."); return; }
     if (sourceNodes.length > 200) { setError("این مجموعه بیش از ۲۰۰ گره دارد و برای برنامه اختصاصی هنرجو قابل بارگذاری نیست."); return; }
-    const courseIds = sourceNodes.filter(node => node.node_type === "course").map(node => node.id);
-    if (!courseIds.length || courseIds.some(id => !sourceNodes.some(node => node.node_type === "chapter" && node.parent_id === id))) {
-      setError("برای تخصیص مجموعه، هر درس باید دست‌کم یک فصل داشته باشد."); return;
-    }
+    const structureError = getReusableRoadmapStructureError(sourceNodes.map(node => ({
+      id: node.id,
+      parent_id: node.parent_id,
+      node_type: node.node_type,
+    })));
+    if (structureError) { setError(structureError); return; }
 
     const newIds = new Map<string, string>(sourceNodes.map(node => [node.id, crypto.randomUUID()] as const));
-    const mappedNodes: NodeDraft[] = sourceNodes.map(node => ({
-      id: newIds.get(node.id)!,
-      parent_id: node.parent_id ? newIds.get(node.parent_id) ?? null : null,
-      title: node.title,
-      description: node.description ?? "",
-      node_type: node.node_type === "course" ? "section" : node.node_type === "lesson" ? "episode" : node.node_type,
-      completion_mode: null,
-      target_count: "",
-      unit_label: "",
-      estimated_minutes: node.estimated_minutes == null ? "" : String(node.estimated_minutes),
-      source_roadmap_id: template.id,
-      source_roadmap_node_id: node.id
-    }));
+    const mappedNodes: NodeDraft[] = sourceNodes.map(node => {
+      const adapted = adaptAssignedPathNode({
+        id: newIds.get(node.id)!,
+        parent_id: node.parent_id ? newIds.get(node.parent_id) ?? null : null,
+        title: node.title,
+        description: node.description ?? null,
+        node_type: node.node_type === "course" ? "section" : node.node_type === "lesson" ? "episode" : node.node_type,
+        position: node.position,
+        source_roadmap_id: template.id,
+        source_roadmap_node_id: node.id,
+      });
+      return {
+        id: adapted.id,
+        parent_id: adapted.parentId,
+        title: adapted.title,
+        description: adapted.description ?? "",
+        node_type: adapted.nodeType,
+        completion_mode: null,
+        target_count: "",
+        unit_label: "",
+        estimated_minutes: node.estimated_minutes == null ? "" : String(node.estimated_minutes),
+        source_roadmap_id: template.id,
+        source_roadmap_node_id: adapted.sourceId,
+      };
+    });
     const counts = Object.fromEntries(
       mappedNodes.filter(node => node.node_type === "section" && node.parent_id === null)
         .map(course => [course.id, String(mappedNodes.filter(node => node.parent_id === course.id && node.node_type === "chapter").length)])

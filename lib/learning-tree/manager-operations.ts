@@ -18,8 +18,8 @@ export type ManagedTreeRecord = {
 
 export type ManagedTreeModel = "collection" | "assigned-path";
 
-export type ManagedTreeResult =
-  | { ok: true; nodes: ManagedTreeRecord[] }
+export type ManagedTreeResult<T extends ManagedTreeRecord = ManagedTreeRecord> =
+  | { ok: true; nodes: T[] }
   | { ok: false; error: string };
 
 function policyFor(model: ManagedTreeModel): LearningTreePolicy {
@@ -32,15 +32,15 @@ function adaptRecords(records: readonly ManagedTreeRecord[], model: ManagedTreeM
     : adaptAssignedPathNode(record));
 }
 
-function restoreRecords(
+function restoreRecords<T extends ManagedTreeRecord>(
   ordered: readonly LearningTreeSourceNode[],
-  originals: readonly ManagedTreeRecord[],
-): ManagedTreeRecord[] {
+  originals: readonly T[],
+): T[] {
   const byId = new Map(originals.map(record => [record.id, record]));
   return ordered.map((node, position) => {
     const original = byId.get(node.id);
     if (!original) throw new Error("Tree operation returned an unknown node.");
-    return { ...original, parent_id: node.parentId, position };
+    return { ...original, parent_id: node.parentId, position } as T;
   });
 }
 
@@ -66,10 +66,10 @@ function firstValidationError(records: readonly ManagedTreeRecord[], model: Mana
   return labels[first.code] ?? "ساختار درخت آموزشی معتبر نیست.";
 }
 
-function canonicalize(
-  records: readonly ManagedTreeRecord[],
+function canonicalize<T extends ManagedTreeRecord>(
+  records: readonly T[],
   model: ManagedTreeModel,
-): ManagedTreeResult {
+): ManagedTreeResult<T> {
   const error = firstValidationError(records, model);
   if (error) return { ok: false, error };
   const adapted = adaptRecords(records, model);
@@ -93,19 +93,19 @@ export function validateManagedTree(
   return firstValidationError(records, model);
 }
 
-export function normalizeManagedTree(
-  records: readonly ManagedTreeRecord[],
+export function normalizeManagedTree<T extends ManagedTreeRecord>(
+  records: readonly T[],
   model: ManagedTreeModel,
-): ManagedTreeResult {
+): ManagedTreeResult<T> {
   return canonicalize(records, model);
 }
 
-export function reorderManagedSiblings(
-  records: readonly ManagedTreeRecord[],
+export function reorderManagedSiblings<T extends ManagedTreeRecord>(
+  records: readonly T[],
   model: ManagedTreeModel,
   parentId: string | null,
   orderedIds: readonly string[],
-): ManagedTreeResult {
+): ManagedTreeResult<T> {
   const error = firstValidationError(records, model);
   if (error) return { ok: false, error };
   try {
@@ -116,13 +116,13 @@ export function reorderManagedSiblings(
   }
 }
 
-export function moveManagedSubtree(
-  records: readonly ManagedTreeRecord[],
+export function moveManagedSubtree<T extends ManagedTreeRecord>(
+  records: readonly T[],
   model: ManagedTreeModel,
   nodeId: string,
   destinationParentId: string | null,
   siblingIndex: number,
-): ManagedTreeResult {
+): ManagedTreeResult<T> {
   const error = firstValidationError(records, model);
   if (error) return { ok: false, error };
   const result = moveSubtree(adaptRecords(records, model), nodeId, destinationParentId, siblingIndex, policyFor(model));
@@ -142,11 +142,11 @@ export function getManagedNodeRelations(
   };
 }
 
-export function getManagedParentCandidates(
-  records: readonly ManagedTreeRecord[],
+export function getManagedParentCandidates<T extends ManagedTreeRecord>(
+  records: readonly T[],
   model: ManagedTreeModel,
   nodeId: string,
-): ManagedTreeRecord[] {
+): T[] {
   const adapted = adaptRecords(records, model);
   const selected = adapted.find(node => node.id === nodeId);
   if (!selected) return [];

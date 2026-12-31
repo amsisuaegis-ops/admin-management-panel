@@ -25,8 +25,12 @@ export function getReusableRoadmapStructureError(
     description: null,
     position,
   }));
+  // Preserve the pre-integration validator's first-error-in-source-order
+  // behavior even though the shared engine emits diagnostics by validation pass.
   const result = validateLearningTree(adapted, collectionPolicy);
-  const first = result.diagnostics[0];
+  const first = result.diagnostics
+    .slice()
+    .sort((a, b) => (a.sourceIndex ?? Number.MAX_SAFE_INTEGER) - (b.sourceIndex ?? Number.MAX_SAFE_INTEGER))[0];
   if (!first) return null;
 
   switch (first.code) {

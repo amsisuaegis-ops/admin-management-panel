@@ -98,6 +98,7 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
     const ordered = [...(roadmap.learning_roadmap_nodes ?? [])].filter(node => !node.is_archived).sort((a, b) => a.position - b.position);
     setEditorOpen(true);
     setEditingId(roadmap.id);
+    setSelectedNodeId(null);
     setName(roadmap.name);
     setDescription(roadmap.description ?? "");
     setNodes(ordered.map(node => ({

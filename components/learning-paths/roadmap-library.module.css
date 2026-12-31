@@ -910,3 +910,7 @@ body[data-theme="dark"] .card{box-shadow:0 7px 18px rgba(0,0,0,.2),inset 0 1px r
   .editorMindmapCourse input,.editorMindmapChapter input,.editorMindmapLesson input { font-size:10px; }
   .editorMindmapLessons { margin-inline-start:12px; }
 }
+
+.parentMoveSelect{max-width:130px;min-width:0;height:29px;padding:4px 7px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--text);font:inherit;font-size:9px;cursor:pointer}
+.parentMoveSelect:focus-visible{outline:2px solid rgba(139,92,246,.28);outline-offset:1px}
+.editorMindmapActions{flex-wrap:wrap;min-width:0}

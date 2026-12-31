@@ -13,7 +13,6 @@ export type ManagedTreeRecord = {
   title: string;
   description?: string | null;
   position: number;
-  [metadata: string]: unknown;
 };
 
 export type ManagedTreeModel = "collection" | "assigned-path";
@@ -28,8 +27,8 @@ function policyFor(model: ManagedTreeModel): LearningTreePolicy {
 
 function adaptRecords(records: readonly ManagedTreeRecord[], model: ManagedTreeModel): LearningTreeSourceNode[] {
   return records.map(record => model === "collection"
-    ? adaptCollectionNode(record as ManagedTreeRecord & { node_type: "course" | "chapter" | "lesson" })
-    : adaptAssignedPathNode(record));
+    ? adaptCollectionNode(record as unknown as Parameters<typeof adaptCollectionNode>[0])
+    : adaptAssignedPathNode(record as unknown as Parameters<typeof adaptAssignedPathNode>[0]));
 }
 
 function restoreRecords<T extends ManagedTreeRecord>(

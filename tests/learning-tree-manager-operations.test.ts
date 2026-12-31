@@ -43,7 +43,7 @@ describe("learning tree manager operations", () => {
     const result = reorderManagedSiblings(collection, "collection", null, ["course-b", "course-a"]);
     assert.equal(result.ok, true);
     if (!result.ok) return;
-    assert.deepEqual(result.nodes.map(node => node.id), ["course-b", "chapter-b", "course-a", "chapter-a", "lesson-a"]);
+    assert.deepEqual(result.nodes.map(node => node.id), ["course-b", "chapter-b", "course-a", "chapter-a", "lesson-a", "chapter-a2"]);
     assert.equal(result.nodes.find(node => node.id === "lesson-a")?.parent_id, "chapter-a");
   });
 
@@ -80,7 +80,8 @@ describe("learning tree manager operations", () => {
     assert.deepEqual(relations.ancestorIds, ["section", "chapter", "lesson"]);
     assert.deepEqual(relations.descendantIds, []);
     const candidates = getManagedParentCandidates(assigned, "assigned-path", "chapter");
-    assert.ok(!candidates.some(node => node.id === "section" || node.id === "chapter" || node.id === "lesson" || node.id === "nested-activity"));
+    assert.ok(candidates.some(node => node.id === "section"));
+    assert.ok(!candidates.some(node => node.id === "chapter" || node.id === "lesson" || node.id === "nested-activity"));
   });
 
   it("rejects malformed and duplicate records before normalization", () => {

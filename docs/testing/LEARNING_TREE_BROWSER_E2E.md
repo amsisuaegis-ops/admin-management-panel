@@ -6,11 +6,17 @@ This browser workflow runs on pull requests only when a dedicated isolated Previ
 
 Create a GitHub Actions environment named `learning-tree-preview`. Configure required reviewers on this environment so a trusted maintainer must approve release of the test credentials before browser tests run against the Preview.
 
-Add this environment variable:
+Add this **repository-level Actions variable** to control whether the job is enabled:
+
+- `LEARNING_E2E_PREVIEW_ENABLED=true`
+
+The gate is repository-level because GitHub evaluates a job-level `if` before the environment is attached to the runner. Environment-level variables are not available at that point.
+
+Add this **environment-level variable** to `learning-tree-preview`:
 
 - `LEARNING_E2E_BASE_URL`: HTTPS URL of the isolated, non-production Preview deployment.
 
-Add these environment secrets using dedicated test accounts in the isolated Preview Supabase project:
+Add these **environment-level secrets** using dedicated test accounts in the isolated Preview Supabase project:
 
 - `LEARNING_E2E_MANAGER_EMAIL`
 - `LEARNING_E2E_MANAGER_PASSWORD`
@@ -19,11 +25,11 @@ Add these environment secrets using dedicated test accounts in the isolated Prev
 
 Do not reuse production credentials or paste passwords into workflow inputs or chat. Do not configure production credentials in this environment.
 
-Until `LEARNING_E2E_BASE_URL` exists, the browser job is intentionally skipped. The workflow rejects the known production Worker hostname and refuses non-HTTPS targets.
+Until the repository variable is set to `true`, the browser job is intentionally skipped. Once enabled, the job validates the environment-scoped Preview URL, rejects the known production Worker hostname, and refuses non-HTTPS targets.
 
 ## Run
 
-After configuring the environment, open PR #280. The Learning tree browser E2E workflow will start automatically. A required environment reviewer must approve the job before the protected environment secrets are released.
+After configuring the repository variable and protected environment, open PR #280. The Learning tree browser E2E workflow will start automatically. A required environment reviewer must approve the job before the protected environment secrets are released.
 
 ## Coverage and limitations
 

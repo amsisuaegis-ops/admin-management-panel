@@ -323,7 +323,9 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     if (!result.ok) { setError(result.error); return; }
     const nextNodes = result.nodes;
     setNodes(nextNodes);
+    setSelectedNodeId(id);
     setError("");
+    setMessage("");
   }
 
   function moveNodeToParent(id: string, destinationParentId: string) {

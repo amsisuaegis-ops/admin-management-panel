@@ -44,9 +44,10 @@ const makeNode = (node_type: DraftNode["node_type"], parent_id: string | null, t
   id: crypto.randomUUID(), parent_id, title, description: "", node_type, estimated_minutes: "", position: 0
 });
 
-export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadError }: { roadmaps: Roadmap[]; pendingRevisions?: { id: string; revision_number: number; name: string; description: string | null; created_at: string; snapshot: unknown[] }[]; loadError?: string | null }) {
+export default function RoadmapLibrary({ roadmaps, approvedRevisionIds, pendingRevisions = [], loadError }: { roadmaps: Roadmap[]; approvedRevisionIds: Record<string, string>; pendingRevisions?: { id: string; revision_number: number; name: string; description: string | null; created_at: string; snapshot: unknown[] }[]; loadError?: string | null }) {
   const router = useRouter();
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingRevisionId, setEditingRevisionId] = useState<string | null>(null);
   const [editorOpen, setEditorOpen] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -71,6 +72,7 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
   function resetEditor() {
     setEditorOpen(false);
     setEditingId(null);
+    setEditingRevisionId(null);
     setName("");
     setDescription("");
     setNodes([]);
@@ -98,6 +100,7 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
     const ordered = [...(roadmap.learning_roadmap_nodes ?? [])].filter(node => !node.is_archived).sort((a, b) => a.position - b.position);
     setEditorOpen(true);
     setEditingId(roadmap.id);
+    setEditingRevisionId(approvedRevisionIds[roadmap.id] ?? null);
     setSelectedNodeId(null);
     setName(roadmap.name);
     setDescription(roadmap.description ?? "");
@@ -187,6 +190,7 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
     const canonicalNodes = tree.nodes.map((node, position) => ({ ...node, position }));
     const formData = new FormData();
     formData.set("roadmap_id", editingId ?? "");
+    formData.set("expected_revision_id", editingRevisionId ?? "");
     formData.set("name", name);
     formData.set("description", description);
     formData.set("nodes_json", JSON.stringify(canonicalNodes));

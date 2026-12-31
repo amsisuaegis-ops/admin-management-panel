@@ -13,7 +13,7 @@ describe("learning tree manager persistence boundaries", () => {
     assert.ok(assignedActions.includes("db.rpc(rpcName, rpcArgs)"));
     assert.ok(assignedMigration.includes("private.has_permission('learning_paths.update')"));
     assert.ok(assignedMigration.includes("from public.learning_paths where id = p_path_id for update"));
-    assert.ok(assignedMigration.includes("learning_node_progress_conflict"));
+    assert.ok(assignedMigration.includes("learning_path_nodes_have_progress"));
   });
 
   it("keeps Collection submission and approval behind manager-authorized transactional RPCs", () => {

@@ -6,6 +6,8 @@ const assignedActions = readFileSync(new URL("../app/learning-paths/actions.ts",
 const roadmapActions = readFileSync(new URL("../app/learning-paths/roadmap-actions.ts", import.meta.url), "utf8");
 const assignedMigration = readFileSync(new URL("../supabase/migrations/20261223110558_learning_hub_editable_lessons.sql", import.meta.url), "utf8");
 const roadmapMigration = readFileSync(new URL("../supabase/migrations/20261225050000_approved_learning_roadmap_revisions.sql", import.meta.url), "utf8");
+const concurrencyMigration = readFileSync(new URL("../supabase/migrations/20261231040000_learning_tree_optimistic_concurrency.sql", import.meta.url), "utf8");
+const learningPage = readFileSync(new URL("../app/learning-paths/page.tsx", import.meta.url), "utf8");
 
 describe("learning tree manager persistence boundaries", () => {
   it("keeps Assigned Path hierarchy validation and writes behind the authorized RPC", () => {
@@ -24,6 +26,28 @@ describe("learning tree manager persistence boundaries", () => {
     assert.ok(roadmapMigration.includes("perform 1 from public.learning_roadmaps"));
     assert.ok(roadmapMigration.includes("for update"));
     assert.ok(roadmapMigration.includes("for update\n  loop"));
+  });
+
+  it("requires the exact persisted Assigned Path version inside the locked RPC", () => {
+    assert.ok(learningPage.includes("created_at,updated_at,students("));
+    assert.ok(assignedActions.includes("p_expected_updated_at: expectedUpdatedAt"));
+    assert.ok(assignedActions.includes("learning_path_stale_version"));
+    assert.ok(concurrencyMigration.includes("drop function if exists public.update_learning_path(uuid, text, text, text, date, date, jsonb)"));
+    assert.ok(concurrencyMigration.includes("p_expected_updated_at timestamptz"));
+    assert.ok(concurrencyMigration.includes("select student_id, status, updated_at into v_student_id, v_status, v_updated_at"));
+    assert.ok(concurrencyMigration.includes("if p_expected_updated_at is null or p_expected_updated_at is distinct from v_updated_at"));
+    assert.ok(concurrencyMigration.includes("grant execute on function public.update_learning_path(uuid, text, text, text, date, date, jsonb, timestamptz) to authenticated"));
+  });
+
+  it("requires the current approved Collection revision before submitting a new revision", () => {
+    assert.ok(learningPage.includes('eq("status", "approved").order("revision_number", { ascending: false })'));
+    assert.ok(roadmapActions.includes("p_expected_revision_id: expectedRevisionId || null"));
+    assert.ok(roadmapActions.includes("learning_roadmap_stale_revision"));
+    assert.ok(concurrencyMigration.includes("drop function if exists public.submit_learning_roadmap_revision(uuid, text, text, jsonb)"));
+    assert.ok(concurrencyMigration.includes("p_expected_revision_id uuid"));
+    assert.ok(concurrencyMigration.includes("where roadmap_id = v_roadmap_id and status = 'approved'"));
+    assert.ok(concurrencyMigration.includes("if v_current_revision_id is distinct from p_expected_revision_id"));
+    assert.ok(concurrencyMigration.includes("grant execute on function public.submit_learning_roadmap_revision(uuid, uuid, text, text, jsonb) to authenticated"));
   });
 
   it("does not introduce direct client-table persistence for manager tree edits", () => {

@@ -75,6 +75,16 @@ describe("learning tree manager operations", () => {
     assert.equal(result.nodes.find(node => node.id === "legacy-activity")?.source_roadmap_node_id, "source-legacy");
   });
 
+  it("moves a legacy direct activity to another valid chapter and preserves source identity", () => {
+    const result = moveManagedSubtree(assigned, "assigned-path", "legacy-activity", "chapter-2", 0);
+    assert.equal(result.ok, true);
+    if (!result.ok) return;
+    const moved = result.nodes.find(node => node.id === "legacy-activity");
+    assert.equal(moved?.parent_id, "chapter-2");
+    assert.equal(moved?.source_roadmap_node_id, "source-legacy");
+    assert.deepEqual(result.nodes.map(node => node.position), [0, 1, 2, 3, 4, 5, 6]);
+  });
+
   it("provides ancestors, descendants and excludes cycle-forming parent choices", () => {
     const relations = getManagedNodeRelations(assigned, "assigned-path", "nested-activity");
     assert.deepEqual(relations.ancestorIds, ["section", "chapter", "lesson"]);

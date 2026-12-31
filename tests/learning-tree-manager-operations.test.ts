@@ -36,7 +36,7 @@ describe("learning tree manager operations", () => {
     if (!result.ok) return;
     assert.deepEqual(result.nodes.map(node => node.id), collection.map(node => node.id));
     assert.equal(result.nodes[0].sourceTag, "keep-a");
-    assert.deepEqual(result.nodes.map(node => node.position), [0, 1, 2, 3, 4]);
+    assert.deepEqual(result.nodes.map(node => node.position), [0, 1, 2, 3, 4, 5]);
   });
 
   it("reorders siblings without moving their descendants", () => {
@@ -48,7 +48,7 @@ describe("learning tree manager operations", () => {
   });
 
   it("moves a complete collection subtree and retains metadata", () => {
-    const result = moveManagedSubtree(collection, "chapter-a", "collection", "course-b", 1);
+    const result = moveManagedSubtree(collection, "collection", "chapter-a", "course-b", 1);
     assert.equal(result.ok, true);
     if (!result.ok) return;
     assert.deepEqual(result.nodes.map(node => node.id), ["course-a", "chapter-a2", "course-b", "chapter-b", "chapter-a", "lesson-a"]);
@@ -61,7 +61,7 @@ describe("learning tree manager operations", () => {
     const before = structuredClone(assigned);
     const invalidParent = moveManagedSubtree(assigned, "assigned-path", "lesson", "section", 0);
     assert.equal(invalidParent.ok, false);
-    const intoDescendant = moveManagedSubtree(assigned, "section", "assigned-path", "nested-activity", 0);
+    const intoDescendant = moveManagedSubtree(assigned, "assigned-path", "section", "nested-activity", 0);
     assert.equal(intoDescendant.ok, false);
     assert.deepEqual(assigned, before);
   });

@@ -13,7 +13,7 @@ export function validateLearningTree<T extends LearningTreeSourceNode>(
     else { first.set(node.id, node); index.set(node.id, i); }
     if (!policy.allowedTypes.includes(node.nodeType)) diagnostics.push(diagnostic("UNKNOWN_NODE_TYPE", "Node type is unknown for this model.", { nodeId: node.id, parentId: node.parentId, sourceIndex: i }));
   });
-  const positions = new Map(nodes.map((node, i) => [node.id, i]));
+
   for (const [i, node] of nodes.entries()) {
     if (!node.id.trim() || first.get(node.id) !== node) continue;
     if (node.parentId === null) {
@@ -23,24 +23,30 @@ export function validateLearningTree<T extends LearningTreeSourceNode>(
       if (!parent) diagnostics.push(diagnostic("MISSING_PARENT", "Parent reference does not exist.", { nodeId: node.id, parentId: node.parentId, sourceIndex: i }));
       else {
         if (!(policy.parentChild[parent.nodeType] ?? []).includes(node.nodeType)) diagnostics.push(diagnostic("INVALID_PARENT_CHILD", "Invalid parent-child type relationship.", { nodeId: node.id, parentId: node.parentId, sourceIndex: i }));
-        if ((positions.get(node.parentId) ?? Infinity) >= i) diagnostics.push(diagnostic("PARENT_AFTER_CHILD", "Parent must appear before its child in preorder.", { nodeId: node.id, parentId: node.parentId, sourceIndex: i }));
+        if ((index.get(node.parentId) ?? Infinity) >= i) diagnostics.push(diagnostic("PARENT_AFTER_CHILD", "Parent must appear before its child in preorder.", { nodeId: node.id, parentId: node.parentId, sourceIndex: i }));
       }
     }
   }
-  const ids = new Set(nodes.map(node => node.id));
-  for (const node of nodes) {
-    const seen = new Set<string>([node.id]);
-    let current = node;
-    while (current.parentId !== null && ids.has(current.parentId)) {
-      if (seen.has(current.parentId)) {
-        diagnostics.push(diagnostic("CYCLE", "Parent references contain a cycle.", { nodeId: node.id, parentId: current.parentId }));
+  const cycleIds = new Set<string>();
+  const completed = new Set<string>();
+  for (const start of first.values()) {
+    const chain: string[] = [];
+    const positions = new Map<string, number>();
+    let current: T | undefined = start;
+    while (current && !completed.has(current.id)) {
+      if (positions.has(current.id)) {
+        for (const id of chain.slice(positions.get(current.id)!)) cycleIds.add(id);
         break;
       }
-      seen.add(current.parentId);
-      const parent = first.get(current.parentId);
-      if (!parent) break;
-      current = parent;
+      positions.set(current.id, chain.length);
+      chain.push(current.id);
+      current = current.parentId === null ? undefined : first.get(current.parentId);
     }
+    for (const id of chain) completed.add(id);
+  }
+  for (const id of cycleIds) {
+    const node = first.get(id)!;
+    diagnostics.push(diagnostic("CYCLE", "Parent references contain a cycle.", { nodeId: id, parentId: node.parentId }));
   }
   if (policy.model === "collection" && policy.requireChapterPerCourse) {
     for (const course of nodes.filter(n => n.nodeType === "course" && n.parentId === null)) {

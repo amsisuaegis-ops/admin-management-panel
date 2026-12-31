@@ -7,7 +7,7 @@ import { archiveLearningRoadmap, restoreLearningRoadmap, saveLearningRoadmap } f
 import styles from "./roadmap-library.module.css";
 import RoadmapRevisionQueue from "./roadmap-revision-queue";
 import { getLearningRoadmapRestoreStatus } from "@/lib/learning-path-status";
-import { getManagedNodeRelations, getManagedParentCandidates, moveManagedSubtree, normalizeManagedTree, reorderManagedSiblings } from "@/lib/learning-tree/manager-operations";
+import { getManagedNodeRelations, getManagedParentCandidates, isLastCollectionChapter, moveManagedSubtree, normalizeManagedTree, reorderManagedSiblings } from "@/lib/learning-tree/manager-operations";
 
 type RoadmapNode = {
   id: string;
@@ -137,6 +137,10 @@ export default function RoadmapLibrary({ roadmaps, approvedRevisionIds, pendingR
   function moveNodeToParent(id: string, destinationParentId: string) {
     const target = nodes.find(node => node.id === id);
     if (!target || !destinationParentId || destinationParentId === target.parent_id) return;
+    if (isLastCollectionChapter(nodes, id)) {
+      setError("هر درس باید دست‌کم یک فصل داشته باشد؛ ابتدا برای این درس فصل دیگری بساز.");
+      return;
+    }
     const destinationSiblings = nodes.filter(node => node.parent_id === destinationParentId && node.id !== id)
       .sort((a, b) => a.position - b.position);
     const result = moveManagedSubtree(nodes, "collection", id, destinationParentId, destinationSiblings.length);
@@ -169,6 +173,10 @@ export default function RoadmapLibrary({ roadmaps, approvedRevisionIds, pendingR
   }
 
   function removeNode(id: string) {
+    if (isLastCollectionChapter(nodes, id)) {
+      setError("هر درس باید دست‌کم یک فصل داشته باشد؛ برای حذف کامل آن، خود درس را حذف کن.");
+      return;
+    }
     const removed = new Set([id, ...getManagedNodeRelations(nodes, "collection", id).descendantIds]);
     setNodes(current => current.filter(node => !removed.has(node.id)));
     if (selectedNodeId && removed.has(selectedNodeId)) setSelectedNodeId(null);

@@ -1,5 +1,5 @@
 
-select plan(35);
+select plan(42);
 
 -- Isolated fixtures: this file runs only against the disposable local Supabase DB.
 insert into auth.users (
@@ -350,6 +350,50 @@ select ok(
          - length(replace(lower(pg_get_functiondef('public.approve_learning_roadmap_revision(uuid)'::regprocedure)), 'order by item.ordinal', ''))
   ) >= length('order by item.ordinal') * 2,
   'revision approval applies master and student nodes in validated parent-first snapshot order'
+);
+
+select ok(
+  to_regprocedure('public.update_learning_path(uuid,text,text,text,date,date,jsonb,timestamptz)') is not null,
+  'Assigned Path update RPC requires the expected updated_at token'
+);
+
+select ok(
+  to_regprocedure('public.update_learning_path(uuid,text,text,text,date,date,jsonb)') is null,
+  'the legacy unversioned Assigned Path RPC is no longer callable'
+);
+
+select ok(
+  position('learning_path_stale_version' in pg_get_functiondef(
+    'public.update_learning_path(uuid,text,text,text,date,date,jsonb,timestamptz)'::regprocedure
+  )) > 0,
+  'Assigned Path update rejects stale editor snapshots inside the locked transaction'
+);
+
+select ok(
+  has_function_privilege('authenticated',
+    'public.update_learning_path(uuid,text,text,text,date,date,jsonb,timestamptz)', 'EXECUTE')
+  and not has_function_privilege('authenticated',
+    'public.update_learning_path(uuid,text,text,text,date,date,jsonb)', 'EXECUTE'),
+  'only the version-checked Assigned Path update RPC is executable by authenticated users'
+);
+
+select ok(
+  to_regprocedure('public.submit_learning_roadmap_revision(uuid,uuid,text,text,jsonb)') is not null,
+  'Collection submission RPC requires the expected approved revision ID'
+);
+
+select ok(
+  to_regprocedure('public.submit_learning_roadmap_revision(uuid,text,text,jsonb)') is null,
+  'the legacy unversioned Collection submission RPC is no longer callable'
+);
+
+select ok(
+  position('learning_roadmap_stale_revision' in pg_get_functiondef(
+    'public.submit_learning_roadmap_revision(uuid,uuid,text,text,jsonb)'::regprocedure
+  )) > 0
+  and has_function_privilege('authenticated',
+    'public.submit_learning_roadmap_revision(uuid,uuid,text,text,jsonb)', 'EXECUTE'),
+  'Collection submission rejects stale approved revisions and remains manager-RPC gated'
 );
 
 select * from finish();

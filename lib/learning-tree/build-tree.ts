@@ -25,13 +25,18 @@ export function buildLearningTree<T extends LearningTreeSourceNode>(
       return;
     }
     if (firstById.has(id)) {
-      diagnostics.push(diagnostic("DUPLICATE_ID", "A duplicate identifier was found; this record is retained in invalidRecords.", { nodeId: id, parentId: record.parentId, sourceIndex: index }));
+      diagnostics.push(diagnostic("DUPLICATE_ID", "A duplicate identifier was found; all records using this identifier are excluded from the canonical tree.", { nodeId: id, parentId: record.parentId, sourceIndex: index }));
+      const original = firstById.get(id);
+      if (original && !invalidRecords.includes(original)) invalidRecords.push(original);
       invalidRecords.push(record);
       return;
     }
     firstById.set(id, record);
     indexById.set(id, index);
     valid.push(record);
+    if (record.parentId !== null && records.findIndex(candidate => candidate.id === record.parentId) > index) {
+      diagnostics.push(diagnostic("PARENT_AFTER_CHILD", "Parent appears after its child in the source sequence.", { nodeId: id, parentId: record.parentId, sourceIndex: index }));
+    }
     if (!policy.allowedTypes.includes(record.nodeType)) {
       diagnostics.push(diagnostic("UNKNOWN_NODE_TYPE", "Node type is not supported by the selected model.", { nodeId: id, parentId: record.parentId, sourceIndex: index }));
       invalidRecords.push(record);

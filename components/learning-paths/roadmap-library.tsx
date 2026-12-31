@@ -144,19 +144,22 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
 
   function addCourse() {
     if (nodes.length >= 2000) { setError("حداکثر ۲۰۰۰ گره در هر مجموعه آموزشی مجاز است."); return; }
-    setNodes(current => [...current, makeNode("course", null, "")]);
+    const position = Math.max(-1, ...nodes.filter(node => node.parent_id === null).map(node => node.position)) + 1;
+    setNodes(current => [...current, { ...makeNode("course", null, ""), position }]);
     setError("");
   }
 
   function addChapter(courseId: string) {
     if (nodes.length >= 2000) { setError("حداکثر ۲۰۰۰ گره در هر مجموعه آموزشی مجاز است."); return; }
-    setNodes(current => [...current, makeNode("chapter", courseId, "")]);
+    const position = Math.max(-1, ...nodes.filter(node => node.parent_id === courseId).map(node => node.position)) + 1;
+    setNodes(current => [...current, { ...makeNode("chapter", courseId, ""), position }]);
     setError("");
   }
 
   function addEpisode(chapterId: string) {
     if (nodes.length >= 2000) { setError("حداکثر ۲۰۰۰ گره در هر مجموعه آموزشی مجاز است."); return; }
-    setNodes(current => [...current, makeNode("lesson", chapterId, "")]);
+    const position = Math.max(-1, ...nodes.filter(node => node.parent_id === chapterId).map(node => node.position)) + 1;
+    setNodes(current => [...current, { ...makeNode("lesson", chapterId, ""), position }]);
     setError("");
   }
 

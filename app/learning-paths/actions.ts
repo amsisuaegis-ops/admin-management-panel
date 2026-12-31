@@ -78,14 +78,19 @@ export async function createLearningPath(formData: FormData): Promise<Result> {
   const sourceRoadmapId = [...sourceRoadmapIds][0] ?? null;
 
   const pathId = String(formData.get("path_id") ?? "").trim();
+  const expectedUpdatedAt = String(formData.get("expected_updated_at") ?? "").trim();
   if (pathId && !uuid.test(pathId)) return { error: "شناسه مسیر برای ویرایش معتبر نیست." };
+  if (pathId && (!expectedUpdatedAt || Number.isNaN(Date.parse(expectedUpdatedAt)))) {
+    return { error: "نسخه فعلی برنامه در دسترس نیست؛ صفحه را تازه‌سازی و دوباره باز کن." };
+  }
 
   const supabase = await createClient();
   const db = supabase as unknown as SupabaseClient;
   const rpcName = pathId ? "update_learning_path" : "create_learning_path";
   const rpcArgs = pathId ? {
     p_path_id: pathId, p_title: title, p_description: description || null,
-    p_category: category, p_starts_on: startsOn || null, p_ends_on: endsOn || null, p_nodes: normalized
+    p_category: category, p_starts_on: startsOn || null, p_ends_on: endsOn || null,
+    p_nodes: normalized, p_expected_updated_at: expectedUpdatedAt
   } : {
     p_student_id: studentId, p_title: title, p_description: description || null,
     p_category: category, p_status: status, p_starts_on: startsOn || null,
@@ -96,6 +101,7 @@ export async function createLearningPath(formData: FormData): Promise<Result> {
     const message = error.message;
     if (message.includes("student_not_ready")) return { error: "برای انتشار هدف، هنرجو باید حساب فعال داشته باشد." };
     if (message.includes("not_authorized")) return { error: "دسترسی تعریف یا ویرایش مسیر یادگیری را ندارید." };
+    if (message.includes("learning_path_stale_version")) return { error: "این برنامه در پنل دیگری تغییر کرده است. برای جلوگیری از بازنویسی اطلاعات جدید، صفحه را تازه‌سازی کن و تغییرات را دوباره اعمال کن." };
     if (message.includes("learning_path_nodes_have_progress")) return { error: "این ساختار شامل درس‌هایی با پیشرفت ثبت‌شده است. برای حفظ سوابق، ابتدا آن فعالیت‌ها را نگه دار یا فقط عنوان و تنظیماتشان را ویرایش کن." };
     if (message.includes("learning_node_progress_conflict")) return { error: "این تغییر با پیشرفت ثبت‌شده هنرجو ناسازگار است. نوع فعالیت را تغییر نده و هدف شمارشی را کمتر از پیشرفت فعلی قرار نده." };
     if (message.includes("learning_tree_cycle")) return { error: "این تغییر باعث ایجاد چرخه در ساختار درختی می‌شود." };

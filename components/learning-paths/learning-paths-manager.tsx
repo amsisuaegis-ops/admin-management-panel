@@ -15,7 +15,7 @@ import { getManagedNodeRelations, getManagedParentCandidates, moveManagedSubtree
 type Student = { id: string; first_name: string; last_name: string; student_code: string; auth_user_id: string | null };
 type NodeDraft = ManagedTreeRecord & { description: string; completion_mode: "checkbox" | "count" | null; target_count: string; unit_label: string; estimated_minutes: string; source_roadmap_id?: string | null; source_roadmap_node_id?: string | null };
 type ExistingNode = { id: string; parent_id: string | null; title: string; description: string | null; node_type: string; completion_mode: string | null; target_count: number | null; unit_label: string | null; estimated_minutes: number | null; position: number; learning_path_progress?: { is_completed: boolean; completed_count: number; student_id: string }[] };
-type Path = { id: string; student_id: string; title: string; description: string | null; category: string; status: string; starts_on: string | null; ends_on: string | null; students: { first_name: string; last_name: string; student_code: string } | null; learning_path_nodes: ExistingNode[] };
+type Path = { id: string; student_id: string; updated_at: string; title: string; description: string | null; category: string; status: string; starts_on: string | null; ends_on: string | null; students: { first_name: string; last_name: string; student_code: string } | null; learning_path_nodes: ExistingNode[] };
 type RoadmapTemplate = { id: string; name: string; description: string | null; status: string; learning_roadmap_nodes: { id: string; parent_id: string | null; title: string; description: string | null; node_type: "course" | "chapter" | "lesson"; estimated_minutes: number | null; position: number; is_archived?: boolean }[] };
 
 const nodeTypes = [
@@ -567,7 +567,11 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       return;
     }
     formData.set("nodes_json", JSON.stringify(canonicalNodes));
-    if (editingPathId) formData.set("path_id", editingPathId);
+    if (editingPathId) {
+      formData.set("path_id", editingPathId);
+      const expectedUpdatedAt = paths.find(path => path.id === editingPathId)?.updated_at;
+      if (expectedUpdatedAt) formData.set("expected_updated_at", expectedUpdatedAt);
+    }
     if (!editingPathId && targetStudentIds.length > 1) {
       startTransition(async () => {
         const result = await createLearningPathsForStudents(formData, targetStudentIds);

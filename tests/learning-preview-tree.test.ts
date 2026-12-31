@@ -99,4 +99,28 @@ describe("learning preview tree", () => {
     assert.ok(warning.children.some(node => node.title === "شناسه خالی یا نامعتبر"));
   });
 
+  it("keeps an activity visible while placing its invalid child in the warning branch", () => {
+    const [result] = buildLearningPreviewTree([
+      path("p1", "Activity with child", [
+        { id: "course", parent_id: null, title: "Course", node_type: "section", position: 0 },
+        { id: "chapter", parent_id: "course", title: "Chapter", node_type: "chapter", position: 0 },
+        { id: "activity", parent_id: "chapter", title: "Practice", node_type: "practice", position: 0 },
+        { id: "invalid-child", parent_id: "activity", title: "Nested item", node_type: "task", position: 0 },
+      ]),
+    ]);
+    const course = result.children.find(node => node.id === "course");
+    const chapter = course?.children.find(node => node.id === "chapter");
+    assert.ok(chapter);
+    assert.equal(chapter.children.length, 1);
+    assert.equal(chapter.children[0].id, "activity");
+    assert.equal(chapter.children[0].children.length, 0);
+
+    const warning = result.children.find(node => node.node_type === "structure-warning");
+    assert.ok(warning);
+    assert.equal(warning.children.length, 1);
+    assert.equal(warning.children[0].id, "invalid-child");
+    assert.match(warning.children[0].description ?? "", /قواعد ساختار آموزشی/);
+  });
+
+
 });

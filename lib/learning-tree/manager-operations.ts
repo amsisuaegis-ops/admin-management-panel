@@ -43,8 +43,12 @@ function restoreRecords<T extends ManagedTreeRecord>(
   });
 }
 
-function firstValidationError(records: readonly ManagedTreeRecord[], model: ManagedTreeModel): string | null {
-  const result = validateLearningTree(adaptRecords(records, model), policyFor(model));
+function firstValidationError(records: readonly ManagedTreeRecord[], model: ManagedTreeModel, requireComplete = true): string | null {
+  const policy = policyFor(model);
+  const validationPolicy = model === "collection" && !requireComplete
+    ? { ...policy, requireChapterPerCourse: false }
+    : policy;
+  const result = validateLearningTree(adaptRecords(records, model), validationPolicy);
   const first = result.diagnostics.find(item => item.severity === "error");
   if (!first) return null;
   const labels: Record<string, string> = {
@@ -68,11 +72,16 @@ function firstValidationError(records: readonly ManagedTreeRecord[], model: Mana
 function canonicalize<T extends ManagedTreeRecord>(
   records: readonly T[],
   model: ManagedTreeModel,
+  requireComplete = true,
 ): ManagedTreeResult<T> {
-  const error = firstValidationError(records, model);
+  const error = firstValidationError(records, model, requireComplete);
   if (error) return { ok: false, error };
   const adapted = adaptRecords(records, model);
-  const built = buildLearningTree(adapted, policyFor(model));
+  const policy = policyFor(model);
+  const buildPolicy = model === "collection" && !requireComplete
+    ? { ...policy, requireChapterPerCourse: false }
+    : policy;
+  const built = buildLearningTree(adapted, buildPolicy);
   if (built.attachedCount !== records.length) {
     return { ok: false, error: "تمام گره‌ها باید به یک ریشه معتبر متصل باشند." };
   }
@@ -105,11 +114,11 @@ export function reorderManagedSiblings<T extends ManagedTreeRecord>(
   parentId: string | null,
   orderedIds: readonly string[],
 ): ManagedTreeResult<T> {
-  const error = firstValidationError(records, model);
+  const error = firstValidationError(records, model, false);
   if (error) return { ok: false, error };
   try {
     const reordered = reorderSiblings(adaptRecords(records, model), parentId, orderedIds);
-    return canonicalize(restoreRecords(reordered, records), model);
+    return canonicalize(restoreRecords(reordered, records), model, false);
   } catch {
     return { ok: false, error: "ترتیب جدید باید همه خواهر/برادرها را دقیقاً یک‌بار شامل شود." };
   }
@@ -122,11 +131,13 @@ export function moveManagedSubtree<T extends ManagedTreeRecord>(
   destinationParentId: string | null,
   siblingIndex: number,
 ): ManagedTreeResult<T> {
-  const error = firstValidationError(records, model);
+  const error = firstValidationError(records, model, false);
   if (error) return { ok: false, error };
-  const result = moveSubtree(adaptRecords(records, model), nodeId, destinationParentId, siblingIndex, policyFor(model));
+  const policy = policyFor(model);
+  const operationPolicy = model === "collection" ? { ...policy, requireChapterPerCourse: false } : policy;
+  const result = moveSubtree(adaptRecords(records, model), nodeId, destinationParentId, siblingIndex, operationPolicy);
   if (!result.ok) return { ok: false, error: result.diagnostics[0]?.message ?? "انتقال زیر‌درخت معتبر نیست." };
-  return canonicalize(restoreRecords(result.nodes, records), model);
+  return canonicalize(restoreRecords(result.nodes, records), model, false);
 }
 
 export function getManagedNodeRelations(

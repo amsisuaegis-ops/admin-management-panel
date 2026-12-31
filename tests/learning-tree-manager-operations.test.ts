@@ -10,7 +10,7 @@ import {
   type ManagedTreeRecord,
 } from "../lib/learning-tree/manager-operations.ts";
 
-type TestTreeRecord = ManagedTreeRecord & { sourceTag?: string; completion_mode?: string; source_roadmap_node_id?: string };
+type TestTreeRecord = ManagedTreeRecord & { sourceTag?: string; completion_mode?: string; target_count?: number; unit_label?: string; estimated_minutes?: number; source_roadmap_id?: string; source_roadmap_node_id?: string };
 
 const collection: TestTreeRecord[] = [
   { id: "course-a", parent_id: null, node_type: "course", title: "A", position: 0, sourceTag: "keep-a" },
@@ -26,7 +26,7 @@ const assigned: TestTreeRecord[] = [
   { id: "chapter", parent_id: "section", node_type: "chapter", title: "Chapter", position: 1 },
   { id: "lesson", parent_id: "chapter", node_type: "lesson", title: "Legacy group", position: 2 },
   { id: "nested-activity", parent_id: "lesson", node_type: "practice", title: "Nested activity", position: 3, completion_mode: "checkbox" },
-  { id: "legacy-activity", parent_id: "chapter", node_type: "episode", title: "Legacy direct activity", position: 4, completion_mode: "checkbox", source_roadmap_node_id: "source-legacy" },
+  { id: "legacy-activity", parent_id: "chapter", node_type: "episode", title: "Legacy direct activity", position: 4, completion_mode: "count", target_count: 7, unit_label: "reps", estimated_minutes: 12, source_roadmap_id: "source-roadmap", source_roadmap_node_id: "source-legacy" },
   { id: "section-2", parent_id: null, node_type: "section", title: "Second", position: 5 },
   { id: "chapter-2", parent_id: "section-2", node_type: "chapter", title: "Second chapter", position: 6 },
 ];
@@ -104,6 +104,11 @@ describe("learning tree manager operations", () => {
     const moved = result.nodes.find(node => node.id === "legacy-activity");
     assert.equal(moved?.parent_id, "chapter-2");
     assert.equal(moved?.source_roadmap_node_id, "source-legacy");
+    assert.equal(moved?.source_roadmap_id, "source-roadmap");
+    assert.equal(moved?.completion_mode, "count");
+    assert.equal(moved?.target_count, 7);
+    assert.equal(moved?.unit_label, "reps");
+    assert.equal(moved?.estimated_minutes, 12);
     assert.deepEqual(result.nodes.map(node => node.position), [0, 1, 2, 3, 4, 5, 6]);
   });
 

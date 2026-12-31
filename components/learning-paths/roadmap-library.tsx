@@ -291,7 +291,7 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
             </div> : null;
           })()}
           <div className={styles.editorMindmap} role="tree" aria-label={`نمودار درختی مجموعه ${name || "جدید"}`}>
-            <div className={styles.editorMindmapRoot} role="treeitem" aria-level={1}>
+            <div className={styles.editorMindmapRoot} role="treeitem" aria-level={1} aria-selected={false}>
               <span className={styles.editorMindmapRootIcon}><FolderTree size={18}/></span>
               <span className={styles.editorMindmapRootText}><small>ریشه نمودار</small><strong>{name.trim() || "برنامه یادگیری"}</strong></span>
               <span className={styles.editorMindmapRootMeta}>{fa(courses.length)} شاخه</span>
@@ -302,7 +302,7 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
                 const tone = /network\s*\+|networkplus/i.test(course.title) ? "purple" : /linux/i.test(course.title) ? "blue" : courseIndex % 2 === 0 ? "purple" : "blue";
                 return (
                   <section className={styles.editorMindmapBranch} data-tone={tone} key={course.id} role="group">
-                    <div className={styles.editorMindmapCourse} role="treeitem" aria-level={2}>
+                    <div className={styles.editorMindmapCourse} role="treeitem" aria-level={2} aria-selected={selectedNodeId === course.id}>
                       <span className={styles.editorMindmapCourseDot}/>
                       <span className={styles.editorMindmapCourseLabel}>درس {fa(courseIndex + 1)}</span>
                       <input aria-label={`عنوان درس ${courseIndex+1}`} value={course.title} onChange={event => updateNode(course.id,{title:event.target.value})} maxLength={180} placeholder="Network+ یا Linux" required/>
@@ -321,7 +321,7 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
                           : [];
                         return (
                           <div className={styles.editorMindmapChapterGroup} key={chapter.id}>
-                            <div className={styles.editorMindmapChapter} role="treeitem" aria-level={3}>
+                            <div className={styles.editorMindmapChapter} role="treeitem" aria-level={3} aria-selected={selectedNodeId === chapter.id}>
                               <span className={styles.editorMindmapIndex}>{fa(chapterIndex+1)}</span>
                               <span className={styles.editorMindmapKind}>فصل</span>
                               <input aria-label={`عنوان فصل ${chapterIndex+1} از ${course.title || "درس"}`} value={chapter.title} onChange={event=>updateNode(chapter.id,{title:event.target.value})} maxLength={180} placeholder="عنوان فصل" required/>
@@ -341,7 +341,7 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
                                 const lessonParentCandidates = selectedNodeId === lesson.id
                                   ? getManagedParentCandidates(nodes, "collection", lesson.id).filter(parent => parent.id !== lesson.parent_id)
                                   : [];
-                                return <div className={styles.editorMindmapLesson} role="treeitem" aria-level={4} key={lesson.id}>
+                                return <div className={styles.editorMindmapLesson} role="treeitem" aria-level={4} aria-selected={selectedNodeId === lesson.id} key={lesson.id}>
                                   <span className={styles.editorMindmapLessonDot}/>
                                   <span>قسمت {fa(lessonIndex+1)}</span>
                                   <input aria-label={`عنوان قسمت ${lessonIndex+1}`} value={lesson.title} onChange={event=>updateNode(lesson.id,{title:event.target.value})} maxLength={180} placeholder="عنوان قسمت" required/>
@@ -416,7 +416,7 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
               <div className={styles.cardStats}><span>{fa(coursesCount)} درس</span><span>{fa(chaptersCount)} فصل</span><span>{fa(episodesCount)} قسمت</span></div>
               <details className={styles.preview}><summary><span>نمایش ساختار درختی</span><small>{fa(items.length)} گره</small><ChevronDown size={14}/></summary>
                 <div className={styles.mindmap} role="tree" aria-label={`ساختار آموزشی ${roadmap.name}`}>
-                  <div className={styles.mindmapRoot} role="treeitem" aria-level={1}>
+                  <div className={styles.mindmapRoot} role="treeitem" aria-level={1} aria-selected={false}>
                     <span className={styles.mindmapRootMark}><FolderTree size={15}/></span>
                     <span><small>مجموعه آموزشی</small><strong>{roadmap.name}</strong></span>
                   </div>
@@ -426,7 +426,7 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
                       const tone = /network\s*\+|networkplus/i.test(course.title) ? "purple" : /linux/i.test(course.title) ? "blue" : courseIndex % 2 === 0 ? "purple" : "blue";
                       return (
                         <div className={styles.mindmapBranch} data-tone={tone} role="group" key={course.id}>
-                          <div className={styles.mindmapCourse} role="treeitem" aria-level={2}>
+                          <div className={styles.mindmapCourse} role="treeitem" aria-level={2} aria-selected={false}>
                             <span className={styles.mindmapCourseDot}/>
                             <strong>{course.title.trim() || "بدون عنوان"}</strong>
                             <small>{fa(chapters.length)} فصل</small>
@@ -436,12 +436,12 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
                               const lessons = items.filter(node => node.node_type === "lesson" && node.parent_id === chapter.id).sort((a,b)=>a.position-b.position);
                               return (
                                 <div className={styles.mindmapLeafGroup} key={chapter.id}>
-                                  <div className={styles.mindmapChapter} role="treeitem" aria-level={3}>
+                                  <div className={styles.mindmapChapter} role="treeitem" aria-level={3} aria-selected={false}>
                                     <span className={styles.mindmapLeafIndex}>{fa(chapterIndex + 1)}</span>
                                     <strong>{chapter.title.trim() || "بدون عنوان"}</strong>
                                   </div>
                                   {lessons.length > 0 && <div className={styles.mindmapSubLeaves}>
-                                    {lessons.map((lesson, lessonIndex) => <div className={styles.mindmapLesson} role="treeitem" aria-level={4} key={lesson.id}>
+                                    {lessons.map((lesson, lessonIndex) => <div className={styles.mindmapLesson} role="treeitem" aria-level={4} aria-selected={false} key={lesson.id}>
                                       <span>{fa(lessonIndex + 1)}</span>{lesson.title.trim() || "بدون عنوان"}
                                     </div>)}
                                   </div>}

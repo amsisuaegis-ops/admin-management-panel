@@ -18,7 +18,6 @@ type RoadmapNode = {
   estimated_minutes: number | null;
   position: number;
   is_archived?: boolean;
-  [metadata: string]: unknown;
 };
 type Roadmap = {
   id: string;

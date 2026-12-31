@@ -98,14 +98,15 @@ test("student can open assigned learning and establish its Supabase Realtime web
   await signIn(page, "student");
   await page.waitForURL(url => url.pathname === "/my-training" || url.pathname === "/my-learning", { timeout: 20_000 });
 
-  // Subscribe to the event only after leaving the training page so an earlier
-  // socket cannot produce a false positive for the learning page.
+  // Arm the listener before navigation so the channel-join acknowledgement
+  // cannot race ahead of the test's frame listeners.
+  const realtimeJoin = waitForRealtimeJoinAcknowledgement(page);
   await page.goto("/my-learning");
   await expect(page.getByRole("heading", { name: "اهداف و مسیر یادگیری" })).toBeVisible();
-  await expect(page).not.toHaveURL(/\\/login/);
+  await expect(page).not.toHaveURL(/\/login/);
 
   // A WebSocket upgrade alone is insufficient: require Supabase to accept
   // the channel join (phx_reply status=ok) before calling Realtime connected.
-  const socket = await waitForRealtimeJoinAcknowledgement(page);
+  const socket = await realtimeJoin;
   expect(socket.url()).toContain("/realtime/v1/websocket");
 });

@@ -43,8 +43,13 @@ export function getLearningPathHierarchyError(
     description: null,
     position,
   }));
+  // The legacy validator reported the first error in source order. The shared
+  // engine groups diagnostics by validation pass, so restore source ordering
+  // before translating its first diagnostic into the persisted API message.
   const result = validateLearningTree(adapted, compatibilityPolicy);
-  const first = result.diagnostics[0];
+  const first = result.diagnostics
+    .slice()
+    .sort((a, b) => (a.sourceIndex ?? Number.MAX_SAFE_INTEGER) - (b.sourceIndex ?? Number.MAX_SAFE_INTEGER))[0];
   if (!first) return null;
 
   switch (first.code) {

@@ -43,6 +43,15 @@ describe("learning tree core construction and model policies", () => {
     assert.equal(buildLearningTree(nodes, assignedPathPolicy).attachedCount, 3);
   });
 
+  it("enforces the single-root policy when configured", () => {
+    const policy = { ...assignedPathPolicy, allowMultipleRoots: false };
+    const nodes = [n("first", null, "section"), n("second", null, "section")];
+    assert.equal(validateLearningTree(nodes, policy).valid, false);
+    const built = buildLearningTree(nodes, policy);
+    assert.ok(built.diagnostics.some(item => item.code === "INVALID_ROOT"));
+    assert.equal(built.roots.length, 1);
+  });
+
   it("retains source metadata and source identity through adapters", () => {
     const collection = adaptCollectionNode({ id: "l", parent_id: "c", node_type: "lesson", title: "Lesson", position: 2, custom: "keep" });
     const assigned = adaptAssignedPathNode({ id: "ep", parent_id: "ch", node_type: "episode", title: "Episode", position: 1, source_roadmap_node_id: "source-ep", completion_mode: "checkbox" });

@@ -14,8 +14,9 @@ const collection: ManagedTreeRecord[] = [
   { id: "course-a", parent_id: null, node_type: "course", title: "A", position: 0, sourceTag: "keep-a" },
   { id: "chapter-a", parent_id: "course-a", node_type: "chapter", title: "A1", position: 1, sourceTag: "keep-b" },
   { id: "lesson-a", parent_id: "chapter-a", node_type: "lesson", title: "A1.1", position: 2, sourceTag: "keep-c" },
-  { id: "course-b", parent_id: null, node_type: "course", title: "B", position: 3 },
-  { id: "chapter-b", parent_id: "course-b", node_type: "chapter", title: "B1", position: 4 },
+  { id: "chapter-a2", parent_id: "course-a", node_type: "chapter", title: "A2", position: 3 },
+  { id: "course-b", parent_id: null, node_type: "course", title: "B", position: 4 },
+  { id: "chapter-b", parent_id: "course-b", node_type: "chapter", title: "B1", position: 5 },
 ];
 
 const assigned: ManagedTreeRecord[] = [
@@ -50,7 +51,7 @@ describe("learning tree manager operations", () => {
     const result = moveManagedSubtree(collection, "chapter-a", "collection", "course-b", 1);
     assert.equal(result.ok, true);
     if (!result.ok) return;
-    assert.deepEqual(result.nodes.map(node => node.id), ["course-a", "course-b", "chapter-b", "chapter-a", "lesson-a"]);
+    assert.deepEqual(result.nodes.map(node => node.id), ["course-a", "chapter-a2", "course-b", "chapter-b", "chapter-a", "lesson-a"]);
     assert.equal(result.nodes.find(node => node.id === "chapter-a")?.parent_id, "course-b");
     assert.equal(result.nodes.find(node => node.id === "lesson-a")?.parent_id, "chapter-a");
     assert.equal(result.nodes.find(node => node.id === "lesson-a")?.sourceTag, "keep-c");

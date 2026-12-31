@@ -11,6 +11,7 @@ import styles from "./learning-paths-manager.module.css";
 import { getLearningPathRestoreStatus } from "@/lib/learning-path-status";
 import { calculateLearningPathProgress } from "@/lib/learning-path-progress";
 import { adaptAssignedPathNode } from "@/lib/learning-tree/adapters";
+import { getManagedNodeRelations, getManagedParentCandidates, moveManagedSubtree, normalizeManagedTree, reorderManagedSiblings, type ManagedTreeRecord } from "@/lib/learning-tree/manager-operations";
 import { getReusableRoadmapStructureError } from "@/lib/learning-roadmap-validation";
 
 type Student = { id: string; first_name: string; last_name: string; student_code: string; auth_user_id: string | null };
@@ -39,6 +40,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   const router = useRouter();
   const editorMindMapRef = useRef<HTMLDivElement>(null);
   const [nodes, setNodes] = useState<NodeDraft[]>([]);
+  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [expandedDraftNodes, setExpandedDraftNodes] = useState<Set<string>>(new Set());
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState("");
@@ -307,18 +309,35 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   function moveNode(id: string, direction: -1 | 1) {
     const node = nodes.find(item => item.id === id);
     if (!node) return;
-    const siblings = nodes.filter(item => item.parent_id === node.parent_id);
+    const siblings = nodes.filter(item => item.parent_id === node.parent_id).sort((a, b) => a.position - b.position);
     const siblingIndex = siblings.findIndex(item => item.id === id);
-    const target = siblings[siblingIndex + direction];
-    if (!target) return;
-    const from = nodes.findIndex(item => item.id === id);
-    const to = nodes.findIndex(item => item.id === target.id);
-    setNodes(current => {
-      const next = [...current];
-      [next[from], next[to]] = [next[to], next[from]];
-      return next;
-    });
+    const targetIndex = siblingIndex + direction;
+    if (siblingIndex < 0 || targetIndex < 0 || targetIndex >= siblings.length) return;
+    const orderedIds = siblings.map(item => item.id);
+    [orderedIds[siblingIndex], orderedIds[targetIndex]] = [orderedIds[targetIndex], orderedIds[siblingIndex]];
+    const result = reorderManagedSiblings(nodes as ManagedTreeRecord[], "assigned-path", node.parent_id, orderedIds);
+    if (!result.ok) { setError(result.error); return; }
+    const nextNodes = result.nodes as NodeDraft[];
+    setNodes(nextNodes);
     setError("");
+  }
+
+  function moveNodeToParent(id: string, destinationParentId: string) {
+    const node = nodes.find(item => item.id === id);
+    if (!node || !destinationParentId || destinationParentId === node.parent_id) return;
+    const destinationSiblings = nodes.filter(item => item.parent_id === destinationParentId && item.id !== id)
+      .sort((a, b) => a.position - b.position);
+    const result = moveManagedSubtree(nodes as ManagedTreeRecord[], "assigned-path", id, destinationParentId, destinationSiblings.length);
+    if (!result.ok) { setError(result.error); return; }
+    const nextNodes = result.nodes as NodeDraft[];
+    setNodes(nextNodes);
+    setChapterCounts(Object.fromEntries(
+      nextNodes.filter(item => item.node_type === "section" && item.parent_id === null)
+        .map(track => [track.id, String(nextNodes.filter(item => item.parent_id === track.id && item.node_type === "chapter").length)])
+    ));
+    setSelectedNodeId(id);
+    setError("");
+    setMessage("گره و تمام زیرمجموعه‌های آن به والد جدید منتقل شدند؛ شناسه‌ها و تنظیمات فعالیت‌ها حفظ شدند.");
   }
 
   function renderDraftNodes(parentId: string | null = null, ancestors = new Set<string>()): ReactNode {
@@ -332,6 +351,8 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       const isGroup = isTrack || isChapter || isLesson;
       const childCount = nodes.filter(item => item.parent_id === node.id).length;
       const isExpanded = expandedDraftNodes.has(node.id);
+      const parentCandidates = getManagedParentCandidates(nodes as ManagedTreeRecord[], "assigned-path", node.id)
+        .filter(parent => parent.id !== node.parent_id);
       const activityTypeOptions = nodeTypes.filter(type => !groupTypes.includes(type.value));
       return (
         <div className={styles.draftTreeItem} key={node.id} data-mindmap-node="true" data-mindmap-group="true" style={node.parent_id === null ? { "--branch-tone": /network\s*\+|networkplus/i.test(node.title) ? "#b34bc7" : /linux/i.test(node.title) ? "#4b8ff0" : index % 2 === 0 ? "#b34bc7" : "#4b8ff0" } as CSSProperties : undefined} data-node-kind={isTrack ? "track" : isChapter ? "chapter" : isLesson ? "lesson" : "activity"} data-last={index === children.length - 1 ? "true" : "false"}>
@@ -341,10 +362,15 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
             <div className={styles.nodeFields}>
               <div className={styles.nodeTitleLine}>
                 <span className={styles.nodeType}>{isTrack ? "درس" : isChapter ? "فصل" : isLesson ? "بخش قدیمی" : node.node_type === "episode" ? "قسمت" : (nodeTypes.find(type => type.value === node.node_type)?.label ?? "فعالیت")}</span>
+                <button type="button" className={styles.nodeMoveButton} aria-pressed={selectedNodeId === node.id} onClick={() => setSelectedNodeId(selectedNodeId === node.id ? null : node.id)}>{selectedNodeId === node.id ? "انتخاب شد" : "انتخاب"}</button>
                 <input aria-label="عنوان مورد" aria-invalid={!node.title.trim()} value={node.title} onChange={e => updateNode(node.id, { title: e.target.value })} placeholder={isTrack ? "نام درس" : isChapter ? "نام فصل" : isLesson ? "نام بخش" : node.node_type === "episode" ? "عنوان قسمت" : "عنوان فعالیت"} />
                 {isTrack && <button type="button" className={styles.nodeAddButton} onClick={() => addChapter(node.id)}><Plus size={13}/> فصل</button>}
                 {isChapter && <button type="button" className={styles.nodeAddButton} onClick={() => addEpisode(node.id)}><Plus size={13}/> قسمت</button>}
                 {isLesson && <button type="button" className={styles.nodeAddButton} onClick={() => addActivity(node.id)}><Plus size={13}/> فعالیت</button>}
+                {parentCandidates.length > 0 && <select className={styles.nodeMoveButton} aria-label={`انتقال ${node.title || "گره"} به والد دیگر`} value="" disabled={pending} onChange={event => moveNodeToParent(node.id, event.target.value)}>
+                  <option value="">انتقال به والد…</option>
+                  {parentCandidates.map(parent => <option key={parent.id} value={parent.id}>{parent.title}</option>)}
+                </select>}
                 <button type="button" className={styles.nodeMoveButton} disabled={index === 0} onClick={() => moveNode(node.id, -1)} aria-label="انتقال مورد به بالا" title="انتقال به بالا"><ArrowUp size={13}/></button>
                 <button type="button" className={styles.nodeMoveButton} disabled={index === children.length - 1} onClick={() => moveNode(node.id, 1)} aria-label="انتقال مورد به پایین" title="انتقال به پایین"><ArrowDown size={13}/></button>
                 {isGroup && childCount > 0 && <button type="button" className={styles.nodeExpandButton} aria-expanded={isExpanded} aria-label={isExpanded ? "جمع‌کردن زیرمجموعه‌ها" : "نمایش زیرمجموعه‌ها"} onClick={() => setExpandedDraftNodes(current => { const next = new Set(current); if (next.has(node.id)) next.delete(node.id); else next.add(node.id); return next; })}><span>{fa(childCount)}</span><ChevronDown size={14}/></button>}
@@ -395,15 +421,9 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
         return;
       }
     }
-    const removed = new Set([id]);
-    let changed = true;
-    while (changed) {
-      changed = false;
-      for (const node of nodes) if (node.parent_id && removed.has(node.parent_id) && !removed.has(node.id)) {
-        removed.add(node.id); changed = true;
-      }
-    }
+    const removed = new Set([id, ...getManagedNodeRelations(nodes as ManagedTreeRecord[], "assigned-path", id).descendantIds]);
     setNodes(current => current.filter(node => !removed.has(node.id)));
+    if (selectedNodeId && removed.has(selectedNodeId)) setSelectedNodeId(null);
     if (target?.node_type === "chapter" && target.parent_id) {
       const nextCount = nodes.filter(node => node.parent_id === target.parent_id && node.node_type === "chapter" && node.id !== target.id).length;
       setChapterCounts(current => ({ ...current, [target.parent_id!]: String(nextCount) }));
@@ -516,6 +536,9 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       setError("ابتدا دست‌کم یک هنرجو را انتخاب کن.");
       return;
     }
+    const tree = normalizeManagedTree(serializedNodes as ManagedTreeRecord[], "assigned-path");
+    if (!tree.ok) { setError(tree.error); return; }
+    const canonicalNodes = tree.nodes.map((node, position) => ({ ...node, position }));
     const formData = new FormData(event.currentTarget);
     formData.set("student_id", selectedStudentId || targetStudentIds[0]);
     const titles = [pathTitle, ...additionalPathTitles].map(title => title.trim());
@@ -537,7 +560,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       setError("برای ویرایش، فقط یک عنوان برنامه مجاز است.");
       return;
     }
-    formData.set("nodes_json", JSON.stringify(serializedNodes));
+    formData.set("nodes_json", JSON.stringify(canonicalNodes));
     if (editingPathId) formData.set("path_id", editingPathId);
     if (!editingPathId && targetStudentIds.length > 1) {
       startTransition(async () => {
@@ -566,8 +589,8 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
           itemData.set("title", titles[index]);
           if (index > 0) {
             itemData.delete("path_id");
-            const idMap = new Map<string, string>(serializedNodes.map(node => [node.id, crypto.randomUUID()] as const));
-            const independentNodes = serializedNodes.map(node => ({
+            const idMap = new Map<string, string>(canonicalNodes.map(node => [node.id, crypto.randomUUID()] as const));
+            const independentNodes = canonicalNodes.map(node => ({
               ...node,
               id: idMap.get(node.id)!,
               parent_id: node.parent_id ? idMap.get(node.parent_id) ?? null : null
@@ -808,6 +831,14 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
 
 
           <div className={styles.nodeBuilder}>
+            {selectedNodeId && (() => {
+              const selected = nodes.find(node => node.id === selectedNodeId);
+              const relations = selected ? getManagedNodeRelations(nodes as ManagedTreeRecord[], "assigned-path", selected.id) : null;
+              const parent = selected?.parent_id ? nodes.find(node => node.id === selected.parent_id) : null;
+              return selected && relations ? <div className={styles.accountNotice} role="status">
+                گره انتخاب‌شده: <strong>{selected.title || "بدون عنوان"}</strong> · والد: <strong>{parent?.title || "ریشه مسیر"}</strong> · سطح: {fa(relations.ancestorIds.length + 1)} · زیرمجموعه: {fa(relations.descendantIds.length)}
+              </div> : null;
+            })()}
             {builderStep === 2 && !editingPathId && <div className={styles.guidedStage}>
             <div className={styles.stageIntro}><strong>از کجا شروع کنیم؟</strong><span>یک مجموعه آماده را بارگذاری کن یا با ساختار خالی ادامه بده؛ محتوای کتابخانه تغییر نمی‌کند.</span></div>
             {!editingPathId && (roadmaps.some(roadmap => roadmap.status === "active") ? (

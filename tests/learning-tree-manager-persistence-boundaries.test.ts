@@ -50,6 +50,14 @@ describe("learning tree manager persistence boundaries", () => {
     assert.ok(concurrencyMigration.includes("grant execute on function public.submit_learning_roadmap_revision(uuid, uuid, text, text, jsonb) to authenticated"));
   });
 
+  it("acquires the pending revision lock before the roadmap lock to avoid approval/submission deadlocks", () => {
+    const pendingLock = concurrencyMigration.indexOf("from public.learning_roadmap_revisions\\n     where roadmap_id = p_roadmap_id and status = 'pending'\\n     for update");
+    const roadmapLock = concurrencyMigration.indexOf("from public.learning_roadmaps\\n     where id = p_roadmap_id and status = 'active'\\n     for update");
+    assert.ok(pendingLock >= 0);
+    assert.ok(roadmapLock > pendingLock);
+    assert.ok(roadmapActions.includes("learning_roadmap_pending_revision_exists"));
+  });
+
   it("does not introduce direct client-table persistence for manager tree edits", () => {
     assert.ok(!assignedActions.includes('.from("learning_path_nodes").insert'));
     assert.ok(!assignedActions.includes('.from("learning_path_nodes").update'));

@@ -50,22 +50,24 @@ export function moveSubtree<T extends LearningTreeSourceNode>(
     ok: false, nodes: nodes.slice(), movedIds: [],
     diagnostics: [diagnostic(code, message, { nodeId, parentId })],
   });
-  const selected = nodes.find(node => node.id === nodeId);
-  if (!selected) return fail("UNREACHABLE_NODE", "Selected node does not exist.", destinationParentId);
   const ids = new Set(nodes.map(node => node.id));
   if (ids.size !== nodes.length) return fail("DUPLICATE_ID", "Cannot move a tree containing duplicate identifiers.");
-  const sourceValidation = validateLearningTree(nodes, policy);
+  const sourceNodes = preorder(nodes);
+  if (sourceNodes.length !== nodes.length) return fail("CYCLE", "Cannot move a tree containing cycles or unreachable nodes.");
+  const sourceValidation = validateLearningTree(sourceNodes, policy);
   if (!sourceValidation.valid) {
     const first = sourceValidation.diagnostics[0];
     return fail(first.code, `Cannot move a structurally invalid tree: ${first.message}`, first.parentId);
   }
-  if (destinationParentId === nodeId || getDescendantIds(nodes, nodeId).includes(destinationParentId ?? "")) {
+  const selected = sourceNodes.find(node => node.id === nodeId);
+  if (!selected) return fail("UNREACHABLE_NODE", "Selected node does not exist.", destinationParentId);
+  if (destinationParentId === nodeId || getDescendantIds(sourceNodes, nodeId).includes(destinationParentId ?? "")) {
     return fail("CYCLE", "A node cannot be moved into itself or one of its descendants.", destinationParentId);
   }
   if (destinationParentId === null) {
     if (!policy.rootTypes.includes(selected.nodeType)) return fail("INVALID_ROOT", "Selected node type cannot be placed at the root.", null);
   } else {
-    const parent = nodes.find(node => node.id === destinationParentId);
+    const parent = sourceNodes.find(node => node.id === destinationParentId);
     if (!parent) return fail("MISSING_PARENT", "Destination parent does not exist.", destinationParentId);
     if (!(policy.parentChild[parent.nodeType] ?? []).includes(selected.nodeType)) {
       return fail("INVALID_PARENT_CHILD", "Destination parent cannot contain the selected node type.", destinationParentId);
@@ -73,9 +75,9 @@ export function moveSubtree<T extends LearningTreeSourceNode>(
   }
   if (!Number.isInteger(siblingIndex) || siblingIndex < 0) return fail("INVALID_PREORDER", "Sibling position must be a non-negative integer.", destinationParentId);
 
-  const subtreeIds = new Set([nodeId, ...getDescendantIds(nodes, nodeId)]);
-  const moving = nodes.filter(node => subtreeIds.has(node.id));
-  const remainder = nodes.filter(node => !subtreeIds.has(node.id));
+  const subtreeIds = new Set([nodeId, ...getDescendantIds(sourceNodes, nodeId)]);
+  const moving = sourceNodes.filter(node => subtreeIds.has(node.id));
+  const remainder = sourceNodes.filter(node => !subtreeIds.has(node.id));
   const moved = moving.map(node => node.id === nodeId ? { ...node, parentId: destinationParentId } as T : node);
   const movedRoot = moved.find(node => node.id === nodeId)!;
 

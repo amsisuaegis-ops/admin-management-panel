@@ -1,5 +1,5 @@
 
-select plan(42);
+select plan(44);
 
 -- Isolated fixtures: this file runs only against the disposable local Supabase DB.
 insert into auth.users (
@@ -182,6 +182,24 @@ select throws_ok(
     where id = '00000000-0000-0000-0000-000000000404'$$,
   'P0001', 'learning_node_progress_conflict',
   'a progress-bearing activity cannot be converted into a group'
+);
+
+insert into public.learning_roadmap_revisions (
+  id, roadmap_id, revision_number, status, snapshot, name, description, created_by, reviewed_at
+) values (
+  '00000000-0000-0000-0000-000000000507',
+  '00000000-0000-0000-0000-000000000501',
+  1,
+  'approved',
+  '[
+    {"id":"00000000-0000-0000-0000-000000000502","parent_id":null,"title":"Course","description":null,"node_type":"course","estimated_minutes":null,"position":0},
+    {"id":"00000000-0000-0000-0000-000000000503","parent_id":"00000000-0000-0000-0000-000000000502","title":"Chapter","description":null,"node_type":"chapter","estimated_minutes":null,"position":0},
+    {"id":"00000000-0000-0000-0000-000000000504","parent_id":"00000000-0000-0000-0000-000000000503","title":"Lesson","description":null,"node_type":"lesson","estimated_minutes":null,"position":0}
+  ]'::jsonb,
+  'Learning tree integrity CI',
+  null,
+  '00000000-0000-0000-0000-000000000101',
+  now()
 );
 
 select ok(
@@ -392,6 +410,44 @@ select ok(
   and has_function_privilege('authenticated',
     'public.submit_learning_roadmap_revision(uuid,uuid,text,text,jsonb)', 'EXECUTE'),
   'Collection submission rejects stale approved revisions and remains manager-RPC gated'
+);
+
+insert into public.app_user_roles (user_id, role_id, granted_by)
+select
+  '00000000-0000-0000-0000-000000000101',
+  id,
+  '00000000-0000-0000-0000-000000000101'
+from public.app_roles
+where code = 'super_admin'
+on conflict do nothing;
+
+select throws_ok(
+  $select public.update_learning_path(
+    '00000000-0000-0000-0000-000000000301',
+    'Stale editor title',
+    null,
+    'academic',
+    null,
+    null,
+    '[{"id":"00000000-0000-0000-0000-000000000401","parent_id":null,"title":"Root section","node_type":"section","position":0}]'::jsonb,
+    '2000-01-01 00:00:00+00'::timestamptz
+  )$,
+  'P0001',
+  'learning_path_stale_version',
+  'Assigned Path RPC rejects an outdated updated_at token'
+);
+
+select throws_ok(
+  $select public.submit_learning_roadmap_revision(
+    '00000000-0000-0000-0000-000000000501',
+    '00000000-0000-0000-0000-000000000599',
+    'Stale collection title',
+    null,
+    '[{},{}]'::jsonb
+  )$,
+  'P0001',
+  'learning_roadmap_stale_revision',
+  'Collection RPC rejects an outdated approved revision ID'
 );
 
 select * from finish();

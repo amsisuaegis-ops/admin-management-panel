@@ -67,6 +67,20 @@ describe("learning tree core construction and model policies", () => {
     assert.ok(result.diagnostics.some(d => d.code === "INVALID_PARENT_CHILD"));
   });
 
+  it("excludes invalid activity parents that contain children", () => {
+    const records = [
+      n("section", null, "section"),
+      n("chapter", "section", "chapter"),
+      n("activity", "chapter", "task"),
+      n("nested", "activity", "episode"),
+    ];
+    const result = buildLearningTree(records, assignedPathPolicy);
+    assert.ok(result.diagnostics.some(item => item.code === "ACTIVITY_HAS_CHILDREN"));
+    assert.ok(result.invalidRecords.some(item => item.id === "activity"));
+    assert.equal(result.roots[0].children[0].children.length, 0);
+    assert.equal(result.attachedCount, 2);
+  });
+
   it("enforces the collection course chapter requirement", () => {
     const result = validateLearningTree([n("course", null, "course")], collectionPolicy);
     assert.ok(result.diagnostics.some(d => d.code === "COURSE_WITHOUT_CHAPTER"));

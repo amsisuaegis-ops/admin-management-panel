@@ -18,6 +18,7 @@ type RoadmapNode = {
   estimated_minutes: number | null;
   position: number;
   is_archived?: boolean;
+  [metadata: string]: unknown;
 };
 type Roadmap = {
   id: string;
@@ -123,9 +124,9 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
     if (index < 0 || nextIndex < 0 || nextIndex >= siblings.length) return;
     const orderedIds = siblings.map(node => node.id);
     [orderedIds[index], orderedIds[nextIndex]] = [orderedIds[nextIndex], orderedIds[index]];
-    const result = reorderManagedSiblings(nodes as ManagedTreeRecord[], "collection", target.parent_id, orderedIds);
+    const result = reorderManagedSiblings(nodes, "collection", target.parent_id, orderedIds);
     if (!result.ok) { setError(result.error); return; }
-    setNodes(result.nodes as DraftNode[]);
+    setNodes(result.nodes);
     setError("");
   }
 
@@ -134,9 +135,9 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
     if (!target || !destinationParentId || destinationParentId === target.parent_id) return;
     const destinationSiblings = nodes.filter(node => node.parent_id === destinationParentId && node.id !== id)
       .sort((a, b) => a.position - b.position);
-    const result = moveManagedSubtree(nodes as ManagedTreeRecord[], "collection", id, destinationParentId, destinationSiblings.length);
+    const result = moveManagedSubtree(nodes, "collection", id, destinationParentId, destinationSiblings.length);
     if (!result.ok) { setError(result.error); return; }
-    setNodes(result.nodes as DraftNode[]);
+    setNodes(result.nodes);
     setSelectedNodeId(id);
     setError("");
     setMessage("گره و تمام زیرمجموعه‌های آن به والد جدید منتقل شدند.");
@@ -164,7 +165,7 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
   }
 
   function removeNode(id: string) {
-    const removed = new Set([id, ...getManagedNodeRelations(nodes as ManagedTreeRecord[], "collection", id).descendantIds]);
+    const removed = new Set([id, ...getManagedNodeRelations(nodes, "collection", id).descendantIds]);
     setNodes(current => current.filter(node => !removed.has(node.id)));
     if (selectedNodeId && removed.has(selectedNodeId)) setSelectedNodeId(null);
     setError("");
@@ -180,7 +181,7 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
       estimated_minutes: node.estimated_minutes.trim() ? Number(node.estimated_minutes) : null,
       position
     }));
-    const tree = normalizeManagedTree(normalized as ManagedTreeRecord[], "collection");
+    const tree = normalizeManagedTree(normalized, "collection");
     if (!tree.ok) { setError(tree.error); return; }
     const canonicalNodes = tree.nodes.map((node, position) => ({ ...node, position }));
     const formData = new FormData();
@@ -281,7 +282,7 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
           </div>
           {selectedNodeId && (() => {
             const selected = nodes.find(node => node.id === selectedNodeId);
-            const relations = selected ? getManagedNodeRelations(nodes as ManagedTreeRecord[], "collection", selected.id) : null;
+            const relations = selected ? getManagedNodeRelations(nodes, "collection", selected.id) : null;
             const parent = selected?.parent_id ? nodes.find(node => node.id === selected.parent_id) : null;
             return selected && relations ? <div className={styles.counts} role="status">
               <span>گره انتخاب‌شده: {selected.title || "بدون عنوان"}</span>
@@ -326,7 +327,7 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
                                 <button type="button" className={styles.iconButton} aria-pressed={selectedNodeId === chapter.id} onClick={() => setSelectedNodeId(selectedNodeId === chapter.id ? null : chapter.id)}>{selectedNodeId === chapter.id ? "انتخاب شد" : "انتخاب"}</button>
                                 <select className={styles.parentMoveSelect} aria-label={`انتقال فصل ${chapter.title} به درس دیگر`} value="" disabled={pending} onChange={event => moveNodeToParent(chapter.id, event.target.value)}>
                                   <option value="">انتقال به درس…</option>
-                                  {getManagedParentCandidates(nodes as ManagedTreeRecord[], "collection", chapter.id).filter(parent => parent.id !== chapter.parent_id).map(parent => <option key={parent.id} value={parent.id}>{parent.title}</option>)}
+                                  {getManagedParentCandidates(nodes, "collection", chapter.id).filter(parent => parent.id !== chapter.parent_id).map(parent => <option key={parent.id} value={parent.id}>{parent.title}</option>)}
                                 </select>
                                 <button type="button" className={styles.iconButton} onClick={()=>moveNode(chapter.id,-1)} disabled={chapterIndex===0} aria-label="انتقال فصل به بالا"><ChevronUp size={12}/></button>
                                 <button type="button" className={styles.iconButton} onClick={()=>moveNode(chapter.id,1)} disabled={chapterIndex===chapters.length-1} aria-label="انتقال فصل به پایین"><ChevronDown size={12}/></button>
@@ -342,7 +343,7 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
                                   <button type="button" className={styles.iconButton} aria-pressed={selectedNodeId === lesson.id} onClick={() => setSelectedNodeId(selectedNodeId === lesson.id ? null : lesson.id)}>{selectedNodeId === lesson.id ? "انتخاب شد" : "انتخاب"}</button>
                                   <select className={styles.parentMoveSelect} aria-label={`انتقال قسمت ${lesson.title} به فصل دیگر`} value="" disabled={pending} onChange={event => moveNodeToParent(lesson.id, event.target.value)}>
                                     <option value="">انتقال به فصل…</option>
-                                    {getManagedParentCandidates(nodes as ManagedTreeRecord[], "collection", lesson.id).filter(parent => parent.id !== lesson.parent_id).map(parent => <option key={parent.id} value={parent.id}>{parent.title}</option>)}
+                                    {getManagedParentCandidates(nodes, "collection", lesson.id).filter(parent => parent.id !== lesson.parent_id).map(parent => <option key={parent.id} value={parent.id}>{parent.title}</option>)}
                                   </select>
                                   <button type="button" className={styles.iconButton} onClick={()=>moveNode(lesson.id,-1)} disabled={lessonIndex===0} aria-label="انتقال قسمت به بالا"><ChevronUp size={12}/></button>
                                   <button type="button" className={styles.iconButton} onClick={()=>moveNode(lesson.id,1)} disabled={lessonIndex===episodes.length-1} aria-label="انتقال قسمت به پایین"><ChevronDown size={12}/></button>

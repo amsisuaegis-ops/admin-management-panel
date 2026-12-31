@@ -109,6 +109,40 @@ describe("learning tree operations", () => {
     }
   });
 
+  it("rejects moves that would violate the Collection course chapter invariant", () => {
+    const collection = [
+      n("course-a", null, "course", 0),
+      n("chapter-a", "course-a", "chapter", 0),
+      n("course-b", null, "course", 1),
+      n("chapter-b", "course-b", "chapter", 0),
+    ];
+    const before = structuredClone(collection);
+    const result = moveSubtree(collection, "chapter-a", "course-b", 1, collectionPolicy);
+    assert.equal(result.ok, false);
+    assert.ok(!result.ok && result.diagnostics.some(item => item.code === "COURSE_WITHOUT_CHAPTER"));
+    assert.deepEqual(collection, before);
+  });
+
+  it("rejects a move when the input tree already violates model relationships", () => {
+    const invalid = [n("s", null, "section"), n("lesson", "s", "lesson")];
+    const result = moveSubtree(invalid, "lesson", "s", 0, assignedPathPolicy);
+    assert.equal(result.ok, false);
+    assert.ok(!result.ok && result.diagnostics.some(item => item.code === "INVALID_PARENT_CHILD"));
+  });
+
+  it("compacts source sibling positions after moving a node to another parent", () => {
+    const nodes = [
+      n("s", null, "section"), n("c1", "s", "chapter"), n("l1", "c1", "lesson", 0),
+      n("l2", "c1", "lesson", 1), n("c2", "s", "chapter", 1),
+    ];
+    const result = moveSubtree(nodes, "l1", "c2", 0, assignedPathPolicy);
+    assert.equal(result.ok, true);
+    if (result.ok) {
+      assert.equal(result.nodes.find(node => node.id === "l2")?.position, 0);
+      assert.equal(result.nodes.find(node => node.id === "l1")?.position, 0);
+    }
+  });
+
   it("rejects descendant, invalid-parent, missing-parent and cyclic moves atomically", () => {
     const before = structuredClone(flat);
     const intoDescendant = moveSubtree(flat, "c1", "a1", 0, assignedPathPolicy);

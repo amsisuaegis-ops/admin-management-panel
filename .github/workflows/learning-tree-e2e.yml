@@ -1,25 +1,24 @@
 name: Learning tree browser E2E
 
 on:
-  workflow_dispatch:
-    inputs:
-      base_url:
-        description: HTTPS URL of an isolated, non-production Preview environment
-        required: true
-        type: string
+  pull_request:
 
 permissions:
   contents: read
 
 jobs:
   browser-e2e:
+    # Configure LEARNING_E2E_BASE_URL on the protected learning-tree-preview environment.
+    # The job is intentionally skipped until an isolated Preview is configured.
+    if: vars.LEARNING_E2E_BASE_URL != ''
+    environment: learning-tree-preview
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: Checkout
+      - name: Checkout exact PR revision
         uses: actions/checkout@v5
         with:
-          ref: feat/learning-tree-operations-phase-05
+          ref: ${{ github.event.pull_request.head.sha }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v6
@@ -38,7 +37,7 @@ jobs:
 
       - name: Validate isolated Preview target
         env:
-          LEARNING_E2E_BASE_URL: ${{ inputs.base_url }}
+          LEARNING_E2E_BASE_URL: ${{ vars.LEARNING_E2E_BASE_URL }}
         run: |
           node -e '
             const u = new URL(process.env.LEARNING_E2E_BASE_URL);
@@ -51,7 +50,7 @@ jobs:
       - name: Run manager, student and Realtime browser smoke tests
         run: npx playwright test
         env:
-          LEARNING_E2E_BASE_URL: ${{ inputs.base_url }}
+          LEARNING_E2E_BASE_URL: ${{ vars.LEARNING_E2E_BASE_URL }}
           LEARNING_E2E_MANAGER_EMAIL: ${{ secrets.LEARNING_E2E_MANAGER_EMAIL }}
           LEARNING_E2E_MANAGER_PASSWORD: ${{ secrets.LEARNING_E2E_MANAGER_PASSWORD }}
           LEARNING_E2E_STUDENT_CODE: ${{ secrets.LEARNING_E2E_STUDENT_CODE }}

@@ -60,6 +60,15 @@ describe("learning tree manager operations", () => {
     assert.equal(normalizeManagedTree(incomplete, "collection").ok, false);
   });
 
+  it("rejects duplicate or incomplete sibling orders without changing the source tree", () => {
+    const before = structuredClone(collection);
+    const duplicate = reorderManagedSiblings(collection, "collection", null, ["course-a", "course-a"]);
+    const incomplete = reorderManagedSiblings(collection, "collection", null, ["course-a"]);
+    assert.equal(duplicate.ok, false);
+    assert.equal(incomplete.ok, false);
+    assert.deepEqual(collection, before);
+  });
+
   it("moves a complete collection subtree and retains metadata", () => {
     const result = moveManagedSubtree(collection, "collection", "chapter-a", "course-b", 1);
     assert.equal(result.ok, true);

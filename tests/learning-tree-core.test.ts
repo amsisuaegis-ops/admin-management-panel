@@ -21,7 +21,7 @@ describe("learning tree core construction and model policies", () => {
     const tree = buildLearningTree(nested, assignedPathPolicy);
     assert.equal(tree.attachedCount, 4);
     assert.equal(tree.roots[0].children[0].children[0].children[0].id, "a");
-    let deep = [n("s", null, "section")];
+    const deep = [n("s", null, "section")];
     let parent = "s";
     for (let i = 0; i < 1200; i++) { const id = `node-${i}`; deep.push(n(id, parent, i === 1199 ? "task" : "chapter")); parent = id; }
     // Deep invalid hierarchy remains bounded and is diagnosed without recursive overflow.

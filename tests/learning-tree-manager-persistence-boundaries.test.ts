@@ -51,8 +51,8 @@ describe("learning tree manager persistence boundaries", () => {
   });
 
   it("acquires the pending revision lock before the roadmap lock to avoid approval/submission deadlocks", () => {
-    const pendingLock = concurrencyMigration.indexOf("from public.learning_roadmap_revisions\\n     where roadmap_id = p_roadmap_id and status = 'pending'\\n     for update");
-    const roadmapLock = concurrencyMigration.indexOf("from public.learning_roadmaps\\n     where id = p_roadmap_id and status = 'active'\\n     for update");
+    const pendingLock = concurrencyMigration.indexOf("from public.learning_roadmap_revisions\n     where roadmap_id = p_roadmap_id and status = 'pending'\n     for update");
+    const roadmapLock = concurrencyMigration.indexOf("from public.learning_roadmaps\n     where id = p_roadmap_id and status = 'active'\n     for update");
     assert.ok(pendingLock >= 0);
     assert.ok(roadmapLock > pendingLock);
     assert.ok(roadmapActions.includes("learning_roadmap_pending_revision_exists"));

@@ -1,3 +1,8 @@
+import { adaptAssignedPathNode } from "./learning-tree/adapters.ts";
+import { assignedPathPolicy } from "./learning-tree/policies.ts";
+import { buildLearningTree } from "./learning-tree/build-tree.ts";
+import type { LearningTreeNode } from "./learning-tree/types.ts";
+
 export type LearningPreviewSourceNode = {
   id: string;
   parent_id: string | null;
@@ -52,26 +57,6 @@ const pluralNodeLabels: Record<string, string> = {
 };
 
 const groupNodeTypes = new Set(["section", "chapter", "lesson"]);
-const activityNodeTypes = new Set([
-  "video", "episode", "task", "practice", "reading", "project", "milestone",
-]);
-
-function isVisibleChild(
-  parent: LearningPreviewSourceNode,
-  child: LearningPreviewSourceNode,
-  childrenByParent: Map<string | null, LearningPreviewSourceNode[]>,
-): boolean {
-  const validType =
-    (parent.node_type === "section" && child.node_type === "chapter") ||
-    (parent.node_type === "chapter" && (child.node_type === "lesson" || activityNodeTypes.has(child.node_type))) ||
-    (parent.node_type === "lesson" && activityNodeTypes.has(child.node_type));
-
-  if (!validType) return false;
-  if (!groupNodeTypes.has(child.node_type) && (childrenByParent.get(child.id)?.length ?? 0) > 0) {
-    return false;
-  }
-  return true;
-}
 
 function compareNodes(a: LearningPreviewSourceNode, b: LearningPreviewSourceNode): number {
   const aPosition = Number.isFinite(a.position) ? a.position : Number.MAX_SAFE_INTEGER;
@@ -87,12 +72,25 @@ function getChildrenLabel(children: LearningPreviewTreeNode[], isRoot = false): 
     : "زیرشاخه";
 }
 
+function toPreviewNode(node: LearningTreeNode): LearningPreviewTreeNode {
+  const children = node.children.map(toPreviewNode);
+  return {
+    id: node.id,
+    parent_id: node.parentId,
+    title: node.title,
+    description: node.description ?? undefined,
+    node_type: node.nodeType,
+    eyebrow: nodeLabels[node.nodeType] ?? "مورد آموزشی",
+    childrenLabel: getChildrenLabel(children),
+    children,
+  };
+}
+
 /**
- * Builds the canonical, display-safe tree for an assigned learning path.
- * Valid nodes are rooted at section and follow section -> chapter ->
- * lesson -> activity (with legacy activities directly under chapter).
- * Invalid, orphaned, cyclic, duplicate and unknown records are retained in a
- * separate warning branch; no persisted record is silently discarded.
+ * Builds the display tree from the shared Assigned Learning Path engine.
+ * The first occurrence of a duplicate ID remains eligible for the canonical
+ * tree, matching the legacy preview; duplicate and blank-ID records remain
+ * visible in the warning branch instead of being silently discarded.
  */
 export function buildLearningPreviewTree(paths: LearningPreviewPath[]): LearningPreviewTreeNode[] {
   return paths.map(path => {
@@ -114,7 +112,24 @@ export function buildLearningPreviewTree(paths: LearningPreviewPath[]): Learning
       }
     }
 
-    const uniqueIds = new Set(uniqueNodes.map(node => node.id));
+    const orderedNodes = uniqueNodes.slice().sort(compareNodes);
+    const adaptedNodes = orderedNodes.map(node => adaptAssignedPathNode(node));
+    const built = buildLearningTree(adaptedNodes, assignedPathPolicy);
+    const visibleIds = new Set<string>();
+    const pending = built.roots.slice();
+    while (pending.length) {
+      const current = pending.pop()!;
+      if (visibleIds.has(current.id)) continue;
+      visibleIds.add(current.id);
+      pending.push(...current.children);
+    }
+
+    const sourceById = new Map(uniqueNodes.map(node => [node.id, node] as const));
+    const children = built.roots.map(toPreviewNode);
+    const orphanedNodes = uniqueNodes
+      .filter(node => !visibleIds.has(node.id))
+      .sort(compareNodes);
+    const orphanIds = new Set(orphanedNodes.map(node => node.id));
     const childrenByParent = new Map<string | null, LearningPreviewSourceNode[]>();
     for (const node of uniqueNodes) {
       const siblings = childrenByParent.get(node.parent_id) ?? [];
@@ -123,38 +138,15 @@ export function buildLearningPreviewTree(paths: LearningPreviewPath[]): Learning
     }
     for (const siblings of childrenByParent.values()) siblings.sort(compareNodes);
 
-    const visited = new Set<string>();
-    const buildValidNode = (node: LearningPreviewSourceNode): LearningPreviewTreeNode => {
-      visited.add(node.id);
-      const children = (childrenByParent.get(node.id) ?? [])
-        .filter(child => !visited.has(child.id))
-        .filter(child => isVisibleChild(node, child, childrenByParent))
-        .map(buildValidNode);
-      return {
-        id: node.id,
-        parent_id: node.parent_id,
-        title: node.title,
-        description: node.description ?? undefined,
-        node_type: node.node_type,
-        eyebrow: nodeLabels[node.node_type] ?? "مورد آموزشی",
-        childrenLabel: getChildrenLabel(children),
-        children,
-      };
-    };
-
-    const children = (childrenByParent.get(null) ?? [])
-      .filter(node => node.node_type === "section")
-      .map(buildValidNode);
-
-    const orphanedNodes = uniqueNodes.filter(node => !visited.has(node.id)).sort(compareNodes);
     const warningVisited = new Set<string>();
     const buildWarningNode = (node: LearningPreviewSourceNode): LearningPreviewTreeNode => {
       warningVisited.add(node.id);
       const nested = (childrenByParent.get(node.id) ?? [])
         .filter(child => !warningVisited.has(child.id))
         .map(buildWarningNode);
-      const missingParent = node.parent_id !== null && !uniqueIds.has(node.parent_id);
-      const unknownType = !groupNodeTypes.has(node.node_type) && !activityNodeTypes.has(node.node_type);
+      const missingParent = node.parent_id !== null && !sourceById.has(node.parent_id);
+      const unknownType = !groupNodeTypes.has(node.node_type) &&
+        !assignedPathPolicy.allowedTypes.includes(node.node_type);
       const reason = missingParent
         ? "والد این مورد در همین مسیر پیدا نشد."
         : unknownType
@@ -173,15 +165,13 @@ export function buildLearningPreviewTree(paths: LearningPreviewPath[]): Learning
     };
 
     const warningChildren: LearningPreviewTreeNode[] = [];
-    const orphanIds = new Set(orphanedNodes.map(node => node.id));
     const warningRoots = orphanedNodes.filter(node =>
-      node.parent_id === null || !orphanIds.has(node.parent_id) || visited.has(node.parent_id),
+      node.parent_id === null || !orphanIds.has(node.parent_id) || visibleIds.has(node.parent_id),
     );
     for (const node of warningRoots) {
       if (!warningVisited.has(node.id)) warningChildren.push(buildWarningNode(node));
     }
-    // A cycle has no natural root. Start from each remaining node once; the
-    // visited set prevents recursion and preserves every member for diagnosis.
+    // A cycle has no natural root. Start from each remaining node once.
     for (const node of orphanedNodes) {
       if (!warningVisited.has(node.id)) warningChildren.push(buildWarningNode(node));
     }

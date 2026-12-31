@@ -23,7 +23,6 @@ export const assignedPathPolicy: LearningTreePolicy = {
 };
 
 export function isActivityType(nodeType: string, policy: LearningTreePolicy): boolean {
-  return policy.allowedTypes.includes(nodeType) &&
-    !Object.prototype.hasOwnProperty.call(policy.parentChild, nodeType) ||
-    (policy.allowedTypes.includes(nodeType) && (policy.parentChild[nodeType]?.length ?? 0) === 0);
+  if (policy.model !== "assigned-path") return false;
+  return ["video", "episode", "task", "practice", "reading", "project", "milestone"].includes(nodeType);
 }

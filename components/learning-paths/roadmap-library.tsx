@@ -126,7 +126,9 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
     const result = reorderManagedSiblings(nodes, "collection", target.parent_id, orderedIds);
     if (!result.ok) { setError(result.error); return; }
     setNodes(result.nodes);
+    setSelectedNodeId(id);
     setError("");
+    setMessage("");
   }
 
   function moveNodeToParent(id: string, destinationParentId: string) {

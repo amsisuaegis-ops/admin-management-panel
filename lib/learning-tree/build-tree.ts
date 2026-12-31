@@ -18,8 +18,8 @@ export function buildLearningTree<T extends LearningTreeSourceNode>(
   const valid: T[] = [];
 
   records.forEach((record, index) => {
-    const id = typeof record.id === "string" ? record.id.trim() : "";
-    if (!id) {
+    const id = typeof record.id === "string" ? record.id : "";
+    if (!id.trim()) {
       diagnostics.push(diagnostic("BLANK_ID", "Source record has a blank identifier.", { nodeId: record.id, parentId: record.parentId, sourceIndex: index }));
       invalidRecords.push(record);
       return;

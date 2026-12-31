@@ -49,6 +49,17 @@ describe("learning tree manager operations", () => {
     assert.equal(result.nodes.find(node => node.id === "lesson-a")?.parent_id, "chapter-a");
   });
 
+  it("allows intermediate incomplete Collection drafts during edits but blocks final normalization", () => {
+    const incomplete: TestTreeRecord[] = [
+      { id: "course-a", parent_id: null, node_type: "course", title: "A", position: 0 },
+      { id: "course-b", parent_id: null, node_type: "course", title: "B", position: 1 },
+      { id: "chapter-b", parent_id: "course-b", node_type: "chapter", title: "B1", position: 2 },
+    ];
+    const reordered = reorderManagedSiblings(incomplete, "collection", null, ["course-b", "course-a"]);
+    assert.equal(reordered.ok, true);
+    assert.equal(normalizeManagedTree(incomplete, "collection").ok, false);
+  });
+
   it("moves a complete collection subtree and retains metadata", () => {
     const result = moveManagedSubtree(collection, "collection", "chapter-a", "course-b", 1);
     assert.equal(result.ok, true);

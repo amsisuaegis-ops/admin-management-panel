@@ -78,11 +78,11 @@ begin
   if exists (
     select 1 from public.learning_path_nodes old_node
     join public.learning_path_progress progress on progress.node_id = old_node.id
-    where old_node.path_id = p_path_id and not (old_node.id = any(v_ids))
+    where old_node.path_id = p_path_id and not old_node.is_archived and not (old_node.id = any(v_ids))
   ) then raise exception 'learning_path_nodes_have_progress'; end if;
 
   delete from public.learning_path_nodes
-  where path_id = p_path_id and not (id = any(v_ids));
+  where path_id = p_path_id and not is_archived and not (id = any(v_ids));
 
   update public.learning_paths set
     title = btrim(p_title),

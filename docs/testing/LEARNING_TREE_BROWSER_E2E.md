@@ -1,21 +1,29 @@
 # Learning Tree Browser E2E
 
-This workflow is deliberately manual and must target an isolated Preview deployment. It does not deploy the application, run database migrations, or write learning-tree data.
+This browser workflow runs on pull requests only when a dedicated isolated Preview environment has been configured. It does not deploy the application, run database migrations, or intentionally mutate learning-tree data.
 
-## Required GitHub Actions configuration
+## Required GitHub configuration
 
-Add these repository Actions secrets using dedicated test accounts in the isolated Preview Supabase project:
+Create a GitHub Actions environment named `learning-tree-preview`. Configure required reviewers on this environment so a trusted maintainer must approve release of the test credentials before browser tests run against the Preview.
+
+Add this environment variable:
+
+- `LEARNING_E2E_BASE_URL`: HTTPS URL of the isolated, non-production Preview deployment.
+
+Add these environment secrets using dedicated test accounts in the isolated Preview Supabase project:
 
 - `LEARNING_E2E_MANAGER_EMAIL`
 - `LEARNING_E2E_MANAGER_PASSWORD`
 - `LEARNING_E2E_STUDENT_CODE`
 - `LEARNING_E2E_STUDENT_PASSWORD`
 
-Do not reuse production credentials or paste passwords into workflow inputs or chat.
+Do not reuse production credentials or paste passwords into workflow inputs or chat. Do not configure production credentials in this environment.
+
+Until `LEARNING_E2E_BASE_URL` exists, the browser job is intentionally skipped. The workflow rejects the known production Worker hostname and refuses non-HTTPS targets.
 
 ## Run
 
-Open Actions → Learning tree browser E2E → Run workflow. Supply the HTTPS Preview URL. The workflow rejects the known production Worker hostname and refuses non-HTTPS targets.
+After configuring the environment, open PR #280. The Learning tree browser E2E workflow will start automatically. A required environment reviewer must approve the job before the protected environment secrets are released.
 
 ## Coverage and limitations
 

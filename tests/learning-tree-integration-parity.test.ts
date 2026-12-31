@@ -18,6 +18,16 @@ describe("shared learning tree integration parity", () => {
     );
   });
 
+  it("preserves the Collection course-at-root rule", () => {
+    assert.equal(
+      getReusableRoadmapStructureError([
+        { id: "parent", parent_id: null, node_type: "course" },
+        { id: "course", parent_id: "parent", node_type: "course" },
+      ]),
+      "درس باید در ریشه مجموعه قرار بگیرد.",
+    );
+  });
+
   it("preserves Collection hierarchy errors for missing parents and empty courses", () => {
     assert.equal(
       getReusableRoadmapStructureError([

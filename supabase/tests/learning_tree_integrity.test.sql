@@ -460,8 +460,7 @@ select ok(
 
 insert into public.learning_roadmap_revisions (
   id, roadmap_id, revision_number, status, snapshot, name, description, created_by
-) values
-(
+) values (
   '00000000-0000-0000-0000-000000000508',
   '00000000-0000-0000-0000-000000000501',
   2, 'pending',
@@ -471,8 +470,32 @@ insert into public.learning_roadmap_revisions (
     {"id":"00000000-0000-0000-0000-000000000504","parent_id":"00000000-0000-0000-0000-000000000503","title":"Lesson","description":null,"node_type":"lesson","estimated_minutes":null,"position":0}
   ]'::jsonb,
   'Concurrent proposal A', null, '00000000-0000-0000-0000-000000000101'
-),
-(
+);
+
+select is(
+  (select base_revision_id from public.learning_roadmap_revisions
+    where id = '00000000-0000-0000-0000-000000000508'),
+  '00000000-0000-0000-0000-000000000507'::uuid,
+  'a pending Collection proposal captures its current approved base'
+);
+
+select lives_ok(
+  $test$ select public.approve_learning_roadmap_revision(
+    '00000000-0000-0000-0000-000000000508'
+  ) $test$,
+  'the proposal based on the current approved revision can be approved'
+);
+
+-- Model a stale pending proposal left behind by an older concurrent writer.
+-- The production insert trigger always captures the current base; bypass only
+-- that trigger for this synthetic historical state, then restore it immediately.
+alter table public.learning_roadmap_revisions
+  disable trigger learning_roadmap_revision_capture_base;
+
+insert into public.learning_roadmap_revisions (
+  id, roadmap_id, revision_number, status, snapshot, name, description, created_by,
+  base_revision_id
+) values (
   '00000000-0000-0000-0000-000000000509',
   '00000000-0000-0000-0000-000000000501',
   3, 'pending',
@@ -481,26 +504,12 @@ insert into public.learning_roadmap_revisions (
     {"id":"00000000-0000-0000-0000-000000000503","parent_id":"00000000-0000-0000-0000-000000000502","title":"Chapter","description":null,"node_type":"chapter","estimated_minutes":null,"position":0},
     {"id":"00000000-0000-0000-0000-000000000504","parent_id":"00000000-0000-0000-0000-000000000503","title":"Lesson","description":null,"node_type":"lesson","estimated_minutes":null,"position":0}
   ]'::jsonb,
-  'Concurrent proposal B', null, '00000000-0000-0000-0000-000000000101'
+  'Stale proposal B', null, '00000000-0000-0000-0000-000000000101',
+  '00000000-0000-0000-0000-000000000507'
 );
 
-select ok(
-  (select count(*) = 2
-     from public.learning_roadmap_revisions
-    where id in (
-      '00000000-0000-0000-0000-000000000508',
-      '00000000-0000-0000-0000-000000000509'
-    )
-      and base_revision_id = '00000000-0000-0000-0000-000000000507'),
-  'concurrent pending proposals are both bound to the same approved base'
-);
-
-select lives_ok(
-  $test$ select public.approve_learning_roadmap_revision(
-    '00000000-0000-0000-0000-000000000508'
-  ) $test$,
-  'the first proposal based on the current approved revision can be approved'
-);
+alter table public.learning_roadmap_revisions
+  enable trigger learning_roadmap_revision_capture_base;
 
 select throws_ok(
   $test$ select public.approve_learning_roadmap_revision(
@@ -508,7 +517,7 @@ select throws_ok(
   ) $test$,
   'P0001',
   'learning_roadmap_stale_revision',
-  'a second proposal based on the superseded revision cannot overwrite the first approval'
+  'a pending proposal based on a superseded revision cannot overwrite the latest approval'
 );
 
 select * from finish();

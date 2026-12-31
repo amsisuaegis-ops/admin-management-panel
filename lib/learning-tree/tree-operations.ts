@@ -68,15 +68,16 @@ export function moveSubtree<T extends LearningTreeSourceNode>(
   const moving = nodes.filter(node => subtreeIds.has(node.id));
   const remainder = nodes.filter(node => !subtreeIds.has(node.id));
   const moved = moving.map(node => node.id === nodeId ? { ...node, parentId: destinationParentId } as T : node);
+  const movedRoot = moved.find(node => node.id === nodeId)!;
   const siblings = remainder.filter(node => node.parentId === destinationParentId);
   const insertAt = Math.min(siblingIndex, siblings.length);
   const orderedSiblings = siblings.slice();
-  orderedSiblings.splice(insertAt, 0, moved[0]);
+  orderedSiblings.splice(insertAt, 0, movedRoot);
   const siblingOrder = new Map(orderedSiblings.map((node, index) => [node.id, index]));
   const withNewParent = remainder.map(node => node.parentId === destinationParentId
     ? ({ ...node, position: siblingOrder.get(node.id)! } as T) : node);
-  const movedRoot = { ...moved[0], position: insertAt } as T;
-  const combined = [...withNewParent, movedRoot, ...moved.slice(1)];
+  const positionedMovedRoot = { ...movedRoot, position: insertAt } as T;
+  const combined = [...withNewParent, positionedMovedRoot, ...moved.filter(node => node.id !== nodeId)];
   const ordered = preorder(combined);
   if (ordered.length !== combined.length) return fail("INVALID_PREORDER", "Move would produce an invalid or disconnected preorder.", destinationParentId);
   return { ok: true, nodes: ordered, movedIds: moved.map(node => node.id) };

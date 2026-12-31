@@ -8,9 +8,10 @@ permissions:
 
 jobs:
   browser-e2e:
-    # Configure LEARNING_E2E_BASE_URL on the protected learning-tree-preview environment.
-    # The job is intentionally skipped until an isolated Preview is configured.
-    if: vars.LEARNING_E2E_BASE_URL != ''
+    # This gate must be a repository-level variable because job-level "if"
+    # is evaluated before the environment is attached to the runner.
+    # The Preview URL itself remains scoped to the protected environment.
+    if: vars.LEARNING_E2E_PREVIEW_ENABLED == 'true'
     environment: learning-tree-preview
     runs-on: ubuntu-latest
     timeout-minutes: 20

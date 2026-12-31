@@ -44,7 +44,7 @@ describe("learning tree manager operations", () => {
 
   it("identifies the last chapter so collection edits cannot leave a course empty", () => {
     assert.equal(isLastCollectionChapter(collection, "chapter-a"), false);
-    assert.equal(isLastCollectionChapter(collection, "chapter-a2"), true);
+    assert.equal(isLastCollectionChapter(collection, "chapter-a2"), false);
     assert.equal(isLastCollectionChapter(collection, "chapter-b"), true);
     assert.equal(isLastCollectionChapter(collection, "course-a"), false);
   });

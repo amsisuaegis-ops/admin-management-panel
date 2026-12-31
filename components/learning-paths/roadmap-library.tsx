@@ -7,7 +7,7 @@ import { archiveLearningRoadmap, restoreLearningRoadmap, saveLearningRoadmap } f
 import styles from "./roadmap-library.module.css";
 import RoadmapRevisionQueue from "./roadmap-revision-queue";
 import { getLearningRoadmapRestoreStatus } from "@/lib/learning-path-status";
-import { getManagedNodeRelations, getManagedParentCandidates, moveManagedSubtree, normalizeManagedTree, reorderManagedSiblings, type ManagedTreeRecord } from "@/lib/learning-tree/manager-operations";
+import { getManagedNodeRelations, getManagedParentCandidates, moveManagedSubtree, normalizeManagedTree, reorderManagedSiblings } from "@/lib/learning-tree/manager-operations";
 
 type RoadmapNode = {
   id: string;

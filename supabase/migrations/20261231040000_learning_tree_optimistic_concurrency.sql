@@ -142,6 +142,15 @@ begin
     values (btrim(p_name), nullif(btrim(coalesce(p_description, '')), ''), (select auth.uid()))
     returning id into v_roadmap_id;
   else
+    -- Approval locks the pending revision before locking its roadmap. Acquire
+    -- that same revision lock first here, so submission cannot hold the roadmap
+    -- while waiting on an approval that is waiting for the roadmap.
+    perform 1
+      from public.learning_roadmap_revisions
+     where roadmap_id = p_roadmap_id and status = 'pending'
+     for update;
+    if found then raise exception 'learning_roadmap_pending_revision_exists'; end if;
+
     select id into v_roadmap_id
       from public.learning_roadmaps
      where id = p_roadmap_id and status = 'active'

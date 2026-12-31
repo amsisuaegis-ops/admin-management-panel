@@ -24,6 +24,14 @@ export function toPreorder<T extends LearningTreeSourceNode>(nodes: readonly T[]
       children.set(node.parentId, list);
     }
   }
+  for (const siblings of children.values()) {
+    siblings.sort((a, b) => {
+      const ap = Number.isFinite(a.position) ? a.position : Number.MAX_SAFE_INTEGER;
+      const bp = Number.isFinite(b.position) ? b.position : Number.MAX_SAFE_INTEGER;
+      return ap - bp;
+    });
+  }
+  roots.sort((a, b) => a.position - b.position);
   const result: T[] = [];
   const seen = new Set<string>();
   const stack = roots.slice().reverse();

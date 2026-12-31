@@ -260,6 +260,58 @@ select ok(
   'RPC completion is persisted for the authenticated student'
 );
 
+-- Removed source nodes are retained as archived records even when they have no progress.
+insert into public.learning_path_nodes (
+  id, path_id, parent_id, title, node_type, completion_mode, position,
+  source_roadmap_node_id, is_archived
+) values (
+  '00000000-0000-0000-0000-000000000405',
+  '00000000-0000-0000-0000-000000000301',
+  '00000000-0000-0000-0000-000000000402',
+  'Archived source activity', 'episode', 'checkbox', 2,
+  '00000000-0000-0000-0000-000000000605', true
+);
+
+select lives_ok(
+  $test$ select public.update_learning_path(
+    '00000000-0000-0000-0000-000000000301',
+    'Learning tree integrity CI',
+    null,
+    'academic',
+    current_date - 1,
+    current_date + 1,
+    '[
+      {"id":"00000000-0000-0000-0000-000000000401","parent_id":null,"title":"Root section","node_type":"section","completion_mode":null,"target_count":null,"unit_label":null,"estimated_minutes":null,"position":0},
+      {"id":"00000000-0000-0000-0000-000000000402","parent_id":"00000000-0000-0000-0000-000000000401","title":"Chapter","node_type":"chapter","completion_mode":null,"target_count":null,"unit_label":null,"estimated_minutes":null,"position":0},
+      {"id":"00000000-0000-0000-0000-000000000403","parent_id":"00000000-0000-0000-0000-000000000402","title":"Checkbox activity","node_type":"task","completion_mode":"checkbox","target_count":null,"unit_label":null,"estimated_minutes":null,"position":0},
+      {"id":"00000000-0000-0000-0000-000000000404","parent_id":"00000000-0000-0000-0000-000000000402","title":"Count activity","node_type":"task","completion_mode":"count","target_count":3,"unit_label":null,"estimated_minutes":null,"position":1}
+    ]'::jsonb,
+    (select updated_at from public.learning_paths
+      where id = '00000000-0000-0000-0000-000000000301')
+  ) $test$,
+  'editing an assigned path succeeds when an archived source node is omitted'
+);
+
+select ok(
+  exists (
+    select 1 from public.learning_path_nodes
+     where id = '00000000-0000-0000-0000-000000000405'
+       and path_id = '00000000-0000-0000-0000-000000000301'
+       and is_archived = true
+  ),
+  'an omitted archived source node remains stored and archived after path editing'
+);
+
+select ok(
+  exists (
+    select 1 from public.learning_path_progress
+     where node_id = '00000000-0000-0000-0000-000000000403'
+       and student_id = '00000000-0000-0000-0000-000000000201'
+       and is_completed = true and completed_count = 1
+  ),
+  'editing the active tree preserves existing student progress'
+);
+
 select ok(
   position('pg_advisory_xact_lock' in pg_get_functiondef(
     'private.guard_learning_path_node_integrity()'::regprocedure

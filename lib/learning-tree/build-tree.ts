@@ -44,7 +44,6 @@ export function buildLearningTree<T extends LearningTreeSourceNode>(
   });
 
   const byId = new Map(valid.map(node => [node.id, node]));
-  const children = new Map<string, T[]>();
   for (const node of valid) {
     if (!byId.has(node.id) || !policy.allowedTypes.includes(node.nodeType)) continue;
     if (node.parentId !== null && !byId.has(node.parentId)) {
@@ -59,13 +58,10 @@ export function buildLearningTree<T extends LearningTreeSourceNode>(
         invalidRecords.push(node);
         continue;
       }
-      const siblings = children.get(parent.id) ?? [];
-      siblings.push(node);
-      children.set(parent.id, siblings);
     }
   }
 
-  const validRoots = valid.filter(node => node.parentId === null && policy.rootTypes.includes(node.nodeType) && policy.allowedTypes.includes(node.nodeType));
+  const validRoots = valid.filter(node => node.parentId === null && policy.rootTypes.includes(node.nodeType) && policy.allowedTypes.includes(node.nodeType)).sort(compare);
   for (const node of valid.filter(n => n.parentId === null && !policy.rootTypes.includes(n.nodeType))) {
     diagnostics.push(diagnostic("INVALID_ROOT", "Node type is not permitted at the root.", { nodeId: node.id, parentId: null, sourceIndex: indexById.get(node.id) }));
     invalidRecords.push(node);

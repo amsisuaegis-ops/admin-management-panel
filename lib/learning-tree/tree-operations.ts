@@ -12,9 +12,12 @@ export function getDescendantIds<T extends LearningTreeSourceNode>(nodes: readon
     list.push(node); children.set(node.parentId, list);
   }
   const result: string[] = [];
+  const seen = new Set<string>([id]);
   const stack = (children.get(id) ?? []).slice().reverse();
   while (stack.length) {
     const node = stack.pop()!;
+    if (seen.has(node.id)) continue;
+    seen.add(node.id);
     result.push(node.id);
     stack.push(...(children.get(node.id) ?? []).slice().reverse());
   }

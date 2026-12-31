@@ -38,20 +38,74 @@ test("manager can open the learning management workspace without mutating data",
   await expect(page).not.toHaveURL(/\/login/);
 });
 
+function parseSocketFrame(payload: string | Buffer): Record<string, unknown> | null {
+  try {
+    const value = JSON.parse(typeof payload === "string" ? payload : payload.toString("utf8"));
+    return value && typeof value === "object" ? value as Record<string, unknown> : null;
+  } catch {
+    return null;
+  }
+}
+
+async function waitForRealtimeJoinAcknowledgement(page: Page, timeout = 20_000) {
+  const socket = await page.waitForEvent("websocket", {
+    predicate: candidate => candidate.url().includes("/realtime/v1/websocket"),
+    timeout,
+  });
+
+  const joinRefs = new Set<string>();
+  await new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error("Supabase Realtime channel did not acknowledge its join."));
+    }, timeout);
+
+    const cleanup = () => {
+      clearTimeout(timer);
+      socket.off("framesent", onSent);
+      socket.off("framereceived", onReceived);
+      socket.off("close", onClose);
+    };
+
+    const onSent = (payload: string | Buffer) => {
+      const frame = parseSocketFrame(payload);
+      if (frame?.event === "phx_join" && typeof frame.ref === "string") joinRefs.add(frame.ref);
+    };
+
+    const onReceived = (payload: string | Buffer) => {
+      const frame = parseSocketFrame(payload);
+      const response = frame?.payload as Record<string, unknown> | undefined;
+      if (frame?.event === "phx_reply" && typeof frame.ref === "string" && joinRefs.has(frame.ref) && response?.status === "ok") {
+        cleanup();
+        resolve();
+      }
+    };
+
+    const onClose = () => {
+      cleanup();
+      reject(new Error("Supabase Realtime websocket closed before channel join was acknowledged."));
+    };
+
+    socket.on("framesent", onSent);
+    socket.on("framereceived", onReceived);
+    socket.on("close", onClose);
+  });
+
+  return socket;
+}
+
 test("student can open assigned learning and establish its Supabase Realtime websocket", async ({ page }) => {
   await signIn(page, "student");
   await page.waitForURL(url => url.pathname === "/my-training" || url.pathname === "/my-learning", { timeout: 20_000 });
 
   // Subscribe to the event only after leaving the training page so an earlier
   // socket cannot produce a false positive for the learning page.
-  const realtimeSocket = page.waitForEvent("websocket", {
-    predicate: socket => socket.url().includes("/realtime/v1/websocket"),
-    timeout: 20_000,
-  });
   await page.goto("/my-learning");
   await expect(page.getByRole("heading", { name: "اهداف و مسیر یادگیری" })).toBeVisible();
-  await expect(page).not.toHaveURL(/\/login/);
+  await expect(page).not.toHaveURL(/\\/login/);
 
-  const socket = await realtimeSocket;
+  // A WebSocket upgrade alone is insufficient: require Supabase to accept
+  // the channel join (phx_reply status=ok) before calling Realtime connected.
+  const socket = await waitForRealtimeJoinAcknowledgement(page);
   expect(socket.url()).toContain("/realtime/v1/websocket");
 });

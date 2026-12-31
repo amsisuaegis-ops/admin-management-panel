@@ -42,10 +42,14 @@ export function getReusableRoadmapStructureError(
       return "درس باید در ریشه مجموعه قرار بگیرد.";
     case "MISSING_PARENT":
     case "PARENT_AFTER_CHILD":
+      if (first.nodeId && nodes.find(node => node.id === first.nodeId)?.node_type === "course") {
+        return "درس باید در ریشه مجموعه قرار بگیرد.";
+      }
       return "ابتدا باید والد هر مورد در ساختار تعریف شود.";
     case "INVALID_PARENT_CHILD":
       if (first.nodeId) {
         const invalid = nodes.find(node => node.id === first.nodeId);
+        if (invalid?.node_type === "course") return "درس باید در ریشه مجموعه قرار بگیرد.";
         if (invalid?.node_type === "chapter") return "هر فصل باید مستقیماً زیرمجموعه یک درس باشد.";
         if (invalid?.node_type === "lesson") return "هر قسمت باید مستقیماً زیرمجموعه یک فصل باشد.";
       }

@@ -14,7 +14,7 @@ import { adaptAssignedPathNode } from "@/lib/learning-tree/adapters";
 import { getManagedNodeRelations, getManagedParentCandidates, moveManagedSubtree, normalizeManagedTree, reorderManagedSiblings, type ManagedTreeRecord } from "@/lib/learning-tree/manager-operations";
 type Student = { id: string; first_name: string; last_name: string; student_code: string; auth_user_id: string | null };
 type NodeDraft = ManagedTreeRecord & { description: string; completion_mode: "checkbox" | "count" | null; target_count: string; unit_label: string; estimated_minutes: string; source_roadmap_id?: string | null; source_roadmap_node_id?: string | null };
-type ExistingNode = { id: string; parent_id: string | null; title: string; description: string | null; node_type: string; completion_mode: string | null; target_count: number | null; unit_label: string | null; estimated_minutes: number | null; position: number; learning_path_progress?: { is_completed: boolean; completed_count: number; student_id: string }[] };
+type ExistingNode = { id: string; parent_id: string | null; title: string; description: string | null; node_type: string; completion_mode: string | null; target_count: number | null; unit_label: string | null; estimated_minutes: number | null; position: number; is_archived?: boolean; learning_path_progress?: { is_completed: boolean; completed_count: number; student_id: string }[] };
 type Path = { id: string; student_id: string; updated_at: string; title: string; description: string | null; category: string; status: string; starts_on: string | null; ends_on: string | null; students: { first_name: string; last_name: string; student_code: string } | null; learning_path_nodes: ExistingNode[] };
 type RoadmapTemplate = { id: string; name: string; description: string | null; status: string; learning_roadmap_nodes: { id: string; parent_id: string | null; title: string; description: string | null; node_type: "course" | "chapter" | "lesson"; estimated_minutes: number | null; position: number; is_archived?: boolean }[] };
 
@@ -178,7 +178,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
     setEditingPathId(path.id); setEditingPathUpdatedAt(path.updated_at); setPathTitle(path.title); setAdditionalPathTitles([]); setSelectedStudentId(path.student_id); setSelectedStudentIds([path.student_id]);
     setPathDescription(path.description ?? ""); setPathCategory(path.category);
     setStartsOn(path.starts_on ?? ""); setEndsOn(path.ends_on ?? "");
-    const orderedNodes = (path.learning_path_nodes ?? []).slice().sort((a, b) => a.position - b.position);
+    const orderedNodes = (path.learning_path_nodes ?? []).filter(node => !node.is_archived).slice().sort((a, b) => a.position - b.position);
     const savedNodes = orderedNodes.map(node => ({
       id: node.id,
       parent_id: node.parent_id,
@@ -986,14 +986,15 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       <div className={styles.pathGrid}>
         {filteredPaths.map(path => {
           const pathNodes = path.learning_path_nodes ?? [];
+          const activePathNodes = pathNodes.filter(node => !node.is_archived);
           const restoreStatus = getLearningPathRestoreStatus(path.status);
-          const progress = calculateLearningPathProgress(pathNodes, path.student_id);
+          const progress = calculateLearningPathProgress(activePathNodes, path.student_id);
           const pathCounts = {
-            courses: pathNodes.filter(node => node.node_type === "section" && node.parent_id === null).length,
-            chapters: pathNodes.filter(node => node.node_type === "chapter").length,
-            lessons: pathNodes.filter(node => node.node_type === "lesson").length,
-            episodes: pathNodes.filter(node => node.node_type === "episode").length,
-            activities: pathNodes.filter(node => !groupTypes.includes(node.node_type) && node.node_type !== "episode").length
+            courses: activePathNodes.filter(node => node.node_type === "section" && node.parent_id === null).length,
+            chapters: activePathNodes.filter(node => node.node_type === "chapter").length,
+            lessons: activePathNodes.filter(node => node.node_type === "lesson").length,
+            episodes: activePathNodes.filter(node => node.node_type === "episode").length,
+            activities: activePathNodes.filter(node => !groupTypes.includes(node.node_type) && node.node_type !== "episode").length
           };
           return <article
             className={`panel ${styles.pathCard}`}

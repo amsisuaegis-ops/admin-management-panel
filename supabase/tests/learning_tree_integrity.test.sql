@@ -260,6 +260,15 @@ select ok(
   'RPC completion is persisted for the authenticated student'
 );
 
+insert into public.app_user_roles (user_id, role_id, granted_by)
+select
+  '00000000-0000-0000-0000-000000000101',
+  id,
+  '00000000-0000-0000-0000-000000000101'
+from public.app_roles
+where code = 'super_admin'
+on conflict do nothing;
+
 -- Removed source nodes are retained as archived records even when they have no progress.
 insert into public.learning_path_nodes (
   id, path_id, parent_id, title, node_type, completion_mode, position,
@@ -463,15 +472,6 @@ select ok(
     'public.submit_learning_roadmap_revision(uuid,uuid,text,text,jsonb)', 'EXECUTE'),
   'Collection submission rejects stale approved revisions and remains manager-RPC gated'
 );
-
-insert into public.app_user_roles (user_id, role_id, granted_by)
-select
-  '00000000-0000-0000-0000-000000000101',
-  id,
-  '00000000-0000-0000-0000-000000000101'
-from public.app_roles
-where code = 'super_admin'
-on conflict do nothing;
 
 select throws_ok(
   $test$ select public.update_learning_path(

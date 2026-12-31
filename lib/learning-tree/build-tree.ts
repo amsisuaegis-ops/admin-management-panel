@@ -15,6 +15,12 @@ export function buildLearningTree<T extends LearningTreeSourceNode>(
   const invalidRecords: T[] = [];
   const firstById = new Map<string, T>();
   const indexById = new Map<string, number>();
+  const sourceIndexById = new Map<string, number>();
+  records.forEach((record, index) => {
+    if (typeof record.id === "string" && record.id.trim() && !sourceIndexById.has(record.id)) {
+      sourceIndexById.set(record.id, index);
+    }
+  });
   const valid: T[] = [];
 
   records.forEach((record, index) => {
@@ -34,7 +40,7 @@ export function buildLearningTree<T extends LearningTreeSourceNode>(
     firstById.set(id, record);
     indexById.set(id, index);
     valid.push(record);
-    if (record.parentId !== null && records.findIndex(candidate => candidate.id === record.parentId) > index) {
+    if (record.parentId !== null && sourceIndexById.get(record.parentId) !== undefined && sourceIndexById.get(record.parentId)! > index) {
       diagnostics.push(diagnostic("PARENT_AFTER_CHILD", "Parent appears after its child in the source sequence.", { nodeId: id, parentId: record.parentId, sourceIndex: index }));
     }
     if (!policy.allowedTypes.includes(record.nodeType)) {
@@ -67,21 +73,23 @@ export function buildLearningTree<T extends LearningTreeSourceNode>(
     invalidRecords.push(node);
   }
 
-  // Detect cycles by following parent pointers; no recursive traversal is used here.
+  // Detect parent-reference cycles in linear time without recursive traversal.
   const cycleIds = new Set<string>();
+  const completed = new Set<string>();
   for (const start of valid) {
     const chain: string[] = [];
     const positions = new Map<string, number>();
     let current: T | undefined = start;
-    while (current && current.parentId !== null && byId.has(current.parentId)) {
+    while (current && !completed.has(current.id)) {
       if (positions.has(current.id)) {
         for (const id of chain.slice(positions.get(current.id)!)) cycleIds.add(id);
         break;
       }
       positions.set(current.id, chain.length);
       chain.push(current.id);
-      current = byId.get(current.parentId);
+      current = current.parentId === null ? undefined : byId.get(current.parentId);
     }
+    for (const id of chain) completed.add(id);
   }
   for (const id of cycleIds) {
     const node = byId.get(id)!;
@@ -140,9 +148,10 @@ export function buildLearningTree<T extends LearningTreeSourceNode>(
   }
 
   if (policy.model === "assigned-path") {
+    const parentIdsWithChildren = new Set(valid.flatMap(node => node.parentId === null ? [] : [node.parentId]));
     for (const node of valid) {
       if (["video", "episode", "task", "practice", "reading", "project", "milestone"].includes(node.nodeType) &&
-          valid.some(child => child.parentId === node.id)) {
+          parentIdsWithChildren.has(node.id)) {
         diagnostics.push(diagnostic("ACTIVITY_HAS_CHILDREN", "Activity nodes cannot contain child nodes.", { nodeId: node.id, parentId: node.parentId, sourceIndex: indexById.get(node.id) }));
       }
     }

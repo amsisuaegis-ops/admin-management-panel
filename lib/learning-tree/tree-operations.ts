@@ -53,6 +53,7 @@ export function moveSubtree<T extends LearningTreeSourceNode>(
   if (!selected) return fail("UNREACHABLE_NODE", "Selected node does not exist.", destinationParentId);
   const ids = new Set(nodes.map(node => node.id));
   if (ids.size !== nodes.length) return fail("DUPLICATE_ID", "Cannot move a tree containing duplicate identifiers.");
+  if (preorder(nodes).length !== nodes.length) return fail("CYCLE", "Cannot move a tree containing cycles or unreachable nodes.");
   if (destinationParentId === nodeId || getDescendantIds(nodes, nodeId).includes(destinationParentId ?? "")) {
     return fail("CYCLE", "A node cannot be moved into itself or one of its descendants.", destinationParentId);
   }

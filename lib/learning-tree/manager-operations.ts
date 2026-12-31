@@ -124,6 +124,16 @@ export function reorderManagedSiblings<T extends ManagedTreeRecord>(
   }
 }
 
+const moveErrorLabels: Record<string, string> = {
+  CYCLE: "انتقال به خود گره یا یکی از زیرمجموعه‌هایش مجاز نیست.",
+  INVALID_PARENT_CHILD: "والد انتخاب‌شده نمی‌تواند این نوع گره را بپذیرد.",
+  INVALID_ROOT: "این نوع گره نمی‌تواند در ریشه قرار بگیرد.",
+  MISSING_PARENT: "والد مقصد دیگر در ساختار وجود ندارد.",
+  UNREACHABLE_NODE: "گره انتخاب‌شده در ساختار فعلی پیدا نشد.",
+  INVALID_PREORDER: "ترتیب جدید درخت معتبر نیست.",
+  DUPLICATE_ID: "شناسه گره‌ها باید یکتا باشد.",
+};
+
 export function moveManagedSubtree<T extends ManagedTreeRecord>(
   records: readonly T[],
   model: ManagedTreeModel,
@@ -136,7 +146,10 @@ export function moveManagedSubtree<T extends ManagedTreeRecord>(
   const policy = policyFor(model);
   const operationPolicy = model === "collection" ? { ...policy, requireChapterPerCourse: false } : policy;
   const result = moveSubtree(adaptRecords(records, model), nodeId, destinationParentId, siblingIndex, operationPolicy);
-  if (!result.ok) return { ok: false, error: result.diagnostics[0]?.message ?? "انتقال زیر‌درخت معتبر نیست." };
+  if (!result.ok) {
+    const code = result.diagnostics[0]?.code ?? "";
+    return { ok: false, error: moveErrorLabels[code] ?? "انتقال زیر‌درخت معتبر نیست." };
+  }
   return canonicalize(restoreRecords(result.nodes, records), model, false);
 }
 

@@ -245,9 +245,20 @@ export function getLearningPreviewVisibleNodeParents(
 
   for (const tree of buildLearningPreviewTree(paths)) {
     const parents = new Map<string, string | null>();
+    const source = paths.find(path => path.id === tree.id)?.learning_path_nodes ?? [];
+    // Keep this compatibility index aligned with its historical contract:
+    // activities that had persisted children are excluded, even though the
+    // canonical preview now retains the activity and moves invalid children
+    // into its separate warning branch.
+    const activityIdsWithChildren = new Set(
+      source
+        .filter(node => activityNodeTypes.has(node.node_type) &&
+          source.some(child => child.parent_id === node.id))
+        .map(node => node.id),
+    );
     const visit = (nodes: LearningPreviewTreeNode[]) => {
       for (const node of nodes) {
-        if (node.node_type === "structure-warning") continue;
+        if (node.node_type === "structure-warning" || activityIdsWithChildren.has(node.id)) continue;
         parents.set(node.id, node.parent_id);
         visit(node.children);
       }

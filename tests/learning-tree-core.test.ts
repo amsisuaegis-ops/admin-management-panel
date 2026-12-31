@@ -65,7 +65,7 @@ describe("learning tree core construction and model policies", () => {
     const records = [n(" ", null, "section"), n("dup", null, "section"), n("dup", null, "section"), n("orphan", "missing", "chapter"), n("bad", null, "chapter"), n("unknown", null, "mystery")];
     const result = buildLearningTree(records, assignedPathPolicy);
     const codes = result.diagnostics.map(d => d.code);
-    for (const code of ["BLANK_ID", "DUPLICATE_ID", "MISSING_PARENT", "INVALID_ROOT", "UNKNOWN_NODE_TYPE"]) assert.ok(codes.includes(code), code);
+    for (const code of ["BLANK_ID", "DUPLICATE_ID", "MISSING_PARENT", "INVALID_ROOT", "UNKNOWN_NODE_TYPE"] as const) assert.ok(codes.includes(code), code);
     assert.equal(result.sourceCount, records.length);
     assert.ok(result.invalidRecords.length >= 5);
   });

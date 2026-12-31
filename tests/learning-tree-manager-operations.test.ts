@@ -1,0 +1,91 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import {
+  getManagedNodeRelations,
+  getManagedParentCandidates,
+  moveManagedSubtree,
+  normalizeManagedTree,
+  reorderManagedSiblings,
+  validateManagedTree,
+  type ManagedTreeRecord,
+} from "../lib/learning-tree/manager-operations.ts";
+
+const collection: ManagedTreeRecord[] = [
+  { id: "course-a", parent_id: null, node_type: "course", title: "A", position: 0, sourceTag: "keep-a" },
+  { id: "chapter-a", parent_id: "course-a", node_type: "chapter", title: "A1", position: 1, sourceTag: "keep-b" },
+  { id: "lesson-a", parent_id: "chapter-a", node_type: "lesson", title: "A1.1", position: 2, sourceTag: "keep-c" },
+  { id: "course-b", parent_id: null, node_type: "course", title: "B", position: 3 },
+  { id: "chapter-b", parent_id: "course-b", node_type: "chapter", title: "B1", position: 4 },
+];
+
+const assigned: ManagedTreeRecord[] = [
+  { id: "section", parent_id: null, node_type: "section", title: "Course", position: 0 },
+  { id: "chapter", parent_id: "section", node_type: "chapter", title: "Chapter", position: 1 },
+  { id: "lesson", parent_id: "chapter", node_type: "lesson", title: "Legacy group", position: 2 },
+  { id: "nested-activity", parent_id: "lesson", node_type: "practice", title: "Nested activity", position: 3, completion_mode: "checkbox" },
+  { id: "legacy-activity", parent_id: "chapter", node_type: "episode", title: "Legacy direct activity", position: 4, completion_mode: "checkbox", source_roadmap_node_id: "source-legacy" },
+  { id: "section-2", parent_id: null, node_type: "section", title: "Second", position: 5 },
+  { id: "chapter-2", parent_id: "section-2", node_type: "chapter", title: "Second chapter", position: 6 },
+];
+
+describe("learning tree manager operations", () => {
+  it("normalizes a collection while preserving IDs and metadata", () => {
+    const result = normalizeManagedTree(collection, "collection");
+    assert.equal(result.ok, true);
+    if (!result.ok) return;
+    assert.deepEqual(result.nodes.map(node => node.id), collection.map(node => node.id));
+    assert.equal(result.nodes[0].sourceTag, "keep-a");
+    assert.deepEqual(result.nodes.map(node => node.position), [0, 1, 2, 3, 4]);
+  });
+
+  it("reorders siblings without moving their descendants", () => {
+    const result = reorderManagedSiblings(collection, "collection", null, ["course-b", "course-a"]);
+    assert.equal(result.ok, true);
+    if (!result.ok) return;
+    assert.deepEqual(result.nodes.map(node => node.id), ["course-b", "chapter-b", "course-a", "chapter-a", "lesson-a"]);
+    assert.equal(result.nodes.find(node => node.id === "lesson-a")?.parent_id, "chapter-a");
+  });
+
+  it("moves a complete collection subtree and retains metadata", () => {
+    const result = moveManagedSubtree(collection, "chapter-a", "collection", "course-b", 1);
+    assert.equal(result.ok, true);
+    if (!result.ok) return;
+    assert.deepEqual(result.nodes.map(node => node.id), ["course-a", "course-b", "chapter-b", "chapter-a", "lesson-a"]);
+    assert.equal(result.nodes.find(node => node.id === "chapter-a")?.parent_id, "course-b");
+    assert.equal(result.nodes.find(node => node.id === "lesson-a")?.parent_id, "chapter-a");
+    assert.equal(result.nodes.find(node => node.id === "lesson-a")?.sourceTag, "keep-c");
+  });
+
+  it("rejects invalid parent and descendant-cycle moves without mutating source", () => {
+    const before = structuredClone(assigned);
+    const invalidParent = moveManagedSubtree(assigned, "assigned-path", "lesson", "section", 0);
+    assert.equal(invalidParent.ok, false);
+    const intoDescendant = moveManagedSubtree(assigned, "section", "assigned-path", "nested-activity", 0);
+    assert.equal(intoDescendant.ok, false);
+    assert.deepEqual(assigned, before);
+  });
+
+  it("preserves legacy activities directly under chapters", () => {
+    assert.equal(validateManagedTree(assigned, "assigned-path"), null);
+    const result = normalizeManagedTree(assigned, "assigned-path");
+    assert.equal(result.ok, true);
+    if (!result.ok) return;
+    assert.equal(result.nodes.find(node => node.id === "legacy-activity")?.parent_id, "chapter");
+    assert.equal(result.nodes.find(node => node.id === "legacy-activity")?.source_roadmap_node_id, "source-legacy");
+  });
+
+  it("provides ancestors, descendants and excludes cycle-forming parent choices", () => {
+    const relations = getManagedNodeRelations(assigned, "assigned-path", "nested-activity");
+    assert.deepEqual(relations.ancestorIds, ["section", "chapter", "lesson"]);
+    assert.deepEqual(relations.descendantIds, []);
+    const candidates = getManagedParentCandidates(assigned, "assigned-path", "chapter");
+    assert.ok(!candidates.some(node => node.id === "section" || node.id === "chapter" || node.id === "lesson" || node.id === "nested-activity"));
+  });
+
+  it("rejects malformed and duplicate records before normalization", () => {
+    const malformed = [...collection, { ...collection[0], title: "duplicate" }];
+    const result = normalizeManagedTree(malformed, "collection");
+    assert.equal(result.ok, false);
+    assert.ok(result.ok === false && result.error.length > 0);
+  });
+});

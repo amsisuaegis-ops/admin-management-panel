@@ -250,10 +250,10 @@ export function getLearningPreviewVisibleNodeParents(
     // activities that had persisted children are excluded, even though the
     // canonical preview now retains the activity and moves invalid children
     // into its separate warning branch.
+    const parentIds = new Set(source.flatMap(node => node.parent_id === null ? [] : [node.parent_id]));
     const activityIdsWithChildren = new Set(
       source
-        .filter(node => activityNodeTypes.has(node.node_type) &&
-          source.some(child => child.parent_id === node.id))
+        .filter(node => activityNodeTypes.has(node.node_type) && parentIds.has(node.id))
         .map(node => node.id),
     );
     const visit = (nodes: LearningPreviewTreeNode[]) => {

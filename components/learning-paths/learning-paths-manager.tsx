@@ -175,6 +175,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   }
 
   function openExistingPath(path: Path) {
+    setSelectedNodeId(null);
     setEditingPathId(path.id); setPathTitle(path.title); setAdditionalPathTitles([]); setSelectedStudentId(path.student_id); setSelectedStudentIds([path.student_id]);
     setPathDescription(path.description ?? ""); setPathCategory(path.category);
     setStartsOn(path.starts_on ?? ""); setEndsOn(path.ends_on ?? "");
@@ -207,6 +208,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       return;
     }
     setEditingPathId(null);
+    setSelectedNodeId(null);
     setPathDescription(""); setPathCategory("academic"); setStartsOn(""); setEndsOn("");
     setPathTitle("برنامه یادگیری جدید");
     setAdditionalPathTitles([]);
@@ -573,7 +575,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
         if (result.error) { setError(result.error); setMessage(""); router.refresh(); return; }
         setMessage(result.success ?? "تخصیص گروهی انجام شد.");
         setError("");
-        setNodes([]); setShowBuilder(false); setBuilderStep(1); setPathTitle(""); setPathDescription("");
+        setNodes([]); setShowBuilder(false); setBuilderStep(1); setPathTitle(""); setPathDescription(""); setSelectedNodeId(null);
         setSelectedStudentId(""); setSelectedStudentIds([]); setStudentQuery(""); setStudentAccountFilter("all"); setSelectedTemplateId(""); setCourseInput("");
         setExpandedDraftNodes(new Set()); setChapterCounts({});
         router.refresh();
@@ -628,6 +630,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
           ? "برنامه ذخیره شد. فرم برنامه بعدی آماده است؛ برنامه قبلی مستقل باقی می‌ماند."
           : "برنامه اختصاصی هنرجو ذخیره شد.");
       setNodes([]);
+      setSelectedNodeId(null);
       setBuilderStep(1);
       setEditingPathId(null);
       setPathDescription(""); setPathCategory("academic"); setStartsOn(""); setEndsOn("");

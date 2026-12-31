@@ -12,8 +12,7 @@ import { getLearningPathRestoreStatus } from "@/lib/learning-path-status";
 import { calculateLearningPathProgress } from "@/lib/learning-path-progress";
 import { adaptAssignedPathNode } from "@/lib/learning-tree/adapters";
 import { getManagedNodeRelations, getManagedParentCandidates, moveManagedSubtree, normalizeManagedTree, reorderManagedSiblings, type ManagedTreeRecord } from "@/lib/learning-tree/manager-operations";
-import { getReusableRoadmapStructureError } from "@/lib/learning-roadmap-validation";
-
+""
 type Student = { id: string; first_name: string; last_name: string; student_code: string; auth_user_id: string | null };
 type NodeDraft = ManagedTreeRecord & { description: string; completion_mode: "checkbox" | "count" | null; target_count: string; unit_label: string; estimated_minutes: string; source_roadmap_id?: string | null; source_roadmap_node_id?: string | null };
 type ExistingNode = { id: string; parent_id: string | null; title: string; description: string | null; node_type: string; completion_mode: string | null; target_count: number | null; unit_label: string | null; estimated_minutes: number | null; position: number; learning_path_progress?: { is_completed: boolean; completed_count: number; student_id: string }[] };
@@ -226,15 +225,12 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   function applyRoadmapTemplate() {
     const template = roadmaps.find(item => item.id === selectedTemplateId && item.status === "active");
     if (!template) { setError("مجموعه آموزشی انتخاب‌شده در دسترس نیست."); return; }
-    const sourceNodes = [...(template.learning_roadmap_nodes ?? [])].filter(node => !node.is_archived).sort((a, b) => a.position - b.position);
-    if (!sourceNodes.length) { setError("این مجموعه آموزشی هنوز ساختار ندارد."); return; }
-    if (sourceNodes.length > 200) { setError("این مجموعه بیش از ۲۰۰ گره دارد و برای برنامه اختصاصی هنرجو قابل بارگذاری نیست."); return; }
-    const structureError = getReusableRoadmapStructureError(sourceNodes.map(node => ({
-      id: node.id,
-      parent_id: node.parent_id,
-      node_type: node.node_type,
-    })));
-    if (structureError) { setError(structureError); return; }
+    const rawSourceNodes = [...(template.learning_roadmap_nodes ?? [])].filter(node => !node.is_archived).sort((a, b) => a.position - b.position);
+    if (!rawSourceNodes.length) { setError("این مجموعه آموزشی هنوز ساختار ندارد."); return; }
+    if (rawSourceNodes.length > 200) { setError("این مجموعه بیش از ۲۰۰ گره دارد و برای برنامه اختصاصی هنرجو قابل بارگذاری نیست."); return; }
+    const sourceTree = normalizeManagedTree(rawSourceNodes, "collection");
+    if (!sourceTree.ok) { setError(sourceTree.error); return; }
+    const sourceNodes = sourceTree.nodes;
 
     const newIds = new Map<string, string>(sourceNodes.map(node => [node.id, crypto.randomUUID()] as const));
     const mappedNodes: NodeDraft[] = sourceNodes.map(node => {

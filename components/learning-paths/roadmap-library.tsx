@@ -317,6 +317,9 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
                     <div className={styles.editorMindmapChildren}>
                       {chapters.map((chapter,chapterIndex) => {
                         const episodes=nodes.filter(node=>node.node_type==="lesson"&&node.parent_id===chapter.id).sort((a,b)=>a.position-b.position);
+                        const chapterParentCandidates = selectedNodeId === chapter.id
+                          ? getManagedParentCandidates(nodes, "collection", chapter.id).filter(parent => parent.id !== chapter.parent_id)
+                          : [];
                         return (
                           <div className={styles.editorMindmapChapterGroup} key={chapter.id}>
                             <div className={styles.editorMindmapChapter} role="treeitem" aria-level={3}>
@@ -325,31 +328,36 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
                               <input aria-label={`عنوان فصل ${chapterIndex+1} از ${course.title || "درس"}`} value={chapter.title} onChange={event=>updateNode(chapter.id,{title:event.target.value})} maxLength={180} placeholder="عنوان فصل" required/>
                               <div className={styles.editorMindmapActions}>
                                 <button type="button" className={styles.iconButton} aria-pressed={selectedNodeId === chapter.id} onClick={() => setSelectedNodeId(selectedNodeId === chapter.id ? null : chapter.id)}>{selectedNodeId === chapter.id ? "انتخاب شد" : "انتخاب"}</button>
-                                <select className={styles.parentMoveSelect} aria-label={`انتقال فصل ${chapter.title} به درس دیگر`} value="" disabled={pending} onChange={event => moveNodeToParent(chapter.id, event.target.value)}>
+                                {selectedNodeId === chapter.id && chapterParentCandidates.length > 0 && <select className={styles.parentMoveSelect} aria-label={`انتقال فصل ${chapter.title} به درس دیگر`} value="" disabled={pending} onChange={event => moveNodeToParent(chapter.id, event.target.value)}>
                                   <option value="">انتقال به درس…</option>
-                                  {getManagedParentCandidates(nodes, "collection", chapter.id).filter(parent => parent.id !== chapter.parent_id).map(parent => <option key={parent.id} value={parent.id}>{parent.title}</option>)}
-                                </select>
+                                  {chapterParentCandidates.map(parent => <option key={parent.id} value={parent.id}>{parent.title}</option>)}
+                                </select>}
                                 <button type="button" className={styles.iconButton} onClick={()=>moveNode(chapter.id,-1)} disabled={chapterIndex===0} aria-label="انتقال فصل به بالا"><ChevronUp size={12}/></button>
                                 <button type="button" className={styles.iconButton} onClick={()=>moveNode(chapter.id,1)} disabled={chapterIndex===chapters.length-1} aria-label="انتقال فصل به پایین"><ChevronDown size={12}/></button>
                                 <button type="button" className={styles.iconButton} onClick={()=>removeNode(chapter.id)} aria-label="حذف فصل و قسمت‌ها"><Trash2 size={13}/></button>
                               </div>
                             </div>
                             {episodes.length>0 && <div className={styles.editorMindmapLessons}>
-                              {episodes.map((lesson,lessonIndex)=><div className={styles.editorMindmapLesson} role="treeitem" aria-level={4} key={lesson.id}>
-                                <span className={styles.editorMindmapLessonDot}/>
-                                <span>قسمت {fa(lessonIndex+1)}</span>
-                                <input aria-label={`عنوان قسمت ${lessonIndex+1}`} value={lesson.title} onChange={event=>updateNode(lesson.id,{title:event.target.value})} maxLength={180} placeholder="عنوان قسمت" required/>
-                                <div className={styles.editorMindmapActions}>
-                                  <button type="button" className={styles.iconButton} aria-pressed={selectedNodeId === lesson.id} onClick={() => setSelectedNodeId(selectedNodeId === lesson.id ? null : lesson.id)}>{selectedNodeId === lesson.id ? "انتخاب شد" : "انتخاب"}</button>
-                                  <select className={styles.parentMoveSelect} aria-label={`انتقال قسمت ${lesson.title} به فصل دیگر`} value="" disabled={pending} onChange={event => moveNodeToParent(lesson.id, event.target.value)}>
-                                    <option value="">انتقال به فصل…</option>
-                                    {getManagedParentCandidates(nodes, "collection", lesson.id).filter(parent => parent.id !== lesson.parent_id).map(parent => <option key={parent.id} value={parent.id}>{parent.title}</option>)}
-                                  </select>
-                                  <button type="button" className={styles.iconButton} onClick={()=>moveNode(lesson.id,-1)} disabled={lessonIndex===0} aria-label="انتقال قسمت به بالا"><ChevronUp size={12}/></button>
-                                  <button type="button" className={styles.iconButton} onClick={()=>moveNode(lesson.id,1)} disabled={lessonIndex===episodes.length-1} aria-label="انتقال قسمت به پایین"><ChevronDown size={12}/></button>
-                                  <button type="button" className={styles.iconButton} onClick={()=>removeNode(lesson.id)} aria-label="حذف قسمت"><Trash2 size={13}/></button>
-                                </div>
-                              </div>)}
+                              {episodes.map((lesson,lessonIndex)=>{
+                                const lessonParentCandidates = selectedNodeId === lesson.id
+                                  ? getManagedParentCandidates(nodes, "collection", lesson.id).filter(parent => parent.id !== lesson.parent_id)
+                                  : [];
+                                return <div className={styles.editorMindmapLesson} role="treeitem" aria-level={4} key={lesson.id}>
+                                  <span className={styles.editorMindmapLessonDot}/>
+                                  <span>قسمت {fa(lessonIndex+1)}</span>
+                                  <input aria-label={`عنوان قسمت ${lessonIndex+1}`} value={lesson.title} onChange={event=>updateNode(lesson.id,{title:event.target.value})} maxLength={180} placeholder="عنوان قسمت" required/>
+                                  <div className={styles.editorMindmapActions}>
+                                    <button type="button" className={styles.iconButton} aria-pressed={selectedNodeId === lesson.id} onClick={() => setSelectedNodeId(selectedNodeId === lesson.id ? null : lesson.id)}>{selectedNodeId === lesson.id ? "انتخاب شد" : "انتخاب"}</button>
+                                    {selectedNodeId === lesson.id && lessonParentCandidates.length > 0 && <select className={styles.parentMoveSelect} aria-label={`انتقال قسمت ${lesson.title} به فصل دیگر`} value="" disabled={pending} onChange={event => moveNodeToParent(lesson.id, event.target.value)}>
+                                      <option value="">انتقال به فصل…</option>
+                                      {lessonParentCandidates.map(parent => <option key={parent.id} value={parent.id}>{parent.title}</option>)}
+                                    </select>}
+                                    <button type="button" className={styles.iconButton} onClick={()=>moveNode(lesson.id,-1)} disabled={lessonIndex===0} aria-label="انتقال قسمت به بالا"><ChevronUp size={12}/></button>
+                                    <button type="button" className={styles.iconButton} onClick={()=>moveNode(lesson.id,1)} disabled={lessonIndex===episodes.length-1} aria-label="انتقال قسمت به پایین"><ChevronDown size={12}/></button>
+                                    <button type="button" className={styles.iconButton} onClick={()=>removeNode(lesson.id)} aria-label="حذف قسمت"><Trash2 size={13}/></button>
+                                  </div>
+                                </div>;
+                              })}
                             </div>}
                             <button type="button" className={styles.editorMindmapAddLeaf} onClick={()=>addEpisode(chapter.id)}><Plus size={12}/> افزودن قسمت</button>
                           </div>

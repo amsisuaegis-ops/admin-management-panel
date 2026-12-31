@@ -355,6 +355,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       const isExpanded = expandedDraftNodes.has(node.id);
       const parentCandidates = getManagedParentCandidates(nodes as ManagedTreeRecord[], "assigned-path", node.id)
         .filter(parent => parent.id !== node.parent_id);
+      const currentParent = node.parent_id ? nodes.find(item => item.id === node.parent_id) : null;
       const activityTypeOptions = nodeTypes.filter(type => !groupTypes.includes(type.value));
       return (
         <div className={styles.draftTreeItem} key={node.id} data-mindmap-node="true" data-mindmap-group="true" style={node.parent_id === null ? { "--branch-tone": /network\s*\+|networkplus/i.test(node.title) ? "#b34bc7" : /linux/i.test(node.title) ? "#4b8ff0" : index % 2 === 0 ? "#b34bc7" : "#4b8ff0" } as CSSProperties : undefined} data-node-kind={isTrack ? "track" : isChapter ? "chapter" : isLesson ? "lesson" : "activity"} data-last={index === children.length - 1 ? "true" : "false"}>
@@ -369,15 +370,18 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
                 {isTrack && <button type="button" className={styles.nodeAddButton} onClick={() => addChapter(node.id)}><Plus size={13}/> فصل</button>}
                 {isChapter && <button type="button" className={styles.nodeAddButton} onClick={() => addEpisode(node.id)}><Plus size={13}/> قسمت</button>}
                 {isLesson && <button type="button" className={styles.nodeAddButton} onClick={() => addActivity(node.id)}><Plus size={13}/> فعالیت</button>}
-                {parentCandidates.length > 0 && <select className={styles.nodeMoveButton} aria-label={`انتقال ${node.title || "گره"} به والد دیگر`} value="" disabled={pending} onChange={event => moveNodeToParent(node.id, event.target.value)}>
-                  <option value="">انتقال به والد…</option>
-                  {parentCandidates.map(parent => <option key={parent.id} value={parent.id}>{parent.title}</option>)}
-                </select>}
                 <button type="button" className={styles.nodeMoveButton} disabled={index === 0} onClick={() => moveNode(node.id, -1)} aria-label="انتقال مورد به بالا" title="انتقال به بالا"><ArrowUp size={13}/></button>
                 <button type="button" className={styles.nodeMoveButton} disabled={index === children.length - 1} onClick={() => moveNode(node.id, 1)} aria-label="انتقال مورد به پایین" title="انتقال به پایین"><ArrowDown size={13}/></button>
                 {isGroup && childCount > 0 && <button type="button" className={styles.nodeExpandButton} aria-expanded={isExpanded} aria-label={isExpanded ? "جمع‌کردن زیرمجموعه‌ها" : "نمایش زیرمجموعه‌ها"} onClick={() => setExpandedDraftNodes(current => { const next = new Set(current); if (next.has(node.id)) next.delete(node.id); else next.add(node.id); return next; })}><span>{fa(childCount)}</span><ChevronDown size={14}/></button>}
                 <button type="button" className={styles.removeNode} disabled={isTrack && nodes.filter(item => item.node_type === "section" && item.parent_id === null).length <= 1} title={isTrack && nodes.filter(item => item.node_type === "section" && item.parent_id === null).length <= 1 ? "حداقل یک درس باید باقی بماند" : "حذف مورد"} onClick={() => removeNode(node.id)} aria-label="حذف مورد و زیرمجموعه‌ها"><Trash2 size={15}/></button>
               </div>
+              {(currentParent || parentCandidates.length > 0) && <div className={styles.nodeParent}>
+                <span>والد فعلی: {currentParent?.title ?? "ریشه مسیر"}</span>
+                {parentCandidates.length > 0 && <select aria-label={`انتقال ${node.title || "گره"} به والد دیگر`} value="" disabled={pending} onChange={event => moveNodeToParent(node.id, event.target.value)}>
+                  <option value="">انتقال زیر‌درخت به والد…</option>
+                  {parentCandidates.map(parent => <option key={parent.id} value={parent.id}>{parent.title}</option>)}
+                </select>}
+              </div>}
               {!isGroup && <details className={styles.nodeSettings}>
                 <summary>تنظیم پیگیری فعالیت <span>{node.completion_mode === "count" ? "شمارش مرحله‌ای" : "چک‌لیست"}</span></summary>
                 <div className={styles.nodeSettingsGrid}>

@@ -48,24 +48,22 @@ function parseSocketFrame(payload: string | Buffer): Record<string, unknown> | n
 }
 
 async function waitForRealtimeJoinAcknowledgement(page: Page, timeout = 20_000) {
-  const socket = await page.waitForEvent("websocket", {
-    predicate: candidate => candidate.url().includes("/realtime/v1/websocket"),
-    timeout,
-  });
-
+  let socket: import("@playwright/test").WebSocket | undefined;
   const joinRefs = new Set<string>();
-  await new Promise<void>((resolve, reject) => {
+
+  return new Promise<import("@playwright/test").WebSocket>((resolve, reject) => {
+    const cleanup = () => {
+      clearTimeout(timer);
+      page.off("websocket", onSocket);
+      socket?.off("framesent", onSent);
+      socket?.off("framereceived", onReceived);
+      socket?.off("close", onClose);
+    };
+
     const timer = setTimeout(() => {
       cleanup();
       reject(new Error("Supabase Realtime channel did not acknowledge its join."));
     }, timeout);
-
-    const cleanup = () => {
-      clearTimeout(timer);
-      socket.off("framesent", onSent);
-      socket.off("framereceived", onReceived);
-      socket.off("close", onClose);
-    };
 
     const onSent = (payload: string | Buffer) => {
       const frame = parseSocketFrame(payload);
@@ -75,9 +73,10 @@ async function waitForRealtimeJoinAcknowledgement(page: Page, timeout = 20_000) 
     const onReceived = (payload: string | Buffer) => {
       const frame = parseSocketFrame(payload);
       const response = frame?.payload as Record<string, unknown> | undefined;
-      if (frame?.event === "phx_reply" && typeof frame.ref === "string" && joinRefs.has(frame.ref) && response?.status === "ok") {
+      if (frame?.event === "phx_reply" && typeof frame.ref === "string" && joinRefs.has(frame.ref) && response?.status === "ok" && socket) {
+        const acknowledgedSocket = socket;
         cleanup();
-        resolve();
+        resolve(acknowledgedSocket);
       }
     };
 
@@ -86,12 +85,18 @@ async function waitForRealtimeJoinAcknowledgement(page: Page, timeout = 20_000) 
       reject(new Error("Supabase Realtime websocket closed before channel join was acknowledged."));
     };
 
-    socket.on("framesent", onSent);
-    socket.on("framereceived", onReceived);
-    socket.on("close", onClose);
-  });
+    const onSocket = (candidate: import("@playwright/test").WebSocket) => {
+      if (!candidate.url().includes("/realtime/v1/websocket")) return;
+      socket = candidate;
+      // Attach frame handlers synchronously inside the page websocket event,
+      // before the page can send its first phx_join frame.
+      socket.on("framesent", onSent);
+      socket.on("framereceived", onReceived);
+      socket.on("close", onClose);
+    };
 
-  return socket;
+    page.on("websocket", onSocket);
+  });
 }
 
 test("student can open assigned learning and establish its Supabase Realtime websocket", async ({ page }) => {

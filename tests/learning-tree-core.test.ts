@@ -143,6 +143,13 @@ describe("learning tree operations", () => {
     }
   });
 
+  it("normalizes unordered source records before moving a subtree", () => {
+    const unordered = flat.slice().reverse();
+    const result = moveSubtree(unordered, "a1", "c2", 0, assignedPathPolicy);
+    assert.equal(result.ok, true);
+    if (result.ok) assert.deepEqual(result.nodes.map(node => node.id), ["s", "c1", "l1", "c2", "a1"]);
+  });
+
   it("rejects descendant, invalid-parent, missing-parent and cyclic moves atomically", () => {
     const before = structuredClone(flat);
     const intoDescendant = moveSubtree(flat, "c1", "a1", 0, assignedPathPolicy);

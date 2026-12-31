@@ -8,6 +8,7 @@ const assignedMigration = readFileSync(new URL("../supabase/migrations/202612231
 const roadmapMigration = readFileSync(new URL("../supabase/migrations/20261225050000_approved_learning_roadmap_revisions.sql", import.meta.url), "utf8");
 const concurrencyMigration = readFileSync(new URL("../supabase/migrations/20261231040000_learning_tree_optimistic_concurrency.sql", import.meta.url), "utf8");
 const learningPage = readFileSync(new URL("../app/learning-paths/page.tsx", import.meta.url), "utf8");
+const learningManager = readFileSync(new URL("../components/learning-paths/learning-paths-manager.tsx", import.meta.url), "utf8");
 
 describe("learning tree manager persistence boundaries", () => {
   it("keeps Assigned Path hierarchy validation and writes behind the authorized RPC", () => {
@@ -56,6 +57,13 @@ describe("learning tree manager persistence boundaries", () => {
     assert.ok(pendingLock >= 0);
     assert.ok(roadmapLock > pendingLock);
     assert.ok(roadmapActions.includes("learning_roadmap_pending_revision_exists"));
+  });
+
+  it("keeps archived source nodes out of the active editor and preserves them in storage", () => {
+    assert.ok(learningManager.includes("(path.learning_path_nodes ?? []).filter(node => !node.is_archived)"));
+    assert.ok(learningManager.includes("const activePathNodes = pathNodes.filter(node => !node.is_archived)"));
+    assert.ok(concurrencyMigration.includes("not old_node.is_archived and not (old_node.id = any(v_ids))"));
+    assert.ok(concurrencyMigration.includes("not is_archived and not (id = any(v_ids))"));
   });
 
   it("does not introduce direct client-table persistence for manager tree edits", () => {

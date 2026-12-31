@@ -1,5 +1,5 @@
 
-select plan(44);
+select plan(48);
 
 -- Isolated fixtures: this file runs only against the disposable local Supabase DB.
 insert into auth.users (
@@ -448,6 +448,67 @@ select throws_ok(
   'P0001',
   'learning_roadmap_stale_revision',
   'Collection RPC rejects an outdated approved revision ID'
+);
+
+
+select ok(
+  exists (select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'learning_roadmap_revisions'
+      and column_name = 'base_revision_id'),
+  'each proposed Collection revision stores its approved base revision'
+);
+
+insert into public.learning_roadmap_revisions (
+  id, roadmap_id, revision_number, status, snapshot, name, description, created_by
+) values
+(
+  '00000000-0000-0000-0000-000000000508',
+  '00000000-0000-0000-0000-000000000501',
+  2, 'pending',
+  '[
+    {"id":"00000000-0000-0000-0000-000000000502","parent_id":null,"title":"Course","description":null,"node_type":"course","estimated_minutes":null,"position":0},
+    {"id":"00000000-0000-0000-0000-000000000503","parent_id":"00000000-0000-0000-0000-000000000502","title":"Chapter","description":null,"node_type":"chapter","estimated_minutes":null,"position":0},
+    {"id":"00000000-0000-0000-0000-000000000504","parent_id":"00000000-0000-0000-0000-000000000503","title":"Lesson","description":null,"node_type":"lesson","estimated_minutes":null,"position":0}
+  ]'::jsonb,
+  'Concurrent proposal A', null, '00000000-0000-0000-0000-000000000101'
+),
+(
+  '00000000-0000-0000-0000-000000000509',
+  '00000000-0000-0000-0000-000000000501',
+  3, 'pending',
+  '[
+    {"id":"00000000-0000-0000-0000-000000000502","parent_id":null,"title":"Course","description":null,"node_type":"course","estimated_minutes":null,"position":0},
+    {"id":"00000000-0000-0000-0000-000000000503","parent_id":"00000000-0000-0000-0000-000000000502","title":"Chapter","description":null,"node_type":"chapter","estimated_minutes":null,"position":0},
+    {"id":"00000000-0000-0000-0000-000000000504","parent_id":"00000000-0000-0000-0000-000000000503","title":"Lesson","description":null,"node_type":"lesson","estimated_minutes":null,"position":0}
+  ]'::jsonb,
+  'Concurrent proposal B', null, '00000000-0000-0000-0000-000000000101'
+);
+
+select ok(
+  (select count(*) = 2
+     from public.learning_roadmap_revisions
+    where id in (
+      '00000000-0000-0000-0000-000000000508',
+      '00000000-0000-0000-0000-000000000509'
+    )
+      and base_revision_id = '00000000-0000-0000-0000-000000000507'),
+  'concurrent pending proposals are both bound to the same approved base'
+);
+
+select lives_ok(
+  $test$ select public.approve_learning_roadmap_revision(
+    '00000000-0000-0000-0000-000000000508'
+  ) $test$,
+  'the first proposal based on the current approved revision can be approved'
+);
+
+select throws_ok(
+  $test$ select public.approve_learning_roadmap_revision(
+    '00000000-0000-0000-0000-000000000509'
+  ) $test$,
+  'P0001',
+  'learning_roadmap_stale_revision',
+  'a second proposal based on the superseded revision cannot overwrite the first approval'
 );
 
 select * from finish();

@@ -1,0 +1,69 @@
+name: Learning tree browser E2E
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: HTTPS URL of an isolated, non-production Preview environment
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  browser-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          ref: feat/learning-tree-operations-phase-05
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install application dependencies
+        run: npm ci
+
+      - name: Install isolated Playwright runner
+        run: npm install --no-save --package-lock=false @playwright/test@1.58.2
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Validate isolated Preview target
+        env:
+          LEARNING_E2E_BASE_URL: ${{ inputs.base_url }}
+        run: |
+          node -e '
+            const u = new URL(process.env.LEARNING_E2E_BASE_URL);
+            if (u.protocol !== "https:") throw new Error("Preview URL must use HTTPS");
+            if (u.hostname === "nova-admin-management-panel.amsisu-aegis.workers.dev") throw new Error("Production target is forbidden");
+            if (u.username || u.password) throw new Error("Do not embed credentials in the Preview URL");
+            console.log("Validated non-production HTTPS target:", u.origin);
+          '
+
+      - name: Run manager, student and Realtime browser smoke tests
+        run: npx playwright test
+        env:
+          LEARNING_E2E_BASE_URL: ${{ inputs.base_url }}
+          LEARNING_E2E_MANAGER_EMAIL: ${{ secrets.LEARNING_E2E_MANAGER_EMAIL }}
+          LEARNING_E2E_MANAGER_PASSWORD: ${{ secrets.LEARNING_E2E_MANAGER_PASSWORD }}
+          LEARNING_E2E_STUDENT_CODE: ${{ secrets.LEARNING_E2E_STUDENT_CODE }}
+          LEARNING_E2E_STUDENT_PASSWORD: ${{ secrets.LEARNING_E2E_STUDENT_PASSWORD }}
+
+      - name: Upload browser diagnostics
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: learning-tree-e2e-diagnostics
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7

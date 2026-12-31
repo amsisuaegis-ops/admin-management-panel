@@ -1,3 +1,7 @@
+import { adaptCollectionNode } from "./learning-tree/adapters.ts";
+import { collectionPolicy } from "./learning-tree/policies.ts";
+import { validateLearningTree } from "./learning-tree/validate-tree.ts";
+
 export type ReusableRoadmapStructureNode = {
   id: string;
   parent_id: string | null;
@@ -15,48 +19,43 @@ export function getReusableRoadmapStructureError(
     return "مجموعه باید حداقل یک درس در ریشه داشته باشد.";
   }
 
-  const seen = new Map<string, ReusableRoadmapStructureNode>();
-  for (const node of nodes) {
-    if (!node.id.trim() || seen.has(node.id)) {
+  const adapted = nodes.map((node, position) => adaptCollectionNode({
+    ...node,
+    title: "",
+    description: null,
+    position,
+  }));
+  const result = validateLearningTree(adapted, collectionPolicy);
+  const first = result.diagnostics[0];
+  if (!first) return null;
+
+  switch (first.code) {
+    case "BLANK_ID":
+    case "DUPLICATE_ID":
       return "شناسه یکی از موارد خالی یا تکراری است.";
-    }
-
-    if (node.node_type === "course") {
-      if (node.parent_id !== null) {
-        return "درس باید در ریشه مجموعه قرار بگیرد.";
+    case "INVALID_ROOT":
+      if (first.nodeId) {
+        const invalid = nodes.find(node => node.id === first.nodeId);
+        if (invalid?.node_type === "chapter") return "هر فصل باید مستقیماً زیرمجموعه یک درس باشد.";
+        if (invalid?.node_type === "lesson") return "هر قسمت باید مستقیماً زیرمجموعه یک فصل باشد.";
       }
-    } else {
-      if (!node.parent_id) {
-        return node.node_type === "chapter"
-          ? "هر فصل باید مستقیماً زیرمجموعه یک درس باشد."
-          : "هر قسمت باید مستقیماً زیرمجموعه یک فصل باشد.";
+      return "درس باید در ریشه مجموعه قرار بگیرد.";
+    case "MISSING_PARENT":
+    case "PARENT_AFTER_CHILD":
+      return "ابتدا باید والد هر مورد در ساختار تعریف شود.";
+    case "INVALID_PARENT_CHILD":
+      if (first.nodeId) {
+        const invalid = nodes.find(node => node.id === first.nodeId);
+        if (invalid?.node_type === "chapter") return "هر فصل باید مستقیماً زیرمجموعه یک درس باشد.";
+        if (invalid?.node_type === "lesson") return "هر قسمت باید مستقیماً زیرمجموعه یک فصل باشد.";
       }
-
-      const parent = seen.get(node.parent_id);
-      if (!parent) {
-        return "ابتدا باید والد هر مورد در ساختار تعریف شود.";
-      }
-
-      if (node.node_type === "chapter" && parent.node_type !== "course") {
-        return "هر فصل باید مستقیماً زیرمجموعه یک درس باشد.";
-      }
-      if (node.node_type === "lesson" && parent.node_type !== "chapter") {
-        return "هر قسمت باید مستقیماً زیرمجموعه یک فصل باشد.";
-      }
-    }
-
-    seen.set(node.id, node);
+      return "ساختار درس، فصل و قسمت معتبر نیست.";
+    case "COURSE_WITHOUT_CHAPTER":
+      return "هر درس باید دست‌کم یک فصل داشته باشد.";
+    case "CYCLE":
+    case "UNREACHABLE_NODE":
+      return "ساختار درس، فصل و قسمت معتبر نیست.";
+    default:
+      return "ساختار مجموعه آموزشی معتبر نیست.";
   }
-
-  const courses = nodes.filter(node => node.node_type === "course");
-  if (!courses.length) return "مجموعه باید حداقل یک درس در ریشه داشته باشد.";
-
-  const chapterParents = new Set(
-    nodes.filter(node => node.node_type === "chapter").map(node => node.parent_id),
-  );
-  if (courses.some(course => !chapterParents.has(course.id))) {
-    return "هر درس باید دست‌کم یک فصل داشته باشد.";
-  }
-
-  return null;
 }

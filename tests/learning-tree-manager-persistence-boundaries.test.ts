@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
+import { getStudentLearningRealtimePathFilters, isStudentLearningRealtimeEligible, matchesStudentLearningRealtimeDelete } from "../lib/student-learning-realtime.ts";
 
 const assignedActions = readFileSync(new URL("../app/learning-paths/actions.ts", import.meta.url), "utf8");
 const roadmapActions = readFileSync(new URL("../app/learning-paths/roadmap-actions.ts", import.meta.url), "utf8");
@@ -99,5 +100,31 @@ describe("student learning Realtime scope", () => {
     assert.ok(studentView.includes("// Read-only manager previews must stay live too; readOnly disables progress writes, not subscriptions."));
     assert.ok(studentView.includes("if (!isStudentLearningRealtimeEligible(studentId)) return;"));
     assert.ok(studentView.includes("if (pending || readOnly) return;"));
+  });
+});
+
+
+describe("student learning Realtime helper behavior", () => {
+  it("rejects empty and preview identities while accepting a real student ID", () => {
+    assert.equal(isStudentLearningRealtimeEligible(""), false);
+    assert.equal(isStudentLearningRealtimeEligible("preview"), false);
+    assert.equal(isStudentLearningRealtimeEligible("student-123"), true);
+  });
+
+  it("returns stable, deduplicated node and progress filters for non-empty path IDs", () => {
+    assert.deepEqual(getStudentLearningRealtimePathFilters(["path-b", "", "path-a", "path-b"]), [
+      { table: "learning_path_nodes", filter: "path_id=eq.path-a" },
+      { table: "learning_path_progress", filter: "path_id=eq.path-a" },
+      { table: "learning_path_nodes", filter: "path_id=eq.path-b" },
+      { table: "learning_path_progress", filter: "path_id=eq.path-b" },
+    ]);
+  });
+
+  it("matches DELETE rows only when the requested scope value is present and expected", () => {
+    assert.equal(matchesStudentLearningRealtimeDelete({ path_id: "path-a" }, "path_id", ["path-a"]), true);
+    assert.equal(matchesStudentLearningRealtimeDelete({ path_id: "path-b" }, "path_id", ["path-a"]), false);
+    assert.equal(matchesStudentLearningRealtimeDelete({ path_id: 12 }, "path_id", ["12"]), false);
+    assert.equal(matchesStudentLearningRealtimeDelete(null, "path_id", ["path-a"]), false);
+    assert.equal(matchesStudentLearningRealtimeDelete({}, "path_id", ["path-a"]), false);
   });
 });

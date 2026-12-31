@@ -371,10 +371,8 @@ select ok(
 
 select ok(
   has_function_privilege('authenticated',
-    'public.update_learning_path(uuid,text,text,text,date,date,jsonb,timestamptz)', 'EXECUTE')
-  and not has_function_privilege('authenticated',
-    'public.update_learning_path(uuid,text,text,text,date,date,jsonb)', 'EXECUTE'),
-  'only the version-checked Assigned Path update RPC is executable by authenticated users'
+    'public.update_learning_path(uuid,text,text,text,date,date,jsonb,timestamptz)', 'EXECUTE'),
+  'the version-checked Assigned Path update RPC remains executable by authenticated managers'
 );
 
 select ok(

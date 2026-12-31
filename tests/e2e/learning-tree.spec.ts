@@ -38,14 +38,16 @@ test("manager can open the learning management workspace without mutating data",
   await expect(page).not.toHaveURL(/\/login/);
 });
 
-test("student can open assigned learning and establish a Supabase Realtime websocket", async ({ page }) => {
+test("student can open assigned learning and establish its Supabase Realtime websocket", async ({ page }) => {
+  await signIn(page, "student");
+  await page.waitForURL(url => url.pathname === "/my-training" || url.pathname === "/my-learning", { timeout: 20_000 });
+
+  // Subscribe to the event only after leaving the training page so an earlier
+  // socket cannot produce a false positive for the learning page.
   const realtimeSocket = page.waitForEvent("websocket", {
     predicate: socket => socket.url().includes("/realtime/v1/websocket"),
     timeout: 20_000,
   });
-
-  await signIn(page, "student");
-  await page.waitForURL(url => url.pathname === "/my-training" || url.pathname === "/my-learning", { timeout: 20_000 });
   await page.goto("/my-learning");
   await expect(page.getByRole("heading", { name: "اهداف و مسیر یادگیری" })).toBeVisible();
   await expect(page).not.toHaveURL(/\/login/);

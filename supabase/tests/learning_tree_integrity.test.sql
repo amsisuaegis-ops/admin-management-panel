@@ -1,5 +1,5 @@
 
-select plan(48);
+select plan(49);
 
 -- Isolated fixtures: this file runs only against the disposable local Supabase DB.
 insert into auth.users (
@@ -518,6 +518,18 @@ select throws_ok(
   'P0001',
   'learning_roadmap_stale_revision',
   'a pending proposal based on a superseded revision cannot overwrite the latest approval'
+);
+
+select ok(
+  position('perform 1' in pg_get_functiondef(
+    'public.submit_learning_roadmap_revision(uuid,uuid,text,text,jsonb)'::regprocedure
+  )) > 0
+  and position('perform 1' in pg_get_functiondef(
+    'public.submit_learning_roadmap_revision(uuid,uuid,text,text,jsonb)'::regprocedure
+  )) < position('select id into v_roadmap_id' in pg_get_functiondef(
+    'public.submit_learning_roadmap_revision(uuid,uuid,text,text,jsonb)'::regprocedure
+  )),
+  'roadmap submission locks a pending revision before its roadmap, matching approval lock order'
 );
 
 select * from finish();

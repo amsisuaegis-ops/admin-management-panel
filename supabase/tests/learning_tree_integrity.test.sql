@@ -422,7 +422,7 @@ where code = 'super_admin'
 on conflict do nothing;
 
 select throws_ok(
-  $select public.update_learning_path(
+  $test$ select public.update_learning_path(
     '00000000-0000-0000-0000-000000000301',
     'Stale editor title',
     null,
@@ -431,20 +431,20 @@ select throws_ok(
     null,
     '[{"id":"00000000-0000-0000-0000-000000000401","parent_id":null,"title":"Root section","node_type":"section","position":0}]'::jsonb,
     '2000-01-01 00:00:00+00'::timestamptz
-  )$,
+  ) $test$,
   'P0001',
   'learning_path_stale_version',
   'Assigned Path RPC rejects an outdated updated_at token'
 );
 
 select throws_ok(
-  $select public.submit_learning_roadmap_revision(
+  $test$ select public.submit_learning_roadmap_revision(
     '00000000-0000-0000-0000-000000000501',
     '00000000-0000-0000-0000-000000000599',
     'Stale collection title',
     null,
     '[{},{}]'::jsonb
-  )$,
+  ) $test$,
   'P0001',
   'learning_roadmap_stale_revision',
   'Collection RPC rejects an outdated approved revision ID'

@@ -73,3 +73,31 @@ describe("learning tree manager persistence boundaries", () => {
     assert.ok(!roadmapActions.includes('.from("learning_roadmap_nodes").update'));
   });
 });
+
+
+const realtimeHelpers = readFileSync(new URL("../lib/student-learning-realtime.ts", import.meta.url), "utf8");
+
+describe("student learning Realtime scope", () => {
+  it("subscribes only to non-preview student identities", () => {
+    assert.ok(realtimeHelpers.includes('studentId.length > 0 && studentId !== "preview"'));
+  });
+
+  it("deduplicates and deterministically scopes node and progress subscriptions by assigned path", () => {
+    assert.ok(realtimeHelpers.includes('[...new Set(pathIds.filter(Boolean))].sort()'));
+    assert.ok(realtimeHelpers.includes('table: "learning_path_nodes"'));
+    assert.ok(realtimeHelpers.includes('table: "learning_path_progress"'));
+    assert.ok(realtimeHelpers.includes('filter: `path_id=eq.${pathId}`'));
+  });
+
+  it("fails closed when locally scoping unfilterable DELETE events", () => {
+    assert.ok(realtimeHelpers.includes('if (!oldRecord || typeof oldRecord !== "object") return false'));
+    assert.ok(realtimeHelpers.includes('typeof value === "string" && expectedValues.includes(value)'));
+  });
+
+  it("keeps read-only student previews subscribed without enabling progress writes", () => {
+    const studentView = readFileSync(new URL("../components/student-portal/student-learning.tsx", import.meta.url), "utf8");
+    assert.ok(studentView.includes("// Read-only manager previews must stay live too; readOnly disables progress writes, not subscriptions."));
+    assert.ok(studentView.includes("if (!isStudentLearningRealtimeEligible(studentId)) return;"));
+    assert.ok(studentView.includes("if (pending || readOnly) return;"));
+  });
+});

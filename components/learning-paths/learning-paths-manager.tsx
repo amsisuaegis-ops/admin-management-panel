@@ -12,7 +12,6 @@ import { getLearningPathRestoreStatus } from "@/lib/learning-path-status";
 import { calculateLearningPathProgress } from "@/lib/learning-path-progress";
 import { adaptAssignedPathNode } from "@/lib/learning-tree/adapters";
 import { getManagedNodeRelations, getManagedParentCandidates, moveManagedSubtree, normalizeManagedTree, reorderManagedSiblings, type ManagedTreeRecord } from "@/lib/learning-tree/manager-operations";
-""
 type Student = { id: string; first_name: string; last_name: string; student_code: string; auth_user_id: string | null };
 type NodeDraft = ManagedTreeRecord & { description: string; completion_mode: "checkbox" | "count" | null; target_count: string; unit_label: string; estimated_minutes: string; source_roadmap_id?: string | null; source_roadmap_node_id?: string | null };
 type ExistingNode = { id: string; parent_id: string | null; title: string; description: string | null; node_type: string; completion_mode: string | null; target_count: number | null; unit_label: string | null; estimated_minutes: number | null; position: number; learning_path_progress?: { is_completed: boolean; completed_count: number; student_id: string }[] };

@@ -6,11 +6,33 @@ import LearningWorkspace from "@/components/learning-paths/learning-workspace";
 import RoadmapLibrary from "@/components/learning-paths/roadmap-library";
 import { createClient } from "@/lib/supabase/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { safeRead } from "@/lib/supabase/safe-read";
 
 export default async function LearningPathsPage() {
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) {
+  let authUser = null;
+  try {
+    const { data: auth, error } = await supabase.auth.getUser();
+    if (error) {
+      return (
+        <main className="route-state" role="alert">
+          <h1>بررسی نشست ورود انجام نشد</h1>
+          <p>ارتباط با سرویس احراز هویت برقرار نشد. دوباره تلاش کنید.</p>
+          <a className="button button-primary" href="/learning-paths">تلاش دوباره</a>
+        </main>
+      );
+    }
+    authUser = auth.user;
+  } catch {
+    return (
+      <main className="route-state" role="alert">
+        <h1>بررسی نشست ورود انجام نشد</h1>
+        <p>ارتباط با سرویس احراز هویت برقرار نشد. دوباره تلاش کنید.</p>
+        <a className="button button-primary" href="/learning-paths">تلاش دوباره</a>
+      </main>
+    );
+  }
+  if (!authUser) {
     return (
       <main className="route-state" role="alert">
         <h1>نشست ورود تأیید نشد</h1>
@@ -22,11 +44,11 @@ export default async function LearningPathsPage() {
   const db = supabase as unknown as SupabaseClient;
 
   const [studentsResult, pathsResult, roadmapsResult, revisionsResult, approvedRevisionsResult] = await Promise.all([
-    db.from("students").select("id,first_name,last_name,student_code,status,auth_user_id").eq("status", "active").order("first_name").limit(300),
-    db.from("learning_paths").select("id,student_id,title,description,category,status,starts_on,ends_on,created_at,updated_at,students(first_name,last_name,student_code),learning_path_nodes(id,parent_id,title,description,node_type,completion_mode,target_count,unit_label,estimated_minutes,position,is_archived,source_roadmap_node_id,learning_path_progress(is_completed,completed_count,student_id))").order("created_at", { ascending: false }).limit(100),
-    db.from("learning_roadmaps").select("id,name,description,status,created_at,learning_roadmap_nodes(id,parent_id,title,description,node_type,estimated_minutes,position,is_archived)").order("created_at", { ascending: false }).limit(200),
-    db.from("learning_roadmap_revisions").select("id,roadmap_id,revision_number,name,description,created_at,snapshot").eq("status", "pending").order("created_at", { ascending: true }).limit(50),
-    db.from("learning_roadmap_revisions").select("id,roadmap_id,revision_number").eq("status", "approved").order("revision_number", { ascending: false }).limit(2000)
+    safeRead(db.from("students").select("id,first_name,last_name,student_code,status,auth_user_id").eq("status", "active").order("first_name").limit(300)),
+    safeRead(db.from("learning_paths").select("id,student_id,title,description,category,status,starts_on,ends_on,created_at,updated_at,students(first_name,last_name,student_code),learning_path_nodes(id,parent_id,title,description,node_type,completion_mode,target_count,unit_label,estimated_minutes,position,is_archived,source_roadmap_node_id,learning_path_progress(is_completed,completed_count,student_id))").order("created_at", { ascending: false }).limit(100)),
+    safeRead(db.from("learning_roadmaps").select("id,name,description,status,created_at,learning_roadmap_nodes(id,parent_id,title,description,node_type,estimated_minutes,position,is_archived)").order("created_at", { ascending: false }).limit(200)),
+    safeRead(db.from("learning_roadmap_revisions").select("id,roadmap_id,revision_number,name,description,created_at,snapshot").eq("status", "pending").order("created_at", { ascending: true }).limit(50)),
+    db.from("learning_roadmap_revisions").select("id,roadmap_id,revision_number").eq("status", "approved").order("revision_number", { ascending: false }).limit(2000))
   ]);
 
   const roadmaps = roadmapsResult.data ?? [];

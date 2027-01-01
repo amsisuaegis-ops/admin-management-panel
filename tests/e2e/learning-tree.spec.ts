@@ -28,7 +28,9 @@ async function signIn(page: Page, kind: "manager" | "student") {
   await page.getByRole("button", { name: "ورود امن" }).click();
 }
 
-test("manager can open the learning management workspace without mutating data", async ({ page }) => {
+test("manager can open the learning management workspace without uncaught browser errors", async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
   await signIn(page, "manager");
   await page.waitForURL(url => url.pathname === "/" || url.pathname === "/learning-paths", { timeout: 20_000 });
   await page.goto("/learning-paths");
@@ -36,6 +38,7 @@ test("manager can open the learning management workspace without mutating data",
   await expect(page.getByRole("heading", { name: "ساخت و تخصیص برنامه" })).toBeVisible();
   await expect(page.getByText("کتابخانه محتوا")).toBeVisible();
   await expect(page).not.toHaveURL(/\/login/);
+  expect(pageErrors, "Manager route must not throw uncaught browser exceptions").toEqual([]);
 });
 
 function parseSocketFrame(payload: string | Buffer): Record<string, unknown> | null {
@@ -99,7 +102,9 @@ async function waitForRealtimeJoinAcknowledgement(page: Page, timeout = 20_000) 
   });
 }
 
-test("student can open assigned learning and establish its Supabase Realtime websocket", async ({ page }) => {
+test("student can open assigned learning and establish its Supabase Realtime websocket without uncaught browser errors", async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
   await signIn(page, "student");
   await page.waitForURL(url => url.pathname === "/my-training" || url.pathname === "/my-learning", { timeout: 20_000 });
 
@@ -114,4 +119,5 @@ test("student can open assigned learning and establish its Supabase Realtime web
   // the channel join (phx_reply status=ok) before calling Realtime connected.
   const socket = await realtimeJoin;
   expect(socket.url()).toContain("/realtime/v1/websocket");
+  expect(pageErrors, "Student route must not throw uncaught browser exceptions").toEqual([]);
 });

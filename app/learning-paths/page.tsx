@@ -10,20 +10,21 @@ import { safeRead } from "@/lib/supabase/safe-read";
 
 export default async function LearningPathsPage() {
   const supabase = await createClient();
-  let hasSession = false;
+  let authUser: Awaited<ReturnType<typeof supabase.auth.getUser>>["data"]["user"] = null;
+  let authCheckFailed = false;
+
   try {
-    const { data: auth, error } = await supabase.auth.getUser();
+    const { data, error } = await supabase.auth.getUser();
     if (error) {
-      return (
-        <main className="route-state" role="alert">
-          <h1>بررسی نشست ورود انجام نشد</h1>
-          <p>ارتباط با سرویس احراز هویت برقرار نشد. دوباره تلاش کنید.</p>
-          <a className="button button-primary" href="/learning-paths">تلاش دوباره</a>
-        </main>
-      );
+      authCheckFailed = true;
+    } else {
+      authUser = data.user;
     }
-    hasSession = Boolean(auth.user);
   } catch {
+    authCheckFailed = true;
+  }
+
+  if (authCheckFailed) {
     return (
       <main className="route-state" role="alert">
         <h1>بررسی نشست ورود انجام نشد</h1>
@@ -32,7 +33,8 @@ export default async function LearningPathsPage() {
       </main>
     );
   }
-  if (!hasSession) {
+
+  if (!authUser) {
     return (
       <main className="route-state" role="alert">
         <h1>نشست ورود تأیید نشد</h1>
@@ -41,6 +43,7 @@ export default async function LearningPathsPage() {
       </main>
     );
   }
+
   const db = supabase as unknown as SupabaseClient;
 
   const [studentsResult, pathsResult, roadmapsResult, revisionsResult, approvedRevisionsResult] = await Promise.all([

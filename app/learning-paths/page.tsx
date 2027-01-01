@@ -9,7 +9,20 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { safeRead } from "@/lib/supabase/safe-read";
 
 export default async function LearningPathsPage() {
-  const supabase = await createClient();
+  let supabase: Awaited<ReturnType<typeof createClient>>;
+  try {
+    supabase = await createClient();
+  } catch (error) {
+    console.error("Learning paths Supabase client initialization failed:", error);
+    return (
+      <main className="route-state" role="alert">
+        <h1>اتصال سرویس مدیریت یادگیری برقرار نشد</h1>
+        <p>تنظیمات اتصال یا نشست سرور در دسترس نیست. پیکربندی سرویس را بررسی کنید و دوباره تلاش کنید.</p>
+        <a className="button button-primary" href="/learning-paths">تلاش دوباره</a>
+      </main>
+    );
+  }
+
   let authUser: Awaited<ReturnType<typeof supabase.auth.getUser>>["data"]["user"] = null;
   let authCheckFailed = false;
 

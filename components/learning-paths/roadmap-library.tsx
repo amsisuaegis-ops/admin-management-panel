@@ -7,7 +7,7 @@ import { archiveLearningRoadmap, restoreLearningRoadmap, saveLearningRoadmap } f
 import styles from "./roadmap-library.module.css";
 import RoadmapRevisionQueue from "./roadmap-revision-queue";
 import { getLearningRoadmapRestoreStatus } from "@/lib/learning-path-status";
-import { getReusableRoadmapStructureError } from "@/lib/learning-roadmap-validation";
+import { getManagedNodeRelations, getManagedParentCandidates, isLastCollectionChapter, moveManagedSubtree, normalizeManagedTree, reorderManagedSiblings } from "@/lib/learning-tree/manager-operations";
 
 type RoadmapNode = {
   id: string;
@@ -44,13 +44,15 @@ const makeNode = (node_type: DraftNode["node_type"], parent_id: string | null, t
   id: crypto.randomUUID(), parent_id, title, description: "", node_type, estimated_minutes: "", position: 0
 });
 
-export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadError }: { roadmaps: Roadmap[]; pendingRevisions?: { id: string; revision_number: number; name: string; description: string | null; created_at: string; snapshot: unknown[] }[]; loadError?: string | null }) {
+export default function RoadmapLibrary({ roadmaps, approvedRevisionIds, pendingRevisions = [], loadError }: { roadmaps: Roadmap[]; approvedRevisionIds: Record<string, string>; pendingRevisions?: { id: string; revision_number: number; name: string; description: string | null; created_at: string; snapshot: unknown[] }[]; loadError?: string | null }) {
   const router = useRouter();
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingRevisionId, setEditingRevisionId] = useState<string | null>(null);
   const [editorOpen, setEditorOpen] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [nodes, setNodes] = useState<DraftNode[]>([]);
+  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [showArchived, setShowArchived] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [archiveConfirmId, setArchiveConfirmId] = useState<string | null>(null);
@@ -70,9 +72,11 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
   function resetEditor() {
     setEditorOpen(false);
     setEditingId(null);
+    setEditingRevisionId(null);
     setName("");
     setDescription("");
     setNodes([]);
+    setSelectedNodeId(null);
     setError("");
   }
 
@@ -96,6 +100,8 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
     const ordered = [...(roadmap.learning_roadmap_nodes ?? [])].filter(node => !node.is_archived).sort((a, b) => a.position - b.position);
     setEditorOpen(true);
     setEditingId(roadmap.id);
+    setEditingRevisionId(approvedRevisionIds[roadmap.id] ?? null);
+    setSelectedNodeId(null);
     setName(roadmap.name);
     setDescription(roadmap.description ?? "");
     setNodes(ordered.map(node => ({
@@ -112,68 +118,68 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
   }
 
   function moveNode(id: string, direction: -1 | 1) {
-    setNodes(current => {
-      const target = current.find(node => node.id === id);
-      if (!target) return current;
-
-      const childrenByParent = new Map<string | null, DraftNode[]>();
-      for (const node of current) {
-        const siblings = childrenByParent.get(node.parent_id) ?? [];
-        siblings.push(node);
-        childrenByParent.set(node.parent_id, siblings);
-      }
-
-      const siblings = childrenByParent.get(target.parent_id) ?? [];
-      const index = siblings.findIndex(node => node.id === id);
-      const nextIndex = index + direction;
-      if (index < 0 || nextIndex < 0 || nextIndex >= siblings.length) return current;
-
-      [siblings[index], siblings[nextIndex]] = [siblings[nextIndex], siblings[index]];
-
-      const ordered: DraftNode[] = [];
-      const visit = (parentId: string | null) => {
-        for (const child of childrenByParent.get(parentId) ?? []) {
-          ordered.push(child);
-          visit(child.id);
-        }
-      };
-      visit(null);
-      return ordered.length === current.length ? ordered : current;
-    });
+    const target = nodes.find(node => node.id === id);
+    if (!target) return;
+    const siblings = nodes.filter(node => node.parent_id === target.parent_id).sort((a, b) => a.position - b.position);
+    const index = siblings.findIndex(node => node.id === id);
+    const nextIndex = index + direction;
+    if (index < 0 || nextIndex < 0 || nextIndex >= siblings.length) return;
+    const orderedIds = siblings.map(node => node.id);
+    [orderedIds[index], orderedIds[nextIndex]] = [orderedIds[nextIndex], orderedIds[index]];
+    const result = reorderManagedSiblings(nodes, "collection", target.parent_id, orderedIds);
+    if (!result.ok) { setError(result.error); return; }
+    setNodes(result.nodes);
+    setSelectedNodeId(id);
     setError("");
+    setMessage("");
+  }
+
+  function moveNodeToParent(id: string, destinationParentId: string) {
+    const target = nodes.find(node => node.id === id);
+    if (!target || !destinationParentId || destinationParentId === target.parent_id) return;
+    if (isLastCollectionChapter(nodes, id)) {
+      setError("هر درس باید دست‌کم یک فصل داشته باشد؛ ابتدا برای این درس فصل دیگری بساز.");
+      return;
+    }
+    const destinationSiblings = nodes.filter(node => node.parent_id === destinationParentId && node.id !== id)
+      .sort((a, b) => a.position - b.position);
+    const result = moveManagedSubtree(nodes, "collection", id, destinationParentId, destinationSiblings.length);
+    if (!result.ok) { setError(result.error); return; }
+    setNodes(result.nodes);
+    setSelectedNodeId(id);
+    setError("");
+    setMessage("گره و تمام زیرمجموعه‌های آن به والد جدید منتقل شدند.");
   }
 
   function addCourse() {
     if (nodes.length >= 2000) { setError("حداکثر ۲۰۰۰ گره در هر مجموعه آموزشی مجاز است."); return; }
-    setNodes(current => [...current, makeNode("course", null, "")]);
+    const position = Math.max(-1, ...nodes.filter(node => node.parent_id === null).map(node => node.position)) + 1;
+    setNodes(current => [...current, { ...makeNode("course", null, ""), position }]);
     setError("");
   }
 
   function addChapter(courseId: string) {
     if (nodes.length >= 2000) { setError("حداکثر ۲۰۰۰ گره در هر مجموعه آموزشی مجاز است."); return; }
-    setNodes(current => [...current, makeNode("chapter", courseId, "")]);
+    const position = Math.max(-1, ...nodes.filter(node => node.parent_id === courseId).map(node => node.position)) + 1;
+    setNodes(current => [...current, { ...makeNode("chapter", courseId, ""), position }]);
     setError("");
   }
 
   function addEpisode(chapterId: string) {
     if (nodes.length >= 2000) { setError("حداکثر ۲۰۰۰ گره در هر مجموعه آموزشی مجاز است."); return; }
-    setNodes(current => [...current, makeNode("lesson", chapterId, "")]);
+    const position = Math.max(-1, ...nodes.filter(node => node.parent_id === chapterId).map(node => node.position)) + 1;
+    setNodes(current => [...current, { ...makeNode("lesson", chapterId, ""), position }]);
     setError("");
   }
 
   function removeNode(id: string) {
-    const removed = new Set([id]);
-    let changed = true;
-    while (changed) {
-      changed = false;
-      for (const node of nodes) {
-        if (node.parent_id && removed.has(node.parent_id) && !removed.has(node.id)) {
-          removed.add(node.id);
-          changed = true;
-        }
-      }
+    if (isLastCollectionChapter(nodes, id)) {
+      setError("هر درس باید دست‌کم یک فصل داشته باشد؛ برای حذف کامل آن، خود درس را حذف کن.");
+      return;
     }
+    const removed = new Set([id, ...getManagedNodeRelations(nodes, "collection", id).descendantIds]);
     setNodes(current => current.filter(node => !removed.has(node.id)));
+    if (selectedNodeId && removed.has(selectedNodeId)) setSelectedNodeId(null);
     setError("");
   }
 
@@ -187,13 +193,15 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
       estimated_minutes: node.estimated_minutes.trim() ? Number(node.estimated_minutes) : null,
       position
     }));
-    const structureError = getReusableRoadmapStructureError(normalized);
-    if (structureError) { setError(structureError); return; }
+    const tree = normalizeManagedTree(normalized, "collection");
+    if (!tree.ok) { setError(tree.error); return; }
+    const canonicalNodes = tree.nodes.map((node, position) => ({ ...node, position }));
     const formData = new FormData();
     formData.set("roadmap_id", editingId ?? "");
+    formData.set("expected_revision_id", editingRevisionId ?? "");
     formData.set("name", name);
     formData.set("description", description);
-    formData.set("nodes_json", JSON.stringify(normalized));
+    formData.set("nodes_json", JSON.stringify(canonicalNodes));
 
     startTransition(async () => {
       try {
@@ -285,8 +293,19 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
             <strong><FolderTree size={16}/> ساختار مجموعه</strong>
             <button type="button" className={styles.addButton} onClick={addCourse}><Plus size={14}/> افزودن درس</button>
           </div>
+          {selectedNodeId && (() => {
+            const selected = nodes.find(node => node.id === selectedNodeId);
+            const relations = selected ? getManagedNodeRelations(nodes, "collection", selected.id) : null;
+            const parent = selected?.parent_id ? nodes.find(node => node.id === selected.parent_id) : null;
+            return selected && relations ? <div className={styles.counts} role="status">
+              <span>گره انتخاب‌شده: {selected.title || "بدون عنوان"}</span>
+              <span>والد: {parent?.title || "ریشه مجموعه"}</span>
+              <span>سطح: {fa(relations.ancestorIds.length + 1)}</span>
+              <span>زیرمجموعه: {fa(relations.descendantIds.length)}</span>
+            </div> : null;
+          })()}
           <div className={styles.editorMindmap} role="tree" aria-label={`نمودار درختی مجموعه ${name || "جدید"}`}>
-            <div className={styles.editorMindmapRoot} role="treeitem" aria-level={1}>
+            <div className={styles.editorMindmapRoot} role="treeitem" aria-level={1} aria-selected={false}>
               <span className={styles.editorMindmapRootIcon}><FolderTree size={18}/></span>
               <span className={styles.editorMindmapRootText}><small>ریشه نمودار</small><strong>{name.trim() || "برنامه یادگیری"}</strong></span>
               <span className={styles.editorMindmapRootMeta}>{fa(courses.length)} شاخه</span>
@@ -297,11 +316,12 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
                 const tone = /network\s*\+|networkplus/i.test(course.title) ? "purple" : /linux/i.test(course.title) ? "blue" : courseIndex % 2 === 0 ? "purple" : "blue";
                 return (
                   <section className={styles.editorMindmapBranch} data-tone={tone} key={course.id} role="group">
-                    <div className={styles.editorMindmapCourse} role="treeitem" aria-level={2}>
+                    <div className={styles.editorMindmapCourse} role="treeitem" aria-level={2} aria-selected={selectedNodeId === course.id}>
                       <span className={styles.editorMindmapCourseDot}/>
                       <span className={styles.editorMindmapCourseLabel}>درس {fa(courseIndex + 1)}</span>
                       <input aria-label={`عنوان درس ${courseIndex+1}`} value={course.title} onChange={event => updateNode(course.id,{title:event.target.value})} maxLength={180} placeholder="Network+ یا Linux" required/>
                       <div className={styles.editorMindmapActions}>
+                        <button type="button" className={styles.iconButton} aria-pressed={selectedNodeId === course.id} onClick={() => setSelectedNodeId(selectedNodeId === course.id ? null : course.id)}>{selectedNodeId === course.id ? "انتخاب شد" : "انتخاب"}</button>
                         <button type="button" className={styles.iconButton} onClick={() => moveNode(course.id,-1)} disabled={courseIndex===0} aria-label="انتقال درس به بالا"><ChevronUp size={13}/></button>
                         <button type="button" className={styles.iconButton} onClick={() => moveNode(course.id,1)} disabled={courseIndex===courses.length-1} aria-label="انتقال درس به پایین"><ChevronDown size={13}/></button>
                         <button type="button" className={styles.iconButton} onClick={() => removeNode(course.id)} aria-label="حذف درس و زیرمجموعه‌ها"><Trash2 size={14}/></button>
@@ -310,29 +330,47 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
                     <div className={styles.editorMindmapChildren}>
                       {chapters.map((chapter,chapterIndex) => {
                         const episodes=nodes.filter(node=>node.node_type==="lesson"&&node.parent_id===chapter.id).sort((a,b)=>a.position-b.position);
+                        const chapterParentCandidates = selectedNodeId === chapter.id
+                          ? getManagedParentCandidates(nodes, "collection", chapter.id).filter(parent => parent.id !== chapter.parent_id)
+                          : [];
                         return (
                           <div className={styles.editorMindmapChapterGroup} key={chapter.id}>
-                            <div className={styles.editorMindmapChapter} role="treeitem" aria-level={3}>
+                            <div className={styles.editorMindmapChapter} role="treeitem" aria-level={3} aria-selected={selectedNodeId === chapter.id}>
                               <span className={styles.editorMindmapIndex}>{fa(chapterIndex+1)}</span>
                               <span className={styles.editorMindmapKind}>فصل</span>
                               <input aria-label={`عنوان فصل ${chapterIndex+1} از ${course.title || "درس"}`} value={chapter.title} onChange={event=>updateNode(chapter.id,{title:event.target.value})} maxLength={180} placeholder="عنوان فصل" required/>
                               <div className={styles.editorMindmapActions}>
+                                <button type="button" className={styles.iconButton} aria-pressed={selectedNodeId === chapter.id} onClick={() => setSelectedNodeId(selectedNodeId === chapter.id ? null : chapter.id)}>{selectedNodeId === chapter.id ? "انتخاب شد" : "انتخاب"}</button>
+                                {selectedNodeId === chapter.id && chapterParentCandidates.length > 0 && <select className={styles.parentMoveSelect} aria-label={`انتقال فصل ${chapter.title} به درس دیگر`} value="" disabled={pending} onChange={event => moveNodeToParent(chapter.id, event.target.value)}>
+                                  <option value="">انتقال به درس…</option>
+                                  {chapterParentCandidates.map(parent => <option key={parent.id} value={parent.id}>{parent.title}</option>)}
+                                </select>}
                                 <button type="button" className={styles.iconButton} onClick={()=>moveNode(chapter.id,-1)} disabled={chapterIndex===0} aria-label="انتقال فصل به بالا"><ChevronUp size={12}/></button>
                                 <button type="button" className={styles.iconButton} onClick={()=>moveNode(chapter.id,1)} disabled={chapterIndex===chapters.length-1} aria-label="انتقال فصل به پایین"><ChevronDown size={12}/></button>
                                 <button type="button" className={styles.iconButton} onClick={()=>removeNode(chapter.id)} aria-label="حذف فصل و قسمت‌ها"><Trash2 size={13}/></button>
                               </div>
                             </div>
                             {episodes.length>0 && <div className={styles.editorMindmapLessons}>
-                              {episodes.map((lesson,lessonIndex)=><div className={styles.editorMindmapLesson} role="treeitem" aria-level={4} key={lesson.id}>
-                                <span className={styles.editorMindmapLessonDot}/>
-                                <span>قسمت {fa(lessonIndex+1)}</span>
-                                <input aria-label={`عنوان قسمت ${lessonIndex+1}`} value={lesson.title} onChange={event=>updateNode(lesson.id,{title:event.target.value})} maxLength={180} placeholder="عنوان قسمت" required/>
-                                <div className={styles.editorMindmapActions}>
-                                  <button type="button" className={styles.iconButton} onClick={()=>moveNode(lesson.id,-1)} disabled={lessonIndex===0} aria-label="انتقال قسمت به بالا"><ChevronUp size={12}/></button>
-                                  <button type="button" className={styles.iconButton} onClick={()=>moveNode(lesson.id,1)} disabled={lessonIndex===episodes.length-1} aria-label="انتقال قسمت به پایین"><ChevronDown size={12}/></button>
-                                  <button type="button" className={styles.iconButton} onClick={()=>removeNode(lesson.id)} aria-label="حذف قسمت"><Trash2 size={13}/></button>
-                                </div>
-                              </div>)}
+                              {episodes.map((lesson,lessonIndex)=>{
+                                const lessonParentCandidates = selectedNodeId === lesson.id
+                                  ? getManagedParentCandidates(nodes, "collection", lesson.id).filter(parent => parent.id !== lesson.parent_id)
+                                  : [];
+                                return <div className={styles.editorMindmapLesson} role="treeitem" aria-level={4} aria-selected={selectedNodeId === lesson.id} key={lesson.id}>
+                                  <span className={styles.editorMindmapLessonDot}/>
+                                  <span>قسمت {fa(lessonIndex+1)}</span>
+                                  <input aria-label={`عنوان قسمت ${lessonIndex+1}`} value={lesson.title} onChange={event=>updateNode(lesson.id,{title:event.target.value})} maxLength={180} placeholder="عنوان قسمت" required/>
+                                  <div className={styles.editorMindmapActions}>
+                                    <button type="button" className={styles.iconButton} aria-pressed={selectedNodeId === lesson.id} onClick={() => setSelectedNodeId(selectedNodeId === lesson.id ? null : lesson.id)}>{selectedNodeId === lesson.id ? "انتخاب شد" : "انتخاب"}</button>
+                                    {selectedNodeId === lesson.id && lessonParentCandidates.length > 0 && <select className={styles.parentMoveSelect} aria-label={`انتقال قسمت ${lesson.title} به فصل دیگر`} value="" disabled={pending} onChange={event => moveNodeToParent(lesson.id, event.target.value)}>
+                                      <option value="">انتقال به فصل…</option>
+                                      {lessonParentCandidates.map(parent => <option key={parent.id} value={parent.id}>{parent.title}</option>)}
+                                    </select>}
+                                    <button type="button" className={styles.iconButton} onClick={()=>moveNode(lesson.id,-1)} disabled={lessonIndex===0} aria-label="انتقال قسمت به بالا"><ChevronUp size={12}/></button>
+                                    <button type="button" className={styles.iconButton} onClick={()=>moveNode(lesson.id,1)} disabled={lessonIndex===episodes.length-1} aria-label="انتقال قسمت به پایین"><ChevronDown size={12}/></button>
+                                    <button type="button" className={styles.iconButton} onClick={()=>removeNode(lesson.id)} aria-label="حذف قسمت"><Trash2 size={13}/></button>
+                                  </div>
+                                </div>;
+                              })}
                             </div>}
                             <button type="button" className={styles.editorMindmapAddLeaf} onClick={()=>addEpisode(chapter.id)}><Plus size={12}/> افزودن قسمت</button>
                           </div>
@@ -392,7 +430,7 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
               <div className={styles.cardStats}><span>{fa(coursesCount)} درس</span><span>{fa(chaptersCount)} فصل</span><span>{fa(episodesCount)} قسمت</span></div>
               <details className={styles.preview}><summary><span>نمایش ساختار درختی</span><small>{fa(items.length)} گره</small><ChevronDown size={14}/></summary>
                 <div className={styles.mindmap} role="tree" aria-label={`ساختار آموزشی ${roadmap.name}`}>
-                  <div className={styles.mindmapRoot} role="treeitem" aria-level={1}>
+                  <div className={styles.mindmapRoot} role="treeitem" aria-level={1} aria-selected={false}>
                     <span className={styles.mindmapRootMark}><FolderTree size={15}/></span>
                     <span><small>مجموعه آموزشی</small><strong>{roadmap.name}</strong></span>
                   </div>
@@ -402,7 +440,7 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
                       const tone = /network\s*\+|networkplus/i.test(course.title) ? "purple" : /linux/i.test(course.title) ? "blue" : courseIndex % 2 === 0 ? "purple" : "blue";
                       return (
                         <div className={styles.mindmapBranch} data-tone={tone} role="group" key={course.id}>
-                          <div className={styles.mindmapCourse} role="treeitem" aria-level={2}>
+                          <div className={styles.mindmapCourse} role="treeitem" aria-level={2} aria-selected={false}>
                             <span className={styles.mindmapCourseDot}/>
                             <strong>{course.title.trim() || "بدون عنوان"}</strong>
                             <small>{fa(chapters.length)} فصل</small>
@@ -412,12 +450,12 @@ export default function RoadmapLibrary({ roadmaps, pendingRevisions = [], loadEr
                               const lessons = items.filter(node => node.node_type === "lesson" && node.parent_id === chapter.id).sort((a,b)=>a.position-b.position);
                               return (
                                 <div className={styles.mindmapLeafGroup} key={chapter.id}>
-                                  <div className={styles.mindmapChapter} role="treeitem" aria-level={3}>
+                                  <div className={styles.mindmapChapter} role="treeitem" aria-level={3} aria-selected={false}>
                                     <span className={styles.mindmapLeafIndex}>{fa(chapterIndex + 1)}</span>
                                     <strong>{chapter.title.trim() || "بدون عنوان"}</strong>
                                   </div>
                                   {lessons.length > 0 && <div className={styles.mindmapSubLeaves}>
-                                    {lessons.map((lesson, lessonIndex) => <div className={styles.mindmapLesson} role="treeitem" aria-level={4} key={lesson.id}>
+                                    {lessons.map((lesson, lessonIndex) => <div className={styles.mindmapLesson} role="treeitem" aria-level={4} aria-selected={false} key={lesson.id}>
                                       <span>{fa(lessonIndex + 1)}</span>{lesson.title.trim() || "بدون عنوان"}
                                     </div>)}
                                   </div>}

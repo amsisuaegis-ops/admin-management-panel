@@ -22,6 +22,14 @@ function redirectWithCookies(
   return redirectResponse;
 }
 
+function loginRedirect(request: NextRequest, response: NextResponse, errorCode: string) {
+  const redirectUrl = request.nextUrl.clone();
+  redirectUrl.pathname = "/login";
+  redirectUrl.searchParams.set("error", errorCode);
+  redirectUrl.searchParams.set("next", `${request.nextUrl.pathname}${request.nextUrl.search}`);
+  return redirectWithCookies(request, redirectUrl.toString(), response);
+}
+
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const isLoginPage = pathname === "/login";
@@ -45,6 +53,7 @@ export async function proxy(request: NextRequest) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/login";
     redirectUrl.searchParams.set("error", "configuration");
+    redirectUrl.searchParams.set("next", `${pathname}${request.nextUrl.search}`);
     return NextResponse.redirect(redirectUrl);
   }
 
@@ -69,30 +78,42 @@ export async function proxy(request: NextRequest) {
 
   if (isAuthCallback || isStudentActivation || isStudentRedeemApi || isPublicPasswordResetRoute) return supabaseResponse;
 
-  const { data, error } = await supabase.auth.getClaims();
-  const isAuthenticated = !error && Boolean(data?.claims?.sub);
+  let isAuthenticated = false;
+  try {
+    const { data, error } = await supabase.auth.getClaims();
+    isAuthenticated = !error && Boolean(data?.claims?.sub);
+  } catch (error) {
+    // Authentication infrastructure failures must fail closed, but should not
+    // escape the proxy and turn an otherwise recoverable request into a 500.
+    console.error("Proxy auth claim check failed:", error);
+    if (isLoginPage || isAccessDenied) return supabaseResponse;
+    return loginRedirect(request, supabaseResponse, "session_check");
+  }
 
   if (!isAuthenticated) {
     if (isLoginPage || isAccessDenied) return supabaseResponse;
-
-    const redirectUrl = request.nextUrl.clone();
-    redirectUrl.pathname = "/login";
-    redirectUrl.searchParams.set("next", `${pathname}${request.nextUrl.search}`);
-    return redirectWithCookies(request, redirectUrl.toString(), supabaseResponse);
+    return loginRedirect(request, supabaseResponse, "session");
   }
 
   if (isAccessDenied) return supabaseResponse;
 
   if (isLoginPage) {
-    const { data: dashboardAccess } = await supabase.rpc("has_permission", {
-      required_permission: "dashboard.read"
-    });
-    if (dashboardAccess === true) return redirectWithCookies(request, "/", supabaseResponse);
+    try {
+      const { data: dashboardAccess, error: dashboardError } = await supabase.rpc("has_permission", {
+        required_permission: "dashboard.read"
+      });
+      if (dashboardError) throw dashboardError;
+      if (dashboardAccess === true) return redirectWithCookies(request, "/", supabaseResponse);
 
-    const { data: studentAccess } = await supabase.rpc("has_permission", {
-      required_permission: "student_portal.read"
-    });
-    if (studentAccess === true) return redirectWithCookies(request, "/my-training", supabaseResponse);
+      const { data: studentAccess, error: studentError } = await supabase.rpc("has_permission", {
+        required_permission: "student_portal.read"
+      });
+      if (studentError) throw studentError;
+      if (studentAccess === true) return redirectWithCookies(request, "/my-training", supabaseResponse);
+    } catch (error) {
+      // Keep the public login screen available if permission lookup is down.
+      console.error("Proxy login permission lookup failed:", error);
+    }
     return supabaseResponse;
   }
 
@@ -101,24 +122,35 @@ export async function proxy(request: NextRequest) {
     return redirectWithCookies(request, "/access-denied", supabaseResponse);
   }
 
-  const { data: authorized, error: authorizationError } = await supabase.rpc(
-    "has_permission",
-    { required_permission: requiredPermission }
-  );
+  let authorized = false;
+  let authorizationError: unknown = null;
+  try {
+    const result = await supabase.rpc("has_permission", {
+      required_permission: requiredPermission
+    });
+    authorizationError = result.error;
+    authorized = result.data === true;
+  } catch (error) {
+    authorizationError = error;
+  }
 
-  if (authorizationError || authorized !== true) {
-    // Resolve the account's home area before denying the route. Manager access
-    // takes precedence so managers are sent back to the dashboard instead of
-    // being blocked by the student-portal permission check.
-    const [{ data: dashboardAccess }, { data: studentAccess }] = await Promise.all([
-      supabase.rpc("has_permission", { required_permission: "dashboard.read" }),
-      supabase.rpc("has_permission", { required_permission: "student_portal.read" })
-    ]);
-    const destination = getUnauthorizedRedirect(
-      dashboardAccess === true,
-      studentAccess === true
-    );
-    return redirectWithCookies(request, destination, supabaseResponse);
+  if (authorizationError || !authorized) {
+    // Resolve the account's home area before denying the route. If these
+    // secondary checks fail, remain fail-closed and show the access-denied page.
+    try {
+      const [{ data: dashboardAccess }, { data: studentAccess }] = await Promise.all([
+        supabase.rpc("has_permission", { required_permission: "dashboard.read" }),
+        supabase.rpc("has_permission", { required_permission: "student_portal.read" })
+      ]);
+      const destination = getUnauthorizedRedirect(
+        dashboardAccess === true,
+        studentAccess === true
+      );
+      return redirectWithCookies(request, destination, supabaseResponse);
+    } catch (error) {
+      console.error("Proxy fallback permission lookup failed:", error);
+      return redirectWithCookies(request, "/access-denied", supabaseResponse);
+    }
   }
 
   return supabaseResponse;

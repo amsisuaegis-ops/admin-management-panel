@@ -1,0 +1,78 @@
+name: Learning tree browser E2E
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-e2e:
+    # The gate is repository-level because job-level "if" is evaluated before
+    # the protected environment is attached. Never release Preview credentials
+    # to a fork PR; only same-repository branches are eligible.
+    if: vars.LEARNING_E2E_PREVIEW_ENABLED == 'true' && github.event.pull_request.head.repo.full_name == github.repository
+    environment: learning-tree-preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact PR revision
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      # E2E runs against the remote Preview; install scripts from PR-controlled
+      # packages are unnecessary and must not execute in the credentialed job.
+      - name: Install application dependencies without lifecycle scripts
+        run: npm install --ignore-scripts --no-audit --no-fund
+
+      - name: Install isolated Playwright runner
+        run: npm install --ignore-scripts --no-save --package-lock=false @playwright/test@1.58.2
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Validate isolated Preview target
+        env:
+          LEARNING_E2E_BASE_URL: ${{ vars.LEARNING_E2E_BASE_URL }}
+          LEARNING_E2E_ALLOWED_HOST: ${{ vars.LEARNING_E2E_ALLOWED_HOST }}
+        run: |
+          node -e '
+            const raw = process.env.LEARNING_E2E_BASE_URL;
+            const allowedHost = process.env.LEARNING_E2E_ALLOWED_HOST?.trim().toLowerCase();
+            if (!raw) throw new Error("LEARNING_E2E_BASE_URL is required");
+            if (!allowedHost) throw new Error("LEARNING_E2E_ALLOWED_HOST is required");
+            const u = new URL(raw);
+            if (u.protocol !== "https:") throw new Error("Preview URL must use HTTPS");
+            if (u.hostname.toLowerCase() !== allowedHost) throw new Error("Preview hostname does not match the configured allowlist");
+            if (u.hostname === "nova-admin-management-panel.amsisu-aegis.workers.dev") throw new Error("Production target is forbidden");
+            if (u.username || u.password || u.search || u.hash || u.pathname !== "/") throw new Error("Preview URL must contain only the HTTPS origin; credentials, path, query and fragment are forbidden");
+            console.log("Validated allowlisted non-production Preview host:", u.hostname);
+          '
+
+      - name: Run manager, student and Realtime browser smoke tests
+        run: npx playwright test
+        env:
+          LEARNING_E2E_BASE_URL: ${{ vars.LEARNING_E2E_BASE_URL }}
+          LEARNING_E2E_ALLOWED_HOST: ${{ vars.LEARNING_E2E_ALLOWED_HOST }}
+          LEARNING_E2E_MANAGER_EMAIL: ${{ secrets.LEARNING_E2E_MANAGER_EMAIL }}
+          LEARNING_E2E_MANAGER_PASSWORD: ${{ secrets.LEARNING_E2E_MANAGER_PASSWORD }}
+          LEARNING_E2E_STUDENT_CODE: ${{ secrets.LEARNING_E2E_STUDENT_CODE }}
+          LEARNING_E2E_STUDENT_PASSWORD: ${{ secrets.LEARNING_E2E_STUDENT_PASSWORD }}
+
+      - name: Upload browser diagnostics
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: learning-tree-e2e-diagnostics
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7

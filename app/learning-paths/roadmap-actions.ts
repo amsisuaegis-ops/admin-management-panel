@@ -22,6 +22,7 @@ export async function saveLearningRoadmap(formData: FormData): Promise<Result> {
   const name = String(formData.get("name") ?? "").trim().replace(/\s+/g, " ");
   const description = String(formData.get("description") ?? "").trim();
   const rawId = String(formData.get("roadmap_id") ?? "").trim();
+  const expectedRevisionId = String(formData.get("expected_revision_id") ?? "").trim();
   let rawNodes: unknown;
   try {
     rawNodes = JSON.parse(String(formData.get("nodes_json") ?? "[]"));
@@ -30,6 +31,10 @@ export async function saveLearningRoadmap(formData: FormData): Promise<Result> {
   }
 
   if (rawId && !uuid.test(rawId)) return { error: "شناسه مجموعه آموزشی معتبر نیست." };
+  if (rawId && !uuid.test(expectedRevisionId)) {
+    return { error: "نسخه تأییدشده مجموعه در دسترس نیست؛ صفحه را تازه‌سازی و دوباره باز کن." };
+  }
+  if (!rawId && expectedRevisionId) return { error: "نسخه پایه برای مجموعه جدید معتبر نیست." };
   if (name.length < 2 || name.length > 120 || description.length > 1500) {
     return { error: "عنوان مجموعه باید ۲ تا ۱۲۰ نویسه و توضیحات حداکثر ۱۵۰۰ نویسه باشد." };
   }
@@ -88,6 +93,7 @@ export async function saveLearningRoadmap(formData: FormData): Promise<Result> {
 
   const { data, error } = await db.rpc("submit_learning_roadmap_revision", {
     p_roadmap_id: rawId || null,
+    p_expected_revision_id: expectedRevisionId || null,
     p_name: name,
     p_description: description || null,
     p_nodes: nodes
@@ -95,12 +101,13 @@ export async function saveLearningRoadmap(formData: FormData): Promise<Result> {
   if (error || !data) {
     const message = error?.message ?? "";
     if (message.includes("not_authorized")) return { error: "دسترسی مدیریت مجموعه‌های آموزشی را ندارید." };
-    if (message.includes("learning_roadmap_one_pending_revision_uidx")) return { error: "برای این مجموعه یک نسخه در انتظار تأیید وجود دارد؛ ابتدا همان نسخه را تأیید یا رد کنید." };
+    if (message.includes("learning_roadmap_pending_revision_exists") || message.includes("learning_roadmap_one_pending_revision_uidx")) return { error: "برای این مجموعه یک نسخه در انتظار تأیید وجود دارد؛ ابتدا همان نسخه را تأیید یا رد کنید." };
     if (message.includes("learning_roadmap_requires_course_chapter")) return { error: "هر مجموعه باید حداقل یک درس داشته باشد و هر درس دست‌کم یک فصل داشته باشد." };
     if (message.includes("learning_roadmaps_name_lower_uidx") || message.includes("duplicate key")) {
       return { error: "مجموعه دیگری با همین عنوان وجود دارد." };
     }
     if (message.includes("learning_roadmap_not_found")) return { error: "مجموعه آموزشی پیدا نشد یا بایگانی شده است." };
+    if (message.includes("learning_roadmap_stale_revision")) return { error: "این مجموعه پس از بازشدن ویرایشگر در پنل دیگری تغییر کرده است. برای جلوگیری از بازنویسی نسخه جدید، صفحه را تازه‌سازی و تغییرات را دوباره اعمال کن." };
     if (message.includes("invalid_learning_roadmap_hierarchy")) {
       return { error: "ساختار درس، فصل و قسمت معتبر نیست." };
     }

@@ -1,5 +1,5 @@
 
-select plan(35);
+select plan(52);
 
 -- Isolated fixtures: this file runs only against the disposable local Supabase DB.
 insert into auth.users (
@@ -184,6 +184,24 @@ select throws_ok(
   'a progress-bearing activity cannot be converted into a group'
 );
 
+insert into public.learning_roadmap_revisions (
+  id, roadmap_id, revision_number, status, snapshot, name, description, created_by, reviewed_at
+) values (
+  '00000000-0000-0000-0000-000000000507',
+  '00000000-0000-0000-0000-000000000501',
+  1,
+  'approved',
+  '[
+    {"id":"00000000-0000-0000-0000-000000000502","parent_id":null,"title":"Course","description":null,"node_type":"course","estimated_minutes":null,"position":0},
+    {"id":"00000000-0000-0000-0000-000000000503","parent_id":"00000000-0000-0000-0000-000000000502","title":"Chapter","description":null,"node_type":"chapter","estimated_minutes":null,"position":0},
+    {"id":"00000000-0000-0000-0000-000000000504","parent_id":"00000000-0000-0000-0000-000000000503","title":"Lesson","description":null,"node_type":"lesson","estimated_minutes":null,"position":0}
+  ]'::jsonb,
+  'Learning tree integrity CI',
+  null,
+  '00000000-0000-0000-0000-000000000101',
+  now()
+);
+
 select ok(
   (select count(*) = 3 from public.learning_roadmap_nodes
    where roadmap_id = '00000000-0000-0000-0000-000000000501'),
@@ -240,6 +258,67 @@ select ok(
       and is_completed = true and completed_count = 1
   ),
   'RPC completion is persisted for the authenticated student'
+);
+
+insert into public.app_user_roles (user_id, role_id, granted_by)
+select
+  '00000000-0000-0000-0000-000000000101',
+  id,
+  '00000000-0000-0000-0000-000000000101'
+from public.app_roles
+where code = 'super_admin'
+on conflict do nothing;
+
+-- Removed source nodes are retained as archived records even when they have no progress.
+insert into public.learning_path_nodes (
+  id, path_id, parent_id, title, node_type, completion_mode, position,
+  source_roadmap_node_id, is_archived
+) values (
+  '00000000-0000-0000-0000-000000000405',
+  '00000000-0000-0000-0000-000000000301',
+  '00000000-0000-0000-0000-000000000402',
+  'Archived source activity', 'episode', 'checkbox', 2,
+  '00000000-0000-0000-0000-000000000605', true
+);
+
+select lives_ok(
+  $test$ select public.update_learning_path(
+    '00000000-0000-0000-0000-000000000301',
+    'Learning tree integrity CI',
+    null,
+    'academic',
+    current_date - 1,
+    current_date + 1,
+    '[
+      {"id":"00000000-0000-0000-0000-000000000401","parent_id":null,"title":"Root section","node_type":"section","completion_mode":null,"target_count":null,"unit_label":null,"estimated_minutes":null,"position":0},
+      {"id":"00000000-0000-0000-0000-000000000402","parent_id":"00000000-0000-0000-0000-000000000401","title":"Chapter","node_type":"chapter","completion_mode":null,"target_count":null,"unit_label":null,"estimated_minutes":null,"position":0},
+      {"id":"00000000-0000-0000-0000-000000000403","parent_id":"00000000-0000-0000-0000-000000000402","title":"Checkbox activity","node_type":"task","completion_mode":"checkbox","target_count":null,"unit_label":null,"estimated_minutes":null,"position":0},
+      {"id":"00000000-0000-0000-0000-000000000404","parent_id":"00000000-0000-0000-0000-000000000402","title":"Count activity","node_type":"task","completion_mode":"count","target_count":3,"unit_label":null,"estimated_minutes":null,"position":1}
+    ]'::jsonb,
+    (select updated_at from public.learning_paths
+      where id = '00000000-0000-0000-0000-000000000301')
+  ) $test$,
+  'editing an assigned path succeeds when an archived source node is omitted'
+);
+
+select ok(
+  exists (
+    select 1 from public.learning_path_nodes
+     where id = '00000000-0000-0000-0000-000000000405'
+       and path_id = '00000000-0000-0000-0000-000000000301'
+       and is_archived = true
+  ),
+  'an omitted archived source node remains stored and archived after path editing'
+);
+
+select ok(
+  exists (
+    select 1 from public.learning_path_progress
+     where node_id = '00000000-0000-0000-0000-000000000403'
+       and student_id = '00000000-0000-0000-0000-000000000201'
+       and is_completed = true and completed_count = 1
+  ),
+  'editing the active tree preserves existing student progress'
 );
 
 select ok(
@@ -350,6 +429,159 @@ select ok(
          - length(replace(lower(pg_get_functiondef('public.approve_learning_roadmap_revision(uuid)'::regprocedure)), 'order by item.ordinal', ''))
   ) >= length('order by item.ordinal') * 2,
   'revision approval applies master and student nodes in validated parent-first snapshot order'
+);
+
+select ok(
+  to_regprocedure('public.update_learning_path(uuid,text,text,text,date,date,jsonb,timestamptz)') is not null,
+  'Assigned Path update RPC requires the expected updated_at token'
+);
+
+select ok(
+  to_regprocedure('public.update_learning_path(uuid,text,text,text,date,date,jsonb)') is null,
+  'the legacy unversioned Assigned Path RPC is no longer callable'
+);
+
+select ok(
+  position('learning_path_stale_version' in pg_get_functiondef(
+    'public.update_learning_path(uuid,text,text,text,date,date,jsonb,timestamptz)'::regprocedure
+  )) > 0,
+  'Assigned Path update rejects stale editor snapshots inside the locked transaction'
+);
+
+select ok(
+  has_function_privilege('authenticated',
+    'public.update_learning_path(uuid,text,text,text,date,date,jsonb,timestamptz)', 'EXECUTE'),
+  'the version-checked Assigned Path update RPC remains executable by authenticated managers'
+);
+
+select ok(
+  to_regprocedure('public.submit_learning_roadmap_revision(uuid,uuid,text,text,jsonb)') is not null,
+  'Collection submission RPC requires the expected approved revision ID'
+);
+
+select ok(
+  to_regprocedure('public.submit_learning_roadmap_revision(uuid,text,text,jsonb)') is null,
+  'the legacy unversioned Collection submission RPC is no longer callable'
+);
+
+select ok(
+  position('learning_roadmap_stale_revision' in pg_get_functiondef(
+    'public.submit_learning_roadmap_revision(uuid,uuid,text,text,jsonb)'::regprocedure
+  )) > 0
+  and has_function_privilege('authenticated',
+    'public.submit_learning_roadmap_revision(uuid,uuid,text,text,jsonb)', 'EXECUTE'),
+  'Collection submission rejects stale approved revisions and remains manager-RPC gated'
+);
+
+select throws_ok(
+  $test$ select public.update_learning_path(
+    '00000000-0000-0000-0000-000000000301',
+    'Stale editor title',
+    null,
+    'academic',
+    null,
+    null,
+    '[{"id":"00000000-0000-0000-0000-000000000401","parent_id":null,"title":"Root section","node_type":"section","position":0}]'::jsonb,
+    '2000-01-01 00:00:00+00'::timestamptz
+  ) $test$,
+  'P0001',
+  'learning_path_stale_version',
+  'Assigned Path RPC rejects an outdated updated_at token'
+);
+
+select throws_ok(
+  $test$ select public.submit_learning_roadmap_revision(
+    '00000000-0000-0000-0000-000000000501',
+    '00000000-0000-0000-0000-000000000599',
+    'Stale collection title',
+    null,
+    '[{},{}]'::jsonb
+  ) $test$,
+  'P0001',
+  'learning_roadmap_stale_revision',
+  'Collection RPC rejects an outdated approved revision ID'
+);
+
+
+select ok(
+  exists (select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'learning_roadmap_revisions'
+      and column_name = 'base_revision_id'),
+  'each proposed Collection revision stores its approved base revision'
+);
+
+insert into public.learning_roadmap_revisions (
+  id, roadmap_id, revision_number, status, snapshot, name, description, created_by
+) values (
+  '00000000-0000-0000-0000-000000000508',
+  '00000000-0000-0000-0000-000000000501',
+  2, 'pending',
+  '[
+    {"id":"00000000-0000-0000-0000-000000000502","parent_id":null,"title":"Course","description":null,"node_type":"course","estimated_minutes":null,"position":0},
+    {"id":"00000000-0000-0000-0000-000000000503","parent_id":"00000000-0000-0000-0000-000000000502","title":"Chapter","description":null,"node_type":"chapter","estimated_minutes":null,"position":0},
+    {"id":"00000000-0000-0000-0000-000000000504","parent_id":"00000000-0000-0000-0000-000000000503","title":"Lesson","description":null,"node_type":"lesson","estimated_minutes":null,"position":0}
+  ]'::jsonb,
+  'Concurrent proposal A', null, '00000000-0000-0000-0000-000000000101'
+);
+
+select is(
+  (select base_revision_id from public.learning_roadmap_revisions
+    where id = '00000000-0000-0000-0000-000000000508'),
+  '00000000-0000-0000-0000-000000000507'::uuid,
+  'a pending Collection proposal captures its current approved base'
+);
+
+select lives_ok(
+  $test$ select public.approve_learning_roadmap_revision(
+    '00000000-0000-0000-0000-000000000508'
+  ) $test$,
+  'the proposal based on the current approved revision can be approved'
+);
+
+-- Model a stale pending proposal left behind by an older concurrent writer.
+-- The production insert trigger always captures the current base; bypass only
+-- that trigger for this synthetic historical state, then restore it immediately.
+alter table public.learning_roadmap_revisions
+  disable trigger learning_roadmap_revision_capture_base;
+
+insert into public.learning_roadmap_revisions (
+  id, roadmap_id, revision_number, status, snapshot, name, description, created_by,
+  base_revision_id
+) values (
+  '00000000-0000-0000-0000-000000000509',
+  '00000000-0000-0000-0000-000000000501',
+  3, 'pending',
+  '[
+    {"id":"00000000-0000-0000-0000-000000000502","parent_id":null,"title":"Course","description":null,"node_type":"course","estimated_minutes":null,"position":0},
+    {"id":"00000000-0000-0000-0000-000000000503","parent_id":"00000000-0000-0000-0000-000000000502","title":"Chapter","description":null,"node_type":"chapter","estimated_minutes":null,"position":0},
+    {"id":"00000000-0000-0000-0000-000000000504","parent_id":"00000000-0000-0000-0000-000000000503","title":"Lesson","description":null,"node_type":"lesson","estimated_minutes":null,"position":0}
+  ]'::jsonb,
+  'Stale proposal B', null, '00000000-0000-0000-0000-000000000101',
+  '00000000-0000-0000-0000-000000000507'
+);
+
+alter table public.learning_roadmap_revisions
+  enable trigger learning_roadmap_revision_capture_base;
+
+select throws_ok(
+  $test$ select public.approve_learning_roadmap_revision(
+    '00000000-0000-0000-0000-000000000509'
+  ) $test$,
+  'P0001',
+  'learning_roadmap_stale_revision',
+  'a pending proposal based on a superseded revision cannot overwrite the latest approval'
+);
+
+select ok(
+  position('perform 1' in pg_get_functiondef(
+    'public.submit_learning_roadmap_revision(uuid,uuid,text,text,jsonb)'::regprocedure
+  )) > 0
+  and position('perform 1' in pg_get_functiondef(
+    'public.submit_learning_roadmap_revision(uuid,uuid,text,text,jsonb)'::regprocedure
+  )) < position('select id into v_roadmap_id' in pg_get_functiondef(
+    'public.submit_learning_roadmap_revision(uuid,uuid,text,text,jsonb)'::regprocedure
+  )),
+  'roadmap submission locks a pending revision before its roadmap, matching approval lock order'
 );
 
 select * from finish();

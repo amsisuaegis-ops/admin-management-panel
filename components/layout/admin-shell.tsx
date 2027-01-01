@@ -119,6 +119,7 @@ export default function AdminShell({ children, activeSection }: { children: Reac
     mobileCloseButtonRef.current?.focus();
 
     const drawer = document.getElementById("admin-mobile-navigation");
+    const mobileMenuButton = mobileMenuButtonRef.current;
     const keepFocusInsideDrawer = (event: KeyboardEvent) => {
       if (event.key !== "Tab" || !drawer) return;
       const focusable = Array.from(drawer.querySelectorAll<HTMLElement>(
@@ -144,7 +145,7 @@ export default function AdminShell({ children, activeSection }: { children: Reac
     return () => {
       document.body.style.overflow = previousOverflow;
       drawer?.removeEventListener("keydown", keepFocusInsideDrawer);
-      if (mobileMenuButtonRef.current?.isConnected) mobileMenuButtonRef.current.focus();
+      if (mobileMenuButton?.isConnected) mobileMenuButton.focus();
     };
   }, [sidebarOpen]);
 

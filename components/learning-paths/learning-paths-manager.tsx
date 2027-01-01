@@ -11,12 +11,11 @@ import styles from "./learning-paths-manager.module.css";
 import { getLearningPathRestoreStatus } from "@/lib/learning-path-status";
 import { calculateLearningPathProgress } from "@/lib/learning-path-progress";
 import { adaptAssignedPathNode } from "@/lib/learning-tree/adapters";
-import { getReusableRoadmapStructureError } from "@/lib/learning-roadmap-validation";
-
+import { getManagedNodeRelations, getManagedParentCandidates, moveManagedSubtree, normalizeManagedTree, reorderManagedSiblings, type ManagedTreeRecord } from "@/lib/learning-tree/manager-operations";
 type Student = { id: string; first_name: string; last_name: string; student_code: string; auth_user_id: string | null };
-type NodeDraft = { id: string; parent_id: string | null; title: string; description: string; node_type: string; completion_mode: "checkbox" | "count" | null; target_count: string; unit_label: string; estimated_minutes: string; source_roadmap_id?: string | null; source_roadmap_node_id?: string | null };
-type ExistingNode = { id: string; parent_id: string | null; title: string; description: string | null; node_type: string; completion_mode: string | null; target_count: number | null; unit_label: string | null; estimated_minutes: number | null; position: number; learning_path_progress?: { is_completed: boolean; completed_count: number; student_id: string }[] };
-type Path = { id: string; student_id: string; title: string; description: string | null; category: string; status: string; starts_on: string | null; ends_on: string | null; students: { first_name: string; last_name: string; student_code: string } | null; learning_path_nodes: ExistingNode[] };
+type NodeDraft = ManagedTreeRecord & { description: string; completion_mode: "checkbox" | "count" | null; target_count: string; unit_label: string; estimated_minutes: string; source_roadmap_id?: string | null; source_roadmap_node_id?: string | null };
+type ExistingNode = { id: string; parent_id: string | null; title: string; description: string | null; node_type: string; completion_mode: string | null; target_count: number | null; unit_label: string | null; estimated_minutes: number | null; position: number; is_archived?: boolean; learning_path_progress?: { is_completed: boolean; completed_count: number; student_id: string }[] };
+type Path = { id: string; student_id: string; updated_at: string; title: string; description: string | null; category: string; status: string; starts_on: string | null; ends_on: string | null; students: { first_name: string; last_name: string; student_code: string } | null; learning_path_nodes: ExistingNode[] };
 type RoadmapTemplate = { id: string; name: string; description: string | null; status: string; learning_roadmap_nodes: { id: string; parent_id: string | null; title: string; description: string | null; node_type: "course" | "chapter" | "lesson"; estimated_minutes: number | null; position: number; is_archived?: boolean }[] };
 
 const nodeTypes = [
@@ -28,7 +27,7 @@ const nodeTypes = [
 ];
 const groupTypes = ["chapter", "section", "lesson"];
 const emptyNode = (type = "chapter"): NodeDraft => ({
-  id: crypto.randomUUID(), parent_id: null, title: "", description: "", node_type: type,
+  id: crypto.randomUUID(), parent_id: null, title: "", description: "", node_type: type, position: 0,
   completion_mode: groupTypes.includes(type) ? null : "checkbox", target_count: "", unit_label: "", estimated_minutes: "", source_roadmap_id: null, source_roadmap_node_id: null
 });
 
@@ -39,6 +38,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   const router = useRouter();
   const editorMindMapRef = useRef<HTMLDivElement>(null);
   const [nodes, setNodes] = useState<NodeDraft[]>([]);
+  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [expandedDraftNodes, setExpandedDraftNodes] = useState<Set<string>>(new Set());
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState("");
@@ -57,6 +57,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   const [pathStatusFilter, setPathStatusFilter] = useState("active");
   const [showBuilder, setShowBuilder] = useState(true);
   const [editingPathId, setEditingPathId] = useState<string | null>(null);
+  const [editingPathUpdatedAt, setEditingPathUpdatedAt] = useState<string | null>(null);
   const [courseInput, setCourseInput] = useState("");
   const [chapterCounts, setChapterCounts] = useState<Record<string, string>>({});
   const [selectedTemplateId, setSelectedTemplateId] = useState("");
@@ -173,16 +174,18 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   }
 
   function openExistingPath(path: Path) {
-    setEditingPathId(path.id); setPathTitle(path.title); setAdditionalPathTitles([]); setSelectedStudentId(path.student_id); setSelectedStudentIds([path.student_id]);
+    setSelectedNodeId(null);
+    setEditingPathId(path.id); setEditingPathUpdatedAt(path.updated_at); setPathTitle(path.title); setAdditionalPathTitles([]); setSelectedStudentId(path.student_id); setSelectedStudentIds([path.student_id]);
     setPathDescription(path.description ?? ""); setPathCategory(path.category);
     setStartsOn(path.starts_on ?? ""); setEndsOn(path.ends_on ?? "");
-    const orderedNodes = (path.learning_path_nodes ?? []).slice().sort((a, b) => a.position - b.position);
+    const orderedNodes = (path.learning_path_nodes ?? []).filter(node => !node.is_archived).slice().sort((a, b) => a.position - b.position);
     const savedNodes = orderedNodes.map(node => ({
       id: node.id,
       parent_id: node.parent_id,
       title: node.title,
       description: node.description ?? "",
       node_type: node.node_type,
+      position: node.position,
       completion_mode: node.completion_mode === "count" ? "count" as const : node.completion_mode === "checkbox" ? "checkbox" as const : null,
       target_count: node.target_count == null ? "" : String(node.target_count),
       unit_label: node.unit_label ?? "",
@@ -205,6 +208,8 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       return;
     }
     setEditingPathId(null);
+    setEditingPathUpdatedAt(null);
+    setSelectedNodeId(null);
     setPathDescription(""); setPathCategory("academic"); setStartsOn(""); setEndsOn("");
     setPathTitle("برنامه یادگیری جدید");
     setAdditionalPathTitles([]);
@@ -221,15 +226,12 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   function applyRoadmapTemplate() {
     const template = roadmaps.find(item => item.id === selectedTemplateId && item.status === "active");
     if (!template) { setError("مجموعه آموزشی انتخاب‌شده در دسترس نیست."); return; }
-    const sourceNodes = [...(template.learning_roadmap_nodes ?? [])].filter(node => !node.is_archived).sort((a, b) => a.position - b.position);
-    if (!sourceNodes.length) { setError("این مجموعه آموزشی هنوز ساختار ندارد."); return; }
-    if (sourceNodes.length > 200) { setError("این مجموعه بیش از ۲۰۰ گره دارد و برای برنامه اختصاصی هنرجو قابل بارگذاری نیست."); return; }
-    const structureError = getReusableRoadmapStructureError(sourceNodes.map(node => ({
-      id: node.id,
-      parent_id: node.parent_id,
-      node_type: node.node_type,
-    })));
-    if (structureError) { setError(structureError); return; }
+    const rawSourceNodes = [...(template.learning_roadmap_nodes ?? [])].filter(node => !node.is_archived).sort((a, b) => a.position - b.position);
+    if (!rawSourceNodes.length) { setError("این مجموعه آموزشی هنوز ساختار ندارد."); return; }
+    if (rawSourceNodes.length > 200) { setError("این مجموعه بیش از ۲۰۰ گره دارد و برای برنامه اختصاصی هنرجو قابل بارگذاری نیست."); return; }
+    const sourceTree = normalizeManagedTree(rawSourceNodes, "collection");
+    if (!sourceTree.ok) { setError(sourceTree.error); return; }
+    const sourceNodes = sourceTree.nodes;
 
     const newIds = new Map<string, string>(sourceNodes.map(node => [node.id, crypto.randomUUID()] as const));
     const mappedNodes: NodeDraft[] = sourceNodes.map(node => {
@@ -249,6 +251,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
         title: adapted.title,
         description: adapted.description ?? "",
         node_type: adapted.nodeType,
+        position: node.position,
         completion_mode: null,
         target_count: "",
         unit_label: "",
@@ -307,18 +310,37 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
   function moveNode(id: string, direction: -1 | 1) {
     const node = nodes.find(item => item.id === id);
     if (!node) return;
-    const siblings = nodes.filter(item => item.parent_id === node.parent_id);
+    const siblings = nodes.filter(item => item.parent_id === node.parent_id).sort((a, b) => a.position - b.position);
     const siblingIndex = siblings.findIndex(item => item.id === id);
-    const target = siblings[siblingIndex + direction];
-    if (!target) return;
-    const from = nodes.findIndex(item => item.id === id);
-    const to = nodes.findIndex(item => item.id === target.id);
-    setNodes(current => {
-      const next = [...current];
-      [next[from], next[to]] = [next[to], next[from]];
-      return next;
-    });
+    const targetIndex = siblingIndex + direction;
+    if (siblingIndex < 0 || targetIndex < 0 || targetIndex >= siblings.length) return;
+    const orderedIds = siblings.map(item => item.id);
+    [orderedIds[siblingIndex], orderedIds[targetIndex]] = [orderedIds[targetIndex], orderedIds[siblingIndex]];
+    const result = reorderManagedSiblings(nodes, "assigned-path", node.parent_id, orderedIds);
+    if (!result.ok) { setError(result.error); return; }
+    const nextNodes = result.nodes;
+    setNodes(nextNodes);
+    setSelectedNodeId(id);
     setError("");
+    setMessage("");
+  }
+
+  function moveNodeToParent(id: string, destinationParentId: string) {
+    const node = nodes.find(item => item.id === id);
+    if (!node || !destinationParentId || destinationParentId === node.parent_id) return;
+    const destinationSiblings = nodes.filter(item => item.parent_id === destinationParentId && item.id !== id)
+      .sort((a, b) => a.position - b.position);
+    const result = moveManagedSubtree(nodes, "assigned-path", id, destinationParentId, destinationSiblings.length);
+    if (!result.ok) { setError(result.error); return; }
+    const nextNodes = result.nodes;
+    setNodes(nextNodes);
+    setChapterCounts(Object.fromEntries(
+      nextNodes.filter(item => item.node_type === "section" && item.parent_id === null)
+        .map(track => [track.id, String(nextNodes.filter(item => item.parent_id === track.id && item.node_type === "chapter").length)])
+    ));
+    setSelectedNodeId(id);
+    setError("");
+    setMessage("گره و تمام زیرمجموعه‌های آن به والد جدید منتقل شدند؛ شناسه‌ها و تنظیمات فعالیت‌ها حفظ شدند.");
   }
 
   function renderDraftNodes(parentId: string | null = null, ancestors = new Set<string>()): ReactNode {
@@ -332,6 +354,10 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       const isGroup = isTrack || isChapter || isLesson;
       const childCount = nodes.filter(item => item.parent_id === node.id).length;
       const isExpanded = expandedDraftNodes.has(node.id);
+      const parentCandidates = selectedNodeId === node.id
+        ? getManagedParentCandidates(nodes, "assigned-path", node.id).filter(parent => parent.id !== node.parent_id)
+        : [];
+      const currentParent = node.parent_id ? nodes.find(item => item.id === node.parent_id) : null;
       const activityTypeOptions = nodeTypes.filter(type => !groupTypes.includes(type.value));
       return (
         <div className={styles.draftTreeItem} key={node.id} data-mindmap-node="true" data-mindmap-group="true" style={node.parent_id === null ? { "--branch-tone": /network\s*\+|networkplus/i.test(node.title) ? "#b34bc7" : /linux/i.test(node.title) ? "#4b8ff0" : index % 2 === 0 ? "#b34bc7" : "#4b8ff0" } as CSSProperties : undefined} data-node-kind={isTrack ? "track" : isChapter ? "chapter" : isLesson ? "lesson" : "activity"} data-last={index === children.length - 1 ? "true" : "false"}>
@@ -341,6 +367,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
             <div className={styles.nodeFields}>
               <div className={styles.nodeTitleLine}>
                 <span className={styles.nodeType}>{isTrack ? "درس" : isChapter ? "فصل" : isLesson ? "بخش قدیمی" : node.node_type === "episode" ? "قسمت" : (nodeTypes.find(type => type.value === node.node_type)?.label ?? "فعالیت")}</span>
+                <button type="button" className={styles.nodeMoveButton} aria-pressed={selectedNodeId === node.id} onClick={() => setSelectedNodeId(selectedNodeId === node.id ? null : node.id)}>{selectedNodeId === node.id ? "انتخاب شد" : "انتخاب"}</button>
                 <input aria-label="عنوان مورد" aria-invalid={!node.title.trim()} value={node.title} onChange={e => updateNode(node.id, { title: e.target.value })} placeholder={isTrack ? "نام درس" : isChapter ? "نام فصل" : isLesson ? "نام بخش" : node.node_type === "episode" ? "عنوان قسمت" : "عنوان فعالیت"} />
                 {isTrack && <button type="button" className={styles.nodeAddButton} onClick={() => addChapter(node.id)}><Plus size={13}/> فصل</button>}
                 {isChapter && <button type="button" className={styles.nodeAddButton} onClick={() => addEpisode(node.id)}><Plus size={13}/> قسمت</button>}
@@ -350,6 +377,13 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
                 {isGroup && childCount > 0 && <button type="button" className={styles.nodeExpandButton} aria-expanded={isExpanded} aria-label={isExpanded ? "جمع‌کردن زیرمجموعه‌ها" : "نمایش زیرمجموعه‌ها"} onClick={() => setExpandedDraftNodes(current => { const next = new Set(current); if (next.has(node.id)) next.delete(node.id); else next.add(node.id); return next; })}><span>{fa(childCount)}</span><ChevronDown size={14}/></button>}
                 <button type="button" className={styles.removeNode} disabled={isTrack && nodes.filter(item => item.node_type === "section" && item.parent_id === null).length <= 1} title={isTrack && nodes.filter(item => item.node_type === "section" && item.parent_id === null).length <= 1 ? "حداقل یک درس باید باقی بماند" : "حذف مورد"} onClick={() => removeNode(node.id)} aria-label="حذف مورد و زیرمجموعه‌ها"><Trash2 size={15}/></button>
               </div>
+              {selectedNodeId === node.id && (currentParent || parentCandidates.length > 0) && <div className={styles.nodeParent}>
+                <span>والد فعلی: {currentParent?.title ?? "ریشه مسیر"}</span>
+                {parentCandidates.length > 0 && <select aria-label={`انتقال ${node.title || "گره"} به والد دیگر`} value="" disabled={pending} onChange={event => moveNodeToParent(node.id, event.target.value)}>
+                  <option value="">انتقال زیر‌درخت به والد…</option>
+                  {parentCandidates.map(parent => <option key={parent.id} value={parent.id}>{parent.title}</option>)}
+                </select>}
+              </div>}
               {!isGroup && <details className={styles.nodeSettings}>
                 <summary>تنظیم پیگیری فعالیت <span>{node.completion_mode === "count" ? "شمارش مرحله‌ای" : "چک‌لیست"}</span></summary>
                 <div className={styles.nodeSettingsGrid}>
@@ -395,15 +429,9 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
         return;
       }
     }
-    const removed = new Set([id]);
-    let changed = true;
-    while (changed) {
-      changed = false;
-      for (const node of nodes) if (node.parent_id && removed.has(node.parent_id) && !removed.has(node.id)) {
-        removed.add(node.id); changed = true;
-      }
-    }
+    const removed = new Set([id, ...getManagedNodeRelations(nodes, "assigned-path", id).descendantIds]);
     setNodes(current => current.filter(node => !removed.has(node.id)));
+    if (selectedNodeId && removed.has(selectedNodeId)) setSelectedNodeId(null);
     if (target?.node_type === "chapter" && target.parent_id) {
       const nextCount = nodes.filter(node => node.parent_id === target.parent_id && node.node_type === "chapter" && node.id !== target.id).length;
       setChapterCounts(current => ({ ...current, [target.parent_id!]: String(nextCount) }));
@@ -516,6 +544,9 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       setError("ابتدا دست‌کم یک هنرجو را انتخاب کن.");
       return;
     }
+    const tree = normalizeManagedTree(serializedNodes, "assigned-path");
+    if (!tree.ok) { setError(tree.error); return; }
+    const canonicalNodes = tree.nodes.map((node, position) => ({ ...node, position }));
     const formData = new FormData(event.currentTarget);
     formData.set("student_id", selectedStudentId || targetStudentIds[0]);
     const titles = [pathTitle, ...additionalPathTitles].map(title => title.trim());
@@ -537,8 +568,11 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       setError("برای ویرایش، فقط یک عنوان برنامه مجاز است.");
       return;
     }
-    formData.set("nodes_json", JSON.stringify(serializedNodes));
-    if (editingPathId) formData.set("path_id", editingPathId);
+    formData.set("nodes_json", JSON.stringify(canonicalNodes));
+    if (editingPathId) {
+      formData.set("path_id", editingPathId);
+      if (editingPathUpdatedAt) formData.set("expected_updated_at", editingPathUpdatedAt);
+    }
     if (!editingPathId && targetStudentIds.length > 1) {
       startTransition(async () => {
         const result = await createLearningPathsForStudents(formData, targetStudentIds);
@@ -550,7 +584,7 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
         if (result.error) { setError(result.error); setMessage(""); router.refresh(); return; }
         setMessage(result.success ?? "تخصیص گروهی انجام شد.");
         setError("");
-        setNodes([]); setShowBuilder(false); setBuilderStep(1); setPathTitle(""); setPathDescription("");
+        setNodes([]); setShowBuilder(false); setBuilderStep(1); setPathTitle(""); setPathDescription(""); setSelectedNodeId(null);
         setSelectedStudentId(""); setSelectedStudentIds([]); setStudentQuery(""); setStudentAccountFilter("all"); setSelectedTemplateId(""); setCourseInput("");
         setExpandedDraftNodes(new Set()); setChapterCounts({});
         router.refresh();
@@ -566,8 +600,8 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
           itemData.set("title", titles[index]);
           if (index > 0) {
             itemData.delete("path_id");
-            const idMap = new Map<string, string>(serializedNodes.map(node => [node.id, crypto.randomUUID()] as const));
-            const independentNodes = serializedNodes.map(node => ({
+            const idMap = new Map<string, string>(canonicalNodes.map(node => [node.id, crypto.randomUUID()] as const));
+            const independentNodes = canonicalNodes.map(node => ({
               ...node,
               id: idMap.get(node.id)!,
               parent_id: node.parent_id ? idMap.get(node.parent_id) ?? null : null
@@ -605,8 +639,10 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
           ? "برنامه ذخیره شد. فرم برنامه بعدی آماده است؛ برنامه قبلی مستقل باقی می‌ماند."
           : "برنامه اختصاصی هنرجو ذخیره شد.");
       setNodes([]);
+      setSelectedNodeId(null);
       setBuilderStep(1);
       setEditingPathId(null);
+      setEditingPathUpdatedAt(null);
       setPathDescription(""); setPathCategory("academic"); setStartsOn(""); setEndsOn("");
       setAdditionalPathTitles([]);
       setSelectedTemplateId("");
@@ -808,6 +844,14 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
 
 
           <div className={styles.nodeBuilder}>
+            {selectedNodeId && (() => {
+              const selected = nodes.find(node => node.id === selectedNodeId);
+              const relations = selected ? getManagedNodeRelations(nodes, "assigned-path", selected.id) : null;
+              const parent = selected?.parent_id ? nodes.find(node => node.id === selected.parent_id) : null;
+              return selected && relations ? <div className={styles.accountNotice} role="status">
+                گره انتخاب‌شده: <strong>{selected.title || "بدون عنوان"}</strong> · والد: <strong>{parent?.title || "ریشه مسیر"}</strong> · سطح: {fa(relations.ancestorIds.length + 1)} · زیرمجموعه: {fa(relations.descendantIds.length)}
+              </div> : null;
+            })()}
             {builderStep === 2 && !editingPathId && <div className={styles.guidedStage}>
             <div className={styles.stageIntro}><strong>از کجا شروع کنیم؟</strong><span>یک مجموعه آماده را بارگذاری کن یا با ساختار خالی ادامه بده؛ محتوای کتابخانه تغییر نمی‌کند.</span></div>
             {!editingPathId && (roadmaps.some(roadmap => roadmap.status === "active") ? (
@@ -942,14 +986,15 @@ export default function LearningPathsManager({ students, paths, roadmaps, loadEr
       <div className={styles.pathGrid}>
         {filteredPaths.map(path => {
           const pathNodes = path.learning_path_nodes ?? [];
+          const activePathNodes = pathNodes.filter(node => !node.is_archived);
           const restoreStatus = getLearningPathRestoreStatus(path.status);
-          const progress = calculateLearningPathProgress(pathNodes, path.student_id);
+          const progress = calculateLearningPathProgress(activePathNodes, path.student_id);
           const pathCounts = {
-            courses: pathNodes.filter(node => node.node_type === "section" && node.parent_id === null).length,
-            chapters: pathNodes.filter(node => node.node_type === "chapter").length,
-            lessons: pathNodes.filter(node => node.node_type === "lesson").length,
-            episodes: pathNodes.filter(node => node.node_type === "episode").length,
-            activities: pathNodes.filter(node => !groupTypes.includes(node.node_type) && node.node_type !== "episode").length
+            courses: activePathNodes.filter(node => node.node_type === "section" && node.parent_id === null).length,
+            chapters: activePathNodes.filter(node => node.node_type === "chapter").length,
+            lessons: activePathNodes.filter(node => node.node_type === "lesson").length,
+            episodes: activePathNodes.filter(node => node.node_type === "episode").length,
+            activities: activePathNodes.filter(node => !groupTypes.includes(node.node_type) && node.node_type !== "episode").length
           };
           return <article
             className={`panel ${styles.pathCard}`}

@@ -143,8 +143,9 @@ export function reorderSiblings<T extends LearningTreeSourceNode>(
   nodes: readonly T[], parentId: string | null, orderedIds: readonly string[],
 ): T[] {
   const siblings = nodes.filter(node => node.parentId === parentId);
-  if (siblings.length !== orderedIds.length || new Set(orderedIds).size !== orderedIds.length ||
-      siblings.some(node => !orderedIds.includes(node.id))) throw new Error("Sibling order must contain every sibling exactly once.");
+  const orderedSet = new Set(orderedIds);
+  if (siblings.length !== orderedIds.length || orderedSet.size !== orderedIds.length ||
+      siblings.some(node => !orderedSet.has(node.id))) throw new Error("Sibling order must contain every sibling exactly once.");
   const positions = new Map(orderedIds.map((id, index) => [id, index]));
   const reordered = preorder(nodes.map(node => node.parentId === parentId ? { ...node, position: positions.get(node.id)! } as T : node));
   if (reordered.length !== nodes.length) throw new Error("Cannot reorder siblings in a tree containing cycles or unreachable nodes.");

@@ -10,7 +10,7 @@ import { safeRead } from "@/lib/supabase/safe-read";
 
 export default async function LearningPathsPage() {
   const supabase = await createClient();
-  let authUser = null;
+  let hasSession = false;
   try {
     const { data: auth, error } = await supabase.auth.getUser();
     if (error) {
@@ -22,7 +22,7 @@ export default async function LearningPathsPage() {
         </main>
       );
     }
-    authUser = auth.user;
+    hasSession = Boolean(auth.user);
   } catch {
     return (
       <main className="route-state" role="alert">
@@ -32,7 +32,7 @@ export default async function LearningPathsPage() {
       </main>
     );
   }
-  if (!authUser) {
+  if (!hasSession) {
     return (
       <main className="route-state" role="alert">
         <h1>نشست ورود تأیید نشد</h1>
@@ -48,7 +48,7 @@ export default async function LearningPathsPage() {
     safeRead(db.from("learning_paths").select("id,student_id,title,description,category,status,starts_on,ends_on,created_at,updated_at,students(first_name,last_name,student_code),learning_path_nodes(id,parent_id,title,description,node_type,completion_mode,target_count,unit_label,estimated_minutes,position,is_archived,source_roadmap_node_id,learning_path_progress(is_completed,completed_count,student_id))").order("created_at", { ascending: false }).limit(100)),
     safeRead(db.from("learning_roadmaps").select("id,name,description,status,created_at,learning_roadmap_nodes(id,parent_id,title,description,node_type,estimated_minutes,position,is_archived)").order("created_at", { ascending: false }).limit(200)),
     safeRead(db.from("learning_roadmap_revisions").select("id,roadmap_id,revision_number,name,description,created_at,snapshot").eq("status", "pending").order("created_at", { ascending: true }).limit(50)),
-    db.from("learning_roadmap_revisions").select("id,roadmap_id,revision_number").eq("status", "approved").order("revision_number", { ascending: false }).limit(2000))
+    safeRead(db.from("learning_roadmap_revisions").select("id,roadmap_id,revision_number").eq("status", "approved").order("revision_number", { ascending: false }).limit(2000))
   ]);
 
   const roadmaps = roadmapsResult.data ?? [];

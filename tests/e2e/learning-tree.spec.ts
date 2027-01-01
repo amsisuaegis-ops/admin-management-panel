@@ -19,7 +19,11 @@ function captureRouteErrors(page: Page): string[] {
   page.on("pageerror", error => errors.push(error.message));
   // app/error.tsx reports caught React route failures through this diagnostic.
   page.on("console", message => {
-    if (message.type() === "error" && message.text().includes("Application route error:")) {
+    if (
+      message.type() === "error" &&
+      (message.text().includes("Application route error:") ||
+        message.text().includes("Learning section render error:"))
+    ) {
       errors.push(message.text());
     }
   });
@@ -50,7 +54,9 @@ test("manager can open the learning management workspace without uncaught browse
   await expect(page.getByText("کتابخانه محتوا")).toBeVisible();
   await expect(page).not.toHaveURL(/\/login/);
   await expect(page.getByRole("heading", { name: "مشکلی در بارگذاری صفحه پیش آمد" })).toHaveCount(0);
-  expect(pageErrors, "Manager route must not throw or report a caught route error").toEqual([]);
+  await expect(page.getByRole("heading", { name: /خطا در بخش/ })).toHaveCount(0);
+  await expect(page.getByText(/مجموعه‌های آموزشی بارگذاری نشد|دریافت اطلاعات برنامه‌های هنرجویان کامل نشد/)).toHaveCount(0);
+  expect(pageErrors, "Manager route and its isolated sections must not throw or report a caught render error").toEqual([]);
 });
 
 function parseSocketFrame(payload: string | Buffer): Record<string, unknown> | null {

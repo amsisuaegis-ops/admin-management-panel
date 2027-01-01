@@ -14,6 +14,18 @@ for (const [name, value] of Object.entries({
   if (!value) throw new Error(`${name} is required for learning-tree E2E.`);
 }
 
+function captureRouteErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  // app/error.tsx reports caught React route failures through this diagnostic.
+  page.on("console", message => {
+    if (message.type() === "error" && message.text().includes("Application route error:")) {
+      errors.push(message.text());
+    }
+  });
+  return errors;
+}
+
 async function signIn(page: Page, kind: "manager" | "student") {
   await page.goto("/login");
   if (kind === "student") {
@@ -29,8 +41,7 @@ async function signIn(page: Page, kind: "manager" | "student") {
 }
 
 test("manager can open the learning management workspace without uncaught browser errors", async ({ page }) => {
-  const pageErrors: string[] = [];
-  page.on("pageerror", error => pageErrors.push(error.message));
+  const pageErrors = captureRouteErrors(page);
   await signIn(page, "manager");
   await page.waitForURL(url => url.pathname === "/" || url.pathname === "/learning-paths", { timeout: 20_000 });
   await page.goto("/learning-paths");
@@ -38,7 +49,8 @@ test("manager can open the learning management workspace without uncaught browse
   await expect(page.getByRole("heading", { name: "ساخت و تخصیص برنامه" })).toBeVisible();
   await expect(page.getByText("کتابخانه محتوا")).toBeVisible();
   await expect(page).not.toHaveURL(/\/login/);
-  expect(pageErrors, "Manager route must not throw uncaught browser exceptions").toEqual([]);
+  await expect(page.getByRole("heading", { name: "مشکلی در بارگذاری صفحه پیش آمد" })).toHaveCount(0);
+  expect(pageErrors, "Manager route must not throw or report a caught route error").toEqual([]);
 });
 
 function parseSocketFrame(payload: string | Buffer): Record<string, unknown> | null {
@@ -103,8 +115,7 @@ async function waitForRealtimeJoinAcknowledgement(page: Page, timeout = 20_000) 
 }
 
 test("student can open assigned learning and establish its Supabase Realtime websocket without uncaught browser errors", async ({ page }) => {
-  const pageErrors: string[] = [];
-  page.on("pageerror", error => pageErrors.push(error.message));
+  const pageErrors = captureRouteErrors(page);
   await signIn(page, "student");
   await page.waitForURL(url => url.pathname === "/my-training" || url.pathname === "/my-learning", { timeout: 20_000 });
 
@@ -119,5 +130,6 @@ test("student can open assigned learning and establish its Supabase Realtime web
   // the channel join (phx_reply status=ok) before calling Realtime connected.
   const socket = await realtimeJoin;
   expect(socket.url()).toContain("/realtime/v1/websocket");
-  expect(pageErrors, "Student route must not throw uncaught browser exceptions").toEqual([]);
+  await expect(page.getByRole("heading", { name: "مشکلی در بارگذاری صفحه پیش آمد" })).toHaveCount(0);
+  expect(pageErrors, "Student route must not throw or report a caught route error").toEqual([]);
 });

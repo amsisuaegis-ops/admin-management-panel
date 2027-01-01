@@ -4,6 +4,7 @@ import AdminShell from "@/components/layout/admin-shell";
 import LearningPathsManager from "@/components/learning-paths/learning-paths-manager";
 import LearningWorkspace from "@/components/learning-paths/learning-workspace";
 import RoadmapLibrary from "@/components/learning-paths/roadmap-library";
+import LearningSectionBoundary from "@/components/learning-paths/learning-section-boundary";
 import { createClient } from "@/lib/supabase/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { safeRead } from "@/lib/supabase/safe-read";
@@ -80,20 +81,24 @@ export default async function LearningPathsPage() {
         collectionCount={roadmaps.length}
         programCount={paths.length}
         collections={
-          <RoadmapLibrary
-            roadmaps={roadmaps as never[]}
-            approvedRevisionIds={approvedRevisionIds}
-            pendingRevisions={(revisionsResult.data ?? []) as never[]}
-            loadError={roadmapsResult.error || revisionsResult.error || approvedRevisionsResult.error ? "مجموعه‌های آموزشی بارگذاری نشد. وضعیت Migration و دسترسی learning_paths.read را بررسی کنید." : null}
-          />
+          <LearningSectionBoundary label="کتابخانه محتوا">
+            <RoadmapLibrary
+              roadmaps={roadmaps as never[]}
+              approvedRevisionIds={approvedRevisionIds}
+              pendingRevisions={(revisionsResult.data ?? []) as never[]}
+              loadError={roadmapsResult.error || revisionsResult.error || approvedRevisionsResult.error ? "مجموعه‌های آموزشی بارگذاری نشد. وضعیت Migration و دسترسی learning_paths.read را بررسی کنید." : null}
+            />
+          </LearningSectionBoundary>
         }
         studentPrograms={
-          <LearningPathsManager
-            students={(studentsResult.data ?? []) as never[]}
-            paths={paths as never[]}
-            roadmaps={roadmaps as never[]}
-            loadError={studentsResult.error || pathsResult.error ? "دریافت اطلاعات برنامه‌های هنرجویان کامل نشد. دسترسی دیتابیس و Migration مسیر یادگیری را بررسی کنید." : null}
-          />
+          <LearningSectionBoundary label="برنامه‌های هنرجویان">
+            <LearningPathsManager
+              students={(studentsResult.data ?? []) as never[]}
+              paths={paths as never[]}
+              roadmaps={roadmaps as never[]}
+              loadError={studentsResult.error || pathsResult.error ? "دریافت اطلاعات برنامه‌های هنرجویان کامل نشد. دسترسی دیتابیس و Migration مسیر یادگیری را بررسی کنید." : null}
+            />
+          </LearningSectionBoundary>
         }
       />
     </AdminShell>
